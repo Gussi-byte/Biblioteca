@@ -5,21 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
     <script src="script.js" defer></script>
   </head>
   <body>
+    <!-- ===========================
+         Cabeçalho do site
+    ============================ -->
+
     <header class="header">
-        <img class="logo" src="logo.png" alt="logo">
-        <nav>
-            <ul class="nav_links">
-                <li><a href="#">Institucional</a></li>
-                <li><a href="#">Biblioteca Pública</a></li>
-                <li><a href="#">Extensão</a></li>
-                <li><a href="#">Atividades Culturais</a></li>
-            </ul>
-        </nav>
-        <a class="cta" herf="#"><button>Login</button></a>
+      <img class="logo" src="img/logo.png" alt="logo" />
+      <nav>
+        <ul class="nav_links">
+          <li><a href="#">Institucional</a></li>
+          <li><a href="#">Biblioteca Pública</a></li>
+          <li><a href="#">Extensão</a></li>
+          <li><a href="#">Atividades Culturais</a></li>
+        </ul>
+      </nav>
+      <a class="cta" href="#"><button>Login</button></a>
     </header>
+
+    <!-- ===========================
+         Informações úteis
+    ============================ -->
+
+    <section class="info-section">
+      <div class="info-container">
+        <div class="info-list">
+          <h2>INFORMAÇÕES ÚTEIS</h2>
+
+          <div class="info-item">
+            <i class="fa-solid fa-book-open"></i>
+            <a href="#">Acervo</a>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-regular fa-clock"></i>
+            <a href="#">Horário de Funcionamento</a>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-solid fa-id-card"></i>
+            <a href="#">Renovação de Empréstimo</a>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <a href="#">Doação de livros</a>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-solid fa-book"></i>
+            <a href="#">Educativo</a>
+          </div>
+        </div>
+
+        <div class="info-gallery">
+          <img
+            class="municipal-logo"
+            src="img/logo_gestao.png"
+            alt="Governo de Pires do Rio"
+          />
+
+          <div class="gallery-images">
+            <img src="img/livros.png" alt="Estante de livros" />
+            <img src="img/mulher.png" alt="Pessoa estudando na biblioteca" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         Literatura 
+    ============================ -->
+
+    <section class="literary-section">
+      <div class="literary-container">
+        <div class="literary-text">
+          <h2>NOSSA<br />LITERATURA</h2>
+
+          <p>
+            Explore os principais livros, obras e materiais disponíveis na
+            Biblioteca Digital.
+          </p>
+
+          <a href="#" class="literary-button">Acesse as recomendações do dia</a>
+        </div>
+
+        <div class="books-grid">
+          <div class="book-card">
+            <img src="img/vazio.gif" alt="Livro vazio" />
+            <h3>Livro 1</h3>
+            <span>Subtítulo</span>
+          </div>
+
+          <div class="book-card highlight">
+            <img src="img/vazio.gif" alt="Livro vazio" />
+            <h3>Livro 2</h3>
+            <span>Subtítulo</span>
+          </div>
+
+          <div class="book-card">
+            <img src="img/vazio.gif" alt="Livro vazio" />
+            <h3>Livro 3</h3>
+            <span>Subtítulo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         Exibição
+    ============================ -->
+
+    <section class="hero-slider">
+      <div class="hero-wrapper">
+        <div
+          class="hero-slide active"
+          style="background-image: url(&quot;img/biblioteca.png&quot;)"
+        ></div>
+
+        <div
+          class="hero-slide"
+          style="background-image: url(&quot;img/monumento.jpg&quot;)"
+        ></div>
+      </div>
+    </section>
+
+    <section class="map-section">
+      <div class="map-wrapper map-content">
+        <div class="map-container">
+          <iframe
+            src="https://www.google.com/maps?q=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO&output=embed"
+            allowfullscreen=""
+            loading="lazy"
+          >
+          </iframe>
+        </div>
+
+        <div class="map-info">
+          <h2>Como chegar na Biblioteca</h2>
+          <p>
+            Endereço: <br/>
+            Praça Francisco Felipe Machado, s/n - Centro<br/>
+            Pires do Rio - GO<br/>
+            CEP: 75200-000, Brasil
+          </p>
+
+          <a href="#" class="contact-button">Fale Conosco</a>
+        </div>
+      </div>
+    </section>
   </body>
 </html>

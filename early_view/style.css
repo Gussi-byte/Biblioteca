@@ -1,74 +1,431 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
 
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins';
-    text-decoration: none;
-    scroll-behavior: smooth;
-    list-style: none;
-}
+/* =====================================================
+ Configurações gerais
+===================================================== */
 
-:root{
-    --base-color: #ffffff;
-    --text-color: #edf0f1;
-    --secondary-color: #8D8DFF;
-    --color: #edf0f1;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins";
+  text-decoration: none;
+  scroll-behavior: smooth;
+  list-style: none;
 }
 
 body {
-    background: #ffffff;
+  background: #ffffff;
+  padding-top: 118px;
 }
 
-li, a, button {
-    font-family: "Google+Sans+Flex", sans-serif;
-    font-weight: 500;
-    font-size: 16px;
-    color: var(--text-color);
-    text_decoration: none;
+li,
+a,
+button {
+  font-family: "Google+Sans+Flex", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #edf0f1;
+  text_decoration: none;
 }
+
+/* =====================================================
+   HEADER
+   Responsável pela barra superior de navegação
+===================================================== */
 
 header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 10%;
-    background: #2E7D32; 
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 10%;
+  background: #2e7d32;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .logo {
-    cursor: pointer;
-    width: 120px;
-    height: auto;
+  width: 100px;
+  height: auto;
+  margin-left: 0px;
 }
 
 .nav_links {
-    list-style: none;
+  list-style: none;
 }
 
 .nav_links li {
-    display: inline-block;
-    padding: 0px 20px;
+  display: inline-block;
+  padding: 0px 30px;
 }
 
 .nav_links li a {
-    transition: all 0.3s ease 0s;
+  transition: all 0.3s ease 0s;
 }
 
 .nav_links li a:hover {
-    color: #7fddf5
+  color: #73d8f1;
 }
 
 button {
-    padding: 9px 25px;
-    background-color: rgb(105, 167, 81);
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: all 0.3s ease 0s;
+  padding: 15px 35px;
+  background-color: rgb(112, 184, 84);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease 0s;
+  font-size: 18px;
 }
 
-button: hover{
-    background-color: rgba(0,136,169,0.8);
+button:hover {
+  background-color: rgba(124, 222, 247, 0.8);
+}
+
+/* =====================================================
+   SEÇÃO INFORMAÇÕES ÚTEIS
+   Primeira seção abaixo do cabeçalho
+===================================================== */
+
+.info-section {
+  background: #ebebeb;
+  padding: 65px 14%;
+}
+
+.info-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 120px;
+}
+
+.info-list {
+  width: 500px;
+  padding-left: 59px;
+}
+
+.info-list h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  margin-left: 60px;
+  color: #5f5f5f;
+  font-size: 32px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.info-item a {
+  color: #444;
+  font-size: 20px;
+  line-height: 1.6;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.info-item a:hover {
+  text-decoration: underline;
+}
+
+.info-item i {
+  width: 30px;
+  font-size: 24px;
+  color: #555;
+}
+
+.info-gallery {
+  width: 520px;
+}
+
+.municipal-logo {
+  width: 105%;
+  height: 135px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 25px;
+}
+
+.gallery-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+}
+
+.gallery-images img {
+  width: 110%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+/* =====================================================
+   SEÇÃO LITERATURA
+   Cards dos livros
+===================================================== */
+
+.literary-section {
+  background: #f7f7f7;
+  padding: 70px 10%;
+}
+
+.literary-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+}
+
+.literary-text {
+  width: 300px;
+}
+
+.literary-text h2 {
+  color: #532525;
+  font-size: 38px;
+  line-height: 1.3;
+  margin-bottom: 30px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.literary-text p {
+  color: #3f3434;
+  font-size: 22px;
+  line-height: 1.55;
+  margin-bottom: 34px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.literary-button {
+  display: inline-block;
+  background: #9db97e;
+  color: white;
+  padding: 20px 30px;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 20px;
+  transition: 0.3s;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.literary-button:hover {
+  background: #509754;
+}
+
+.books-grid {
+  display: flex;
+  gap: 50px;
+}
+
+.book-card {
+  width: 255px;
+  background: #5f626d;
+  padding: 35px 12px;
+  text-align: center;
+  color: white;
+  min-height: 46px;
+}
+
+.book-card.highlight {
+  background: #9bb77d;
+}
+
+.book-card img {
+  width: 100%;
+  height: 300px;
+  object-fit: contain;
+  background: #ffffff;
+  margin-bottom: 22px;
+}
+
+.book-card h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.book-card span {
+  font-size: 16px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+@media (max-width: 1000px) {
+  .literary-container {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .literary-text {
+    width: 100%;
+  }
+
+  .books-grid {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .book-card {
+    width: 100%;
+  }
+}
+
+
+/* =====================================================
+   ROUTER
+   Images da biblioteca
+===================================================== */
+
+.hero-slider {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ebebeb;
+    padding: 70px 0;
+}
+
+.hero-wrapper{
+    position: relative;
+    width: 100%;
+    max-width: 980px;
+    height: 470px;
+    overflow: hidden;
+    border-radius: 2px;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.2s ease-in-out;
+}
+
+.hero-slide.active {
+    opacity: 1;
+    animation: slowZoom 7s ease-in-out forwards;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 10%;
+}
+
+@keyframes slowZoom{
+    from {
+        transform: scale(1.04);
+    }
+
+    to {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes textFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================================
+   ROUTER
+   Exibição do mapa
+===================================================== */
+
+.map-section {
+    background: #ffffff;
+    padding: 70px 0;
+}
+
+.map-wrapper {
+    width: 100%;
+    max-width: 980px;
+    height: 470px;
+    margin: 0 auto;
+}
+
+.map-container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.map-content {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    background: #f5f5f5;
+}
+
+.map-info {
+    padding: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.map-info h2 {
+    font-size: 28px;
+    color: #333;
+    margin-bottom: 20px;
+    font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.map-info p {
+    font-size: 15px;
+    line-height: 2.5;
+    color: #555;
+    margin-bottom: 30px;
+    font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.contact-button {
+    width: fit-content;
+    background: #2E7D32;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+@media (max-width: 900px) {
+    .map-wrapper {
+        height: auto;
+    }
+
+    .map-content {
+        grid-template-columns: 1fr;
+    }
+
+    .map-container {
+        height: 350px;
+    }
 }
