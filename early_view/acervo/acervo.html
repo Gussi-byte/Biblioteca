@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>busca_geral</title>
+    <link rel="stylesheet" href="acervo.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="acervo.js" defer></script>
+  </head>
+  <body>
+    <!-- ===========================
+         Cabeçalho do site
+    ============================ -->
+    <header class="acervo-header">
+      <div class="acervo-header-overlay">
+        <div class="acervo-logo-box">
+          <img src="../../img/logo_digital.png" alt="Biblioteca Digital" />
+        </div>
+
+        <a href="#" class="acervo-login">Acessar</a>
+
+        <div class="search-box">
+          <div class="search-tabs">
+            <button class="search-tab active">Pesquisa Geral</button>
+            <button class="search-tab">Pesquisa Avançada</button>
+            <button class="search-tab">E-books</button>
+            <button class="search-tab">Artigos</button>
+            <button class="search-tab">Arquivos</button>
+          </div>
+
+          <form class="search-form">
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Escreva sua busca aqui"
+            />
+
+            <select class="search-filter">
+              <option value="livre">Livre</option>
+              <option value="titulo">Título</option>
+              <option value="autor">Autor</option>
+              <option value="assunto">Assunto</option>
+            </select>
+
+            <button type="submit" class="search-button">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </form>
+
+          <a href="#" class="search-history">
+            <i class="fa-solid fa-repeat"></i>
+            <span>Histórico de Leitura</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===========================
+         Segunda Seção de Filtros
+    ============================ -->
+    <section class="results-section">
+      <div class="results-header">
+        <h2>
+          <i class="fa-solid fa-magnifying-glass"></i>
+          Resultados para:
+          <span>Termo livre</span>
+        </h2>
+
+        <p>Resultados de 1 a 3 de 3 no total.</p>
+      </div>
+
+      <div class="results-layout">
+        <aside class="filters-sidebar">
+          <h3>Opções de busca</h3>
+
+          <div class="filter-box">
+            <h4>Tipo de Obra</h4>
+
+            <label>
+              <input type="checkbox" />
+              Livros
+            </label>
+
+            <label>
+              <input type="checkbox" />
+              Artigos
+            </label>
+
+            <label>
+              <input type="checkbox" />
+              Periódicos
+            </label>
+          </div>
+
+          <div class="filter-box">
+            <h4>Ano de publicação</h4>
+
+            <label>
+              <input type="checkbox" />
+              2009
+            </label>
+
+            <label>
+              <input type="checkbox" />
+              2020
+            </label>
+
+            <label>
+              <input type="checkbox" />
+              2024
+            </label>
+          </div>
+        </aside>
+
+        <div class="results-list">
+          <article class="book-result">
+            <span class="result-number">1.</span>
+
+            <div class="result-content">
+              <h3>100 maiores mistérios do mundo</h3>
+
+              <p><strong>Tipo do material:</strong> Livros</p>
+              <p><strong>Edição:</strong> 2. ed.</p>
+              <p><strong>Ano de publicação:</strong> 2009</p>
+              <p><strong>Localização:</strong> 001.94 S755w.Ph 2009</p>
+            </div>
+          </article>
+
+          <article class="book-result">
+            <span class="result-number">2.</span>
+
+            <div class="result-content">
+              <h3>História de Pires do Rio</h3>
+
+              <p><strong>Tipo do material:</strong> Livros</p>
+              <p><strong>Edição:</strong> 1. ed.</p>
+              <p><strong>Ano de publicação:</strong> 2020</p>
+              <p><strong>Localização:</strong> 981.73 H673p 2020</p>
+            </div>
+          </article>
+
+          <article class="book-result">
+            <span class="result-number">3.</span>
+
+            <div class="result-content">
+              <h3>Literatura brasileira contemporânea</h3>
+
+              <p><strong>Tipo do material:</strong> Artigos</p>
+              <p><strong>Edição:</strong> Revista acadêmica</p>
+              <p><strong>Ano de publicação:</strong> 2024</p>
+              <p><strong>Localização:</strong> 869.9 L776b 2024</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

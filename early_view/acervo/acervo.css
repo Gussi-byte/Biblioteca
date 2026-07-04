@@ -1,0 +1,351 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+
+/* =====================================================
+ Estilos padrão
+===================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins";
+  text-decoration: none;
+  scroll-behavior: smooth;
+  list-style: none;
+  font-family: "Google Sans Flex", sans-serif;
+}
+
+/* =====================================================
+ HEADER
+ Estilos gerais
+===================================================== */
+
+.acervo-header {
+  width: 100%;
+  min-height: 375px;
+  background-image: url("../../img/matriz.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+.acervo-header-overlay {
+  min-height: 375px;
+  padding: 30px 6%;
+  position: relative;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.acervo-logo-box {
+  width: 200px;
+  height: auto;
+}
+
+.acervo-logo-box img {
+  width: 80%;
+  border-radius: 200px;
+  display: block;
+}
+
+.acervo-login {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  background: #ffffff;
+  color: #487baa;
+  padding: 9px 20px;
+  border-radius: 5px;
+  font-weight: 500;
+  font-family: "Google+Sans+Flex", sans-serif;
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
+}
+
+.acervo-login:hover {
+  background: #8dbcf1;
+  color: #ffffff;
+}
+
+/* =====================================================
+ HEADER - Barra de Busca
+ Elementos filtro
+===================================================== */
+
+.search-box {
+  width: 100%;
+  max-width: 1500px;
+  min-height: 180px;
+  background: #ffffff;
+  margin: 80px auto 0;
+  padding: 35px 40px;
+  border-radius: 20px;
+  border: 4px solid #2e7d32;
+  position: relative;
+  z-index: 2;
+}
+
+.search-tabs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.search-tab {
+position: relative;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dotted #999;
+  padding: 10px 12px;
+  color: #888;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25 ease;
+}
+
+.search-tab.active {
+  background: #4b9439;
+  color: #ffffff;
+  border-radius: 5px;
+  border-bottom: none;
+}
+
+.search-tab.active:hover {
+    background: #4eac53;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.search-tab:not(.active):hover{
+    background: #6c757d;
+    color: #ffffff;
+    border-radius: 5px;
+    border-bottom: none;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.search-input {
+  flex: 1;
+  height: 42px;
+  border: 1px solid #bfcbd8;
+  border-radius: 9px;
+  padding: 0 16px;
+  font-size: 16px;
+  outline: none;
+}
+
+.search-filter {
+  width: 220px;
+  height: 42px;
+  border: 1px solid #bfcbd8;
+  border-radius: 9px;
+  padding: 0 14px;
+  font-size: 15px;
+  outline: none;
+  background: #ffffff;
+}
+
+.search-input:focus,
+.search-filter:focus {
+  border-color: #0d0e0d;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+.search-button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #526633;
+  color: #ffffff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.search-button i {
+  font-size: 21px;
+}
+
+.search-button:hover {
+  background: #4a90e2;
+}
+
+.search-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #222;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.search-history span {
+  text-decoration: underline;
+}
+
+.search-history:hover {
+  color: #8692fc;
+}
+
+/* =====================================================
+ SEÇÃO
+ Resultados e filtros
+===================================================== */
+
+.results-section {
+  background: #2f7d32;
+  padding: 40px;
+}
+
+.results-header {
+  margin-bottom: 30px;
+  background: #3f9142;
+  color: #fff;
+  padding: 24px 50px;
+  border-radius: 10px;
+}
+
+.results-header h2 {
+  color: #fff;
+  font-size: 25px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  font-family: "Google+Sans+Flex", sans-serif;
+}
+
+.results-header h2 i {
+  margin-right: 8px;
+  color: #d8f3dc;
+}
+
+.results-header h2 span {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.results-header p {
+  color: #fcfafa;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.results-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 30px;
+  border-radius: 12px;
+  padding: 35px;
+  background: #fff;
+}
+
+.filters-sidebar {
+  border-right: 1px solid #d6d6d6;
+  padding-right: 24px;
+}
+
+.filters-sidebar h3 {
+  color: #666;
+  margin-bottom: 18px;
+}
+
+.filter-box {
+  border-top: 1px solid #ddd;
+  padding: 18px 0;
+}
+
+.filter-box h4 {
+  font-size: 15px;
+  color: #2e7d32;
+  margin-bottom: 12px;
+}
+
+.filter-box label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+.results-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.book-result {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 20px;
+
+  padding: 22px 0;
+  border-top: 1px dotted #aaa;
+}
+
+.book-result:last-child {
+  border-bottom: 1px dotted #aaa;
+}
+
+.result-number {
+  font-size: 16px;
+  color: #222;
+}
+
+.result-content h3 {
+  display: inline-block;
+  font-size: 18px;
+  color: #003b73;
+  text-decoration: underline;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.result-content h3:hover {
+  color: #8692fc;
+    transform: translateX(4px);
+}
+
+.result-content p {
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 15px;
+}
+
+.result-content strong {
+  display: inline-block;
+  width: 150px;
+  color: #555;
+}
+
+.no-results {
+    padding: 40px;
+    color: #555;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .results-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-sidebar {
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+    padding-right: 0;
+    padding-bottom: 20px;
+  }
+}
