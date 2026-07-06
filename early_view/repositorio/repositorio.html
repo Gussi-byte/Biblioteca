@@ -1,141 +1,450 @@
 <!doctype html>
 <html lang="pt-br">
+  <!-- ===========================
+       Cabeçalho do Documento
+       Links de CSS, fonte de ícones e metadados
+  ============================ -->
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>repositorio</title>
+    <title>Biblioteca Digital | Cadastro de Obras</title>
     <link rel="stylesheet" href="repositorio.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <script src="repositorio.js" defer></script>
   </head>
 
   <body>
     <!-- ===========================
-         Cabeçalho do site
+         Barra Lateral
+         Logo, perfil do usuário e navegação principal
     ============================ -->
-    <header class="repo-header">
-      <div class="repo-header-left">
-        <img
-          src="../../img/logo.png"
-          alt="Biblioteca Digital"
-          class="repo-logo"
-        />
-
-        <h1>BIBLIOTECA MUNICIPAL DE PIRES DO RIO</h1>
+    <aside class="sidebar">
+      <!-- Logo institucional da biblioteca -->
+      <div class="brand">
+        <img src="../../img/logo_digital.png" alt="Biblioteca" />
       </div>
 
-      <div class="repo-header-icon">
-        <i class="fa-solid fa-book-open"></i>
-        <span>Acervo</span>
+      <!-- Cartão do perfil logado -->
+      <div class="profile-card">
+        <button class="profile-avatar">B</button>
+        <div>
+          <strong>Gustavo Henrique</strong>
+          <span>Administrador</span>
+        </div>
       </div>
-    </header>
+
+      <!-- Menu principal da aplicação -->
+      <nav class="menu">
+        <a href="#" class="active"><i class="fa-solid fa-book"></i>Acervo</a>
+        <a href="#"><i class="fa-solid fa-right-left"></i>Empréstimos</a>
+        <a href="#"><i class="fa-solid fa-users"></i>Usuários</a>
+        <a href="#"><i class="fa-solid fa-chart-column"></i>Relatórios</a>
+        <a href="#"><i class="fa-solid fa-gear"></i>Configurações</a>
+      </nav>
+
+      <!-- Links auxiliares da barra lateral -->
+      <div class="sidebar-footer">
+        <a href="#"><i class="fa-solid fa-sliders"></i> Preferências</a>
+        <a href="#"><i class="fa-solid fa-circle-info"></i> Ajuda</a>
+        <a href="#"
+          ><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a
+        >
+      </div>
+    </aside>
 
     <!-- ===========================
-         Repositório em si
+         Conteúdo Principal
     ============================ -->
-    <main class="repo-main">
-      <section class="repo-panel">
-        <div class="repo-title">
-          <h1>Gestão de Acervo</h1>
-          <p>Cadastre, visualize e edite obras do repositório da biblioteca.</p>
+    <main class="content">
+      <!-- ===========================
+           Primeira Seção: Apresentação
+           Título da página e botão para nova obra
+      ============================ -->
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Gestão de acervo</p>
+          <h1>Cadastro de Obras</h1>
+          <p>
+            Gerencie livros, autores, coleções e a disponibilidade do acervo em
+            tempo real
+          </p>
         </div>
-
-        <form id="acervoForm" class="repo-form">
-          <input type="hidden" id="itemId" />
-
-          <div class="form-group full-width">
-            <label for="titulo">Título da Obra</label>
-            <input
-              type="text"
-              id="titulo"
-              required
-              placeholder="Ex: O Senhor dos Anéis"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="autor">Autor</label>
-            <input
-              type="text"
-              id="autor"
-              required
-              placeholder="Ex: J.R.R. Tolkien"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="tipo">Tipo de Material</label>
-            <select id="tipo" required>
-              <option value="Livro">Livro</option>
-              <option value="Artigo">Artigo</option>
-              <option value="E-book">E-book</option>
-              <option value="Periódico">Periódico</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="edicao">Edição</label>
-            <input type="text" id="edicao" placeholder="Ex: 1ª Edição" />
-          </div>
-
-          <div class="form-group">
-            <label for="volume">Volume</label>
-            <input type="text" id="volume" placeholder="Ex: Vol. 1" />
-          </div>
-
-          <div class="form-group full-width">
-            <label for="capa">Capa do livro</label>
-            <input type="file" id="capa" accept="image/*" />
-          </div>
-
-          <button type="submit" id="submitBtn" class="repo-submit">
-            Cadastrar Obra
-          </button>
-        </form>
+        <button class="primary-btn" id="abrirModal">
+          <i class="fa-solid fa-plus"></i> Nova obra
+        </button>
       </section>
 
-      <section class="repo-filter-box">
-        <div class="repo-filter-header">
-          <h2>Filtrar obras cadastradas</h2>
-          <p>Pesquise por título, autor, assunto, categoria ou editora.</p>
-        </div>
-
-        <div class="repo-filter-grid">
-          <div class="filter-field large">
-            <label for="filterSearch">Busca</label>
-            <input
-              type="text"
-              id="filterSearch"
-              placeholder="Digite título, autor ou assunto"
-            />
+      <!-- ===========================
+           Segunda Seção: Filtros
+           Busca textual, troca de campo de filtro e ações rápidas
+      ============================ -->
+      <section class="workspace">
+        <div class="filter-card">
+          <div class="collection-title">
+            <div>
+              <h2>Acervo Municipal</h2>
+              <p>Consulte e gerencie os itens cadastrados</p>
+            </div>
+            <i class="fa-solid fa-chevron-right"></i>
           </div>
 
-          <div class="filter-field">
-            <label for="filterType">Filtro</label>
-            <select id="filterType">
-              <option value="livre">Termo livre</option>
-              <option value="titulo">Título</option>
-              <option value="autor">Autor</option>
-              <option value="assunto">Assunto</option>
-              <option value="categoria">Categoria</option>
-              <option value="editora">Editora</option>
-            </select>
-          </div>
-
-          <button class="filter-button" type="button">
+          <!-- Campo de busca usado pelo JavaScript para filtrar o acervo -->
+          <div class="search-line">
             <i class="fa-solid fa-magnifying-glass"></i>
-            Filtrar
-          </button>
+            <input type="text" placeholder="Busque por aqui" id="campoBusca" />
+          </div>
+
+          <!-- Botões de visualização, filtro por campo, exportação e filtros avançados -->
+          <div class="actions-row">
+            <button>
+              <i class="fa-solid fa-table-cells-large"></i> Prateleira
+            </button>
+
+            <button id="botaoCampoFiltro">
+              <i class="fa-solid fa-arrow-down-a-z"></i>
+              <span id="campoFiltroTexto">Título</span>
+            </button>
+
+            <button id="botaoExportar">
+              <i class="fa-solid fa-download"></i>
+            </button>
+
+            <button class="filter-btn">
+              <i class="fa-solid fa-filter"></i> Filtros
+            </button>
+          </div>
         </div>
       </section>
-      <section class="books-display-section">
-        
 
-        <div class="item-list" id="itemList"></div>
+      <!-- ===========================
+           Terceira Seção: Cabeçalho do Acervo
+           Título da listagem e contador total armazenado
+      ============================ -->
+      <section class="section-title">
+        <h3>Acervo Disponível</h3>
+        <span id="contadorObras">0 livros armazenados</span>
+      </section>
+
+      <!-- ===========================
+           Quarta Seção: Grade de Obras
+           Os cards salvos no localStorage são renderizados aqui
+      ============================ -->
+      <section class="book-grid" id="bookGrid">
+        <!-- Card fixo para abrir o formulário de nova obra -->
+        <article class="book-card add-card" id="abrirModalCard">
+          <div class="add-cover"><i class="fa-solid fa-plus"></i></div>
+          <h4>Adicionar ao acervo</h4>
+          <p>Adicionar dados completos</p>
+        </article>
+
+        <article class="book-card">
+          <div class="cover green"><i class="fa-solid fa-book-open"></i></div>
+          <h4>Memórias Póstumas</h4>
+          <p>Machado de Assis</p>
+          <span class="status available">Disponível</span>
+        </article>
+
+        <article class="book-card">
+          <div class="cover light">
+            <i class="fa-solid fa-feather-pointed"></i>
+          </div>
+          <h4>Dom Casmurro</h4>
+          <p>Machado de Assis</p>
+          <span class="status available">Disponível</span>
+        </article>
+
+        <article class="book-card selected-card">
+          <div class="cover dark"><i class="fa-solid fa-landmark"></i></div>
+          <h4>O Cortiço</h4>
+          <p>Aluísio Azevedo</p>
+          <span class="status borrowed">Emprestado</span>
+        </article>
+
+        <article class="book-card">
+          <div class="cover white"><i class="fa-solid fa-scroll"></i></div>
+          <h4>Iracema</h4>
+          <p>José de Alencar</p>
+          <span class="status maintenance">Revisão</span>
+        </article>
+
+        <article class="book-card">
+          <div class="cover green">
+            <i class="fa-solid fa-mountain-sun"></i>
+          </div>
+          <h4>Vidas Secas</h4>
+          <p>Graciliano Ramos</p>
+          <span class="status available">Disponível</span>
+        </article>
+
+        <article class="book-card">
+          <div class="cover light"><i class="fa-solid fa-water"></i></div>
+          <h4>Capitães da Areia</h4>
+          <p>Jorge Amado</p>
+          <span class="status available">Disponível</span>
+        </article>
+
+        <article class="book-card">
+          <div class="cover placeholder">
+            <i class="fa-regular fa-image"></i><small>Sem capa</small>
+          </div>
+          <h4>Obra sem capa</h4>
+          <p>Autor pendente</p>
+          <span class="status draft">Rascunho</span>
+        </article>
+      </section>
+
+      <!-- ===========================
+           Quinta Seção: Paginação / Exibição
+           Exibe quantos livros aparecem após filtro
+      ============================ -->
+      <section class="pagination-container">
+        <span class="pagination-info" id="contadorExibicao">
+          Exibindo <strong>1–10</strong> de <strong>219</strong> obras
+        </span>
+
+        <nav class="pagination">
+          <button class="page-btn">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <button class="page-number active">1</button>
+          <button class="page-number">2</button>
+          <button class="page-number">3</button>
+          <button class="page-number">4</button>
+
+          <span class="dots">...</span>
+
+          <button class="page-number">22</button>
+
+          <button class="page-btn">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </nav>
       </section>
     </main>
+
+    <!-- ===========================
+         Modal de Cadastro e Edição
+         Utilizado tanto para criar quanto para editar obras
+    ============================ -->
+    <div class="modal-overlay" id="modalObra">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div>
+            <p>Cadastro de acervo</p>
+            <h2 id="modalTitulo">Nova obra</h2>
+          </div>
+
+          <button class="modal-close" id="fecharModal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Formulário principal da obra -->
+        <form class="obra-form">
+          <div class="form-group full">
+            <label>Título</label>
+            <input type="text" placeholder="Digite o título da obra" />
+          </div>
+
+          <div class="form-group full">
+            <label>Subtítulo</label>
+            <input type="text" placeholder="Digite o subtítulo, se houver" />
+          </div>
+
+          <div class="form-group">
+            <label>Autores</label>
+            <input
+              type="text"
+              placeholder="Ex: Machado de Assis, Graciliano Ramos..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label>ISBN / Identificador</label>
+            <input type="text" placeholder="Ex: 978-85-0000-000-0" />
+          </div>
+
+          <div class="form-group">
+            <label>Edição</label>
+            <input type="text" placeholder="Ex: 2ª edição" />
+          </div>
+
+          <div class="form-group">
+            <label>Volume</label>
+            <input type="text" placeholder="Ex: Volume 1" />
+          </div>
+
+          <div class="form-group">
+            <label>Ano de lançamento</label>
+            <input
+              type="number"
+              id="anoLancamento"
+              min="1000"
+              max="2100"
+              placeholder="Ex: 1938"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select>
+              <option>Disponível</option>
+              <option>Emprestado</option>
+              <option>Revisão</option>
+              <option>Rascunho</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Idioma</label>
+            <select id="idiomaObra">
+              <option>Português</option>
+              <option>Inglês</option>
+              <option>Espanhol</option>
+              <option>Francês</option>
+              <option>Outro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Quantidade de páginas</label>
+            <input
+              type="number"
+              id="quantidadePaginas"
+              min="1"
+              placeholder="Ex: 248"
+            />
+          </div>
+
+          <!-- Categorias em formato de chips selecionáveis -->
+          <div class="form-group full">
+            <div class="tags-header">
+              <label>Categorias da obra</label>
+              <small
+                >Selecione uma ou mais categorias para classificar a
+                obra.</small
+              >
+            </div>
+
+            <div class="tag-chip-list" id="tagChipList">
+              <button type="button" class="tag-chip" data-tag="Clássico">
+                <i class="fa-solid fa-folder"></i> Clássico
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Histórico">
+                <i class="fa-solid fa-folder"></i> Histórico
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Romance">
+                <i class="fa-solid fa-folder"></i> Romance
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Fantasia">
+                <i class="fa-solid fa-folder"></i> Fantasia
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Acadêmico">
+                <i class="fa-solid fa-folder"></i> Acadêmico
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Juvenil">
+                <i class="fa-solid fa-folder"></i> Juvenil
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Didático">
+                <i class="fa-solid fa-folder"></i> Didático
+              </button>
+
+              <button type="button" class="tag-chip" data-tag="Suspense">
+                <i class="fa-solid fa-folder"></i> Suspense
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload, sinopse e pré-visualização da capa -->
+          <div class="form-group full">
+            <label>Capa</label>
+
+            <label class="file-upload">
+              <i class="fa-solid fa-image"></i>
+              <span>Escolher capa da obra</span>
+              <input type="file" id="inputCapa" accept="image/*" />
+            </label>
+
+            <small class="file-name">Nenhum arquivo selecionado</small>
+
+            <div class="form-group full">
+              <label for="sinopse">Sinopse / Descrição</label>
+
+              <textarea
+                id="sinopse"
+                rows="6"
+                placeholder="Escreva um breve resumo da obra, contexto histórico, temática ou outras informações relevantes..."
+              ></textarea>
+
+              <small class="field-hint">
+                Essa descrição poderá ser exibida na página de detalhes da obra.
+              </small>
+            </div>
+
+            <div class="preview-header">
+              <label>Visualização da Capa</label>
+              <small>Veja como a imagem será exibida no catálogo.</small>
+            </div>
+
+            <div class="cover-preview-box" id="coverPreviewBox">
+              <div class="cover-empty">
+                <i class="fa-regular fa-image"></i>
+                <span>A prévia da capa aparecerá aqui</span>
+              </div>
+
+              <img
+                src=""
+                alt="Prévia da capa"
+                class="capa-preview"
+                id="capaPreview"
+              />
+
+              <button type="button" class="zoom-cover-btn" id="zoomCoverBtn">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                Ampliar
+              </button>
+            </div>
+          </div>
+
+          <!-- Ações do modal: excluir, cancelar e salvar -->
+          <div class="modal-actions">
+            <button type="button" class="btn-deletar-modal" id="deletarModal">
+              Excluir
+            </button>
+
+            <button type="button" class="btn-cancelar" id="cancelarModal">
+              Cancelar
+            </button>
+
+            <button type="submit" class="btn-salvar">Salvar obra</button>
+
+            <!-- Overlay independente para ampliar a capa selecionada -->
+            <div class="image-zoom-overlay" id="imageZoomOverlay">
+              <button
+                type="button"
+                class="image-zoom-close"
+                id="imageZoomClose"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+
+              <img src="" alt="Capa ampliada" id="zoomImage" />
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Script principal: localStorage, renderização, filtros, modal e preview -->
+    <script src="repositorio.js" defer></script>
   </body>
 </html>
