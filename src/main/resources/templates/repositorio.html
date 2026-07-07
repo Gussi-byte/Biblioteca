@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <!-- ===========================
        Cabeçalho do Documento
        Links de CSS, fonte de ícones e metadados
@@ -8,7 +8,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca Digital | Cadastro de Obras</title>
-    <link rel="stylesheet" href="repositorio.css" />
+    <link rel="stylesheet" th:href="@{/css/repositorio.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -23,7 +23,7 @@
     <aside class="sidebar">
       <!-- Logo institucional da biblioteca -->
       <div class="brand">
-        <img src="../../img/logo_digital.png" alt="Biblioteca" />
+        <img th:src="@{/img/logo_digital.png}" alt="Biblioteca" />
       </div>
 
       <!-- Cartão do perfil logado -->
@@ -37,6 +37,7 @@
 
       <!-- Menu principal da aplicação -->
       <nav class="menu">
+        <a th:href="@{/}"> <i class="fa-solid fa-house"></i>Home </a>
         <a href="#" class="active"><i class="fa-solid fa-book"></i>Acervo</a>
         <a href="#"><i class="fa-solid fa-right-left"></i>Empréstimos</a>
         <a href="#"><i class="fa-solid fa-users"></i>Usuários</a>
@@ -445,6 +446,6 @@
     </div>
 
     <!-- Script principal: localStorage, renderização, filtros, modal e preview -->
-    <script src="repositorio.js" defer></script>
+    <script th:src="@{/js/repositorio.js}" defer></script>
   </body>
 </html>

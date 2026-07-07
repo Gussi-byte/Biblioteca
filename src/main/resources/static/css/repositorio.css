@@ -32,7 +32,7 @@ body {
   min-height: 100vh;
   display: flex;
   color: var(--gray-900);
-  background: linear-gradient(135deg, #f7fbf8, #ffffff);
+  background: #fbfdfc;
 }
 
 /* =====================================================
@@ -43,8 +43,8 @@ body {
   width: 245px;
   min-height: 100vh;
   padding: 28px 22px;
-  background: #ffffff;
-  border-right: 1px solid #e7eee9;
+  background: #fafcfb;
+  border-right: 1px solid #e7efe9;
   position: fixed;
   left: 0;
   top: 0;
@@ -93,7 +93,7 @@ body {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  color: var(--gray-600);
+  color: #1f9b65;
   font-weight: 650;
   transition: 0.2s ease;
 }
@@ -102,7 +102,7 @@ body {
 .sidebar-footer a:hover,
 .menu a.active {
   background: #eaf6ed;
-  color: #064d36;
+  color: #138662;
 }
 
 /* Cartão de perfil do usuário */
@@ -113,8 +113,9 @@ body {
   padding: 14px;
   margin: -18px 0 26px;
   border-radius: 16px;
-  background: #f7fbf8;
-  border: 1px solid #dcebe1;
+  background: #ffffff;
+  border: 1px solid #e1ece5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .profile-avatar {
@@ -279,8 +280,9 @@ input {
   padding: 26px 30px;
   margin-bottom: 22px;
   border-radius: 24px;
-  color: var(--white);
-  background: linear-gradient(135deg, #064d36, #1f7f3a);
+  color: #1f9b65;
+  background: #f7fbf8;
+  border: 1px solid #d8e8de;
   box-shadow: 0 10px 28px rgba(12, 78, 51, 0.14);
 }
 
@@ -290,6 +292,7 @@ input {
   font-size: 0.76rem;
   opacity: 0.85;
   font-weight: 750;
+  color: #187246;
 }
 
 .hero-panel h1 {
@@ -299,6 +302,7 @@ input {
 
 .hero-panel p {
   opacity: 0.9;
+  color: #60756b;
 }
 
 .primary-btn {
@@ -308,8 +312,8 @@ input {
   font-weight: 780;
   cursor: pointer;
   white-space: nowrap;
-  color: var(--green-900);
-  background: var(--white);
+  color: white;
+  background: #42ac70;
 }
 
 /* =====================================================
@@ -321,10 +325,10 @@ input {
   width: min(1850px, 100%);
   margin: 18px auto 24px;
   padding: 22px 26px;
-  border: 1px solid #b9dfc0;
+  border: 1px solid #60b88c;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 24px rgba(12, 78, 51, 0.08);
+  background: white;
+  box-shadow: 0 4px 14px rgba(15, 70, 40, 0.05);
   display: block;
 }
 
@@ -343,10 +347,11 @@ input {
   justify-content: space-between;
   border-bottom: none;
   padding: 0 0 18px;
+  color: #17683f;
 }
 
 .collection-title p {
-  color: var(--gray-600);
+  color: #1f9b65;
   font-weight: 650;
   font-size: 0.9rem;
   margin-top: 4px;
@@ -354,7 +359,7 @@ input {
 
 .collection-title h2 {
   font-size: 1.35rem;
-  color: var(--green-800);
+  color: #1f9b65;
 }
 
 .search-line {
@@ -362,19 +367,29 @@ input {
   align-items: center;
   gap: 12px;
   margin-top: 0;
-  padding: 13px 16px;
-  border-radius: 8px;
-  background: var(--white);
+  padding: 15px 18px;
+  border-radius: 12px;
+  color: #2f6e57;
+  font-weight: 500;
   border: 1px solid rgba(31, 138, 91, 0.25);
   color: var(--gray-600);
 }
 
+.search-line input::placeholder {
+  color: #6f8e81;
+}
+
 .actions-row {
+  background: #fafcfb;
   margin-top: 16px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.actions-row button:hover {
+  background: #3fc06a;
 }
 
 .actions-row button {
@@ -391,9 +406,12 @@ input {
 }
 
 .actions-row .filter-btn {
-  color: var(--white);
-  background: var(--green-800);
-  min-width: 130px;
+  background: #42ac70;
+  color: white;
+  transition:
+    background 0.25s,
+    transform 0.2s,
+    box-shadow 0.25s;
 }
 
 .alphabet {
@@ -495,13 +513,13 @@ input {
 .add-cover {
   width: 100%;
   height: 250px;
-  border-radius: 14px;
   display: grid;
   place-items: center;
   text-align: center;
   margin-bottom: 12px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 8px 18px rgba(9, 42, 29, 0.1);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -553,7 +571,7 @@ input {
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--gray-900);
+  color: #1f7e55;
   margin-bottom: 6px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -572,6 +590,7 @@ input {
   -webkit-box-orient: vertical;
   min-height: 38px;
   overflow: hidden;
+  margin-bottom: 10px;
 }
 
 /* Badge de status: disponível, emprestado, revisão ou rascunho */

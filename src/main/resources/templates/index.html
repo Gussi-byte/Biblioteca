@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <script src="script.js" defer></script>
+    <script th:src="@{/js/script.js}" defer></script>
   </head>
   <body>
     <!-- ===========================
@@ -17,10 +17,10 @@
     ============================ -->
 
     <header class="header">
-      <img class="logo" src="../../img/logo.png" alt="logo" />
+      <img class="logo" th:src="@{/img/logo.png}" alt="logo" />
       <nav>
         <ul class="nav_links">
-          <li><a href="#">Home</a></li>
+          <li><a th:href="@{/}">Home</a></li>
           <li><a href="#">Biblioteca Institucional</a></li>
           <li><a href="#">Extensões</a></li>
           <li><a href="#">Atividades Culturais</a></li>
@@ -40,7 +40,7 @@
 
           <div class="info-item">
             <i class="fa-solid fa-book-open"></i>
-            <a href="#">Acervo</a>
+            <a th:href="@{/acervo}">Acervo</a>
           </div>
 
           <div class="info-item">
@@ -62,18 +62,26 @@
             <i class="fa-solid fa-book"></i>
             <a href="#">Educativo</a>
           </div>
+
+          <div class="info-item">
+            <i class="fa-regular fa-address-book"></i>
+            <a th:href="@{/repositorio}">Cadastro de Obras</a>
+          </div>
         </div>
 
         <div class="info-gallery">
           <img
             class="municipal-logo"
-            src="../../img/logo_gestao.png"
+            th:src="@{/img/logo_gestao.png}"
             alt="Governo de Pires do Rio"
           />
 
           <div class="gallery-images">
-            <img src="../../img/livros.png" alt="Estante de livros" />
-            <img src="../../img/mulher.png" alt="Pessoa estudando na biblioteca" />
+            <img th:src="@{/img/livros.png}" alt="Estante de livros" />
+            <img
+              th:src="@{/img/mulher.png}"
+              alt="Pessoa estudando na biblioteca"
+            />
           </div>
         </div>
       </div>
@@ -98,19 +106,19 @@
 
         <div class="books-grid">
           <div class="book-card">
-            <img src="../../img/vazio.gif" alt="Livro vazio" />
+            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
             <h3>Livro 1</h3>
             <span>Subtítulo</span>
           </div>
 
           <div class="book-card highlight">
-            <img src="../../img/vazio.gif" alt="Livro vazio" />
+            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
             <h3>Livro 2</h3>
             <span>Subtítulo</span>
           </div>
 
           <div class="book-card">
-            <img src="../../img/vazio.gif" alt="Livro vazio" />
+            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
             <h3>Livro 3</h3>
             <span>Subtítulo</span>
           </div>
@@ -150,9 +158,9 @@
         <div class="map-info">
           <h2>Como chegar na Biblioteca</h2>
           <p>
-            Endereço: <br/>
-            Praça Francisco Felipe Machado, s/n - Centro<br/>
-            Pires do Rio - GO<br/>
+            Endereço: <br />
+            Praça Francisco Felipe Machado, s/n - Centro<br />
+            Pires do Rio - GO<br />
             CEP: 75200-000, Brasil
           </p>
 

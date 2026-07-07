@@ -23,7 +23,7 @@
 .acervo-header {
   width: 100%;
   min-height: 375px;
-  background-image: url("../../img/matriz.jpg");
+  background-image: url("../img/matriz.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -167,7 +167,7 @@ position: relative;
   height: 40px;
   border: none;
   border-radius: 50%;
-  background: #526633;
+  background: #77964a;
   color: #ffffff;
   cursor: pointer;
   transition: 0.3s;
@@ -185,7 +185,7 @@ position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #222;
+  color: rgb(64, 126, 64);
   font-size: 16px;
   font-weight: 600;
 }
@@ -204,7 +204,7 @@ position: relative;
 ===================================================== */
 
 .results-section {
-  background: #2f7d32;
+  background: #ffffff;
   padding: 40px;
 }
 
@@ -248,6 +248,7 @@ position: relative;
   border-radius: 12px;
   padding: 35px;
   background: #fff;
+      border: 2px solid rgb(167, 180, 167);
 }
 
 .filters-sidebar {

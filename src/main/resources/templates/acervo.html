@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>busca_geral</title>
-    <link rel="stylesheet" href="acervo.css" />
+    <link rel="stylesheet" th:href="@{/css/acervo.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <script src="acervo.js" defer></script>
+    <script th:src="@{/js/acervo.js}" defer></script>
   </head>
   <body>
     <!-- ===========================
@@ -18,7 +18,7 @@
     <header class="acervo-header">
       <div class="acervo-header-overlay">
         <div class="acervo-logo-box">
-          <img src="../../img/logo_digital.png" alt="Biblioteca Digital" />
+          <img th:src="@{/img/logo_digital.png}" alt="Biblioteca Digital" />
         </div>
 
         <a href="#" class="acervo-login">Acessar</a>
