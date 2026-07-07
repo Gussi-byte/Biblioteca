@@ -4,7 +4,7 @@
 
 Sistema web para gerenciamento do acervo da Biblioteca Municipal de Pires do Rio.
 
-![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-26-orange?style=for-the-badge)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-success?style=for-the-badge)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.x-green?style=for-the-badge)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue?style=for-the-badge)
