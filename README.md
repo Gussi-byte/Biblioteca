@@ -133,6 +133,6 @@ Este projeto foi desenvolvido como parte das atividades acadêmicas voltadas ao 
 
 <div align="center">
 
-Desenvolvido com ❤️ utilizando Spring Boot.
+Quaisquer duvidas estarei a disposição.
 
 </div>
