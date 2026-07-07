@@ -28,9 +28,13 @@
 
       <!-- Cartão do perfil logado -->
       <div class="profile-card">
-        <button class="profile-avatar">B</button>
+        <button class="profile-avatar">G</button>
         <div>
-          <strong>Gustavo Henrique</strong>
+          <!-- Deixando dinâmico caso passe o usuário na model -->
+          <strong
+            th:text="${usuarioLogado != null ? usuarioLogado.nome : 'Gustavo Henrique'}"
+            >Gustavo Henrique</strong
+          >
           <span>Administrador</span>
         </div>
       </div>
@@ -38,7 +42,9 @@
       <!-- Menu principal da aplicação -->
       <nav class="menu">
         <a th:href="@{/}"> <i class="fa-solid fa-house"></i>Home </a>
-        <a href="#" class="active"><i class="fa-solid fa-book"></i>Acervo</a>
+        <a th:href="@{/repositorio}" class="active"
+          ><i class="fa-solid fa-book"></i>Acervo</a
+        >
         <a href="#"><i class="fa-solid fa-right-left"></i>Empréstimos</a>
         <a href="#"><i class="fa-solid fa-users"></i>Usuários</a>
         <a href="#"><i class="fa-solid fa-chart-column"></i>Relatórios</a>
@@ -49,7 +55,7 @@
       <div class="sidebar-footer">
         <a href="#"><i class="fa-solid fa-sliders"></i> Preferências</a>
         <a href="#"><i class="fa-solid fa-circle-info"></i> Ajuda</a>
-        <a href="#"
+        <a th:href="@{/logout}"
           ><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a
         >
       </div>
@@ -79,7 +85,6 @@
 
       <!-- ===========================
            Segunda Seção: Filtros
-           Busca textual, troca de campo de filtro e ações rápidas
       ============================ -->
       <section class="workspace">
         <div class="filter-card">
@@ -121,33 +126,85 @@
 
       <!-- ===========================
            Terceira Seção: Cabeçalho do Acervo
-           Título da listagem e contador total armazenado
       ============================ -->
       <section class="section-title">
         <h3>Acervo Disponível</h3>
-        <span id="contadorObras">0 livros armazenados</span>
+        <!-- Contador dinâmico -->
+        <span
+          id="contadorObras"
+          th:text="${obras != null ? obras.size() + ' livros armazenados' : '0 livros armazenados'}"
+        >
+          0 livros armazenados
+        </span>
       </section>
 
       <!-- ===========================
            Quarta Seção: Grade de Obras
-           Os cards salvos no localStorage são renderizados aqui
       ============================ -->
       <section class="book-grid" id="bookGrid">
-        <!-- Card fixo para abrir o formulário de nova obra -->
         <article class="book-card add-card" id="abrirModalCard">
           <div class="add-cover"><i class="fa-solid fa-plus"></i></div>
           <h4>Adicionar ao acervo</h4>
           <p>Adicionar dados completos</p>
         </article>
 
-        <article class="book-card">
-          <div class="cover green"><i class="fa-solid fa-book-open"></i></div>
-          <h4>Memórias Póstumas</h4>
-          <p>Machado de Assis</p>
-          <span class="status available">Disponível</span>
+        <article class="book-card" th:each="obraItem : ${obras}">
+          <div class="cover green">
+            <img
+              th:if="${obraItem.nomeArquivoCapa != null}"
+              th:src="@{'/uploads/' + ${obraItem.nomeArquivoCapa}}"
+              alt="Capa da obra"
+              style="width: 100%; height: 100%; object-fit: cover"
+            />
+
+            <i
+              th:if="${obraItem.nomeArquivoCapa == null}"
+              class="fa-solid fa-book-open"
+            ></i>
+          </div>
+
+          <span
+            class="status"
+            th:classappend="${obraItem.status.cssClass}"
+            th:text="${obraItem.status.descricao}"
+          >
+            Disponível
+          </span>
+
+          <h4 th:text="${obraItem.titulo}">Memórias Póstumas</h4>
+
+          <p
+            th:text="${obraItem.autores != null and !obraItem.autores.empty ? obraItem.autores[0].nome : 'Autor pendente'}"
+          >
+            Machado de Assis
+          </p>
+
+          <div
+            class="book-tags"
+            th:if="${obraItem.categorias != null and !obraItem.categorias.empty}"
+          >
+            <th:block th:each="categoria, stat : ${obraItem.categorias}">
+              <span
+                class="book-tag"
+                th:if="${stat.index < 3}"
+                th:text="${categoria.nome}"
+              >
+                Clássico
+              </span>
+            </th:block>
+
+            <span
+              class="book-tag more-tags"
+              th:if="${#lists.size(obraItem.categorias) > 3}"
+              th:text="'+' + (${#lists.size(obraItem.categorias) - 3})"
+            >
+              +1
+            </span>
+          </div>
         </article>
 
-        <article class="book-card">
+        <!-- Cards Estáticos originais (Serão removidos na renderização do Spring via th:remove="all", mas mantidos aqui para preview visual do seu layout) -->
+        <article class="book-card" th:remove="all">
           <div class="cover light">
             <i class="fa-solid fa-feather-pointed"></i>
           </div>
@@ -156,49 +213,23 @@
           <span class="status available">Disponível</span>
         </article>
 
-        <article class="book-card selected-card">
+        <article class="book-card selected-card" th:remove="all">
           <div class="cover dark"><i class="fa-solid fa-landmark"></i></div>
           <h4>O Cortiço</h4>
           <p>Aluísio Azevedo</p>
           <span class="status borrowed">Emprestado</span>
         </article>
 
-        <article class="book-card">
+        <article class="book-card" th:remove="all">
           <div class="cover white"><i class="fa-solid fa-scroll"></i></div>
           <h4>Iracema</h4>
           <p>José de Alencar</p>
           <span class="status maintenance">Revisão</span>
         </article>
-
-        <article class="book-card">
-          <div class="cover green">
-            <i class="fa-solid fa-mountain-sun"></i>
-          </div>
-          <h4>Vidas Secas</h4>
-          <p>Graciliano Ramos</p>
-          <span class="status available">Disponível</span>
-        </article>
-
-        <article class="book-card">
-          <div class="cover light"><i class="fa-solid fa-water"></i></div>
-          <h4>Capitães da Areia</h4>
-          <p>Jorge Amado</p>
-          <span class="status available">Disponível</span>
-        </article>
-
-        <article class="book-card">
-          <div class="cover placeholder">
-            <i class="fa-regular fa-image"></i><small>Sem capa</small>
-          </div>
-          <h4>Obra sem capa</h4>
-          <p>Autor pendente</p>
-          <span class="status draft">Rascunho</span>
-        </article>
       </section>
 
       <!-- ===========================
-           Quinta Seção: Paginação / Exibição
-           Exibe quantos livros aparecem após filtro
+           Quinta Seção: Paginação
       ============================ -->
       <section class="pagination-container">
         <span class="pagination-info" id="contadorExibicao">
@@ -212,8 +243,6 @@
 
           <button class="page-number active">1</button>
           <button class="page-number">2</button>
-          <button class="page-number">3</button>
-          <button class="page-number">4</button>
 
           <span class="dots">...</span>
 
@@ -228,7 +257,6 @@
 
     <!-- ===========================
          Modal de Cadastro e Edição
-         Utilizado tanto para criar quanto para editar obras
     ============================ -->
     <div class="modal-overlay" id="modalObra">
       <div class="modal-box">
@@ -243,39 +271,74 @@
           </button>
         </div>
 
-        <!-- Formulário principal da obra -->
-        <form class="obra-form">
+        <!-- ==============================================
+             Formulário principal vinculado ao objeto 'Obra' 
+             Adicionado enctype para lidar com upload de arquivo
+        ================================================ -->
+        <form
+          class="obra-form"
+          th:action="@{/repositorio/salvar}"
+          th:object="${obra}"
+          method="POST"
+          enctype="multipart/form-data"
+        >
+          <!-- Campo oculto para o ID (necessário para edições) -->
+          <input type="hidden" th:field="*{id}" />
+
           <div class="form-group full">
             <label>Título</label>
-            <input type="text" placeholder="Digite o título da obra" />
+            <input
+              type="text"
+              th:field="*{titulo}"
+              placeholder="Digite o título da obra"
+              required
+            />
           </div>
 
           <div class="form-group full">
             <label>Subtítulo</label>
-            <input type="text" placeholder="Digite o subtítulo, se houver" />
+            <input
+              type="text"
+              th:field="*{subtitulo}"
+              placeholder="Digite o subtítulo, se houver"
+            />
           </div>
 
           <div class="form-group">
             <label>Autores</label>
+            <!-- Mapeamento direto de nome pode exigir configuração no Controller dependendo de como processa as strings para a Lista de Autores -->
             <input
               type="text"
+              name="autorNomes"
               placeholder="Ex: Machado de Assis, Graciliano Ramos..."
             />
           </div>
 
           <div class="form-group">
             <label>ISBN / Identificador</label>
-            <input type="text" placeholder="Ex: 978-85-0000-000-0" />
+            <input
+              type="text"
+              th:field="*{isbn}"
+              placeholder="Ex: 978-85-0000-000-0"
+            />
           </div>
 
           <div class="form-group">
             <label>Edição</label>
-            <input type="text" placeholder="Ex: 2ª edição" />
+            <input
+              type="text"
+              th:field="*{edicao}"
+              placeholder="Ex: 2ª edição"
+            />
           </div>
 
           <div class="form-group">
             <label>Volume</label>
-            <input type="text" placeholder="Ex: Volume 1" />
+            <input
+              type="text"
+              th:field="*{volume}"
+              placeholder="Ex: Volume 1"
+            />
           </div>
 
           <div class="form-group">
@@ -283,6 +346,7 @@
             <input
               type="number"
               id="anoLancamento"
+              th:field="*{anoPublicacao}"
               min="1000"
               max="2100"
               placeholder="Ex: 1938"
@@ -291,22 +355,23 @@
 
           <div class="form-group">
             <label>Status</label>
-            <select>
-              <option>Disponível</option>
-              <option>Emprestado</option>
-              <option>Revisão</option>
-              <option>Rascunho</option>
+            <select th:field="*{status}">
+              <option
+                th:each="status : ${T(com.library.demo.model.StatusObra).values()}"
+                th:value="${status.name()}"
+                th:text="${status.descricao}"
+              ></option>
             </select>
           </div>
 
           <div class="form-group">
             <label>Idioma</label>
-            <select id="idiomaObra">
-              <option>Português</option>
-              <option>Inglês</option>
-              <option>Espanhol</option>
-              <option>Francês</option>
-              <option>Outro</option>
+            <select id="idiomaObra" th:field="*{idioma}">
+              <option th:value="'Português'">Português</option>
+              <option th:value="'Inglês'">Inglês</option>
+              <option th:value="'Espanhol'">Espanhol</option>
+              <option th:value="'Francês'">Francês</option>
+              <option th:value="'Outro'">Outro</option>
             </select>
           </div>
 
@@ -315,12 +380,14 @@
             <input
               type="number"
               id="quantidadePaginas"
+              th:field="*{quantidadePaginas}"
               min="1"
               placeholder="Ex: 248"
             />
           </div>
 
-          <!-- Categorias em formato de chips selecionáveis -->
+          <!-- Categorias: Como sua interface usa chips customizados, mantive intactos. 
+               Você pode gerenciar as seleções via JavaScript (repositorio.js) antes do submit. -->
           <div class="form-group full">
             <div class="tags-header">
               <label>Categorias da obra</label>
@@ -334,35 +401,17 @@
               <button type="button" class="tag-chip" data-tag="Clássico">
                 <i class="fa-solid fa-folder"></i> Clássico
               </button>
-
               <button type="button" class="tag-chip" data-tag="Histórico">
                 <i class="fa-solid fa-folder"></i> Histórico
               </button>
-
               <button type="button" class="tag-chip" data-tag="Romance">
                 <i class="fa-solid fa-folder"></i> Romance
               </button>
-
-              <button type="button" class="tag-chip" data-tag="Fantasia">
-                <i class="fa-solid fa-folder"></i> Fantasia
-              </button>
-
               <button type="button" class="tag-chip" data-tag="Acadêmico">
                 <i class="fa-solid fa-folder"></i> Acadêmico
               </button>
-
-              <button type="button" class="tag-chip" data-tag="Juvenil">
-                <i class="fa-solid fa-folder"></i> Juvenil
-              </button>
-
-              <button type="button" class="tag-chip" data-tag="Didático">
-                <i class="fa-solid fa-folder"></i> Didático
-              </button>
-
-              <button type="button" class="tag-chip" data-tag="Suspense">
-                <i class="fa-solid fa-folder"></i> Suspense
-              </button>
             </div>
+            <input type="hidden" id="categoriasHidden" name="categoriasNomes" />
           </div>
 
           <!-- Upload, sinopse e pré-visualização da capa -->
@@ -372,7 +421,13 @@
             <label class="file-upload">
               <i class="fa-solid fa-image"></i>
               <span>Escolher capa da obra</span>
-              <input type="file" id="inputCapa" accept="image/*" />
+              <!-- Passando o nome de arquivo para o controller interceptar como MultipartFile -->
+              <input
+                type="file"
+                id="inputCapa"
+                name="arquivoCapa"
+                accept="image/*"
+              />
             </label>
 
             <small class="file-name">Nenhum arquivo selecionado</small>
@@ -380,8 +435,10 @@
             <div class="form-group full">
               <label for="sinopse">Sinopse / Descrição</label>
 
+              <!-- Mapeado para o atributo 'descricao' da classe Obra -->
               <textarea
                 id="sinopse"
+                th:field="*{descricao}"
                 rows="6"
                 placeholder="Escreva um breve resumo da obra, contexto histórico, temática ou outras informações relevantes..."
               ></textarea>
@@ -428,7 +485,6 @@
 
             <button type="submit" class="btn-salvar">Salvar obra</button>
 
-            <!-- Overlay independente para ampliar a capa selecionada -->
             <div class="image-zoom-overlay" id="imageZoomOverlay">
               <button
                 type="button"

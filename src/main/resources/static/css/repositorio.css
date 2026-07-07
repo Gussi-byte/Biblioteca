@@ -389,7 +389,9 @@ input {
 }
 
 .actions-row button:hover {
-  background: #3fc06a;
+  background: #f7fbf8;
+  border-color: #5db989;
+  color: #11744f;
 }
 
 .actions-row button {
@@ -488,20 +490,19 @@ input {
   min-height: 760px;
 }
 
-/* Card individual da obra */
 .book-card {
+  display: flex;
+  flex-direction: column;
   background: transparent;
   border: none;
   box-shadow: none;
   padding: 0;
-  min-height: auto;
   border-radius: 0;
   transition: transform 0.2s ease;
-  min-height: 380px;
 }
 
 .book-card:hover {
-  transform: translateY(-4px);
+  transform: none;
 }
 
 .selected-card {
@@ -526,6 +527,15 @@ input {
 .cover i,
 .add-cover i {
   font-size: 2.6rem;
+}
+
+.cover {
+  transition: 0.25s ease;
+}
+
+.book-card:hover .cover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
 }
 
 .cover.green {
@@ -568,41 +578,52 @@ input {
 }
 
 .book-card h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #1f7e55;
-  margin-bottom: 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #064d36;
+  margin-bottom: 8px;
+
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  min-height: 38px;
+
   overflow: hidden;
 }
 
 .book-card p {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--gray-600);
-  margin-bottom: 2px;
-  line-height: 1.35;
+  line-height: 1.25;
+  margin-bottom: 14px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
-  min-height: 38px;
+
   overflow: hidden;
-  margin-bottom: 10px;
 }
 
 /* Badge de status: disponível, emprestado, revisão ou rascunho */
 .status {
+  width: fit-content;
+  min-width: 118px;
+
+  align-self: center;
+
   display: inline-flex;
   align-items: center;
-  width: fit-content;
-  margin: 6px 0 8px;
-  padding: 5px 9px;
+  justify-content: center;
+
+  margin: 0 auto 12px;
+
+  padding: 7px 16px;
   border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 850;
+
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 18px rgba(12, 78, 51, 0.14);
 }
 
 /* Overlay de edição exibido ao passar o mouse sobre a capa */
@@ -659,22 +680,22 @@ input {
 
 .available {
   color: #ffffff;
-  background: #0f766e;
+  background: #3299d4;
 }
 
 .borrowed {
   color: #ffffff;
-  background: #b45309;
+  background: #7a5f4a;
 }
 
 .maintenance {
   color: #ffffff;
-  background: #6d28d9;
+  background: #33a85a;
 }
 
 .draft {
   color: #ffffff;
-  background: #eb7f7f;
+  background: #bb5656;
 }
 
 /* =====================================================
@@ -1140,29 +1161,34 @@ input {
   border-color: var(--green-800);
 }
 
-/* Chips exibidos no card e popover com tags restantes */
 .book-tags {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  min-height: 20px;
+  max-height: 42px;
+  overflow: hidden;
   margin-top: 2px;
 }
 
 .book-tag {
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 3px 7px;
   border-radius: 999px;
 
   background: #eaf6ed;
   color: var(--green-800);
 
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: 0.58rem;
+  font-weight: 850;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .more-tags {
-  cursor: pointer;
   background: #f1f5f3;
   color: var(--gray-600);
 }
