@@ -41,14 +41,14 @@
 
       <!-- Menu principal da aplicação -->
       <nav class="menu">
-        <a th:href="@{/}"> <i class="fa-solid fa-house"></i>Home </a>
+        <a th:href="@{/}">Home </a>
         <a th:href="@{/repositorio}" class="active"
-          ><i class="fa-solid fa-book"></i>Acervo</a
+          >Acervo</a
         >
-        <a href="#"><i class="fa-solid fa-right-left"></i>Empréstimos</a>
-        <a href="#"><i class="fa-solid fa-users"></i>Usuários</a>
-        <a href="#"><i class="fa-solid fa-chart-column"></i>Relatórios</a>
-        <a href="#"><i class="fa-solid fa-gear"></i>Configurações</a>
+        <a href="#">Empréstimos</a>
+        <a href="#">Usuários</a>
+        <a href="#">Relatórios</a>
+        <a href="#">Configurações</a>
       </nav>
 
       <!-- Links auxiliares da barra lateral -->
@@ -201,30 +201,6 @@
               +1
             </span>
           </div>
-        </article>
-
-        <!-- Cards Estáticos originais (Serão removidos na renderização do Spring via th:remove="all", mas mantidos aqui para preview visual do seu layout) -->
-        <article class="book-card" th:remove="all">
-          <div class="cover light">
-            <i class="fa-solid fa-feather-pointed"></i>
-          </div>
-          <h4>Dom Casmurro</h4>
-          <p>Machado de Assis</p>
-          <span class="status available">Disponível</span>
-        </article>
-
-        <article class="book-card selected-card" th:remove="all">
-          <div class="cover dark"><i class="fa-solid fa-landmark"></i></div>
-          <h4>O Cortiço</h4>
-          <p>Aluísio Azevedo</p>
-          <span class="status borrowed">Emprestado</span>
-        </article>
-
-        <article class="book-card" th:remove="all">
-          <div class="cover white"><i class="fa-solid fa-scroll"></i></div>
-          <h4>Iracema</h4>
-          <p>José de Alencar</p>
-          <span class="status maintenance">Revisão</span>
         </article>
       </section>
 

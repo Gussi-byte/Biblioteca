@@ -16,17 +16,40 @@
          Cabeçalho do site
     ============================ -->
 
-    <header class="header">
-      <img class="logo" th:src="@{/img/logo.png}" alt="logo" />
-      <nav>
-        <ul class="nav_links">
-          <li><a th:href="@{/}">Home</a></li>
-          <li><a href="#">Biblioteca Institucional</a></li>
-          <li><a href="#">Extensões</a></li>
-          <li><a href="#">Atividades Culturais</a></li>
+    <header class="main-header">
+      <nav class="navbar">
+        <div class="logo-area">
+          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
+        </div>
+
+        <ul class="nav-links">
+          <li>
+            <a th:href="@{/}"> Home </a>
+          </li>
+
+          <li class="dropdown">
+            <a href="#">
+              Biblioteca Institucional
+
+              <i class="fa-solid fa-angle-down"></i>
+            </a>
+          </li>
+
+          <li>
+            <a href="#"> Extensões </a>
+          </li>
+
+          <li>
+            <a href="#"> Atividades Culturais </a>
+          </li>
         </ul>
+
+        <a th:href="@{/login}" class="login-btn">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+
+          Login
+        </a>
       </nav>
-      <a class="cta" href="#"><button>Login</button></a>
     </header>
 
     <!-- ===========================
@@ -129,23 +152,62 @@
     <!-- ===========================
          Exibição do Local
     ============================ -->
-
     <section class="hero-slider">
+
       <div class="hero-wrapper">
+        <button class="hero-arrow hero-prev" type="button">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
         <div
           class="hero-slide active"
-          style="background-image: url(&quot;../../img/biblioteca.png&quot;)"
+          style="background-image: url(&quot;/img/biblioteca.png&quot;)"
         ></div>
 
         <div
           class="hero-slide"
-          style="background-image: url(&quot;../../img/monumento.jpg&quot;)"
+          style="background-image: url(&quot;/img/monumento.jpg&quot;)"
         ></div>
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-caption">
+          <span
+            ><i class="fa-brands fa-bimobject"></i>Biblioteca
+            Municipal</span
+          >
+
+          <h3>Um espaço para leitura,<br />pesquisa e conhecimento</h3>
+
+          <p>
+            Ambiente acolhedor, acessível e dedicado à educação e à cultura de
+            Pires do Rio.
+          </p>
+        </div>
+
+        <div class="hero-dots">
+          <span class="active"></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <button class="hero-arrow hero-next" type="button">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
     </section>
 
     <section class="map-section">
-      <div class="map-wrapper map-content">
+      <div class="map-header">
+        <span class="section-label">Localização</span>
+        <h2>Visite a Biblioteca</h2>
+        <p>
+          Estamos localizados no centro de Pires do Rio, com fácil acesso para
+          toda a comunidade.
+        </p>
+      </div>
+
+      <div class="location-card">
         <div class="map-container">
           <iframe
             src="https://www.google.com/maps?q=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO&output=embed"
@@ -155,16 +217,51 @@
           </iframe>
         </div>
 
-        <div class="map-info">
-          <h2>Como chegar na Biblioteca</h2>
-          <p>
-            Endereço: <br />
-            Praça Francisco Felipe Machado, s/n - Centro<br />
-            Pires do Rio - GO<br />
-            CEP: 75200-000, Brasil
-          </p>
+        <div class="location-info">
+          <div class="location-title">
+            <i class="fa-solid fa-location-dot"></i>
+            <div>
+              <h3>Biblioteca Municipal</h3>
+              <span>Pires do Rio - GO</span>
+            </div>
+          </div>
 
-          <a href="#" class="contact-button">Fale Conosco</a>
+          <div class="info-box">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <div>
+              <strong>Endereço</strong>
+              <p>Praça Francisco Felipe Machado, s/n - Centro</p>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <i class="fa-regular fa-clock"></i>
+            <div>
+              <strong>Funcionamento</strong>
+              <p>Segunda a Sexta • 08:00 às 17:00</p>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <i class="fa-solid fa-envelope"></i>
+            <div>
+              <strong>Contato</strong>
+              <p>Entre em contato para mais informações</p>
+            </div>
+          </div>
+
+          <div class="location-actions">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO"
+              target="_blank"
+              class="route-button"
+            >
+              <i class="fa-solid fa-route"></i>
+              Traçar rota
+            </a>
+
+            <a href="#" class="contact-button"> Fale Conosco </a>
+          </div>
         </div>
       </div>
     </section>

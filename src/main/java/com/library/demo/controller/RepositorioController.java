@@ -2,10 +2,12 @@ package com.library.demo.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 import com.library.demo.model.Obra;
 import com.library.demo.model.StatusObra;
@@ -42,7 +44,7 @@ public class RepositorioController {
             @ModelAttribute Obra obra,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
-            @RequestParam("arquivoCapa") MultipartFile arquivoCapa // Adicione este parâmetro
+            @RequestParam("arquivoCapa") MultipartFile arquivoCapa 
     ) {
 
         obraService.salvarComRelacionamentos(obra, autorNomes, categoriasNomes, arquivoCapa);
