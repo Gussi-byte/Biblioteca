@@ -17,12 +17,16 @@
     ============================ -->
 
     <header class="main-header">
+      
+      <div class="menu-overlay"></div>
+
       <nav class="navbar">
         <div class="logo-area">
           <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
+          <span class="mobile-logo-text">BIBLIOTECA MUNICIPAL</span>
         </div>
 
-        <ul class="nav-links">
+        <ul class="nav-links" id="navLinks">
           <li>
             <a th:href="@{/}"> Home </a>
           </li>
@@ -42,13 +46,29 @@
           <li>
             <a href="#"> Atividades Culturais </a>
           </li>
+
+          <li class="mobile-login">
+            <a th:href="@{/login}">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              Login
+            </a>
+          </li>
         </ul>
 
         <a th:href="@{/login}" class="login-btn">
           <i class="fa-solid fa-arrow-right-to-bracket"></i>
-
           Login
         </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Abrir menu de navegação"
+          aria-controls="navLinks"
+          aria-expanded="false"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </nav>
     </header>
 
@@ -153,7 +173,6 @@
          Exibição do Local
     ============================ -->
     <section class="hero-slider">
-
       <div class="hero-wrapper">
         <button class="hero-arrow hero-prev" type="button">
           <i class="fa-solid fa-chevron-left"></i>
@@ -173,8 +192,7 @@
 
         <div class="hero-caption">
           <span
-            ><i class="fa-brands fa-bimobject"></i>Biblioteca
-            Municipal</span
+            ><i class="fa-brands fa-bimobject"></i>Biblioteca Municipal</span
           >
 
           <h3>Um espaço para leitura,<br />pesquisa e conhecimento</h3>

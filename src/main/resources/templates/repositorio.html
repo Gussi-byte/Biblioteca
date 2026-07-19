@@ -20,11 +20,40 @@
          Barra Lateral
          Logo, perfil do usuário e navegação principal
     ============================ -->
-    <aside class="sidebar">
+
+    <header class="mobile-header">
+      <div class="mobile-header-left">
+        <button
+          class="mobile-menu-btn"
+          id="abrirMenuMobile"
+          aria-label="Abrir menu"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <span>Biblioteca Digital</span>
+      </div>
+
+      <button class="mobile-profile-avatar" aria-label="Perfil do usuário">
+        G
+      </button>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
       <!-- Logo institucional da biblioteca -->
       <div class="brand">
         <img th:src="@{/img/logo_digital.png}" alt="Biblioteca" />
       </div>
+
+      <button
+        class="sidebar-close"
+        id="fecharMenuMobile"
+        aria-label="Fechar menu"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
       <!-- Cartão do perfil logado -->
       <div class="profile-card">
@@ -42,9 +71,7 @@
       <!-- Menu principal da aplicação -->
       <nav class="menu">
         <a th:href="@{/}">Home </a>
-        <a th:href="@{/repositorio}" class="active"
-          >Acervo</a
-        >
+        <a th:href="@{/repositorio}" class="active">Acervo</a>
         <a href="#">Empréstimos</a>
         <a href="#">Usuários</a>
         <a href="#">Relatórios</a>
@@ -91,7 +118,9 @@
           <div class="collection-title">
             <div>
               <h2>Acervo Municipal</h2>
-              <p>Consulte e gerencie os itens cadastrados</p>
+              <p class="collection-description">
+                Consulte e gerencie os itens cadastrados
+              </p>
             </div>
             <i class="fa-solid fa-chevron-right"></i>
           </div>
@@ -104,21 +133,25 @@
 
           <!-- Botões de visualização, filtro por campo, exportação e filtros avançados -->
           <div class="actions-row">
-            <button>
+            <button class="action-chip">
               <i class="fa-solid fa-table-cells-large"></i> Prateleira
             </button>
 
-            <button id="botaoCampoFiltro">
+            <button class="action-chip" id="botaoCampoFiltro">
               <i class="fa-solid fa-arrow-down-a-z"></i>
               <span id="campoFiltroTexto">Título</span>
             </button>
 
-            <button id="botaoExportar">
+            <button
+              class="action-icon"
+              id="botaoExportar"
+              aria-label="Exportar"
+            >
               <i class="fa-solid fa-download"></i>
             </button>
 
-            <button class="filter-btn">
-              <i class="fa-solid fa-filter"></i> Filtros
+            <button class="filter-btn" aria-label="Filtros">
+              <i class="fa-solid fa-filter"></i>
             </button>
           </div>
         </div>
@@ -148,13 +181,22 @@
           <p>Adicionar dados completos</p>
         </article>
 
-        <article class="book-card" th:each="obraItem : ${obras}">
-          <div class="cover green">
+        <article
+          class="book-card"
+          th:each="obraItem : ${obras}"
+          th:data-id="${obraItem.id}"
+          th:data-ano="${obraItem.anoPublicacao}"
+        >
+          <div
+            class="cover green"
+            th:data-id="${obraItem.id}"
+            onclick="prepararEdicao(this)"
+          >
             <img
               th:if="${obraItem.nomeArquivoCapa != null}"
               th:src="@{'/uploads/' + ${obraItem.nomeArquivoCapa}}"
               alt="Capa da obra"
-              style="width: 100%; height: 100%; object-fit: cover"
+              class="book-cover-image"
             />
 
             <i
@@ -259,12 +301,13 @@
           enctype="multipart/form-data"
         >
           <!-- Campo oculto para o ID (necessário para edições) -->
-          <input type="hidden" th:field="*{id}" />
+          <input type="hidden" th:field="*{id}" id="obra-id" />
 
           <div class="form-group full">
             <label>Título</label>
             <input
               type="text"
+              id="obra-titulo"
               th:field="*{titulo}"
               placeholder="Digite o título da obra"
               required
@@ -275,6 +318,7 @@
             <label>Subtítulo</label>
             <input
               type="text"
+              id="obra-subtitulo"
               th:field="*{subtitulo}"
               placeholder="Digite o subtítulo, se houver"
             />
@@ -285,6 +329,7 @@
             <!-- Mapeamento direto de nome pode exigir configuração no Controller dependendo de como processa as strings para a Lista de Autores -->
             <input
               type="text"
+              id="obra-autores"
               name="autorNomes"
               placeholder="Ex: Machado de Assis, Graciliano Ramos..."
             />
@@ -294,76 +339,83 @@
             <label>ISBN / Identificador</label>
             <input
               type="text"
+              id="obra-isbn"
               th:field="*{isbn}"
               placeholder="Ex: 978-85-0000-000-0"
             />
           </div>
 
-          <div class="form-group">
-            <label>Edição</label>
-            <input
-              type="text"
-              th:field="*{edicao}"
-              placeholder="Ex: 2ª edição"
-            />
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Edição</label>
+              <input
+                type="text"
+                id="obra-edicao"
+                th:field="*{edicao}"
+                placeholder="Ex: 2ª edição"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Volume</label>
+              <input
+                type="text"
+                id="obra-volume"
+                th:field="*{volume}"
+                placeholder="Ex: Volume 1"
+              />
+            </div>
           </div>
 
-          <div class="form-group">
-            <label>Volume</label>
-            <input
-              type="text"
-              th:field="*{volume}"
-              placeholder="Ex: Volume 1"
-            />
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Ano de lançamento</label>
+              <input
+                type="number"
+                id="obra-ano"
+                th:field="*{anoPublicacao}"
+                min="1000"
+                max="2100"
+                placeholder="Ex: 1938"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Status</label>
+              <select id="obra-status" th:field="*{status}">
+                <option
+                  th:each="status : ${T(com.library.demo.model.StatusObra).values()}"
+                  th:value="${status.name()}"
+                  th:text="${status.descricao}"
+                ></option>
+              </select>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label>Ano de lançamento</label>
-            <input
-              type="number"
-              id="anoLancamento"
-              th:field="*{anoPublicacao}"
-              min="1000"
-              max="2100"
-              placeholder="Ex: 1938"
-            />
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Idioma</label>
+              <select id="idiomaObra" th:field="*{idioma}">
+                <option th:value="'Português'">Português</option>
+                <option th:value="'Inglês'">Inglês</option>
+                <option th:value="'Espanhol'">Espanhol</option>
+                <option th:value="'Francês'">Francês</option>
+                <option th:value="'Outro'">Outro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nº de páginas</label>
+              <input
+                type="number"
+                id="quantidadePaginas"
+                th:field="*{quantidadePaginas}"
+                min="1"
+                placeholder="Ex: 248"
+              />
+            </div>
           </div>
 
-          <div class="form-group">
-            <label>Status</label>
-            <select th:field="*{status}">
-              <option
-                th:each="status : ${T(com.library.demo.model.StatusObra).values()}"
-                th:value="${status.name()}"
-                th:text="${status.descricao}"
-              ></option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Idioma</label>
-            <select id="idiomaObra" th:field="*{idioma}">
-              <option th:value="'Português'">Português</option>
-              <option th:value="'Inglês'">Inglês</option>
-              <option th:value="'Espanhol'">Espanhol</option>
-              <option th:value="'Francês'">Francês</option>
-              <option th:value="'Outro'">Outro</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Quantidade de páginas</label>
-            <input
-              type="number"
-              id="quantidadePaginas"
-              th:field="*{quantidadePaginas}"
-              min="1"
-              placeholder="Ex: 248"
-            />
-          </div>
-
-          <!-- Categorias: Como sua interface usa chips customizados, mantive intactos. 
-               Você pode gerenciar as seleções via JavaScript (repositorio.js) antes do submit. -->
           <div class="form-group full">
             <div class="tags-header">
               <label>Categorias da obra</label>
@@ -409,11 +461,10 @@
             <small class="file-name">Nenhum arquivo selecionado</small>
 
             <div class="form-group full">
-              <label for="sinopse">Sinopse / Descrição</label>
+              <label for="obra-descricao">Sinopse / Descrição</label>
 
-              <!-- Mapeado para o atributo 'descricao' da classe Obra -->
               <textarea
-                id="sinopse"
+                id="obra-descricao"
                 th:field="*{descricao}"
                 rows="6"
                 placeholder="Escreva um breve resumo da obra, contexto histórico, temática ou outras informações relevantes..."
@@ -477,7 +528,6 @@
       </div>
     </div>
 
-    <!-- Script principal: localStorage, renderização, filtros, modal e preview -->
     <script th:src="@{/js/repositorio.js}" defer></script>
   </body>
 </html>

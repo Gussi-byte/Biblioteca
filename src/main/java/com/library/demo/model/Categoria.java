@@ -1,8 +1,9 @@
 package com.library.demo.model;
 
-import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "categorias")
@@ -22,7 +23,7 @@ public class Categoria {
     }
 
     public Long getId() {
-    return id;
+        return id;
     }
 
     public void setId(Long id) {

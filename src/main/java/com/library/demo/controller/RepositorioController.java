@@ -14,6 +14,10 @@ import com.library.demo.model.StatusObra;
 import com.library.demo.repository.CategoriaRepository;
 import com.library.demo.service.ObraService;
 
+/**
+ * Controller responsável pela interface web do repositório. Gerencia a exibição
+ * da lista de obras e o processamento dos formulários de cadastro.
+ */
 @Controller
 @RequestMapping("/repositorio")
 public class RepositorioController {
@@ -29,6 +33,11 @@ public class RepositorioController {
         this.categoriaRepository = categoriaRepository;
     }
 
+    /**
+     * Carrega a página principal do repositório, preparando os dados
+     * necessários para o formulário de cadastro e a listagem de obras
+     * existentes.
+     */
     @GetMapping
     public String repositorio(Model model) {
         model.addAttribute("obra", new Obra());
@@ -39,15 +48,23 @@ public class RepositorioController {
         return "repositorio";
     }
 
+    /**
+     * Processa a submissão do formulário de criação de obra. Recebe os dados da
+     * obra, strings de apoio para relacionamentos e o arquivo de capa.
+     */
     @PostMapping("/salvar")
     public String salvarObra(
             @ModelAttribute Obra obra,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
-            @RequestParam("arquivoCapa") MultipartFile arquivoCapa 
+            @RequestParam(
+                    value = "arquivoCapa",
+                    required = false
+            ) MultipartFile arquivoCapa
     ) {
 
         obraService.salvarComRelacionamentos(obra, autorNomes, categoriasNomes, arquivoCapa);
+
         return "redirect:/repositorio";
     }
 }

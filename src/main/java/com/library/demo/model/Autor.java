@@ -41,8 +41,8 @@ public class Autor {
     public List<Obra> getObras() {
         return obras;
     }
-    
+
     public void setObras(List<Obra> obras) {
-    this.obras = obras;
+        this.obras = obras;
     }
 }

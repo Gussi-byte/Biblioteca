@@ -2,44 +2,129 @@
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>busca_geral</title>
+
+    <title>Acervo | Biblioteca Digital</title>
+
     <link rel="stylesheet" th:href="@{/css/acervo.css}" />
+
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
+
     <script th:src="@{/js/acervo.js}" defer></script>
   </head>
+
   <body>
-    <!-- ===========================
-         Cabeçalho do site
-    ============================ -->
+    <!-- ==================================================
+         CABEÇALHO
+    =================================================== -->
     <header class="acervo-header">
       <div class="acervo-header-overlay">
-        <div class="acervo-logo-box">
-          <img th:src="@{/img/logo_digital.png}" alt="Biblioteca Digital" />
-        </div>
+        <!-- Menu principal -->
+        <nav class="navbar">
+          <div class="mobile-menu-overlay"></div>
+          <a th:href="@{/}" class="logo-area">
+            <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
+          </a>
 
-        <a href="#" class="acervo-login">Acessar</a>
+          <ul class="nav-links">
+            <li>
+              <a th:href="@{/}">Home</a>
+            </li>
 
-        <div class="search-box">
-          <div class="search-tabs">
-            <button class="search-tab active">Pesquisa Geral</button>
-            <button class="search-tab">Pesquisa Avançada</button>
-            <button class="search-tab">E-books</button>
-            <button class="search-tab">Artigos</button>
-            <button class="search-tab">Arquivos</button>
-          </div>
+            <li class="dropdown">
+              <button
+                type="button"
+                class="dropdown-toggle"
+                aria-expanded="false"
+              >
+                Biblioteca Institucional
+                <i class="fa-solid fa-angle-down"></i>
+              </button>
 
-          <form class="search-form">
-            <input
-              type="text"
-              class="search-input"
-              placeholder="Escreva sua busca aqui"
-            />
+              <ul class="dropdown-menu">
+                <li>
+                  <a th:href="@{/institucional}"> Sobre a biblioteca </a>
+                </li>
 
-            <select class="search-filter">
+                <li>
+                  <a th:href="@{/acervo}"> Acervo </a>
+                </li>
+
+                <li>
+                  <a th:href="@{/historico}"> Histórico </a>
+                </li>
+              </ul>
+            </li>
+
+            <li>
+              <a th:href="@{/extensoes}">Extensões</a>
+            </li>
+
+            <li>
+              <a th:href="@{/atividades-culturais}"> Atividades Culturais </a>
+            </li>
+
+            <li class="mobile-login">
+              <a th:href="@{/login}">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                Login
+              </a>
+            </li>
+          </ul>
+
+          <a th:href="@{/login}" class="login-btn">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span>Login</span>
+          </a>
+
+          <button
+            type="button"
+            class="mobile-menu-button"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </nav>
+
+        <!-- Caixa principal de pesquisa -->
+        <section class="search-box">
+          <nav class="search-tabs" aria-label="Tipos de pesquisa">
+            <button type="button" class="search-tab active">
+              Pesquisa Geral
+            </button>
+
+            <button type="button" class="search-tab">Pesquisa Avançada</button>
+
+            <button type="button" class="search-tab">E-books</button>
+
+            <button type="button" class="search-tab">Artigos</button>
+
+            <button type="button" class="search-tab">Arquivos</button>
+          </nav>
+
+          <form class="search-form" th:action="@{/acervo}" method="get">
+            <div class="search-input-wrapper">
+              <i class="fa-solid fa-magnifying-glass"></i>
+
+              <input
+                type="text"
+                name="termo"
+                class="search-input"
+                placeholder="Busque por título, autor ou assunto..."
+                aria-label="Digite o termo que deseja pesquisar"
+              />
+            </div>
+
+            <select
+              name="tipoBusca"
+              class="search-filter"
+              aria-label="Tipo de pesquisa"
+            >
               <option value="livre">Livre</option>
               <option value="titulo">Título</option>
               <option value="autor">Autor</option>
@@ -48,115 +133,517 @@
 
             <button type="submit" class="search-button">
               <i class="fa-solid fa-magnifying-glass"></i>
+              <span class="sr-only">Pesquisar</span>
             </button>
           </form>
 
-          <a href="#" class="search-history">
-            <i class="fa-solid fa-repeat"></i>
-            <span>Histórico de Leitura</span>
+          <a th:href="@{/historico}" class="search-history">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Histórico de leitura</span>
           </a>
-        </div>
+        </section>
       </div>
     </header>
 
-    <!-- ===========================
-         Segunda Seção de Filtros
-    ============================ -->
-    <section class="results-section">
-      <div class="results-header">
-        <h2>
+    <!-- ==================================================
+         CONTEÚDO PRINCIPAL
+    =================================================== -->
+    <main class="results-section">
+      <!-- Barra de informações dos resultados -->
+      <section class="results-toolbar">
+        <div class="results-summary">
           <i class="fa-solid fa-magnifying-glass"></i>
-          Resultados para:
-          <span>Termo livre</span>
-        </h2>
 
-        <p>Resultados de 1 a 3 de 3 no total.</p>
-      </div>
+          <div>
+            <h1>
+              Resultados para:
+              <span>Termo livre</span>
+            </h1>
+
+            <p>4 resultados encontrados</p>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <label for="ordenacao">Ordenar por:</label>
+
+          <select id="ordenacao" class="sort-select">
+            <option value="relevancia">Mais relevantes</option>
+            <option value="titulo">Título</option>
+            <option value="autor">Autor</option>
+            <option value="recentes">Mais recentes</option>
+            <option value="antigos">Mais antigos</option>
+          </select>
+
+          <div class="toolbar-control">
+            <label for="itensPorPagina">Itens por página:</label>
+
+            <select
+              id="itensPorPagina"
+              name="tamanho"
+              class="items-per-page-select"
+            >
+              <option value="4">4</option>
+              <option value="8" selected>8</option>
+              <option value="12">12</option>
+              <option value="16">16</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+
+          <div class="view-buttons">
+            <button
+              type="button"
+              class="view-button"
+              aria-label="Visualização em grade"
+            >
+              <i class="fa-solid fa-grip"></i>
+            </button>
+
+            <button
+              type="button"
+              class="view-button active"
+              aria-label="Visualização em lista"
+            >
+              <i class="fa-solid fa-list"></i>
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div class="results-layout">
+        <!-- ==================================================
+             FILTROS LATERAIS
+        =================================================== -->
         <aside class="filters-sidebar">
-          <h3>Opções de busca</h3>
+          <div class="filters-title">
+            <h2>Refine sua busca</h2>
+
+            <i class="fa-solid fa-sliders"></i>
+          </div>
 
           <div class="filter-box">
-            <h4>Tipo de Obra</h4>
+            <h3>Tipo de obra</h3>
 
-            <label>
-              <input type="checkbox" />
-              Livros
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" checked />
+                Livros
+              </span>
+
+              <small>1</small>
             </label>
 
-            <label>
-              <input type="checkbox" />
-              Artigos
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                Artigos
+              </span>
+
+              <small>1</small>
             </label>
 
-            <label>
-              <input type="checkbox" />
-              Periódicos
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                Periódicos
+              </span>
+
+              <small>1</small>
+            </label>
+
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                E-books
+              </span>
+
+              <small>1</small>
+            </label>
+
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                Arquivos
+              </span>
+
+              <small>1</small>
             </label>
           </div>
 
           <div class="filter-box">
-            <h4>Ano de publicação</h4>
+            <h3>Ano de publicação</h3>
 
-            <label>
-              <input type="checkbox" />
-              2009
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                2020 ou mais recentes
+              </span>
+
+              <small>1</small>
             </label>
 
-            <label>
-              <input type="checkbox" />
-              2020
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                2010 – 2019
+              </span>
+
+              <small>1</small>
             </label>
 
-            <label>
-              <input type="checkbox" />
-              2024
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                2000 – 2009
+              </span>
+
+              <small>1</small>
+            </label>
+
+            <label class="filter-option">
+              <span>
+                <input type="checkbox" />
+                Antes de 2000
+              </span>
+
+              <small>1</small>
             </label>
           </div>
+
+          <div class="filter-box">
+            <h3>Assunto</h3>
+
+            <div class="filter-search">
+              <input
+                type="text"
+                placeholder="Pesquisar assunto..."
+                aria-label="Pesquisar assunto"
+              />
+
+              <button type="button" aria-label="Pesquisar assunto">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="clear-filters">
+            <i class="fa-solid fa-rotate-left"></i>
+            Limpar filtros
+          </button>
         </aside>
 
-        <div class="results-list">
-          <article class="book-result">
-            <span class="result-number">1.</span>
+        <!-- ==================================================
+             LISTA DE OBRAS
+        =================================================== -->
+        <section class="results-content">
+          <div class="results-list">
+            <!-- CARD 1 -->
+            <article class="book-card">
+              <span class="result-number">1</span>
 
-            <div class="result-content">
-              <h3>100 maiores mistérios do mundo</h3>
+              <div class="book-cover">
+                <img
+                  th:src="@{/img/capas/100-maiores-misterios.jpg}"
+                  alt="Capa do livro 100 maiores mistérios do mundo"
+                />
+              </div>
 
-              <p><strong>Tipo do material:</strong> Livros</p>
-              <p><strong>Edição:</strong> 2. ed.</p>
-              <p><strong>Ano de publicação:</strong> 2009</p>
-              <p><strong>Localização:</strong> 001.94 S755w.Ph 2009</p>
-            </div>
-          </article>
+              <div class="book-information">
+                <div class="book-heading">
+                  <div>
+                    <a href="#" class="book-title">
+                      100 maiores mistérios do mundo
+                    </a>
 
-          <article class="book-result">
-            <span class="result-number">2.</span>
+                    <p class="book-author">Vários autores</p>
+                  </div>
 
-            <div class="result-content">
-              <h3>História de Pires do Rio</h3>
+                  <span class="availability available">
+                    <i class="fa-solid fa-circle"></i>
+                    Livre
+                  </span>
+                </div>
 
-              <p><strong>Tipo do material:</strong> Livros</p>
-              <p><strong>Edição:</strong> 1. ed.</p>
-              <p><strong>Ano de publicação:</strong> 2020</p>
-              <p><strong>Localização:</strong> 981.73 H673p 2020</p>
-            </div>
-          </article>
+                <div class="book-metadata">
+                  <span>
+                    <i class="fa-solid fa-book-open"></i>
+                    Livro
+                  </span>
 
-          <article class="book-result">
-            <span class="result-number">3.</span>
+                  <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    2009
+                  </span>
 
-            <div class="result-content">
-              <h3>Literatura brasileira contemporânea</h3>
+                  <span>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Setor 001.94 S755w.Ph 2009
+                  </span>
+                </div>
 
-              <p><strong>Tipo do material:</strong> Artigos</p>
-              <p><strong>Edição:</strong> Revista acadêmica</p>
-              <p><strong>Ano de publicação:</strong> 2024</p>
-              <p><strong>Localização:</strong> 869.9 L776b 2024</p>
-            </div>
-          </article>
-        </div>
+                <p class="book-description">
+                  Uma coletânea fascinante que explora alguns dos maiores
+                  enigmas da humanidade, desde civilizações antigas até os
+                  mistérios modernos.
+                </p>
+
+                <div class="book-footer">
+                  <div class="book-tags">
+                    <span>Mistérios</span>
+                    <span>História</span>
+                    <span>Curiosidades</span>
+                  </div>
+
+                  <div class="book-actions">
+                    <a href="#" class="button-details">
+                      <i class="fa-regular fa-circle-info"></i>
+                      Detalhes
+                    </a>
+
+                    <button type="button" class="button-reserve">
+                      <i class="fa-regular fa-bookmark"></i>
+                      Reservar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 2 -->
+            <article class="book-card">
+              <span class="result-number">2</span>
+
+              <div class="book-cover">
+                <img
+                  th:src="@{/img/vazio.gif}"
+                  alt="Capa do livro História de Pires do Rio"
+                />
+              </div>
+
+              <div class="book-information">
+                <div class="book-heading">
+                  <div>
+                    <a href="#" class="book-title">
+                      História de Pires do Rio
+                    </a>
+
+                    <p class="book-author">João da Silva</p>
+                  </div>
+
+                  <span class="availability available">
+                    <i class="fa-solid fa-circle"></i>
+                    Livre
+                  </span>
+                </div>
+
+                <div class="book-metadata">
+                  <span>
+                    <i class="fa-solid fa-book-open"></i>
+                    Livro
+                  </span>
+
+                  <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    2020
+                  </span>
+
+                  <span>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Setor 981.73 H673p 2020
+                  </span>
+                </div>
+
+                <p class="book-description">
+                  Um registro sobre o desenvolvimento histórico, social e
+                  cultural do município de Pires do Rio desde sua fundação.
+                </p>
+
+                <div class="book-footer">
+                  <div class="book-tags">
+                    <span>História regional</span>
+                    <span>Pires do Rio</span>
+                    <span>Memória</span>
+                  </div>
+
+                  <div class="book-actions">
+                    <a href="#" class="button-details">
+                      <i class="fa-regular fa-circle-info"></i>
+                      Detalhes
+                    </a>
+
+                    <button type="button" class="button-reserve">
+                      <i class="fa-regular fa-bookmark"></i>
+                      Reservar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 3 -->
+            <article class="book-card">
+              <span class="result-number">3</span>
+
+              <div class="book-cover">
+                <img
+                  th:src="@{/img/vazio.gif}"
+                  alt="Capa da obra Literatura brasileira contemporânea"
+                />
+              </div>
+
+              <div class="book-information">
+                <div class="book-heading">
+                  <div>
+                    <a href="#" class="book-title">
+                      Literatura brasileira contemporânea
+                    </a>
+
+                    <p class="book-author">Ana Paula Martins</p>
+                  </div>
+
+                  <div class="availability-wrapper">
+                    <span class="availability unavailable">
+                      <i class="fa-solid fa-circle"></i>
+                      Emprestado
+                    </span>
+
+                    <small>Devolução: 12/06/2025</small>
+                  </div>
+                </div>
+
+                <div class="book-metadata">
+                  <span>
+                    <i class="fa-solid fa-file-lines"></i>
+                    Artigo
+                  </span>
+
+                  <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    2024
+                  </span>
+
+                  <span>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Setor 869.9 L776b 2024
+                  </span>
+                </div>
+
+                <p class="book-description">
+                  Uma análise crítica das principais obras e autores da
+                  literatura brasileira produzida no século XXI.
+                </p>
+
+                <div class="book-footer">
+                  <div class="book-tags">
+                    <span>Literatura</span>
+                    <span>Brasil</span>
+                    <span>Crítica literária</span>
+                  </div>
+
+                  <div class="book-actions">
+                    <a href="#" class="button-details">
+                      <i class="fa-regular fa-circle-info"></i>
+                      Detalhes
+                    </a>
+
+                    <button type="button" class="button-queue">
+                      <i class="fa-solid fa-user-group"></i>
+                      Entrar na fila
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 4 -->
+            <article class="book-card">
+              <span class="result-number">4</span>
+
+              <div class="book-cover">
+                <img
+                  th:src="@{/img/vazio.gif}"
+                  alt="Capa do livro Sustentabilidade ambiental"
+                />
+              </div>
+
+              <div class="book-information">
+                <div class="book-heading">
+                  <div>
+                    <a href="#" class="book-title">
+                      Sustentabilidade ambiental: conceitos e práticas
+                    </a>
+
+                    <p class="book-author">Carlos Alberto Mendes</p>
+                  </div>
+
+                  <span class="availability available">
+                    <i class="fa-solid fa-circle"></i>
+                    Livre
+                  </span>
+                </div>
+
+                <div class="book-metadata">
+                  <span>
+                    <i class="fa-solid fa-book-open"></i>
+                    Livro
+                  </span>
+
+                  <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    2018
+                  </span>
+
+                  <span>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Setor 363.7 M538s 2018
+                  </span>
+                </div>
+
+                <p class="book-description">
+                  Apresenta conceitos de sustentabilidade e práticas para a
+                  conservação ambiental em diferentes contextos.
+                </p>
+
+                <div class="book-footer">
+                  <div class="book-tags">
+                    <span>Meio ambiente</span>
+                    <span>Sustentabilidade</span>
+                    <span>Ecologia</span>
+                  </div>
+
+                  <div class="book-actions">
+                    <a href="#" class="button-details">
+                      <i class="fa-regular fa-circle-info"></i>
+                      Detalhes
+                    </a>
+
+                    <button type="button" class="button-reserve">
+                      <i class="fa-regular fa-bookmark"></i>
+                      Reservar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Paginação -->
+          <nav class="pagination" aria-label="Paginação dos resultados">
+            <button type="button" aria-label="Página anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button type="button" class="active">1</button>
+
+            <button type="button" aria-label="Próxima página">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <span>Página 1 de 1</span>
+          </nav>
+        </section>
       </div>
-    </section>
+    </main>
   </body>
 </html>

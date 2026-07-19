@@ -16,7 +16,7 @@
 
 body {
   background: #ffffff;
-  padding-top: 118px;
+  overflow-x: hidden;
 }
 
 li,
@@ -35,9 +35,8 @@ button {
 ===================================================== */
 
 .main-header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
   width: 100%;
   z-index: 1000;
   width: 100%;
@@ -92,8 +91,9 @@ button {
   color: #ffffff;
   text-decoration: none;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 520;
   transition: 0.25s ease;
+  font-family: "Google Sans Flex", sans-serif;
 }
 
 .nav-links a:hover {
@@ -212,7 +212,7 @@ button {
 }
 
 .municipal-logo {
-  width: 105%;
+  width: 100%;
   height: 135px;
   object-fit: cover;
   display: block;
@@ -226,7 +226,7 @@ button {
 }
 
 .gallery-images img {
-  width: 110%;
+  width: 100%;
   height: 300px;
   object-fit: cover;
   display: block;
@@ -740,24 +740,434 @@ button {
   transform: translateY(-2px);
 }
 
-@media (max-width: 900px) {
-  .location-card {
-    grid-template-columns: 1fr;
+/* =====================================================
+   MENU MOBILE
+===================================================== */
+
+.menu-toggle {
+  display: none;
+
+  background: transparent;
+  border: none;
+
+  color: #ffffff;
+  font-size: 28px;
+
+  cursor: pointer;
+
+  z-index: 1101;
+}
+
+.mobile-login {
+  display: none;
+}
+
+.menu-overlay {
+  display: none;
+}
+
+.mobile-logo-text {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  /* =========================================
+     MENU MOBILE
+  ========================================= */
+
+  /* =========================================
+    Larguras Gerais
+  ========================================= */
+  @media (max-width: 600px) {
+    .info-container,
+    .literary-container,
+    .hero-wrapper,
+    .location-card {
+      width: 100%;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .nav-links {
+      position: fixed;
+
+      top: 0;
+      right: 0;
+      bottom: 0;
+
+      width: min(320px, 85vw);
+      height: auto;
+      min-height: 100vh;
+
+      margin: 0;
+      padding: 100px 30px 40px;
+
+      display: flex;
+      flex-direction: column;
+
+      align-items: flex-start;
+      justify-content: flex-start;
+
+      gap: 0;
+
+      background: #2e7d32;
+
+      box-shadow: -8px 0 25px rgba(0, 0, 0, 0.2);
+
+      z-index: 1200;
+
+      transform: translateX(100%);
+      transition: transform 0.35s ease;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-logo-text {
+      display: block;
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 600;
+      font-family: "Google Sans Flex", sans-serif;
+      line-height: 1.1;
+    }
+
+    /* =========================================
+     MENU ABERTO
+  ========================================= */
+
+    .nav-links.active {
+      transform: translateX(0);
+    }
+
+    /* =========================================
+     ITENS
+  ========================================= */
+
+    .nav-links li {
+      width: 100%;
+    }
+
+    .nav-links a {
+      display: flex;
+
+      align-items: center;
+
+      width: 100%;
+
+      padding: 18px 0;
+
+      color: #ffffff;
+
+      font-size: 17px;
+
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================================
+     LOGIN MOBILE
+  ========================================= */
+
+    .mobile-login {
+      display: block;
+
+      margin-top: 20px;
+    }
+
+    .mobile-login a {
+      justify-content: center;
+
+      gap: 10px;
+
+      padding: 14px 20px;
+
+      background: #1cc053;
+
+      border: none;
+      border-radius: 999px;
+    }
+
+    /* =========================================
+     BOTÃO HAMBÚRGUER
+  ========================================= */
+
+    .menu-toggle {
+      position: relative;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      background: transparent;
+
+      border: none;
+
+      color: #ffffff;
+
+      font-size: 28px;
+
+      cursor: pointer;
+
+      z-index: 1300;
+    }
+
+    .login-btn {
+      display: none;
+    }
+
+    /* =========================================
+     OVERLAY
+  ========================================= */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+
+      display: block;
+
+      background: rgba(0, 0, 0, 0.4);
+
+      opacity: 0;
+      visibility: hidden;
+
+      z-index: 1100;
+
+      transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+    }
+
+    .menu-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nav-links {
+      z-index: 1200;
+    }
+
+    .menu-toggle {
+      z-index: 1300;
+    }
+
+    /* =========================================
+     INFO-SECTION 
+  ========================================= */
+    @media (max-width: 600px) {
+      .info-section {
+        padding: 42px 24px;
+      }
+
+      .info-container {
+        width: 100%;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        gap: 40px;
+      }
+
+      .info-item {
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .info-item a {
+        font-size: 18px;
+      }
+
+      .info-item i {
+        font-size: 21px;
+      }
+
+      .info-list {
+        width: 100%;
+        max-width: 500px;
+
+        padding-left: 0;
+      }
+
+      .info-list h2 {
+        font-size: 28px;
+        margin-bottom: 28px;
+      }
+
+      .info-list h2 {
+        margin-left: 0;
+      }
+
+      .info-gallery {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      .gallery-images {
+        grid-template-columns: 1fr;
+      }
+
+      .info-gallery {
+        margin-top: 1px;
+        padding-top: 30px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+      }
+    }
+
+    /* =========================================
+    Literaturas
+  ========================================= */
+    @media (max-width: 600px) {
+      .literary-section {
+        padding: 60px 24px;
+      }
+
+      .literary-text h2 {
+        font-size: 34px;
+        margin-bottom: 22px;
+      }
+
+      .literary-text p {
+        font-size: 19px;
+        margin-bottom: 28px;
+      }
+
+      .literary-button {
+        padding: 16px 24px;
+      }
+
+      .books-grid {
+        gap: 28px;
+      }
+
+      .book-card {
+        width: min(100%, 340px);
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
   }
 
-  .map-container {
-    min-height: 340px;
+  /* =========================================
+    Exibição
+  ========================================= */
+  @media (max-width: 600px) {
+    .hero-caption {
+      left: 24px;
+      right: 24px;
+      bottom: 34px;
+
+      max-width: none;
+    }
+
+    .hero-caption h3 {
+      font-size: 16px;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .hero-caption p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-caption span {
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .hero-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.08) 20%,
+        rgba(0, 0, 0, 0.35) 55%,
+        rgba(0, 0, 0, 0.82) 100%
+      );
+    }
+
+    .hero-arrow {
+      width: 42px;
+      height: 42px;
+      font-size: 16px;
+    }
+
+    .hero-prev {
+      left: 14px;
+    }
+
+    .hero-next {
+      right: 14px;
+    }
+
+    .hero-dots {
+      bottom: 18px;
+      gap: 10px;
+    }
+
+    .hero-dots span {
+      width: 8px;
+      height: 8px;
+    }
+
+    .hero-wrapper {
+      height: 380px;
+      border-radius: 18px;
+    }
   }
 
-  .location-info {
-    padding: 32px;
+  /* =========================================
+    Mapa
+  ========================================= */
+  @media (max-width: 1000px) {
+    .location-card {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+    }
+
+    .map-container {
+      min-height: 320px;
+    }
+
+    .location-info {
+      padding: 28px 22px;
+    }
   }
 
-  .map-header h2 {
-    font-size: 30px;
+  @media (max-width: 600px) {
+    .location-actions {
+      flex-direction: column;
+    }
+
+    .route-button,
+    .contact-button {
+      width: 100%;
+    }
+  }
+
+  .info-box {
+    padding: 16px;
+  }
+
+  .info-box strong {
+    font-size: 15px;
+  }
+
+  .info-box p {
+    font-size: 14px;
+  }
+
+  .location-title {
+    margin-left: 0;
+  }
+
+  .location-title h3 {
+    font-size: 22px;
   }
 
   .map-header p {
-    font-size: 16px;
+    font-size: 19px;
   }
 }
