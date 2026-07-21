@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Cadastro | Biblioteca Municipal</title>
+
+    <!-- Fontes e Font Awesome -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <!-- CSS da página de cadastro -->
+    <link rel="stylesheet" href="cadastro.css" />
+  </head>
+
+  <body>
+    <main class="login-page">
+      <!-- =====================================================
+           PAINEL ESQUERDO
+      ====================================================== -->
+
+      <section class="brand-panel">
+        <div class="brand-content">
+          <div class="library-logo">
+            <img src="../img/logo_digital.png" alt="Logo da Biblioteca" />
+          </div>
+
+          <h1>
+            Biblioteca Municipal
+            <strong>Dr. Cyleneo de Araújo</strong>
+          </h1>
+
+          <div class="brand-divider"></div>
+
+          <p class="brand-description">
+            Conhecimento que conecta<br />
+            histórias e pessoas.
+          </p>
+
+          <div class="brand-badge">
+            <i class="fa-solid fa-book-open"></i>
+            <span>Explore. Leia. Descubra.</span>
+          </div>
+        </div>
+
+        <!-- Elementos decorativos -->
+
+        <i class="fa-regular fa-bookmark decor decor-1"></i>
+        <i class="fa-solid fa-book-open decor decor-2"></i>
+        <i class="fa-solid fa-book decor decor-3"></i>
+        <i class="fa-solid fa-book-open decor decor-4"></i>
+        <i class="fa-solid fa-book decor decor-5"></i>
+        <i class="fa-regular fa-bookmark decor decor-6"></i>
+        <i class="fa-solid fa-book-open-reader decor decor-7"></i>
+        <i class="fa-solid fa-book decor decor-8"></i>
+      </section>
+
+      <!-- =====================================================
+           PAINEL DE CADASTRO
+      ====================================================== -->
+
+      <section class="form-panel">
+        <div class="login-card register-card">
+          <header class="login-header">
+            <span class="login-kicker"> Área de cadastro </span>
+
+            <h2>Crie sua conta</h2>
+
+            <p>
+              Preencha seus dados para criar uma conta e acessar os serviços da
+              biblioteca.
+            </p>
+          </header>
+
+          <!-- =================================================
+               FORMULÁRIO
+          ================================================== -->
+
+          <form class="login-form" id="registerForm">
+            <!-- NOME -->
+
+            <div class="form-group">
+              <label for="name"> Nome completo </label>
+
+              <div class="input-wrapper">
+                <i class="fa-regular fa-user"></i>
+
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  placeholder="Digite seu nome completo"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- E-MAIL -->
+
+            <div class="form-group">
+              <label for="email"> E-mail </label>
+
+              <div class="input-wrapper">
+                <i class="fa-regular fa-envelope"></i>
+
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="seuemail@exemplo.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- TELEFONE -->
+
+            <div class="form-group">
+              <label for="phone"> Telefone </label>
+
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone"></i>
+
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="(00) 00000-0000"
+                  autocomplete="tel"
+                  maxlength="15"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- SENHA -->
+
+            <div class="form-group">
+              <label for="password"> Senha </label>
+
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Crie uma senha"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-target="password"
+                  aria-label="Mostrar senha"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- CONFIRMAR SENHA -->
+
+            <div class="form-group">
+              <label for="confirmPassword"> Confirmar senha </label>
+
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Digite sua senha atual"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-target="confirmPassword"
+                  aria-label="Mostrar senha"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- BOTÃO -->
+
+            <button class="submit-button" type="submit">
+              <span>Criar conta</span>
+
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <!-- VOLTAR AO LOGIN -->
+
+            <div class="register-prompt">
+              <span> Já possui uma conta? </span>
+
+              <a href="login.html"> Entrar </a>
+            </div>
+          </form>
+
+          <!-- =================================================
+               RODAPÉ
+          ================================================== -->
+
+          <footer class="login-footer">
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <span> Seus dados estão protegidos </span>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <script src="cadastro.js"></script>
+  </body>
+</html>
