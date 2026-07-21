@@ -1,0 +1,30 @@
+package com.library.demo.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.library.demo.dto.ObraAcervoDTO;
+import com.library.demo.service.AcervoService;
+
+@RestController
+@RequestMapping("/api/acervo")
+public class AcervoRestController {
+
+    private final AcervoService acervoService;
+
+    public AcervoRestController(AcervoService acervoService) {
+        this.acervoService = acervoService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ObraAcervoDTO>> listarObras() {
+
+        List<ObraAcervoDTO> obras = acervoService.listarObras();
+
+        return ResponseEntity.ok(obras);
+    }
+}

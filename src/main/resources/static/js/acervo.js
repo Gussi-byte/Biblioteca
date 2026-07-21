@@ -1,64 +1,52 @@
-const obras = [
-  {
-    titulo: "100 maiores mistérios do mundo",
-    tipo: "Livros",
-    material: "Livro",
-    ano: "2009",
-    localizacao: "001.94 S755w.Ph 2009",
-    autor: "Vários autores",
-    assunto: "Mistérios",
-    descricao:
-      "Uma coletânea fascinante que explora alguns dos maiores enigmas da humanidade, desde civilizações antigas até os mistérios modernos.",
-    tags: ["Mistérios", "História", "Curiosidades"],
-    imagem: "/img/vazio.gif",
-    disponivel: true,
-  },
-  {
-    titulo: "História de Pires do Rio",
-    tipo: "Livros",
-    material: "Livro",
-    ano: "2020",
-    localizacao: "981.73 H673p 2020",
-    autor: "João da Silva",
-    assunto: "História local",
-    descricao:
-      "Um registro sobre o desenvolvimento histórico, social e cultural do município de Pires do Rio desde sua fundação.",
-    tags: ["História regional", "Pires do Rio", "Memória"],
-    imagem: "/img/vazio.gif",
-    disponivel: true,
-  },
-  {
-    titulo: "Literatura brasileira contemporânea",
-    tipo: "Artigos",
-    material: "Artigo",
-    ano: "2024",
-    localizacao: "869.9 L776b 2024",
-    autor: "Ana Paula Martins",
-    assunto: "Literatura",
-    descricao:
-      "Uma análise crítica das principais obras e autores da literatura brasileira produzida no século XXI.",
-    tags: ["Literatura", "Brasil", "Crítica literária"],
-    imagem: "/img/vazio.gif",
-    disponivel: false,
-    devolucao: "12/06/2025",
-  },
-  {
-    titulo: "Sustentabilidade ambiental: conceitos e práticas",
-    tipo: "Livros",
-    material: "Livro",
-    ano: "2018",
-    localizacao: "363.7 M538s 2018",
-    autor: "Carlos Alberto Mendes",
-    assunto: "Meio ambiente",
-    descricao:
-      "Apresenta conceitos de sustentabilidade e práticas para a conservação ambiental em diferentes contextos.",
-    tags: ["Meio ambiente", "Sustentabilidade", "Ecologia"],
-    imagem: "/img/vazio.gif",
-    disponivel: true,
-  },
-];
+let obras = [];
 
-document.addEventListener("DOMContentLoaded", () => {
+function converterObraDaApi(obra) {
+  return {
+    id: obra.id,
+
+    titulo: obra.titulo,
+
+    autor: obra.autores?.length
+      ? obra.autores.join(", ")
+      : "Autor não informado",
+
+    tipo: "Livro",
+
+    ano: obra.anoPublicacao,
+
+    isbn: obra.isbn || "Não informado",
+
+    descricao: obra.descricao || "Descrição não informada",
+
+    categorias: obra.categorias || [],
+
+    status: obra.status,
+
+    capa: obra.nomeArquivoCapa
+      ? `/uploads/${obra.nomeArquivoCapa}`
+      : "/img/vazio.gif",
+  };
+}
+
+async function carregarObras() {
+  try {
+    const resposta = await fetch("/api/acervo");
+
+    if (!resposta.ok) {
+      throw new Error(`Erro ao carregar o acervo. Status: ${resposta.status}`);
+    }
+
+    const dados = await resposta.json();
+
+    obras = dados.map(converterObraDaApi);
+
+    console.log("Obras carregadas do banco:", obras);
+  } catch (erro) {
+    console.error("Erro ao buscar as obras:", erro);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   const searchForm = document.querySelector(".search-form");
   const searchInput = document.querySelector(".search-input");
   const searchFilter = document.querySelector(".search-filter");
@@ -119,106 +107,120 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     itensVisiveis.forEach((obra, index) => {
-      const tags = obra.tags.map((tag) => `<span>${tag}</span>`).join("");
+      const tags = obra.categorias
+        .map((categoria) => `<span>${categoria}</span>`)
+        .join("");
 
-      const disponibilidade = obra.disponivel
+      const disponivel = obra.status === "DISPONIVEL";
+
+      const disponibilidade = disponivel
         ? `
-          <span class="availability available">
-            <i class="fa-solid fa-circle"></i>
-            Livre
-          </span>
-        `
+        <span class="availability available">
+          <i class="fa-solid fa-circle"></i>
+          Livre
+        </span>
+      `
         : `
-          <div class="availability-wrapper">
-            <span class="availability unavailable">
-              <i class="fa-solid fa-circle"></i>
-              Emprestado
-            </span>
+        <span class="availability unavailable">
+          <i class="fa-solid fa-circle"></i>
+          Emprestado
+        </span>
+      `;
 
-            <small>Devolução: ${obra.devolucao}</small>
-          </div>
-        `;
-
-      const acao = obra.disponivel
+      const acao = disponivel
         ? `
-          <button type="button" class="button-reserve">
-            <i class="fa-regular fa-bookmark"></i>
-            Reservar
-          </button>
-        `
+        <button type="button" class="button-reserve">
+          <i class="fa-regular fa-bookmark"></i>
+          Reservar
+        </button>
+      `
         : `
-          <button type="button" class="button-queue">
-            <i class="fa-solid fa-user-group"></i>
-            Entrar na fila
-          </button>
-        `;
+        <button type="button" class="button-queue">
+          <i class="fa-solid fa-user-group"></i>
+          Entrar na fila
+        </button>
+      `;
 
       resultsList.insertAdjacentHTML(
         "beforeend",
         `
-          <article class="book-card">
-            <span class="result-number">${index + 1}</span>
+      <article class="book-card">
 
-            <div class="book-cover">
-              <img
-                src="${obra.imagem}"
-                alt="Capa da obra ${obra.titulo}"
-              />
-            </div>
+        <span class="result-number">
+          ${index + 1}
+        </span>
 
-            <div class="book-information">
-              <div class="book-heading">
-                <div>
-                  <a href="#" class="book-title">
-                    ${obra.titulo}
-                  </a>
+        <div class="book-cover">
+          <img
+            src="${obra.capa}"
+            alt="Capa da obra ${obra.titulo}"
+          />
+        </div>
 
-                  <p class="book-author">
-                    ${obra.autor}
-                  </p>
-                </div>
+        <div class="book-information">
 
-                ${disponibilidade}
-              </div>
+          <div class="book-heading">
 
-              <div class="book-metadata">
-                <span>
-                  <i class="fa-solid fa-book-open"></i>
-                  ${obra.material}
-                </span>
+            <div>
+              <a href="#" class="book-title">
+                ${obra.titulo}
+              </a>
 
-                <span>
-                  <i class="fa-regular fa-calendar"></i>
-                  ${obra.ano}
-                </span>
-
-                <span>
-                  <i class="fa-solid fa-location-dot"></i>
-                  Setor ${obra.localizacao}
-                </span>
-              </div>
-
-              <p class="book-description">
-                ${obra.descricao}
+              <p class="book-author">
+                ${obra.autor}
               </p>
-
-              <div class="book-footer">
-                <div class="book-tags">
-                  ${tags}
-                </div>
-
-                <div class="book-actions">
-                  <a href="#" class="button-details">
-                  <i class="fa-solid fa-circle-info"></i>
-                    Detalhes
-                  </a>
-
-                  ${acao}
-                </div>
-              </div>
             </div>
-          </article>
-        `,
+
+            ${disponibilidade}
+
+          </div>
+
+          <div class="book-metadata">
+
+            <span>
+              <i class="fa-solid fa-book-open"></i>
+              ${obra.tipo}
+            </span>
+
+            <span>
+              <i class="fa-regular fa-calendar"></i>
+              ${obra.ano ?? "Ano não informado"}
+            </span>
+
+            <span class="obra-isbn">
+              <i class="fa-solid fa-barcode"></i>
+              ISBN: ${obra.isbn}
+            </span>
+
+          </div>
+
+          <p class="book-description">
+            ${obra.descricao}
+          </p>
+
+          <div class="book-footer">
+
+            <div class="book-tags">
+              ${tags}
+            </div>
+
+            <div class="book-actions">
+
+              <a href="#" class="button-details">
+                <i class="fa-solid fa-circle-info"></i>
+                Detalhes
+              </a>
+
+              ${acao}
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </article>
+    `,
       );
     });
   }
@@ -226,13 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function getCheckedValues() {
     return [...sidebarCheckboxes]
       .filter((input) => input.checked)
-      .map((input) => {
-        const label = input.closest(".filter-option");
-
-        const texto = label?.querySelector("span")?.textContent.trim();
-
-        return texto ?? "";
-      });
+      .map((input) => input.value);
   }
 
   function filterResults() {
@@ -252,13 +248,20 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (filterType === "autor") {
           matchSearch = obra.autor.toLowerCase().includes(searchTerm);
         } else if (filterType === "assunto") {
-          matchSearch = obra.assunto.toLowerCase().includes(searchTerm);
+          matchSearch = obra.categorias.some((categoria) =>
+            categoria.toLowerCase().includes(searchTerm),
+          );
         } else {
           matchSearch =
             obra.titulo.toLowerCase().includes(searchTerm) ||
             obra.autor.toLowerCase().includes(searchTerm) ||
-            obra.assunto.toLowerCase().includes(searchTerm) ||
-            obra.ano.includes(searchTerm);
+            obra.categorias.some((categoria) =>
+              categoria.toLowerCase().includes(searchTerm),
+            ) ||
+            String(obra.ano ?? "").includes(searchTerm) ||
+            String(obra.isbn ?? "")
+              .toLowerCase()
+              .includes(searchTerm);
         }
       }
 
@@ -359,5 +362,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  renderResults(obras);
+  await carregarObras();
+
+  resultadosAtuais = [...obras];
+
+  renderResults(resultadosAtuais);
 });
