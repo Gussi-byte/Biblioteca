@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             <div class="book-actions">
 
-              <a href="#" class="button-details">
+              <a href="/estante/${obra.id}" class="button-details">
                 <i class="fa-solid fa-circle-info"></i>
                 Detalhes
               </a>

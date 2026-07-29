@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,5 +27,14 @@ public class AcervoRestController {
         List<ObraAcervoDTO> obras = acervoService.listarObras();
 
         return ResponseEntity.ok(obras);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ObraAcervoDTO> buscarPorId(
+            @PathVariable Long id) {
+
+        ObraAcervoDTO obra = acervoService.buscarPorId(id);
+
+        return ResponseEntity.ok(obra);
     }
 }

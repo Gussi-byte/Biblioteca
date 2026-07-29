@@ -1,94 +1,118 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detalhes da Obra</title>
-    <link rel="stylesheet" href="estante.css" />
+    <link rel="stylesheet" th:href="@{/css/estante.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
+    <script th:src="@{/js/estante.js}" defer></script>
   </head>
   <body>
     <header class="main-header">
       <nav class="navbar">
-        <div class="logo-area">
-          <img src="../img/logo.png" alt="Logo Biblioteca Digital" />
-        </div>
+        <div class="menu-overlay"></div>
+
+        <a th:href="@{/}" class="logo-area">
+          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
+        </a>
 
         <ul class="nav-links">
-          <li><a href="index.html">Home</a></li>
           <li>
-            <a href="acervo.html"
-              >Biblioteca Institucional
-              <i class="fa-solid fa-angle-down"></i></a
-            >
+            <a th:href="@{/}"> Home </a>
           </li>
-          <li><a href="#">Extensões</a></li>
-          <li><a href="#">Atividades Culturais</a></li>
+
+          <li class="dropdown">
+            <a th:href="@{/acervo}">
+              Biblioteca Institucional
+              <i class="fa-solid fa-angle-down"></i>
+            </a>
+          </li>
+
+          <li>
+            <a th:href="@{/extensoes}"> Extensões </a>
+          </li>
+
+          <li>
+            <a th:href="@{/atividades-culturais}"> Atividades Culturais </a>
+          </li>
+
+          <li class="mobile-login">
+            <a th:href="@{/login}">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+              Login
+            </a>
+          </li>
         </ul>
 
-        <a href="login.html" class="login-btn"
-          ><i class="fa-solid fa-arrow-right-to-bracket"></i>Login</a
+        <a th:href="@{/login}" class="login-btn">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          Login
+        </a>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-label="Abrir menu"
+          aria-expanded="false"
         >
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </nav>
     </header>
 
     <main>
       <section class="book-section">
         <div class="book-page">
+          <a th:href="@{/acervo}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar ao acervo</span>
+          </a>
+
           <section class="book-hero">
             <div class="book-cover-area">
               <img
-                src="https://placehold.co/280x420/e8f5ee/1f5d44?text=Capa+do+Livro"
-                alt="Capa do livro"
+                id="obraCapa"
+                src="/img/vazio.gif"
+                alt="Capa da obra"
                 class="book-cover"
               />
             </div>
 
             <div class="book-info">
-              <h1 class="book-title">Título da Obra Selecionada</h1>
+              <h1 id="obraTitulo" class="book-title">Carregando...</h1>
 
-              <p class="book-author">por <strong>Nome do Autor</strong></p>
+              <p class="book-author">
+                por <strong id="obraAutor">Carregando...</strong>
+              </p>
 
               <div class="book-meta">
-                <p><strong>Editora:</strong> Editora Exemplo</p>
+                <p><strong>Edição:</strong> <span id="obraEdicao">-</span></p>
 
-                <p><strong>Ano:</strong> 2026</p>
+                <p><strong>Ano:</strong> <span id="obraAno">-</span></p>
 
-                <p><strong>ISBN:</strong> 978-00-00000-00-0</p>
+                <p><strong>ISBN:</strong> <span id="obraIsbn">-</span></p>
 
-                <p><strong>Idioma:</strong> Português</p>
+                <p><strong>Idioma:</strong> <span id="obraIdioma">-</span></p>
 
-                <p><strong>Páginas:</strong> 245</p>
+                <p><strong>Páginas:</strong> <span id="obraPaginas">-</span></p>
 
-                <p><strong>Formato:</strong> PDF / Físico</p>
+                <p><strong>Volume:</strong> <span id="obraVolume">-</span></p>
               </div>
 
               <div class="book-tags">
-                <h3>Assuntos</h3>
+                <h3>Assuntos:</h3>
 
-                <div class="tag-list">
-                  <span class="tag">Psicologia</span>
-
-                  <span class="tag">Saúde Mental</span>
-
-                  <span class="tag">Gestão</span>
-
-                  <span class="tag">Bem-estar</span>
-                </div>
+                <div id="obraCategorias" class="tag-list"></div>
               </div>
 
               <div class="book-description">
                 <h2>Descrição</h2>
 
-                <p>
-                  Esta área apresenta a sinopse ou descrição da obra
-                  selecionada. O texto pode ser maior ou menor dependendo do
-                  livro cadastrado, mantendo uma leitura confortável e
-                  organizada.
-                </p>
+                <p id="obraDescricao">Carregando descrição...</p>
               </div>
 
               <div class="book-actions">
