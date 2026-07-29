@@ -15,5 +15,19 @@ public class WebController {
     public String acervo() {
         return "acervo";
     }
-}
 
+    @GetMapping("/estante/{id}")
+    public String estante() {
+        return "estante";
+    }
+
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
+    @GetMapping("/cadastro")
+    public String cadastro() {
+        return "cadastro";
+    }
+}

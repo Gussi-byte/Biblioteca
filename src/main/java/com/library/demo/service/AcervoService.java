@@ -28,6 +28,15 @@ public class AcervoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public ObraAcervoDTO buscarPorId(Long id) {
+
+        Obra obra = obraRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Obra não encontrada com ID: " + id));
+
+        return converterParaDTO(obra);
+    }
+
     private ObraAcervoDTO converterParaDTO(Obra obra) {
 
         List<String> autores = obra.getAutores()
@@ -46,8 +55,8 @@ public class AcervoService {
                 obra.getSubtitulo(),
                 obra.getDescricao(),
                 obra.getStatus() != null
-                ? obra.getStatus().toString()
-                : null,
+                        ? obra.getStatus().toString()
+                        : null,
                 obra.getAnoPublicacao(),
                 obra.getIsbn(),
                 obra.getEdicao(),
@@ -56,7 +65,6 @@ public class AcervoService {
                 obra.getQuantidadePaginas(),
                 obra.getNomeArquivoCapa(),
                 autores,
-                categorias
-        );
+                categorias);
     }
 }
