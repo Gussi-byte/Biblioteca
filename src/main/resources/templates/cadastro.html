@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
     />
 
     <!-- CSS da página de cadastro -->
-    <link rel="stylesheet" href="cadastro.css" />
+    <link rel="stylesheet" th:href="@{/css/cadastro.css}" />
   </head>
 
   <body>
@@ -228,6 +228,6 @@
         </div>
       </section>
     </main>
-    <script src="cadastro.js"></script>
+    <script th:src="@{/js/cadastro.js}"></script>
   </body>
 </html>
