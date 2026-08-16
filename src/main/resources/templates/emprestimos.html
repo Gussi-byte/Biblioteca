@@ -1,0 +1,389 @@
+<!doctype html>
+
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Biblioteca Digital | Empréstimos</title>
+    <link rel="stylesheet" th:href="@{/css/emprestimos.css}" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+  
+    <style>
+      /* Padronização visual compartilhada do menu administrativo */
+      :root {
+        --admin-sidebar-width: 280px;
+        --admin-footer-icon-size: 20px;
+      }
+
+      @media (min-width: 901px) {
+        .sidebar {
+          width: var(--admin-sidebar-width) !important;
+          min-width: var(--admin-sidebar-width) !important;
+          max-width: var(--admin-sidebar-width) !important;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: var(--admin-sidebar-width) !important;
+          max-width: 86vw !important;
+        }
+      }
+
+      .sidebar-footer a {
+        display: flex !important;
+        align-items: center !important;
+      }
+
+      .sidebar-footer a > i {
+        width: var(--admin-footer-icon-size) !important;
+        height: var(--admin-footer-icon-size) !important;
+        min-width: var(--admin-footer-icon-size) !important;
+        flex: 0 0 var(--admin-footer-icon-size) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+        text-align: center !important;
+      }
+    </style>
+  </head>
+  <body>
+    <input class="menu-toggle" id="menuToggle" type="checkbox" />
+    <header class="mobile-header">
+      <label aria-label="Abrir menu" class="mobile-menu-btn" for="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </label>
+      <strong>Biblioteca Digital</strong>
+      <button
+        aria-label="Perfil do usuário"
+        class="mobile-avatar"
+        type="button"
+      >
+        G
+      </button>
+    </header>
+    <label aria-hidden="true" class="sidebar-overlay" for="menuToggle"></label>
+    <aside class="sidebar">
+      <label aria-label="Fechar menu" class="sidebar-close" for="menuToggle">
+        <i class="fa-solid fa-xmark"></i>
+      </label>
+      <div class="brand">
+        <img
+          alt="Biblioteca Digital de Pires do Rio"
+          th:src="@{/img/logo_digital.png}"
+        />
+        <div aria-hidden="true" class="brand-fallback">
+          <i class="fa-solid fa-book-open"></i>
+          <strong>BIBLIOTECA<br />DIGITAL</strong>
+          <small>PIRES DO RIO</small>
+        </div>
+      </div>
+      <div class="profile-card">
+        <button
+          aria-label="Perfil do usuário"
+          class="profile-avatar"
+          type="button"
+        >
+          G
+        </button>
+        <div>
+          <strong>Gustavo Henrique</strong>
+          <span>Administrador</span>
+        </div>
+      </div>
+      <nav aria-label="Navegação principal" class="menu">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/repositorio}">Acervo</a>
+        <a class="active" href="/emprestimos" th:href="@{/emprestimos}"
+          >Empréstimos</a
+        >
+        <a href="#">Usuários</a>
+        <a href="#">Relatórios</a>
+        <a href="#">Configurações</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="#"
+          ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
+        >
+        <a href="#"
+          ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
+        >
+        <a th:href="@{/logout}"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sair</span></a>
+      </div>
+    </aside>
+    <main class="content">
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Gestão de empréstimos</p>
+          <h1>Empréstimos de Obras</h1>
+          <p>Acompanhe e gerencie todos os empréstimos da biblioteca.</p>
+        </div>
+        <button
+          class="primary-btn new-loan-btn"
+          id="abrirModalEmprestimo"
+          type="button"
+        >
+          <i class="fa-solid fa-plus"></i>
+          Novo empréstimo
+        </button>
+      </section>
+      <section aria-label="Resumo dos empréstimos" class="summary-grid">
+        <article class="summary-card">
+          <span class="summary-icon green"
+            ><i class="fa-solid fa-book-open"></i
+          ></span>
+          <div>
+            <span>Emprestados no momento</span>
+            <strong id="resumoEmprestados">0</strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon amber"
+            ><i class="fa-regular fa-clock"></i
+          ></span>
+          <div>
+            <span>A vencer nos próximos 7 dias</span>
+            <strong id="resumoAVencer">0</strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon red"
+            ><i class="fa-solid fa-circle-exclamation"></i
+          ></span>
+          <div>
+            <span>Atrasados</span>
+            <strong id="resumoAtrasados">0</strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon mint"
+            ><i class="fa-regular fa-circle-check"></i
+          ></span>
+          <div>
+            <span>Devolvidos este mês</span>
+            <strong id="resumoDevolvidosMes">0</strong>
+          </div>
+        </article>
+      </section>
+      <section class="filter-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Filtros e Busca</h2>
+            <p>
+              Busque rapidamente pelo título da obra e refine pelos demais
+              filtros.
+            </p>
+          </div>
+        </div>
+        <label class="search-field">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="buscaEmprestimos"
+            placeholder="Buscar pelo título da obra..."
+            type="search"
+          />
+        </label>
+        <div class="filter-grid">
+          <label class="field">
+            <span>Status</span>
+            <select id="filtroStatus">
+              <option value="TODOS">Todos os status</option>
+              <option value="EMPRESTADO">Emprestado</option>
+              <option value="A_VENCER">A vencer</option>
+              <option value="ATRASADO">Atrasado</option>
+              <option value="DEVOLVIDO">Devolvido</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Data inicial</span>
+            <input id="filtroDataInicial" type="date" />
+          </label>
+          <label class="field">
+            <span>Data final</span>
+            <input id="filtroDataFinal" type="date" />
+          </label>
+          <label class="field">
+            <span>Usuário</span>
+            <select id="filtroUsuario">
+              <option value="TODOS">Todos os usuários</option>
+            </select>
+          </label>
+          <button
+            class="secondary-btn more-filters-btn"
+            id="abrirMaisFiltros"
+            type="button"
+            title="Em breve: autor, ISBN e outros filtros"
+          >
+            <i class="fa-solid fa-filter"></i> Mais filtros
+          </button>
+          <div class="filter-actions">
+            <button class="secondary-btn" type="button">
+              <i class="fa-solid fa-download"></i>
+            </button>
+            <button class="secondary-btn" type="button">
+              <i class="fa-solid fa-print"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="loans-panel">
+        <nav
+          aria-label="Filtro rápido por status"
+          class="status-tabs"
+          id="abasStatus"
+        >
+          <button class="active" data-status="TODOS" type="button">Todos</button
+          ><button data-status="EMPRESTADO" type="button">Emprestados</button
+          ><button data-status="ATRASADO" type="button">Atrasados</button
+          ><button data-status="DEVOLVIDO" type="button">Devolvidos</button>
+        </nav>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Obra</th>
+                <th>Usuário</th>
+                <th>Data do empréstimo</th>
+                <th>Data de devolução</th>
+                <th>Prazo</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEmprestimosBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px">
+                  Carregando empréstimos...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="table-footer">
+          <span id="contadorEmprestimos">Exibindo 0 de 0 empréstimos</span>
+        </footer>
+      </section>
+      <div aria-hidden="true" class="loan-modal-overlay" id="modalEmprestimo">
+        <section
+          aria-labelledby="modalEmprestimoTitulo"
+          aria-modal="true"
+          class="loan-modal"
+          role="dialog"
+        >
+          <header class="loan-modal-header">
+            <div>
+              <p>Novo registro</p>
+              <h2 id="modalEmprestimoTitulo">Novo empréstimo</h2>
+              <span>Associe uma obra disponível a um usuário cadastrado.</span>
+            </div>
+            <button
+              aria-label="Fechar"
+              class="loan-modal-close"
+              id="fecharModalEmprestimo"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </header>
+          <form class="loan-form" id="formNovoEmprestimo">
+            <div class="loan-form-group full">
+              <label for="obraEmprestimo">Obra</label>
+              <div class="loan-input-wrap">
+                <i class="fa-solid fa-book-open"></i>
+                <select id="obraEmprestimo" name="obraId" required="">
+                  <option value="">Selecione uma obra disponível</option>
+                </select>
+              </div>
+              <small class="loan-field-hint"
+                >Escolha um exemplar para ser emprestado.</small
+              >
+            </div>
+            <div class="loan-form-group full">
+              <label for="usuarioEmprestimo">Usuário</label>
+              <div class="loan-input-wrap">
+                <i class="fa-regular fa-user"></i>
+                <select id="usuarioEmprestimo" name="usuarioId" required="">
+                  <option value="">Selecione um usuário cadastrado</option>
+                </select>
+              </div>
+              <small class="loan-field-hint"
+                >Escolha o usuário para o empréstimo.</small
+              >
+            </div>
+            <div class="loan-form-row">
+              <div class="loan-form-group">
+                <label for="dataEmprestimo">Data do empréstimo</label>
+                <div class="loan-input-wrap">
+                  <i class="fa-regular fa-calendar"></i>
+                  <input
+                    id="dataEmprestimo"
+                    name="dataEmprestimo"
+                    required=""
+                    type="date"
+                  />
+                </div>
+              </div>
+              <div class="loan-form-group">
+                <label for="dataDevolucao">Previsão de devolução</label>
+                <div class="loan-input-wrap">
+                  <i class="fa-regular fa-calendar-check"></i>
+                  <input
+                    id="dataDevolucao"
+                    name="dataDevolucaoPrevista"
+                    required=""
+                    type="date"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="loan-form-group full">
+              <label for="observacoesEmprestimo"
+                >Observações <span>(opcional)</span></label
+              >
+              <textarea
+                id="observacoesEmprestimo"
+                name="observacoes"
+                placeholder="Ex.: observações sobre o exemplar ou o atendimento..."
+                rows="4"
+              ></textarea>
+            </div>
+            <div class="loan-summary">
+              <i class="fa-solid fa-circle-info"></i>
+              <p>
+                Obras registradas são salvas catalogadas
+                <strong>automaticamente</strong> no sistema.
+              </p>
+            </div>
+            <footer class="loan-modal-actions">
+              <button
+                class="loan-cancel-btn"
+                id="cancelarModalEmprestimo"
+                type="button"
+              >
+                Cancelar
+              </button>
+              <button class="loan-save-btn" type="submit">
+                <i class="fa-solid fa-check"></i> Registrar empréstimo
+              </button>
+            </footer>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script
+      defer=""
+      src="/js/emprestimos.js"
+      th:src="@{/js/emprestimos.js}"
+    ></script>
+  </body>
+</html>
