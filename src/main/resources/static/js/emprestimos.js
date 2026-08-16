@@ -79,13 +79,6 @@ function obterUrlCapa(nomeArquivoCapa) {
   return nome ? `/uploads/${encodeURIComponent(nome)}` : "/img/vazio.gif";
 }
 
-function diasEntre(inicio, fim) {
-  if (!inicio || !fim) return 0;
-  const a = new Date(`${inicio}T00:00:00`);
-  const b = new Date(`${fim}T00:00:00`);
-  return Math.round((b - a) / 86400000);
-}
-
 function preencherDatasPadrao() {
   const hoje = new Date();
   const devolucao = new Date(hoje);
@@ -165,31 +158,32 @@ async function carregarEmprestimos() {
 }
 
 function atualizarResumo() {
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const limiteSeteDias = new Date(hoje);
-  limiteSeteDias.setDate(limiteSeteDias.getDate() + 7);
+  const emprestados = emprestimos.filter((e) => e.status === "EMPRESTADO");
 
-  const ativos = emprestimos.filter((e) => e.status !== "DEVOLVIDO");
-  const aVencer = ativos.filter((e) => {
-    const data = new Date(`${e.dataDevolucaoPrevista}T00:00:00`);
-    return data >= hoje && data <= limiteSeteDias;
-  });
   const atrasados = emprestimos.filter((e) => e.status === "ATRASADO");
-  const devolvidosMes = emprestimos.filter((e) => {
-    if (e.status !== "DEVOLVIDO" || !e.dataDevolucaoReal) return false;
-    const data = new Date(`${e.dataDevolucaoReal}T00:00:00`);
-    return (
-      data.getMonth() === hoje.getMonth() &&
-      data.getFullYear() === hoje.getFullYear()
-    );
-  });
 
-  if (resumoEmprestados) resumoEmprestados.textContent = ativos.length;
-  if (resumoAVencer) resumoAVencer.textContent = aVencer.length;
-  if (resumoAtrasados) resumoAtrasados.textContent = atrasados.length;
-  if (resumoDevolvidosMes)
-    resumoDevolvidosMes.textContent = devolvidosMes.length;
+  const devolvidos = emprestimos.filter((e) => e.status === "DEVOLVIDO");
+
+  const aVencer = emprestimos.filter(
+    (e) =>
+      e.status === "EMPRESTADO" && e.diasRestantes >= 0 && e.diasRestantes <= 3,
+  );
+
+  if (resumoEmprestados) {
+    resumoEmprestados.textContent = emprestados.length;
+  }
+
+  if (resumoAVencer) {
+    resumoAVencer.textContent = aVencer.length;
+  }
+
+  if (resumoAtrasados) {
+    resumoAtrasados.textContent = atrasados.length;
+  }
+
+  if (resumoDevolvidosMes) {
+    resumoDevolvidosMes.textContent = devolvidos.length;
+  }
 }
 
 function correspondeStatus(emprestimo, status) {
@@ -207,9 +201,23 @@ function correspondeStatus(emprestimo, status) {
   return emprestimo.status === status;
 }
 
+function estaDentroDoPeriodo(dataEmprestimo, dataDevolucao, inicio, fim) {
+  if (!dataEmprestimo || !dataDevolucao) {
+    return false;
+  }
+
+  if (inicio && dataEmprestimo < inicio) {
+    return false;
+  }
+
+  if (fim && dataDevolucao > fim) {
+    return false;
+  }
+
+  return true;
+}
+
 function obterEmprestimosFiltrados() {
-  // A busca geral é propositalmente restrita ao título da obra.
-  // Autor, ISBN e demais critérios ficarão concentrados em "Mais filtros".
   const termo = normalizarBusca(buscaEmprestimos?.value);
   const statusSelect = filtroStatus?.value || "TODOS";
   const usuario = filtroUsuario?.value || "TODOS";
@@ -220,13 +228,53 @@ function obterEmprestimosFiltrados() {
     const titulo = normalizarBusca(e.obra?.titulo);
 
     if (termo && !titulo.includes(termo)) return false;
-    if (!correspondeStatus(e, statusSelect)) return false;
-    if (!correspondeStatus(e, statusAbaAtual)) return false;
-    if (usuario !== "TODOS" && String(e.usuario?.id) !== usuario) return false;
-    if (dataInicial && e.dataEmprestimo < dataInicial) return false;
-    if (dataFinal && e.dataEmprestimo > dataFinal) return false;
+
+    if (!correspondeStatus(e, statusSelect)) {
+      return false;
+    }
+
+    if (!correspondeStatus(e, statusAbaAtual)) {
+      return false;
+    }
+
+    if (usuario !== "TODOS" && String(e.usuario?.id) !== usuario) {
+      return false;
+    }
+
+    if (
+      !estaDentroDoPeriodo(
+        e.dataEmprestimo,
+        e.dataDevolucaoPrevista,
+        dataInicial,
+        dataFinal,
+      )
+    ) {
+      return false;
+    }
+
     return true;
   });
+}
+
+function sincronizarFiltrosDeData() {
+  const inicio = filtroDataInicial?.value || "";
+  const fim = filtroDataFinal?.value || "";
+
+  if (filtroDataFinal) {
+    if (inicio) {
+      filtroDataFinal.min = inicio;
+    } else {
+      filtroDataFinal.removeAttribute("min");
+    }
+  }
+
+  if (filtroDataInicial) {
+    if (fim) {
+      filtroDataInicial.max = fim;
+    } else {
+      filtroDataInicial.removeAttribute("max");
+    }
+  }
 }
 
 function classeStatus(status) {
@@ -255,7 +303,6 @@ function renderizarEmprestimos() {
   } else {
     tabelaBody.innerHTML = lista
       .map((e) => {
-        const prazo = diasEntre(e.dataEmprestimo, e.dataDevolucaoPrevista);
         const podeDevolver = e.status !== "DEVOLVIDO";
         return `
                 <tr>
@@ -285,7 +332,7 @@ function renderizarEmprestimos() {
                     </td>
                     <td data-label="Data do empréstimo"><strong>${formatarDataBR(e.dataEmprestimo)}</strong></td>
                     <td data-label="Data de devolução"><strong>${formatarDataBR(e.dataDevolucaoPrevista)}</strong></td>
-                    <td data-label="Prazo">${prazo} dias</td>
+                    <td data-label="Prazo">${escaparHtml(e.prazo)}</td>
                     <td data-label="Status"><span class="status-badge ${classeStatus(e.status)}">${rotuloStatus(e.status)}</span></td>
                     <td data-label="Ações">
                         <div class="actions">
@@ -420,6 +467,14 @@ campoDataEmprestimo?.addEventListener("change", () => {
   ) {
     campoDataDevolucao.value = campoDataEmprestimo.value;
   }
+});
+
+filtroDataInicial?.addEventListener("change", () => {
+  sincronizarFiltrosDeData();
+});
+
+filtroDataFinal?.addEventListener("change", () => {
+  sincronizarFiltrosDeData();
 });
 
 [

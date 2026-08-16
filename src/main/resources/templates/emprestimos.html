@@ -16,7 +16,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
       rel="stylesheet"
     />
-  
+
     <style>
       /* Padronização visual compartilhada do menu administrativo */
       :root {
@@ -118,7 +118,10 @@
         <a href="#"
           ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
         >
-        <a th:href="@{/logout}"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sair</span></a>
+        <a th:href="@{/logout}"
+          ><i class="fa-solid fa-arrow-right-from-bracket"></i
+          ><span>Sair</span></a
+        >
       </div>
     </aside>
     <main class="content">
@@ -195,13 +198,14 @@
         </label>
         <div class="filter-grid">
           <label class="field">
-            <span>Status</span>
-            <select id="filtroStatus">
-              <option value="TODOS">Todos os status</option>
-              <option value="EMPRESTADO">Emprestado</option>
-              <option value="A_VENCER">A vencer</option>
-              <option value="ATRASADO">Atrasado</option>
-              <option value="DEVOLVIDO">Devolvido</option>
+            <span>Tipo</span>
+
+            <select id="filtroTipo">
+              <option value="LIVRO" selected>Livro</option>
+              <option value="JORNAL">Jornal</option>
+              <option value="REVISTA">Revista</option>
+              <option value="ARTIGO">Artigo</option>
+              <option value="TODOS">Todos os tipos</option>
             </select>
           </label>
           <label class="field">
