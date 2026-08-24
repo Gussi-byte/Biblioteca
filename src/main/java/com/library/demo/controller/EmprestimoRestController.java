@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.library.demo.dto.NovoEmprestimoDTO;
@@ -43,5 +44,13 @@ public class EmprestimoRestController {
     @PatchMapping("/{id}/devolver")
     public Map<String, Object> devolver(@PathVariable Long id) {
         return service.devolver(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+
+        service.excluir(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

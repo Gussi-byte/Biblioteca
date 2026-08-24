@@ -6,12 +6,29 @@ const API_EMPRESTIMOS = "/api/emprestimos";
 
 let emprestimos = [];
 let statusAbaAtual = "TODOS";
+let emprestimoPendenteExclusao = null;
 
 const botaoAbrirModal = document.getElementById("abrirModalEmprestimo");
 const modalEmprestimo = document.getElementById("modalEmprestimo");
 const botaoFecharModal = document.getElementById("fecharModalEmprestimo");
 const botaoCancelar = document.getElementById("cancelarModalEmprestimo");
 const formularioEmprestimo = document.getElementById("formNovoEmprestimo");
+
+const modalExcluirEmprestimo = document.getElementById(
+  "modalExcluirEmprestimo",
+);
+
+const botaoCancelarExclusao = document.getElementById(
+  "cancelarExclusaoEmprestimo",
+);
+
+const botaoConfirmarExclusao = document.getElementById(
+  "confirmarExclusaoEmprestimo",
+);
+
+const textoConfirmacaoExclusao = document.getElementById(
+  "textoConfirmacaoExclusao",
+);
 
 const campoObra = document.getElementById("obraEmprestimo");
 const campoUsuario = document.getElementById("usuarioEmprestimo");
@@ -336,18 +353,37 @@ function renderizarEmprestimos() {
                     <td data-label="Status"><span class="status-badge ${classeStatus(e.status)}">${rotuloStatus(e.status)}</span></td>
                     <td data-label="Ações">
                         <div class="actions">
-                            <button type="button" title="Visualizar" data-acao="visualizar" data-id="${e.id}">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                            ${
-                              podeDevolver
-                                ? `
-                            <button type="button" title="Registrar devolução" data-acao="devolver" data-id="${e.id}">
-                                <i class="fa-solid fa-arrow-rotate-left"></i>
-                            </button>`
-                                : ""
-                            }
-                        </div>
+                          <button
+                              type="button"
+                              title="Visualizar"
+                              data-acao="visualizar"
+                              data-id="${e.id}">
+                              <i class="fa-regular fa-eye"></i>
+                          </button>
+
+                          ${
+                            podeDevolver
+                              ? `
+                          <button
+                              type="button"
+                              title="Registrar devolução"
+                              data-acao="devolver"
+                              data-id="${e.id}">
+                              <i class="fa-solid fa-arrow-rotate-left"></i>
+                          </button>`
+                              : ""
+                          }
+
+                          <button
+                              type="button"
+                              class="delete-action"
+                              title="Excluir empréstimo"
+                              aria-label="Excluir empréstimo"
+                              data-acao="excluir"
+                              data-id="${e.id}">
+                              <i class="fa-regular fa-trash-can"></i>
+                          </button>
+                      </div>
                     </td>
                 </tr>`;
       })
@@ -377,6 +413,105 @@ function fecharModalEmprestimo() {
   modalEmprestimo.classList.remove("active");
   modalEmprestimo.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
+}
+
+function abrirModalExclusao(id) {
+  const emprestimo = emprestimos.find((item) => String(item.id) === String(id));
+
+  if (!emprestimo) {
+    alert("Não foi possível localizar o empréstimo.");
+    return;
+  }
+
+  emprestimoPendenteExclusao = emprestimo;
+
+  const titulo = emprestimo.obra?.titulo || "Obra não informada";
+
+  const usuario = emprestimo.usuario?.nome || "Usuário não informado";
+
+  if (textoConfirmacaoExclusao) {
+    textoConfirmacaoExclusao.textContent = `Tem certeza de que deseja excluir o empréstimo da obra "${titulo}" realizado para ${usuario}?`;
+  }
+
+  modalExcluirEmprestimo?.classList.add("active");
+
+  modalExcluirEmprestimo?.setAttribute("aria-hidden", "false");
+
+  document.body.classList.add("modal-open");
+
+  setTimeout(() => {
+    botaoCancelarExclusao?.focus();
+  }, 100);
+}
+
+function fecharModalExclusao() {
+  modalExcluirEmprestimo?.classList.remove("active");
+
+  modalExcluirEmprestimo?.setAttribute("aria-hidden", "true");
+
+  document.body.classList.remove("modal-open");
+
+  emprestimoPendenteExclusao = null;
+}
+
+async function excluirEmprestimo() {
+  if (!emprestimoPendenteExclusao) {
+    return;
+  }
+
+  const id = emprestimoPendenteExclusao.id;
+
+  const conteudoOriginal = botaoConfirmarExclusao?.innerHTML;
+
+  try {
+    if (botaoConfirmarExclusao) {
+      botaoConfirmarExclusao.disabled = true;
+
+      botaoConfirmarExclusao.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Excluindo...
+      `;
+    }
+
+    const response = await fetch(`${API_EMPRESTIMOS}/${id}`, {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    /*
+     * DELETE retorna 204 quando funciona.
+     */
+    if (!response.ok) {
+      await lerResposta(response);
+    }
+
+    fecharModalExclusao();
+
+    /*
+     * Recarrega:
+     * 1. empréstimos;
+     * 2. indicadores;
+     * 3. tabela;
+     * 4. lista de obras disponíveis;
+     * 5. usuários dos filtros.
+     */
+    await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
+  } catch (erro) {
+    alert(`Não foi possível excluir o empréstimo: ${erro.message}`);
+  } finally {
+    if (botaoConfirmarExclusao) {
+      botaoConfirmarExclusao.disabled = false;
+
+      botaoConfirmarExclusao.innerHTML =
+        conteudoOriginal ||
+        `
+          <i class="fa-regular fa-trash-can"></i>
+          Excluir empréstimo
+        `;
+    }
+  }
 }
 
 async function registrarEmprestimo(event) {
@@ -448,14 +583,32 @@ botaoAbrirModal?.addEventListener("click", abrirModalEmprestimo);
 botaoFecharModal?.addEventListener("click", fecharModalEmprestimo);
 botaoCancelar?.addEventListener("click", fecharModalEmprestimo);
 formularioEmprestimo?.addEventListener("submit", registrarEmprestimo);
+botaoCancelarExclusao?.addEventListener("click", fecharModalExclusao);
+botaoConfirmarExclusao?.addEventListener("click", excluirEmprestimo);
 
 modalEmprestimo?.addEventListener("click", (event) => {
   if (event.target === modalEmprestimo) fecharModalEmprestimo();
 });
 
+modalExcluirEmprestimo?.addEventListener("click", (event) => {
+  if (event.target === modalExcluirEmprestimo) {
+    fecharModalExclusao();
+  }
+});
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && modalEmprestimo?.classList.contains("active"))
+  if (event.key !== "Escape") {
+    return;
+  }
+
+  if (modalExcluirEmprestimo?.classList.contains("active")) {
+    fecharModalExclusao();
+    return;
+  }
+
+  if (modalEmprestimo?.classList.contains("active")) {
     fecharModalEmprestimo();
+  }
 });
 
 campoDataEmprestimo?.addEventListener("change", () => {
@@ -510,6 +663,9 @@ tabelaBody?.addEventListener("click", (event) => {
   if (botao.dataset.acao === "devolver") registrarDevolucao(botao.dataset.id);
   if (botao.dataset.acao === "visualizar")
     visualizarEmprestimo(botao.dataset.id);
+  if (botao.dataset.acao === "excluir") {
+    abrirModalExclusao(botao.dataset.id);
+  }
 });
 
 document.addEventListener("DOMContentLoaded", async () => {

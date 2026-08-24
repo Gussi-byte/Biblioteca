@@ -847,6 +847,109 @@ td > small {
 }
 
 /* =====================================================
+   MODAL — CONFIRMAÇÃO DE EXCLUSÃO
+===================================================== */
+
+.confirm-delete-modal {
+  width: min(480px, 100%);
+  text-align: center;
+}
+
+.confirm-delete-icon {
+  width: 64px;
+  height: 64px;
+
+  display: grid;
+  place-items: center;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+
+  color: var(--red);
+  background: var(--red-bg);
+
+  font-size: 1.45rem;
+}
+
+.confirm-delete-content h2 {
+  margin-bottom: 10px;
+
+  color: var(--gray-900);
+
+  font-size: 1.4rem;
+}
+
+.confirm-delete-content > p {
+  max-width: 390px;
+
+  margin: 0 auto;
+
+  color: var(--gray-600);
+
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.confirm-delete-warning {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin-top: 22px;
+  padding: 13px 14px;
+
+  border: 1px solid #f3c9c6;
+  border-radius: 11px;
+
+  color: #9f312b;
+  background: #fff7f6;
+
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.confirm-delete-warning i {
+  margin-top: 2px;
+  color: var(--red);
+}
+
+.confirm-delete-actions {
+  margin-top: 22px;
+}
+
+.delete-confirm-btn {
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 0 17px;
+
+  border: none;
+  border-radius: 11px;
+
+  color: var(--white);
+  background: var(--red);
+
+  font-weight: 750;
+}
+
+.delete-confirm-btn:hover {
+  background: #a9322c;
+}
+
+.delete-confirm-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* =====================================================
    CABEÇALHO
 ===================================================== */
 

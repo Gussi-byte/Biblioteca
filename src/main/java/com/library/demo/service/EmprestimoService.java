@@ -129,6 +129,25 @@ public class EmprestimoService {
         return paraResposta(emprestimoRepository.save(e));
     }
 
+    @Transactional
+    public void excluir(Long id) {
+
+        Emprestimo emprestimo = emprestimoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
+
+        if (emprestimo.getStatus() == StatusEmprestimo.ATIVO) {
+
+            Obra obra = emprestimo.getObra();
+
+            if (obra != null) {
+                obra.setStatus(StatusObra.DISPONIVEL);
+                obraRepository.save(obra);
+            }
+        }
+
+        emprestimoRepository.delete(emprestimo);
+    }
+
     private Map<String, Object> paraResposta(Emprestimo e) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", e.getId());

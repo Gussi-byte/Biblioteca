@@ -383,6 +383,58 @@
           </form>
         </section>
       </div>
+
+      <div
+        aria-hidden="true"
+        class="loan-modal-overlay"
+        id="modalExcluirEmprestimo"
+      >
+        <section
+          aria-labelledby="modalExcluirTitulo"
+          aria-modal="true"
+          class="loan-modal confirm-delete-modal"
+          role="dialog"
+        >
+          <div class="confirm-delete-icon">
+            <i class="fa-regular fa-trash-can"></i>
+          </div>
+
+          <div class="confirm-delete-content">
+            <h2 id="modalExcluirTitulo">Excluir empréstimo?</h2>
+
+            <p id="textoConfirmacaoExclusao">
+              Tem certeza de que deseja excluir este empréstimo?
+            </p>
+
+            <div class="confirm-delete-warning">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+
+              <span>
+                Esta ação removerá permanentemente o registro do banco de dados.
+              </span>
+            </div>
+          </div>
+
+          <footer class="loan-modal-actions confirm-delete-actions">
+            <button
+              class="loan-cancel-btn"
+              id="cancelarExclusaoEmprestimo"
+              type="button"
+            >
+              Cancelar
+            </button>
+
+            <button
+              class="delete-confirm-btn"
+              id="confirmarExclusaoEmprestimo"
+              type="button"
+            >
+              <i class="fa-regular fa-trash-can"></i>
+              Excluir empréstimo
+            </button>
+          </footer>
+        </section>
+      </div>
     </main>
     <script
       defer=""
