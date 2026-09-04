@@ -51,12 +51,26 @@ async function cadastrarUsuario(evento) {
   try {
     alterarEstadoBotao(botao, true);
 
+    const csrfToken = document
+      .querySelector('meta[name="_csrf"]')
+      ?.getAttribute("content");
+
+    const csrfHeader = document
+      .querySelector('meta[name="_csrf_header"]')
+      ?.getAttribute("content");
+
+    const headers = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+
+    if (csrfToken && csrfHeader) {
+      headers[csrfHeader] = csrfToken;
+    }
+
     const resposta = await fetch("/api/usuarios", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers,
       body: JSON.stringify(dados),
     });
 
