@@ -38,37 +38,113 @@ public class SecurityConfig {
                         throws Exception {
 
                 http
+
+                                /*
+                                 * =====================================================
+                                 * AUTENTICAÇÃO
+                                 * =====================================================
+                                 */
                                 .authenticationProvider(authenticationProvider())
 
+                                /*
+                                 * =====================================================
+                                 * CSRF
+                                 * =====================================================
+                                 *
+                                 * TEMPORÁRIO:
+                                 *
+                                 * Ignora CSRF SOMENTE para a API de empréstimos.
+                                 *
+                                 * Isso permite testar POST / PUT / DELETE de empréstimos
+                                 * enquanto a integração definitiva do token CSRF ainda
+                                 * não foi implementada no frontend.
+                                 *
+                                 * NÃO estamos desativando CSRF da aplicação inteira.
+                                 */
+                                .csrf(csrf -> csrf
+                                                .ignoringRequestMatchers(
+                                                                "/api/emprestimos/**"))
+
+                                /*
+                                 * =====================================================
+                                 * AUTORIZAÇÃO DAS ROTAS
+                                 * =====================================================
+                                 */
                                 .authorizeHttpRequests(auth -> auth
+
                                                 .requestMatchers(
+
                                                                 "/",
+
+                                                                "/login",
                                                                 "/login/",
+
                                                                 "/acervo",
+
                                                                 "/estante/**",
+
                                                                 "/cadastro",
+
                                                                 "/css/**",
+
                                                                 "/js/**",
+
                                                                 "/images/**",
+
                                                                 "/img/**",
+
                                                                 "/assets/**",
+
                                                                 "/uploads/**",
+
                                                                 "/api/acervo/**",
-                                                                "/api/usuarios")
+
+                                                                "/api/usuarios",
+
+                                                                "/emprestimos",
+                                                                "/emprestimos/**",
+
+                                                                "/repositorio",
+                                                                "/repositorio/**",
+
+                                                                "/api/emprestimos/**",
+
+                                                                "/api/obras/**"
+
+                                                )
                                                 .permitAll()
 
-                                                .anyRequest().authenticated())
+                                                .anyRequest()
+                                                .authenticated())
 
+                                /*
+                                 * =====================================================
+                                 * LOGIN
+                                 * =====================================================
+                                 */
                                 .formLogin(form -> form
+
                                                 .loginPage("/login")
+
                                                 .loginProcessingUrl("/login")
+
                                                 .usernameParameter("username")
+
                                                 .passwordParameter("password")
+
                                                 .defaultSuccessUrl("/", true)
+
                                                 .failureUrl("/login?erro=true")
+
                                                 .permitAll())
 
+                                /*
+                                 * =====================================================
+                                 * LOGOUT
+                                 * =====================================================
+                                 */
                                 .logout(logout -> logout
+
                                                 .logoutSuccessUrl("/"));
 
                 return http.build();
