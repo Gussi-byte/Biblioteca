@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="color-scheme" content="light" />
+    <title>Biblioteca Digital | Usuários</title>
+
+    <link rel="stylesheet" th:href="@{/css/usuarios.css}" href="usuarios.css" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <input class="menu-toggle" id="menuToggle" type="checkbox" />
+
+    <header class="mobile-header">
+      <label aria-label="Abrir menu" class="mobile-menu-btn" for="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </label>
+      <strong>Biblioteca Digital</strong>
+      <button
+        aria-label="Perfil do usuário"
+        class="mobile-avatar"
+        type="button"
+      >
+        G
+      </button>
+    </header>
+
+    <label aria-hidden="true" class="sidebar-overlay" for="menuToggle"></label>
+
+    <aside class="sidebar">
+      <label aria-label="Fechar menu" class="sidebar-close" for="menuToggle">
+        <i class="fa-solid fa-xmark"></i>
+      </label>
+
+      <div class="brand">
+        <img src="../img/logo_digital.png" alt="Logo da Biblioteca" />
+      </div>
+
+      <div class="profile-card">
+        <button
+          aria-label="Perfil do usuário"
+          class="profile-avatar"
+          type="button"
+        >
+          G
+        </button>
+        <div>
+          <strong>Gustavo Henrique</strong>
+          <span>Administrador</span>
+        </div>
+      </div>
+
+      <nav aria-label="Navegação principal" class="menu">
+        <a th:href="@{/}" href="/"
+          ><i class="fa-solid fa-house"></i><span>Home</span></a
+        >
+        <a th:href="@{/repositorio}" href="/repositorio"
+          ><i class="fa-solid fa-book"></i><span>Acervo</span></a
+        >
+        <a th:href="@{/emprestimos}" href="/emprestimos"
+          ><i class="fa-solid fa-arrow-right-arrow-left"></i
+          ><span>Empréstimos</span></a
+        >
+        <a class="active" th:href="@{/usuarios}" href="/usuarios"
+          ><i class="fa-solid fa-users"></i><span>Usuários</span></a
+        >
+        <a href="#"
+          ><i class="fa-solid fa-chart-column"></i><span>Relatórios</span></a
+        >
+        <a href="#"
+          ><i class="fa-solid fa-gear"></i><span>Configurações</span></a
+        >
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#"
+          ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
+        >
+        <a href="#"
+          ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
+        >
+        <a th:href="@{/logout}" href="/logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sair</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a th:href="@{/}" href="/">Home</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>Usuários</span>
+      </nav>
+
+      <section class="users-hero">
+        <div class="hero-copy">
+          <div class="hero-icon" aria-hidden="true">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+          <div>
+            <p class="eyebrow">Gestão de usuários</p>
+            <h1>Central de Usuários</h1>
+            <p>
+              Consulte perfis, permissões e condições de acesso dos usuários da
+              biblioteca.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button
+            class="outline-btn"
+            id="toggleIndicatorsBtn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="usersIndicators"
+          >
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>Ocultar indicadores</span>
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="users-indicators"
+        id="usersIndicators"
+        aria-label="Indicadores de usuários"
+      >
+        <article class="indicator-card">
+          <div class="indicator-icon total">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <span>Total de usuários</span><strong id="metricTotal">0</strong
+            ><small>Cadastros na base</small>
+          </div>
+        </article>
+        <article class="indicator-card">
+          <div class="indicator-icon reader">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div>
+            <span>Leitores</span><strong id="metricReaders">0</strong
+            ><small>Usuários de consulta</small>
+          </div>
+        </article>
+        <article class="indicator-card">
+          <div class="indicator-icon librarian">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <span>Bibliotecários</span><strong id="metricLibrarians">0</strong
+            ><small>Equipe operacional</small>
+          </div>
+        </article>
+        <article class="indicator-card">
+          <div class="indicator-icon admin">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <span>Administradores</span><strong id="metricAdmins">0</strong
+            ><small>Acesso administrativo</small>
+          </div>
+        </article>
+        <article class="indicator-card">
+          <div class="indicator-icon blocked">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <div>
+            <span>Bloqueados</span><strong id="metricBlocked">0</strong
+            ><small>Sem acesso ao sistema</small>
+          </div>
+        </article>
+      </section>
+
+      <section class="users-toolbar" aria-label="Busca e filtros de usuários">
+        <label class="user-search" for="userSearchInput">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="userSearchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="Buscar por nome, e-mail, telefone ou ID..."
+          />
+          <kbd>Ctrl K</kbd>
+        </label>
+
+        <div
+          class="quick-filters"
+          id="quickFilters"
+          aria-label="Filtros rápidos"
+        >
+          <button class="active" data-filter="all" type="button">Todos</button>
+          <button data-filter="pending" type="button">Pendentes</button>
+          <button data-filter="blocked" type="button">Bloqueados</button>
+          <button data-filter="librarian" type="button">Bibliotecários</button>
+          <button data-filter="reader" type="button">Leitores</button>
+        </div>
+
+        <label class="sort-box">
+          <span class="sr-only">Ordenar usuários</span>
+          <select id="sortUsersSelect">
+            <option value="name">Nome A–Z</option>
+            <option value="recent">Mais recentes</option>
+            <option value="lastAccess">Último acesso</option>
+          </select>
+        </label>
+
+        <button
+          class="advanced-filter-btn"
+          id="advancedFilterBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="advancedFilters"
+        >
+          <i class="fa-solid fa-filter"></i>
+          Filtros avançados
+          <span class="filter-count" id="filterCount" hidden>0</span>
+        </button>
+
+        <div class="advanced-filters" id="advancedFilters" hidden>
+          <label>
+            <span>Perfil</span>
+            <select id="roleFilter">
+              <option value="all">Todos os perfis</option>
+              <option value="admin">Administrador</option>
+              <option value="librarian">Bibliotecário</option>
+              <option value="reader">Leitor</option>
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="statusFilter">
+              <option value="all">Todos os status</option>
+              <option value="active">Ativo</option>
+              <option value="pending">Pendente</option>
+              <option value="blocked">Bloqueado</option>
+            </select>
+          </label>
+          <label>
+            <span>Cadastro</span>
+            <select id="createdFilter">
+              <option value="all">Qualquer data</option>
+              <option value="30">Últimos 30 dias</option>
+              <option value="90">Últimos 90 dias</option>
+              <option value="365">Último ano</option>
+            </select>
+          </label>
+          <button class="clear-filter-btn" id="clearFiltersBtn" type="button">
+            <i class="fa-solid fa-rotate-left"></i> Limpar filtros
+          </button>
+        </div>
+      </section>
+
+      <section class="users-workspace" id="usersWorkspace">
+        <section class="users-list-panel">
+          <header class="panel-title-row">
+            <div>
+              <h2>
+                Usuários cadastrados <span id="visibleCountLabel">(0)</span>
+              </h2>
+              <p id="listSummary">
+                Selecione um usuário para abrir seus dados e permissões.
+              </p>
+            </div>
+
+            <div class="view-switcher" aria-label="Modo de visualização">
+              <button
+                class="active"
+                data-view="grid"
+                type="button"
+                aria-label="Exibir em grade"
+                aria-pressed="true"
+              >
+                <i class="fa-solid fa-grip"></i>
+              </button>
+              <button
+                data-view="list"
+                type="button"
+                aria-label="Exibir em lista"
+                aria-pressed="false"
+              >
+                <i class="fa-solid fa-list"></i>
+              </button>
+            </div>
+          </header>
+
+          <div class="active-filter-bar" id="activeFilterBar" hidden>
+            <i class="fa-solid fa-filter-circle-xmark"></i>
+            <span id="activeFilterText"></span>
+            <button id="resetInlineFilters" type="button">Limpar</button>
+          </div>
+
+          <div class="user-grid" id="userGrid" aria-live="polite"></div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon"><i class="fa-solid fa-user-slash"></i></div>
+            <h3>Nenhum usuário encontrado</h3>
+            <p>Altere os filtros ou tente outro termo de busca.</p>
+            <button class="outline-btn" id="emptyResetBtn" type="button">
+              Limpar filtros
+            </button>
+          </div>
+
+          <footer class="users-pagination-row">
+            <div class="page-size-box">
+              <span>Exibir</span>
+              <select
+                id="pageSizeSelect"
+                aria-label="Quantidade de usuários por página"
+              >
+                <option value="6">6</option>
+                <option value="9">9</option>
+                <option value="12">12</option>
+              </select>
+              <span>por página</span>
+            </div>
+            <span id="paginationSummary">Exibindo 0 usuários</span>
+            <nav
+              class="pagination"
+              id="pagination"
+              aria-label="Paginação de usuários"
+            ></nav>
+          </footer>
+        </section>
+
+        <aside
+          class="user-details-panel"
+          id="userDetailsPanel"
+          aria-live="polite"
+        >
+          <div class="detail-placeholder" id="detailPlaceholder">
+            <div class="detail-placeholder-icon">
+              <i class="fa-regular fa-address-card"></i>
+            </div>
+            <h2>Selecione um usuário</h2>
+            <p>Os dados, permissões e ações do perfil aparecerão aqui.</p>
+          </div>
+
+          <div id="detailContent" hidden>
+            <header class="detail-profile-header">
+              <div class="avatar detail-avatar" id="detailAvatar">--</div>
+              <div class="detail-identity">
+                <div class="name-line">
+                  <h2 id="detailName">Usuário</h2>
+                  <span class="status-pill" id="detailStatus"
+                    ><i></i><span>Ativo</span></span
+                  >
+                </div>
+                <div class="detail-meta">
+                  <span class="role-badge" id="detailRole">Leitor</span>
+                  <span id="detailId">ID: —</span>
+                </div>
+              </div>
+              <button
+                class="close-detail"
+                id="closeDetailBtn"
+                type="button"
+                aria-label="Fechar detalhes"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </header>
+
+            <nav
+              class="detail-tabs"
+              id="detailTabs"
+              aria-label="Detalhes do usuário"
+            >
+              <button class="active" data-tab="overview" type="button">
+                <i class="fa-regular fa-id-card"></i>Visão geral
+              </button>
+              <button data-tab="permissions" type="button">
+                <i class="fa-solid fa-shield-halved"></i>Permissões
+              </button>
+              <button data-tab="history" type="button">
+                <i class="fa-solid fa-clock-rotate-left"></i>Histórico
+              </button>
+              <button data-tab="notes" type="button">
+                <i class="fa-regular fa-comment"></i>Observações
+              </button>
+            </nav>
+
+            <div class="detail-tab-panel active" data-panel="overview">
+              <section class="detail-section">
+                <div class="section-heading">
+                  <div>
+                    <p class="section-kicker">Perfil</p>
+                    <h3>Dados do usuário</h3>
+                  </div>
+                </div>
+
+                <div class="detail-data-grid">
+                  <div class="detail-data-item">
+                    <i class="fa-regular fa-user"></i>
+                    <div>
+                      <span>Nome completo</span
+                      ><strong id="detailFullName">—</strong>
+                    </div>
+                  </div>
+                  <div class="detail-data-item">
+                    <i class="fa-regular fa-calendar"></i>
+                    <div>
+                      <span>Data de cadastro</span
+                      ><strong id="detailCreatedAt">—</strong>
+                    </div>
+                  </div>
+                  <div class="detail-data-item">
+                    <i class="fa-regular fa-envelope"></i>
+                    <div>
+                      <span>E-mail</span><strong id="detailEmail">—</strong>
+                    </div>
+                  </div>
+                  <div class="detail-data-item">
+                    <i class="fa-regular fa-clock"></i>
+                    <div>
+                      <span>Último acesso</span
+                      ><strong id="detailLastAccess">—</strong>
+                    </div>
+                  </div>
+                  <div class="detail-data-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <div>
+                      <span>Telefone</span><strong id="detailPhone">—</strong>
+                    </div>
+                  </div>
+                  <div class="detail-data-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                      <span>Localização</span
+                      ><strong id="detailLocation">—</strong>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="detail-section quick-actions-section">
+                <div class="section-heading compact">
+                  <div>
+                    <p class="section-kicker">Atalhos</p>
+                    <h3>Ações rápidas</h3>
+                  </div>
+                </div>
+                <div class="quick-actions">
+                  <button id="resetPasswordBtn" type="button">
+                    <i class="fa-solid fa-key"></i>Redefinir senha
+                  </button>
+                  <button class="danger" id="toggleBlockBtn" type="button">
+                    <i class="fa-solid fa-ban"></i><span>Bloquear usuário</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+
+            <div class="detail-tab-panel" data-panel="permissions" hidden>
+              <section class="detail-section permissions-section">
+                <div class="section-heading">
+                  <div>
+                    <p class="section-kicker">Segurança</p>
+                    <h3>Permissões de acesso</h3>
+                  </div>
+                  <span class="permission-hint"
+                    >Permissões controladas pelo perfil de acesso</span
+                  >
+                </div>
+
+                <div class="permission-grid" id="permissionGrid">
+                  <div class="permission-card">
+                    <span class="permission-icon"
+                      ><i class="fa-solid fa-book-open"></i
+                    ></span>
+                    <div>
+                      <strong>Acesso ao acervo</strong
+                      ><small>Consultar e visualizar obras.</small>
+                    </div>
+                    <button
+                      class="switch"
+                      data-permission="catalog"
+                      type="button"
+                      role="switch"
+                      aria-checked="false"
+                    >
+                      <span></span>
+                    </button>
+                  </div>
+                  <div class="permission-card">
+                    <span class="permission-icon"
+                      ><i class="fa-solid fa-users-gear"></i
+                    ></span>
+                    <div>
+                      <strong>Editar usuários</strong
+                      ><small>Alterar perfis e status.</small>
+                    </div>
+                    <button
+                      class="switch"
+                      data-permission="users"
+                      type="button"
+                      role="switch"
+                      aria-checked="false"
+                    >
+                      <span></span>
+                    </button>
+                  </div>
+                  <div class="permission-card">
+                    <span class="permission-icon"
+                      ><i class="fa-solid fa-arrow-right-arrow-left"></i
+                    ></span>
+                    <div>
+                      <strong>Gerenciar empréstimos</strong
+                      ><small>Criar, editar e finalizar empréstimos.</small>
+                    </div>
+                    <button
+                      class="switch"
+                      data-permission="loans"
+                      type="button"
+                      role="switch"
+                      aria-checked="false"
+                    >
+                      <span></span>
+                    </button>
+                  </div>
+                  <div class="permission-card">
+                    <span class="permission-icon"
+                      ><i class="fa-solid fa-chart-simple"></i
+                    ></span>
+                    <div>
+                      <strong>Relatórios</strong
+                      ><small>Acessar indicadores e relatórios.</small>
+                    </div>
+                    <button
+                      class="switch"
+                      data-permission="reports"
+                      type="button"
+                      role="switch"
+                      aria-checked="false"
+                    >
+                      <span></span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="detail-tab-panel" data-panel="history" hidden>
+              <section class="detail-section">
+                <div class="section-heading compact">
+                  <div>
+                    <p class="section-kicker">Auditoria</p>
+                    <h3>Histórico recente</h3>
+                  </div>
+                </div>
+                <ol class="activity-list" id="activityList"></ol>
+              </section>
+            </div>
+
+            <div class="detail-tab-panel" data-panel="notes" hidden>
+              <section class="detail-section">
+                <div class="section-heading compact">
+                  <div>
+                    <p class="section-kicker">Interno</p>
+                    <h3>Observações</h3>
+                  </div>
+                </div>
+                <label class="notes-field">
+                  <span class="sr-only">Observações do usuário</span>
+                  <textarea
+                    id="userNotes"
+                    maxlength="500"
+                    placeholder="Registre uma observação interna sobre este usuário..."
+                  ></textarea>
+                  <div>
+                    <small id="notesCounter">0/500</small
+                    ><button
+                      id="saveNotesBtn"
+                      class="primary-btn small"
+                      type="button"
+                    >
+                      Salvar observação
+                    </button>
+                  </div>
+                </label>
+              </section>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="passwordModal" hidden>
+      <section
+        class="modal-card compact-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="passwordModalTitle"
+      >
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow">Segurança</p>
+            <h2 id="passwordModalTitle">Redefinir senha</h2>
+          </div>
+          <button
+            class="icon-btn"
+            data-close-modal="passwordModal"
+            type="button"
+            aria-label="Fechar"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <form id="passwordForm" novalidate>
+          <p class="modal-description">
+            Defina uma nova senha para
+            <strong id="passwordUserName">este usuário</strong>.
+          </p>
+          <label class="field password-field">
+            <span>Nova senha</span>
+            <div class="input-action">
+              <input
+                id="newPassword"
+                type="password"
+                minlength="6"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                id="togglePasswordBtn"
+                type="button"
+                aria-label="Mostrar senha"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+            <small class="field-error"></small>
+          </label>
+          <ul class="password-rules" id="passwordRules">
+            <li data-rule="length">
+              <i class="fa-solid fa-circle"></i> mínimo de 6 caracteres
+            </li>
+            <li data-rule="upper">
+              <i class="fa-solid fa-circle"></i> uma letra maiúscula
+            </li>
+            <li data-rule="lower">
+              <i class="fa-solid fa-circle"></i> uma letra minúscula
+            </li>
+            <li data-rule="number">
+              <i class="fa-solid fa-circle"></i> um número
+            </li>
+            <li data-rule="special">
+              <i class="fa-solid fa-circle"></i> um caractere especial
+            </li>
+          </ul>
+          <footer class="modal-actions">
+            <button
+              class="outline-btn"
+              data-close-modal="passwordModal"
+              type="button"
+            >
+              Cancelar
+            </button>
+            <button class="primary-btn" type="submit">Redefinir senha</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <section
+        class="modal-card confirm-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmMessage"
+      >
+        <div class="confirm-icon" id="confirmIcon">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2 id="confirmTitle">Confirmar ação</h2>
+        <p id="confirmMessage">Deseja continuar?</p>
+        <footer class="modal-actions centered">
+          <button class="outline-btn" id="confirmCancelBtn" type="button">
+            Cancelar
+          </button>
+          <button class="danger-btn" id="confirmActionBtn" type="button">
+            Confirmar
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <div
+      class="toast-region"
+      id="toastRegion"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <template id="userCardTemplate">
+      <article class="user-card" tabindex="0">
+        <button class="card-menu" type="button" aria-label="Mais opções">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+        <div class="user-card-head">
+          <div class="avatar user-avatar">--</div>
+          <div class="identity">
+            <strong class="card-name">Nome</strong>
+            <span class="card-email">email</span>
+            <small class="card-id">ID: —</small>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="role-badge card-role">Leitor</span>
+          <span class="status-pill card-status"><i></i><span>Ativo</span></span>
+        </div>
+        <div class="last-access">
+          <i class="fa-regular fa-clock"></i>
+          <div>
+            <span>Último acesso</span
+            ><strong class="card-last-access">—</strong>
+          </div>
+        </div>
+        <footer class="user-card-actions">
+          <button
+            data-action="view"
+            type="button"
+            title="Visualizar"
+            aria-label="Visualizar usuário"
+          >
+            <i class="fa-regular fa-eye"></i>
+          </button>
+          <button
+            data-action="password"
+            type="button"
+            title="Redefinir senha"
+            aria-label="Redefinir senha"
+          >
+            <i class="fa-solid fa-key"></i>
+          </button>
+          <button
+            class="danger"
+            data-action="delete"
+            type="button"
+            title="Excluir"
+            aria-label="Excluir usuário"
+          >
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </footer>
+      </article>
+    </template>
+
+    <script th:src="@{/js/usuarios.js}" src="usuarios.js" defer></script>
+  </body>
+</html>
