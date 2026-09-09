@@ -50,16 +50,6 @@ public class SecurityConfig {
                                  * =====================================================
                                  * CSRF
                                  * =====================================================
-                                 *
-                                 * TEMPORÁRIO:
-                                 *
-                                 * Ignora CSRF SOMENTE para a API de empréstimos.
-                                 *
-                                 * Isso permite testar POST / PUT / DELETE de empréstimos
-                                 * enquanto a integração definitiva do token CSRF ainda
-                                 * não foi implementada no frontend.
-                                 *
-                                 * NÃO estamos desativando CSRF da aplicação inteira.
                                  */
                                 .csrf(csrf -> csrf
                                                 .ignoringRequestMatchers(
@@ -73,44 +63,26 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
 
                                                 .requestMatchers(
-
                                                                 "/",
-
                                                                 "/login",
                                                                 "/login/",
-
                                                                 "/acervo",
-
                                                                 "/estante/**",
-
                                                                 "/cadastro",
-
                                                                 "/css/**",
-
                                                                 "/js/**",
-
                                                                 "/images/**",
-
                                                                 "/img/**",
-
                                                                 "/assets/**",
-
                                                                 "/uploads/**",
-
                                                                 "/api/acervo/**",
-
                                                                 "/api/usuarios",
-
                                                                 "/emprestimos",
                                                                 "/emprestimos/**",
-
                                                                 "/repositorio",
                                                                 "/repositorio/**",
-
                                                                 "/api/emprestimos/**",
-
                                                                 "/api/obras/**"
-
                                                 )
                                                 .permitAll()
 

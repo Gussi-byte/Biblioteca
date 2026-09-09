@@ -550,9 +550,7 @@ summary {
   box-shadow: var(--shadow-md);
   border-color: rgba(46, 125, 50, 0.22);
 }
-.service-card-featured {
-  border-top: 4px solid var(--color-primary);
-}
+
 .service-icon {
   width: 48px;
   height: 48px;
