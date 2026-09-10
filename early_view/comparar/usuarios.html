@@ -97,17 +97,8 @@
     </aside>
 
     <main class="content">
-      <nav class="breadcrumb" aria-label="Caminho de navegação">
-        <a th:href="@{/}" href="/">Home</a>
-        <i class="fa-solid fa-chevron-right"></i>
-        <span>Usuários</span>
-      </nav>
-
       <section class="users-hero">
         <div class="hero-copy">
-          <div class="hero-icon" aria-hidden="true">
-            <i class="fa-solid fa-users-gear"></i>
-          </div>
           <div>
             <p class="eyebrow">Gestão de usuários</p>
             <h1>Central de Usuários</h1>
@@ -142,44 +133,42 @@
             <i class="fa-solid fa-users"></i>
           </div>
           <div>
-            <span>Total de usuários</span><strong id="metricTotal">0</strong
-            ><small>Cadastros na base</small>
+            <span>Total de usuários</span>
+            <strong id="metricTotal">0</strong>
+            <small>Cadastros na base</small>
           </div>
         </article>
+
         <article class="indicator-card">
-          <div class="indicator-icon reader">
-            <i class="fa-solid fa-user"></i>
+          <div class="indicator-icon new-month">
+            <i class="fa-solid fa-user-plus"></i>
           </div>
           <div>
-            <span>Leitores</span><strong id="metricReaders">0</strong
-            ><small>Usuários de consulta</small>
+            <span>Novos este mês</span>
+            <strong id="metricNewMonth">0</strong>
+            <small id="metricNewMonthText">Cadastros no mês atual</small>
           </div>
         </article>
+
         <article class="indicator-card">
-          <div class="indicator-icon librarian">
-            <i class="fa-solid fa-book-open-reader"></i>
+          <div class="indicator-icon access-month">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
           </div>
           <div>
-            <span>Bibliotecários</span><strong id="metricLibrarians">0</strong
-            ><small>Equipe operacional</small>
+            <span>Acessaram este mês</span>
+            <strong id="metricAccessMonth">0</strong>
+            <small>Usuários com acesso no mês</small>
           </div>
         </article>
-        <article class="indicator-card">
-          <div class="indicator-icon admin">
-            <i class="fa-solid fa-user-shield"></i>
-          </div>
-          <div>
-            <span>Administradores</span><strong id="metricAdmins">0</strong
-            ><small>Acesso administrativo</small>
-          </div>
-        </article>
+
         <article class="indicator-card">
           <div class="indicator-icon blocked">
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <div>
-            <span>Bloqueados</span><strong id="metricBlocked">0</strong
-            ><small>Sem acesso ao sistema</small>
+            <span>Bloqueados no mês</span>
+            <strong id="metricBlockedMonth">0</strong>
+            <small id="metricBlockedCurrentText">0 bloqueados atualmente</small>
           </div>
         </article>
       </section>
@@ -191,30 +180,9 @@
             id="userSearchInput"
             type="search"
             autocomplete="off"
-            placeholder="Buscar por nome, e-mail, telefone ou ID..."
+            placeholder="Buscar por nome, e-mail, telefone ou identificação..."
           />
           <kbd>Ctrl K</kbd>
-        </label>
-
-        <div
-          class="quick-filters"
-          id="quickFilters"
-          aria-label="Filtros rápidos"
-        >
-          <button class="active" data-filter="all" type="button">Todos</button>
-          <button data-filter="pending" type="button">Pendentes</button>
-          <button data-filter="blocked" type="button">Bloqueados</button>
-          <button data-filter="librarian" type="button">Bibliotecários</button>
-          <button data-filter="reader" type="button">Leitores</button>
-        </div>
-
-        <label class="sort-box">
-          <span class="sr-only">Ordenar usuários</span>
-          <select id="sortUsersSelect">
-            <option value="name">Nome A–Z</option>
-            <option value="recent">Mais recentes</option>
-            <option value="lastAccess">Último acesso</option>
-          </select>
         </label>
 
         <button
@@ -239,6 +207,7 @@
               <option value="reader">Leitor</option>
             </select>
           </label>
+
           <label>
             <span>Status</span>
             <select id="statusFilter">
@@ -248,8 +217,9 @@
               <option value="blocked">Bloqueado</option>
             </select>
           </label>
+
           <label>
-            <span>Cadastro</span>
+            <span>Data de cadastro</span>
             <select id="createdFilter">
               <option value="all">Qualquer data</option>
               <option value="30">Últimos 30 dias</option>
@@ -257,13 +227,30 @@
               <option value="365">Último ano</option>
             </select>
           </label>
+
+          <label>
+            <span>Ordenar por</span>
+            <select id="sortUsersSelect">
+              <option value="name">Nome A–Z</option>
+              <option value="recent">Mais recentes</option>
+              <option value="lastAccess">Último acesso</option>
+            </select>
+          </label>
+
           <button class="clear-filter-btn" id="clearFiltersBtn" type="button">
             <i class="fa-solid fa-rotate-left"></i> Limpar filtros
           </button>
         </div>
       </section>
 
-      <section class="users-workspace" id="usersWorkspace">
+      <div
+        class="detail-modal-backdrop"
+        id="detailModalBackdrop"
+        aria-hidden="true"
+        hidden
+      ></div>
+
+      <section class="users-workspace details-hidden" id="usersWorkspace">
         <section class="users-list-panel">
           <header class="panel-title-row">
             <div>
@@ -271,7 +258,7 @@
                 Usuários cadastrados <span id="visibleCountLabel">(0)</span>
               </h2>
               <p id="listSummary">
-                Selecione um usuário para abrir seus dados e permissões.
+                Use o menu de três pontos e escolha “Visualizar” para abrir os dados do usuário.
               </p>
             </div>
 
@@ -339,13 +326,15 @@
           class="user-details-panel"
           id="userDetailsPanel"
           aria-live="polite"
+          aria-label="Detalhes do usuário"
+          tabindex="-1"
         >
           <div class="detail-placeholder" id="detailPlaceholder">
             <div class="detail-placeholder-icon">
               <i class="fa-regular fa-address-card"></i>
             </div>
-            <h2>Selecione um usuário</h2>
-            <p>Os dados, permissões e ações do perfil aparecerão aqui.</p>
+            <h2>Visualize um usuário</h2>
+            <p>Abra o menu de três pontos de um card e escolha “Visualizar”.</p>
           </div>
 
           <div id="detailContent" hidden>
@@ -360,17 +349,53 @@
                 </div>
                 <div class="detail-meta">
                   <span class="role-badge" id="detailRole">Leitor</span>
-                  <span id="detailId">ID: —</span>
                 </div>
               </div>
-              <button
-                class="close-detail"
-                id="closeDetailBtn"
-                type="button"
-                aria-label="Fechar detalhes"
-              >
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+              <div class="detail-header-actions">
+                <div class="action-menu detail-action-menu">
+                  <button
+                    class="detail-menu-trigger menu-trigger"
+                    id="detailMenuTrigger"
+                    type="button"
+                    aria-label="Mais opções do usuário"
+                    aria-expanded="false"
+                  >
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </button>
+                  <div
+                    class="action-menu-popover"
+                    id="detailActionMenu"
+                    role="menu"
+                    hidden
+                  >
+                    <button data-detail-action="role" type="button" role="menuitem">
+                      <i class="fa-solid fa-user-tag"></i>
+                      <span>Alterar cargo</span>
+                    </button>
+                    <button data-detail-action="password" type="button" role="menuitem">
+                      <i class="fa-solid fa-key"></i>
+                      <span>Redefinir senha</span>
+                    </button>
+                    <button data-detail-action="block" type="button" role="menuitem">
+                      <i class="fa-solid fa-ban"></i>
+                      <span class="detail-block-label">Bloquear usuário</span>
+                    </button>
+                    <div class="menu-separator" aria-hidden="true"></div>
+                    <button class="danger" data-detail-action="delete" type="button" role="menuitem">
+                      <i class="fa-regular fa-trash-can"></i>
+                      <span>Excluir usuário</span>
+                    </button>
+                  </div>
+                </div>
+                <button
+                  class="close-detail"
+                  id="closeDetailBtn"
+                  type="button"
+                  aria-label="Fechar detalhes"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
             </header>
 
             <nav
@@ -435,32 +460,18 @@
                       <span>Telefone</span><strong id="detailPhone">—</strong>
                     </div>
                   </div>
-                  <div class="detail-data-item">
-                    <i class="fa-solid fa-location-dot"></i>
+                  <div class="detail-data-item member-code-item">
+                    <i class="fa-regular fa-id-card"></i>
                     <div>
-                      <span>Localização</span
-                      ><strong id="detailLocation">—</strong>
+                      <span>Identificação</span>
+                      <strong id="detailMemberCode">BIB-0000-000000</strong>
                     </div>
                   </div>
+
                 </div>
               </section>
 
-              <section class="detail-section quick-actions-section">
-                <div class="section-heading compact">
-                  <div>
-                    <p class="section-kicker">Atalhos</p>
-                    <h3>Ações rápidas</h3>
-                  </div>
-                </div>
-                <div class="quick-actions">
-                  <button id="resetPasswordBtn" type="button">
-                    <i class="fa-solid fa-key"></i>Redefinir senha
-                  </button>
-                  <button class="danger" id="toggleBlockBtn" type="button">
-                    <i class="fa-solid fa-ban"></i><span>Bloquear usuário</span>
-                  </button>
-                </div>
-              </section>
+
             </div>
 
             <div class="detail-tab-panel" data-panel="permissions" hidden>
@@ -597,6 +608,61 @@
       </section>
     </main>
 
+    <div class="modal-backdrop" id="roleModal" hidden>
+      <section
+        class="modal-card compact-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="roleModalTitle"
+      >
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow">Perfil de acesso</p>
+            <h2 id="roleModalTitle">Alterar cargo</h2>
+          </div>
+          <button
+            class="icon-btn"
+            data-close-modal="roleModal"
+            type="button"
+            aria-label="Fechar"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <form id="roleForm">
+          <p class="modal-description">
+            Selecione o novo cargo de
+            <strong id="roleUserName">este usuário</strong>.
+          </p>
+          <label class="field">
+            <span>Cargo</span>
+            <select id="roleSelect" required>
+              <option value="reader">Leitor</option>
+              <option value="librarian">Bibliotecário</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </label>
+          <div class="form-notice role-notice">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>
+              Ao alterar o cargo, as permissões serão automaticamente ajustadas
+              ao padrão do cargo escolhido.
+            </span>
+          </div>
+          <footer class="modal-actions">
+            <button
+              class="outline-btn"
+              data-close-modal="roleModal"
+              type="button"
+            >
+              Cancelar
+            </button>
+            <button class="primary-btn" type="submit">Salvar cargo</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+
     <div class="modal-backdrop" id="passwordModal" hidden>
       <section
         class="modal-card compact-modal"
@@ -706,56 +772,71 @@
     ></div>
 
     <template id="userCardTemplate">
-      <article class="user-card" tabindex="0">
-        <button class="card-menu" type="button" aria-label="Mais opções">
-          <i class="fa-solid fa-ellipsis"></i>
-        </button>
+      <article class="user-card">
+        <div class="action-menu card-action-menu">
+          <button
+            class="card-menu menu-trigger"
+            type="button"
+            aria-label="Mais opções"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+          <div class="action-menu-popover" role="menu" hidden>
+            <button data-action="view" type="button" role="menuitem">
+              <i class="fa-regular fa-eye"></i>
+              <span>Visualizar</span>
+            </button>
+            <button data-action="role" type="button" role="menuitem">
+              <i class="fa-solid fa-user-tag"></i>
+              <span>Alterar cargo</span>
+            </button>
+            <button data-action="password" type="button" role="menuitem">
+              <i class="fa-solid fa-key"></i>
+              <span>Redefinir senha</span>
+            </button>
+            <button data-action="block" type="button" role="menuitem">
+              <i class="fa-solid fa-ban"></i>
+              <span class="card-block-label">Bloquear usuário</span>
+            </button>
+            <div class="menu-separator" aria-hidden="true"></div>
+            <button class="danger" data-action="delete" type="button" role="menuitem">
+              <i class="fa-regular fa-trash-can"></i>
+              <span>Excluir usuário</span>
+            </button>
+          </div>
+        </div>
+
         <div class="user-card-head">
           <div class="avatar user-avatar">--</div>
           <div class="identity">
             <strong class="card-name">Nome</strong>
             <span class="card-email">email</span>
-            <small class="card-id">ID: —</small>
+            <small class="card-member-code">BIB-0000-000000</small>
           </div>
         </div>
+
         <div class="badge-row">
           <span class="role-badge card-role">Leitor</span>
           <span class="status-pill card-status"><i></i><span>Ativo</span></span>
         </div>
-        <div class="last-access">
-          <i class="fa-regular fa-clock"></i>
-          <div>
-            <span>Último acesso</span
-            ><strong class="card-last-access">—</strong>
+
+        <div class="card-metadata">
+          <div class="card-meta-item">
+            <i class="fa-regular fa-calendar"></i>
+            <div>
+              <span>Cadastro</span>
+              <strong class="card-created-at">—</strong>
+            </div>
+          </div>
+          <div class="card-meta-item">
+            <i class="fa-regular fa-clock"></i>
+            <div>
+              <span>Último acesso</span>
+              <strong class="card-last-access">—</strong>
+            </div>
           </div>
         </div>
-        <footer class="user-card-actions">
-          <button
-            data-action="view"
-            type="button"
-            title="Visualizar"
-            aria-label="Visualizar usuário"
-          >
-            <i class="fa-regular fa-eye"></i>
-          </button>
-          <button
-            data-action="password"
-            type="button"
-            title="Redefinir senha"
-            aria-label="Redefinir senha"
-          >
-            <i class="fa-solid fa-key"></i>
-          </button>
-          <button
-            class="danger"
-            data-action="delete"
-            type="button"
-            title="Excluir"
-            aria-label="Excluir usuário"
-          >
-            <i class="fa-regular fa-trash-can"></i>
-          </button>
-        </footer>
       </article>
     </template>
 

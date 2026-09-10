@@ -159,8 +159,8 @@ body {
  Área onde ficam hero, filtros e acervo
 ===================================================== */
 .content {
-  width: calc(100% - 245px);
-  margin-left: 245px;
+  width: calc(100% - var(--admin-sidebar-width));
+  margin-left: var(--admin-sidebar-width);
   padding: 22px 34px 48px;
 }
 

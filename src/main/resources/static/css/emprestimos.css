@@ -83,9 +83,9 @@ button {
 }
 
 .content {
-  width: calc(100% - 245px);
-  margin-left: 245px;
-  padding: 24px 34px 40px;
+  width: calc(100% - var(--admin-sidebar-width));
+  margin-left: var(--admin-sidebar-width);
+  padding: 24px 48px 40px;
 }
 
 /* --- Brand (Logo) --- */
@@ -1547,9 +1547,9 @@ body.modal-open {
   }
 
   .content {
-    width: calc(100% - 225px);
-    margin-left: 225px;
-    padding: 22px 26px 36px;
+    width: calc(100% - var(--admin-sidebar-width));
+  margin-left: var(--admin-sidebar-width);
+    padding: 22px 40px 36px;
   }
 
   .brand {
@@ -1740,3 +1740,207 @@ body.modal-open {
   }
 }
 
+
+
+/* ==========================================================================\n   AJUSTE SELETIVO DE ESPAÇAMENTO — TÍTULOS E MÉTRICAS\n   Mantém filtros/tabela próximos à sidebar e aplica recuo visual somente\n   ao cabeçalho e aos cards de resumo.\n   ========================================================================== */
+
+@media (min-width: 901px) {
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .hero-panel,
+  .summary-grid {
+    margin-left: 48px;
+    margin-right: 34px;
+  }
+
+  .filter-panel,
+  .loans-panel {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Laptops / notebooks: reduz o recuo para preservar área útil */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .hero-panel,
+  .summary-grid {
+    margin-left: 32px;
+    margin-right: 26px;
+  }
+}
+
+/* Tablets e mobile: remove o recuo seletivo e volta ao fluxo responsivo */
+@media (max-width: 900px) {
+  .content {
+    width: 100%;
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .hero-panel,
+  .summary-grid,
+  .filter-panel,
+  .loans-panel {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 16px;
+  }
+
+  .hero-panel,
+  .summary-grid {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* ========================================================================== 
+   AJUSTES FINAIS DE RESPONSIVIDADE — LAPTOP / TABLET / MOBILE
+   Sincroniza a largura real da sidebar com o deslocamento do conteúdo,
+   reorganiza os filtros em telas menores e habilita rolagem horizontal
+   nas abas de status no mobile.
+   ========================================================================== */
+
+/* Notebook grande: 1261px até 1440px */
+@media (min-width: 1261px) and (max-width: 1440px) {
+  :root {
+    --admin-sidebar-width: 225px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+/* Notebook médio: 1101px até 1260px */
+@media (min-width: 1101px) and (max-width: 1260px) {
+  :root {
+    --admin-sidebar-width: 215px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* Notebook compacto / tablet horizontal: 901px até 1100px */
+@media (min-width: 901px) and (max-width: 1100px) {
+  :root {
+    --admin-sidebar-width: 205px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Tablet e mobile: sidebar vira painel deslizante e conteúdo ocupa 100% */
+@media (max-width: 900px) {
+  .content {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Mobile: abas de status realmente roláveis horizontalmente */
+@media (max-width: 640px) {
+  .status-tabs {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 22px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 18px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .status-tabs button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .status-tabs::after {
+    content: "";
+    flex: 0 0 8px;
+  }
+}

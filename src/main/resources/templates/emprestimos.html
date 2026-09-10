@@ -6,6 +6,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Biblioteca Digital | Empréstimos</title>
     <link rel="stylesheet" th:href="@{/css/emprestimos.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link
@@ -17,113 +18,9 @@
       rel="stylesheet"
     />
 
-    <style>
-      /* Padronização visual compartilhada do menu administrativo */
-      :root {
-        --admin-sidebar-width: 280px;
-        --admin-footer-icon-size: 20px;
-      }
-
-      @media (min-width: 901px) {
-        .sidebar {
-          width: var(--admin-sidebar-width) !important;
-          min-width: var(--admin-sidebar-width) !important;
-          max-width: var(--admin-sidebar-width) !important;
-        }
-      }
-
-      @media (max-width: 900px) {
-        .sidebar {
-          width: var(--admin-sidebar-width) !important;
-          max-width: 86vw !important;
-        }
-      }
-
-      .sidebar-footer a {
-        display: flex !important;
-        align-items: center !important;
-      }
-
-      .sidebar-footer a > i {
-        width: var(--admin-footer-icon-size) !important;
-        height: var(--admin-footer-icon-size) !important;
-        min-width: var(--admin-footer-icon-size) !important;
-        flex: 0 0 var(--admin-footer-icon-size) !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        line-height: 1 !important;
-        text-align: center !important;
-      }
-    </style>
   </head>
   <body>
-    <input class="menu-toggle" id="menuToggle" type="checkbox" />
-    <header class="mobile-header">
-      <label aria-label="Abrir menu" class="mobile-menu-btn" for="menuToggle">
-        <i class="fa-solid fa-bars"></i>
-      </label>
-      <strong>Biblioteca Digital</strong>
-      <button
-        aria-label="Perfil do usuário"
-        class="mobile-avatar"
-        type="button"
-      >
-        G
-      </button>
-    </header>
-    <label aria-hidden="true" class="sidebar-overlay" for="menuToggle"></label>
-    <aside class="sidebar">
-      <label aria-label="Fechar menu" class="sidebar-close" for="menuToggle">
-        <i class="fa-solid fa-xmark"></i>
-      </label>
-      <div class="brand">
-        <img
-          alt="Biblioteca Digital de Pires do Rio"
-          th:src="@{/img/logo_digital.png}"
-        />
-        <div aria-hidden="true" class="brand-fallback">
-          <i class="fa-solid fa-book-open"></i>
-          <strong>BIBLIOTECA<br />DIGITAL</strong>
-          <small>PIRES DO RIO</small>
-        </div>
-      </div>
-      <div class="profile-card">
-        <button
-          aria-label="Perfil do usuário"
-          class="profile-avatar"
-          type="button"
-        >
-          G
-        </button>
-        <div>
-          <strong>Gustavo Henrique</strong>
-          <span>Administrador</span>
-        </div>
-      </div>
-      <nav aria-label="Navegação principal" class="menu">
-        <a th:href="@{/}">Home</a>
-        <a th:href="@{/repositorio}">Acervo</a>
-        <a class="active" href="/emprestimos" th:href="@{/emprestimos}"
-          >Empréstimos</a
-        >
-        <a href="#">Usuários</a>
-        <a href="#">Relatórios</a>
-        <a href="#">Configurações</a>
-      </nav>
-      <div class="sidebar-footer">
-        <a href="#"
-          ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
-        >
-        <a href="#"
-          ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
-        >
-        <a th:href="@{/logout}"
-          ><i class="fa-solid fa-arrow-right-from-bracket"></i
-          ><span>Sair</span></a
-        >
-      </div>
-    </aside>
+    <th:block th:replace="~{fragments/sidebar :: adminSidebar('emprestimos')}"></th:block>
     <main class="content">
       <section class="hero-panel">
         <div>
@@ -441,5 +338,6 @@
       src="/js/emprestimos.js"
       th:src="@{/js/emprestimos.js}"
     ></script>
+      <script defer th:src="@{/js/components/sidebar.js}"></script>
   </body>
 </html>
