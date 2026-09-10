@@ -663,9 +663,9 @@ function fecharZoomCapa() {
 // ======================================================
 
 // Listeners da Sidebar Mobile
-abrirMenuMobile?.addEventListener("click", abrirSidebarMobile);
-fecharMenuMobile?.addEventListener("click", fecharSidebarMobile);
-sidebarOverlay?.addEventListener("click", fecharSidebarMobile);
+// Sidebar compartilhada: evento controlado por /js/components/sidebar.js
+// Sidebar compartilhada: fechamento controlado pelo componente
+// Sidebar compartilhada: overlay controlado pelo componente
 
 tagChips.forEach((chip) => {
   chip.addEventListener("click", () => {

@@ -1,0 +1,284 @@
+/* ==========================================================
+   COMPONENTE COMPARTILHADO — SIDEBAR ADMINISTRATIVA
+   Usado por todas as telas internas via fragmento Thymeleaf.
+   ========================================================== */
+
+:root {
+  --admin-sidebar-width: 280px;
+  --admin-sidebar-bg: #fafcfb;
+  --admin-sidebar-border: #e7efe9;
+  --admin-green: #1f9b65;
+  --admin-green-dark: #138662;
+  --admin-green-avatar: #11744f;
+  --admin-green-soft: #eaf6ed;
+  --admin-gray: #617168;
+  --admin-white: #ffffff;
+}
+
+.admin-sidebar {
+  width: var(--admin-sidebar-width) !important;
+  min-width: var(--admin-sidebar-width) !important;
+  max-width: var(--admin-sidebar-width) !important;
+  min-height: 100vh;
+  height: 100vh;
+  padding: 28px 22px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: var(--admin-sidebar-bg);
+  border-right: 1px solid var(--admin-sidebar-border);
+}
+
+.admin-sidebar .brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 32px;
+  text-align: center;
+}
+
+.admin-sidebar .brand img {
+  width: 240px;
+  height: 140px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.admin-sidebar .profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin: -18px 0 26px;
+  border: 1px solid #e1ece5;
+  border-radius: 16px;
+  background: var(--admin-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.admin-sidebar .profile-card > div { min-width: 0; }
+.admin-sidebar .profile-card strong,
+.admin-sidebar .profile-card span { display: block; }
+.admin-sidebar .profile-card strong {
+  overflow: hidden;
+  color: var(--admin-green-dark);
+  font-size: .92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-sidebar .profile-card div > span {
+  margin-top: 2px;
+  color: var(--admin-gray);
+  font-size: .72rem;
+  font-weight: 650;
+}
+
+.admin-sidebar .profile-avatar,
+.mobile-profile-avatar,
+.mobile-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--admin-green-avatar);
+  color: var(--admin-white);
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Isolamento do avatar: impede CSS específico das páginas de alterar a inicial. */
+.admin-sidebar .profile-avatar,
+.admin-sidebar .profile-avatar:hover,
+.admin-sidebar .profile-avatar:focus,
+.admin-sidebar .profile-avatar:active,
+.admin-sidebar .profile-avatar > span,
+.mobile-profile-avatar,
+.mobile-profile-avatar:hover,
+.mobile-profile-avatar:focus,
+.mobile-profile-avatar:active,
+.mobile-profile-avatar > span {
+  background: var(--admin-green-avatar) !important;
+  color: #ffffff !important;
+}
+
+.admin-sidebar .profile-avatar,
+.mobile-profile-avatar {
+  font-family: "Google Sans Flex", Arial, sans-serif;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.admin-sidebar .menu,
+.admin-sidebar .sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar .menu a,
+.admin-sidebar .sidebar-footer a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--admin-green);
+  text-decoration: none;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.admin-sidebar .menu a:hover,
+.admin-sidebar .sidebar-footer a:hover,
+.admin-sidebar .menu a.active {
+  background: var(--admin-green-soft);
+  color: var(--admin-green-dark);
+}
+
+.admin-sidebar .sidebar-footer {
+  position: absolute;
+  right: 22px;
+  bottom: 28px;
+  left: 22px;
+}
+
+.admin-sidebar .sidebar-footer i {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mobile-header,
+.sidebar-close,
+.sidebar-overlay {
+  display: none;
+}
+
+/* Notebook / laptop */
+@media (min-width: 901px) and (max-width: 1440px) {
+  :root { --admin-sidebar-width: 225px; }
+
+  .admin-sidebar {
+    padding: 24px 18px;
+  }
+
+  .admin-sidebar .brand { margin-bottom: 26px; }
+  .admin-sidebar .brand img { width: 205px; height: 118px; }
+  .admin-sidebar .profile-card { padding: 12px; margin-bottom: 22px; }
+  .admin-sidebar .menu a,
+  .admin-sidebar .sidebar-footer a { padding: 11px 12px; font-size: .92rem; }
+  .admin-sidebar .sidebar-footer { right: 18px; bottom: 22px; left: 18px; }
+}
+
+/* Tablet e mobile: sidebar vira drawer */
+@media (max-width: 900px) {
+  :root { --admin-sidebar-width: 280px; }
+
+  .mobile-header {
+    height: 64px;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 18px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid #e6ece8;
+    background: var(--admin-white);
+    color: var(--admin-gray);
+  }
+
+  .mobile-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .mobile-header-left strong,
+  .mobile-header-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-menu-btn,
+  .sidebar-close {
+    width: 40px;
+    height: 40px;
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 40px;
+    border: 0;
+    border-radius: 11px;
+    background: #f4faf6;
+    color: var(--admin-green-avatar);
+    cursor: pointer;
+  }
+
+  .admin-sidebar {
+    width: min(var(--admin-sidebar-width), 86vw) !important;
+    min-width: 0 !important;
+    max-width: 86vw !important;
+    height: 100dvh;
+    min-height: 0;
+    padding: 24px 22px;
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    box-shadow: 14px 0 36px rgba(6, 77, 54, .18);
+  }
+
+  .admin-sidebar.active { transform: translateX(0); }
+
+  .sidebar-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+
+  .sidebar-overlay {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    visibility: hidden;
+    opacity: 0;
+    background: rgba(6, 36, 25, .38);
+    transition: opacity .28s ease, visibility .28s ease;
+  }
+
+  .sidebar-overlay.active {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .admin-sidebar .brand { margin-top: 20px; margin-bottom: 32px; }
+  .admin-sidebar .brand img { width: 190px; height: 110px; }
+  .admin-sidebar .sidebar-footer { position: static; margin-top: 40px; }
+}
+
+@media (max-width: 480px) {
+  .mobile-header { padding: 0 14px; }
+  .mobile-header-left strong,
+  .mobile-header-left span { font-size: .92rem; }
+  .admin-sidebar { width: min(260px, 84vw) !important; max-width: 84vw !important; padding: 20px 16px; }
+  .admin-sidebar .brand img { width: 170px; height: 98px; }
+  .admin-sidebar .menu a,
+  .admin-sidebar .sidebar-footer a { padding: 10px 12px; }
+}
