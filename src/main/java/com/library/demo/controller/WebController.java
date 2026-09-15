@@ -35,4 +35,9 @@ public class WebController {
     public String emprestimos() {
         return "emprestimos";
     }
+
+    @GetMapping("/perfil")
+    public String perfil() {
+        return "perfil";
+    }
 }
