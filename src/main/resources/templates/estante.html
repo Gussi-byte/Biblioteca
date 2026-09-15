@@ -4,65 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detalhes da Obra</title>
+    <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/estante.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
+    <script th:src="@{/js/components/header.js}" defer></script>
     <script th:src="@{/js/estante.js}" defer></script>
   </head>
+
   <body>
-    <header class="main-header">
-      <nav class="navbar">
-        <div class="menu-overlay"></div>
-
-        <a th:href="@{/}" class="logo-area">
-          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
-        </a>
-
-        <ul class="nav-links">
-          <li>
-            <a th:href="@{/}"> Home </a>
-          </li>
-
-          <li class="dropdown">
-            <a th:href="@{/acervo}">
-              Biblioteca Institucional
-             </i>
-            </a>
-          </li>
-
-          <li>
-            <a th:href="@{/extensoes}"> Serviços </a>
-          </li>
-
-          <li>
-            <a th:href="@{/atividades-culturais}"> Perfil </a>
-          </li>
-
-          <li class="mobile-login">
-            <a th:href="@{/login}">
-              <i class="fa-solid fa-arrow-right-to-bracket"></i>
-              Login
-            </a>
-          </li>
-        </ul>
-
-        <a th:href="@{/login}" class="login-btn">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          Login
-        </a>
-
-        <button
-          type="button"
-          class="menu-toggle"
-          aria-label="Abrir menu"
-          aria-expanded="false"
-        >
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </nav>
-    </header>
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <main>
       <section class="book-section">

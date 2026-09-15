@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca Municipal de Pires do Rio</title>
 
+    <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
     <link
       rel="stylesheet"
@@ -13,102 +14,7 @@
   </head>
 
   <body>
-    <header class="main-header">
-      <div class="header-container">
-        <a th:href="@{/}" class="brand" aria-label="Página inicial">
-          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
-          <span class="brand-name">BIBLIOTECA MUNICIPAL</span>
-        </a>
-
-        <nav class="main-nav" aria-label="Navegação principal">
-          <a th:href="@{/acervo}" class="nav-link nav-link-primary">Acervo</a>
-          <a href="#servicos" class="nav-link">Serviços</a>
-          <a href="#biblioteca" class="nav-link">
-            Biblioteca Institucional</i></a
-          >
-          <a href="#cultura" class="nav-link">Perfil</a>
-        </nav>
-
-        <div class="header-actions">
-          <details class="admin-area">
-            <summary>
-              <i class="fa-solid fa-user-shield"></i>
-              Painel Administrador
-              <i class="fa-solid fa-chevron-down chevron"></i>
-            </summary>
-
-            <div class="admin-menu">
-              <span class="admin-menu-label">Acessos administrativos</span>
-              <a th:href="@{/cadastro}">
-                <i class="fa-solid fa-users"></i>
-                Cadastro de usuários
-              </a>
-              <a th:href="@{/emprestimos}">
-                <i class="fa-solid fa-right-left"></i>
-                Empréstimos
-              </a>
-              <a th:href="@{/repositorio}">
-                <i class="fa-solid fa-table-columns"></i>
-                Repositório
-              </a>
-            </div>
-          </details>
-
-          <a th:href="@{/login}" class="login-btn">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-            Entrar
-          </a>
-        </div>
-
-        <button
-          class="mobile-menu-toggle"
-          id="mobileMenuToggle"
-          type="button"
-          aria-label="Abrir menu"
-          aria-controls="mobileMenu"
-          aria-expanded="false"
-        >
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
-    </header>
-
-    <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
-
-    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
-      <div class="mobile-menu-header">
-        <button
-          class="mobile-menu-close"
-          id="mobileMenuClose"
-          type="button"
-          aria-label="Fechar menu"
-        >
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <nav class="mobile-menu-nav">
-        <a th:href="@{/acervo}"> Acervo </a>
-
-        <a href="#servicos"> Serviços </a>
-
-        <a href="#biblioteca"> Biblioteca </a>
-
-        <a href="#cultura"> Perfil</a>
-      </nav>
-
-      <div class="mobile-menu-actions">
-        <a th:href="@{/login/}" class="mobile-login-btn">
-          <i class="fa-solid fa-right-to-bracket"></i>
-          Entrar
-        </a>
-
-        <a th:href="@{/repositorio}" class="mobile-admin-link">
-          <i class="fa-solid fa-user-shield"></i>
-          Painel Administrador
-        </a>
-      </div>
-    </aside>
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <main>
       <section class="hero-section">
@@ -495,6 +401,7 @@
     >
       <i class="fa-solid fa-arrow-up"></i>
     </button>
-    <script th:src="@{/js/script.js}"></script>
+    <script th:src="@{/js/components/header.js}" defer></script>
+    <script th:src="@{/js/script.js}" defer></script>
   </body>
 </html>

@@ -7,6 +7,8 @@
 
     <title>Acervo | Biblioteca Digital</title>
 
+    <link rel="stylesheet" th:href="@{/css/components/header.css}" />
+
     <link rel="stylesheet" th:href="@{/css/acervo.css}" />
 
     <link
@@ -14,6 +16,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
 
+    <script th:src="@{/js/components/header.js}" defer></script>
     <script th:src="@{/js/acervo.js}" defer></script>
   </head>
 
@@ -21,76 +24,16 @@
     <!-- ==================================================
          CABEÇALHO
     =================================================== -->
+    <!-- ==================================================
+         HEADER GLOBAL COMPARTILHADO
+    =================================================== -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- ==================================================
+         CABEÇALHO / PESQUISA DO ACERVO
+    =================================================== -->
     <header class="acervo-header">
       <div class="acervo-header-overlay">
-        <!-- Menu principal -->
-        <nav class="navbar">
-          <div class="mobile-menu-overlay"></div>
-          <a th:href="@{/}" class="logo-area">
-            <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
-          </a>
-
-          <ul class="nav-links">
-            <li>
-              <a th:href="@{/}">Home</a>
-            </li>
-
-            <li class="dropdown">
-              <button
-                type="button"
-                class="dropdown-toggle"
-                aria-expanded="false"
-              >
-                Biblioteca Institucional
-              </i>
-              </button>
-
-              <ul class="dropdown-menu">
-                <li>
-                  <a th:href="@{/institucional}"> Sobre a biblioteca </a>
-                </li>
-
-                <li>
-                  <a th:href="@{/acervo}"> Acervo </a>
-                </li>
-
-                <li>
-                  <a th:href="@{/historico}"> Histórico </a>
-                </li>
-              </ul>
-            </li>
-
-            <li>
-              <a th:href="@{/extensoes}">Serviços</a>
-            </li>
-
-            <li>
-              <a th:href="@{/atividades-culturais}"> Perfil </a>
-            </li>
-
-            <li class="mobile-login">
-              <a th:href="@{/login}">
-                <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                Login
-              </a>
-            </li>
-          </ul>
-
-          <a th:href="@{/login}" class="login-btn">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-            <span>Login</span>
-          </a>
-
-          <button
-            type="button"
-            class="mobile-menu-button"
-            aria-label="Abrir menu"
-            aria-expanded="false"
-          >
-            <i class="fa-solid fa-bars"></i>
-          </button>
-        </nav>
-
         <!-- Caixa principal de pesquisa -->
         <section class="search-box">
           <nav class="search-tabs" aria-label="Tipos de pesquisa">

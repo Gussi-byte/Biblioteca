@@ -1,0 +1,196 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <header th:fragment="header" class="site-header">
+      <nav class="navbar" aria-label="Navegação principal">
+        <div class="mobile-menu-overlay" aria-hidden="true"></div>
+
+        <!-- MARCA / HOME -->
+        <a
+          th:href="@{/}"
+          class="logo-area"
+          aria-label="Biblioteca Municipal - Início"
+        >
+          <img th:src="@{/img/logo.png}" alt="Logo da Biblioteca Municipal" />
+          <span class="brand-title">BIBLIOTECA MUNICIPAL</span>
+        </a>
+
+        <!-- NAVEGAÇÃO CENTRAL / DRAWER MOBILE -->
+        <ul class="nav-links" id="main-navigation">
+
+          <li>
+            <a th:href="@{/}">Home</a>
+          </li>
+
+          <li>
+            <a th:href="@{/acervo}">Acervo</a>
+          </li>
+
+          <li>
+            <a th:href="@{/#servicos}">Serviços</a>
+          </li>
+
+          <li class="dropdown">
+            <button type="button" class="dropdown-toggle" aria-expanded="false">
+              Biblioteca Institucional
+            </button>
+
+            <ul class="dropdown-menu">
+              <li><a th:href="@{/#biblioteca}">Sobre a biblioteca</a></li>
+              <li><a th:href="@{/acervo}">Acervo</a></li>
+            </ul>
+          </li>
+
+          <li>
+            <a th:href="@{/perfil}">Perfil</a>
+          </li>
+
+          <!-- CONTA: SOMENTE MOBILE -->
+          <li class="mobile-account-area" sec:authorize="isAuthenticated()">
+            <a th:href="@{/perfil}" class="mobile-profile-card">
+              <span
+                class="profile-avatar"
+                th:text="${usuarioLogado != null and usuarioLogado.nome != null
+              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nome, 0, 1))
+              : 'U'}"
+                >U</span
+              >
+
+              <span class="profile-copy">
+                <strong
+                  th:text="${usuarioLogado != null and usuarioLogado.nome != null
+                ? usuarioLogado.nome
+                : #authentication.name}"
+                  >Usuário</strong
+                >
+                <small>Meu perfil</small>
+              </span>
+            </a>
+          </li>
+
+          <li class="mobile-admin" sec:authorize="hasRole('ADMINISTRADOR')">
+            <a th:href="@{/emprestimos}" class="mobile-secondary-action">
+              Painel administrativo
+            </a>
+          </li>
+
+          <li class="mobile-login" sec:authorize="!isAuthenticated()">
+            <a th:href="@{/login}">
+              <i
+                class="fa-solid fa-arrow-right-to-bracket"
+                aria-hidden="true"
+              ></i>
+              <span>Entrar</span>
+            </a>
+          </li>
+
+          <li class="mobile-logout" sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post">
+              <button type="submit">
+                <i
+                  class="fa-solid fa-arrow-right-from-bracket"
+                  aria-hidden="true"
+                ></i>
+                <span>Sair</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+
+        <!-- AÇÕES DESKTOP: VISITANTE -->
+        <div class="desktop-actions" sec:authorize="!isAuthenticated()">
+          <a th:href="@{/login}" class="login-btn">
+            <i
+              class="fa-solid fa-arrow-right-to-bracket"
+              aria-hidden="true"
+            ></i>
+            <span>Entrar</span>
+          </a>
+        </div>
+
+        <!-- AÇÕES DESKTOP: AUTENTICADO -->
+        <div
+          class="desktop-actions authenticated-actions"
+          sec:authorize="isAuthenticated()"
+        >
+          <!-- Notificações -->
+          <button
+            type="button"
+            class="header-action-button notification-button"
+            aria-label="Notificações"
+            title="Notificações"
+          >
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+          </button>
+
+          <!-- Painel administrativo -->
+          <a
+            sec:authorize="hasRole('ADMINISTRADOR')"
+            th:href="@{/emprestimos}"
+            class="header-action-button admin-panel-button"
+            aria-label="Abrir painel administrativo"
+            title="Painel administrativo"
+          >
+            <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+          </a>
+
+          <!-- Card do perfil -->
+          <a th:href="@{/perfil}" class="profile-card">
+            <span
+              class="profile-avatar"
+              th:text="${usuarioLogado != null and usuarioLogado.nome != null
+            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nome, 0, 1))
+            : 'U'}"
+              >U</span
+            >
+
+            <span class="profile-copy">
+              <strong
+                th:text="${usuarioLogado != null and usuarioLogado.nome != null
+              ? usuarioLogado.nome
+              : #authentication.name}"
+                >Usuário</strong
+              >
+
+              <small sec:authorize="hasRole('ADMINISTRADOR')">
+                Administrador
+              </small>
+
+              <small sec:authorize="!hasRole('ADMINISTRADOR')"> Leitor </small>
+            </span>
+          </a>
+
+          <!-- Logout -->
+          <form th:action="@{/logout}" method="post" class="logout-form">
+            <button
+              type="submit"
+              class="header-action-button logout-btn"
+              aria-label="Sair"
+              title="Sair"
+            >
+              <i
+                class="fa-solid fa-arrow-right-from-bracket"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- TOGGLE MOBILE -->
+        <button
+          type="button"
+          class="mobile-menu-button"
+          aria-label="Abrir menu"
+          aria-controls="main-navigation"
+          aria-expanded="false"
+        >
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+  </body>
+</html>
