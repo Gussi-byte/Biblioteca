@@ -1,0 +1,747 @@
+/* =========================================================
+   HEADER COMPARTILHADO — BIBLIOTECA MUNICIPAL
+   Responsividade fluida:
+   - Desktop amplo: composição completa.
+   - Notebook: redução progressiva com clamp().
+   - <= 1100px: troca preventiva para drawer/toggle.
+   - Drawer usa 100dvh + scroll para telas de pouca altura.
+   ========================================================= */
+
+.site-header {
+  --header-green: #2e7d32;
+  --header-green-dark: #236b2a;
+  --header-green-light: #12b94f;
+  --header-white: #ffffff;
+  --header-text-dark: #243229;
+  --header-border: #dce7df;
+  --header-soft: #f3f8f4;
+  --header-shadow: 0 4px 18px rgba(18, 63, 50, 0.18);
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+
+  /* Mantém o componente no topo durante o scroll sem retirá-lo
+     do fluxo da página, evitando a necessidade de padding compensatório. */
+  isolation: isolate;
+}
+
+.site-header *,
+.site-header *::before,
+.site-header *::after {
+  box-sizing: border-box;
+}
+
+.site-header a {
+  text-decoration: none;
+}
+
+.site-header button {
+  font: inherit;
+  border: 0;
+}
+
+/* =========================================================
+   DESKTOP / NOTEBOOK
+   As três colunas mantêm o menu geometricamente centralizado.
+   ========================================================= */
+
+.navbar {
+  width: 100%;
+  min-height: clamp(72px, 4.5vw, 82px);
+  padding-block: 8px;
+  padding-inline: clamp(18px, 3vw, 64px);
+
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+  align-items: center;
+  column-gap: clamp(14px, 1.8vw, 30px);
+
+  overflow: visible;
+
+  background: var(--header-green);
+  box-shadow: var(--header-shadow);
+}
+
+/* =========================
+   MARCA
+   ========================= */
+
+.logo-area {
+  min-width: 0;
+  justify-self: start;
+
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(7px, 0.8vw, 11px);
+
+  color: var(--header-white);
+}
+
+.logo-area:hover {
+  color: var(--header-white);
+}
+
+.logo-area img {
+  width: clamp(48px, 3.2vw, 58px);
+  height: clamp(48px, 3.2vw, 58px);
+  flex: 0 0 auto;
+
+  display: block;
+  object-fit: contain;
+
+  padding: 3px;
+  background: var(--header-white);
+  border-radius: 50%;
+}
+
+.brand-title {
+  color: var(--header-white);
+
+  font-size: clamp(0.78rem, 0.32vw + 0.68rem, 0.98rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+
+  white-space: nowrap;
+}
+
+/* =========================
+   NAVEGAÇÃO CENTRAL
+   ========================= */
+
+.nav-links {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  justify-self: center;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(13px, 1.65vw, 34px);
+
+  list-style: none;
+}
+
+.nav-links > li {
+  position: relative;
+  min-width: 0;
+}
+
+.nav-links a,
+.dropdown-toggle {
+  padding: 10px 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  color: var(--header-white);
+  background: transparent;
+
+  font-size: clamp(0.78rem, 0.28vw + 0.69rem, 0.95rem);
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.nav-links a:hover,
+.dropdown-toggle:hover {
+  color: #dff3e4;
+}
+
+/* A marca funciona como Home no desktop. */
+.mobile-home {
+  display: none;
+}
+
+/* =========================
+   DROPDOWN
+   ========================= */
+
+.dropdown-menu {
+  min-width: 220px;
+  margin: 0;
+  padding: 9px;
+
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+
+  background: var(--header-white);
+  border: 1px solid var(--header-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(20, 55, 30, 0.18);
+
+  list-style: none;
+
+  transform: translateX(-50%);
+}
+
+.dropdown.open .dropdown-menu {
+  display: flex;
+}
+
+.dropdown-menu a {
+  width: 100%;
+  padding: 11px 13px;
+
+  color: var(--header-text-dark);
+  border-radius: 7px;
+
+  font-size: 0.88rem;
+}
+
+.dropdown-menu a:hover {
+  color: var(--header-green-dark);
+  background: var(--header-soft);
+}
+
+/* =========================
+   AÇÕES À DIREITA
+   ========================= */
+
+.desktop-actions {
+  min-width: 0;
+  justify-self: end;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(6px, 0.55vw, 9px);
+}
+
+.login-btn {
+  min-height: clamp(40px, 2.5vw, 44px);
+  padding-inline: clamp(15px, 1.15vw, 21px);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  color: var(--header-white);
+  background: var(--header-green-light);
+  border-radius: 999px;
+
+  font-size: clamp(0.84rem, 0.25vw + 0.76rem, 0.95rem);
+  font-weight: 700;
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login-btn:hover {
+  color: var(--header-white);
+  background: #159e47;
+  transform: translateY(-1px);
+}
+
+.authenticated-actions {
+  gap: clamp(5px, 0.5vw, 8px);
+}
+
+.header-action-button {
+  position: relative;
+
+  width: clamp(38px, 2.35vw, 42px);
+  height: clamp(38px, 2.35vw, 42px);
+  flex: 0 0 auto;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.12);
+
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.header-action-button:hover {
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.notification-button {
+  appearance: none;
+}
+
+.logout-form {
+  margin: 0;
+}
+
+/* =========================
+   CARD DO PERFIL
+   ========================= */
+
+.profile-card {
+  max-width: clamp(160px, 12vw, 225px);
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px clamp(8px, 0.7vw, 12px) 5px 6px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.1);
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+
+  transition: background-color 0.2s ease;
+}
+
+.profile-card:hover {
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.profile-avatar {
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--header-green-dark);
+  background: var(--header-white);
+
+  border-radius: 50%;
+
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.profile-copy {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  line-height: 1.15;
+}
+
+.profile-copy strong {
+  max-width: clamp(78px, 7.2vw, 140px);
+  overflow: hidden;
+
+  color: inherit;
+
+  font-size: clamp(0.76rem, 0.18vw + 0.72rem, 0.84rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-copy small {
+  margin-top: 3px;
+
+  color: rgba(255, 255, 255, 0.76);
+
+  font-size: 0.68rem;
+}
+
+/* Exclusivos do drawer */
+.mobile-menu-button,
+.mobile-account-area,
+.mobile-admin,
+.mobile-login,
+.mobile-logout,
+.mobile-menu-overlay {
+  display: none;
+}
+
+/* =========================================================
+   NOTEBOOK MAIS ESTREITO
+   Mantém desktop, mas reduz a reserva lateral.
+   ========================================================= */
+
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .navbar {
+    grid-template-columns: minmax(185px, 1fr) auto minmax(185px, 1fr);
+    padding-inline: clamp(16px, 2vw, 26px);
+    column-gap: 12px;
+  }
+
+  .brand-title {
+    font-size: 0.76rem;
+  }
+
+  .logo-area img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .nav-links {
+    gap: clamp(11px, 1.1vw, 16px);
+  }
+
+  .nav-links a,
+  .dropdown-toggle {
+    font-size: 0.76rem;
+  }
+
+  .profile-card {
+    max-width: 150px;
+  }
+
+  .profile-copy strong {
+    max-width: 68px;
+  }
+}
+
+/* =========================================================
+   TABLET / MOBILE / NOTEBOOK MUITO ESTREITO
+   Troca preventiva para drawer antes de haver colisões.
+   ========================================================= */
+
+@media (max-width: 1100px) {
+  .navbar {
+    min-height: 76px;
+    padding: 8px clamp(15px, 3vw, 22px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo-area {
+    gap: 9px;
+  }
+
+  .logo-area img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .brand-title {
+    font-size: 0.84rem;
+  }
+
+  .desktop-actions {
+    display: none;
+  }
+
+  .mobile-menu-button {
+    position: relative;
+    z-index: 10002;
+
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--header-white);
+    background: transparent;
+
+    font-size: 1.65rem;
+    cursor: pointer;
+  }
+
+  .nav-links {
+    position: fixed;
+    z-index: 10001;
+
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    width: min(330px, 86vw);
+    height: 100dvh;
+    min-height: 0;
+
+    margin: 0;
+    padding: 88px 28px 28px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background: var(--header-green);
+    box-shadow: -8px 0 25px rgba(0, 0, 0, 0.2);
+
+    transform: translateX(100%);
+
+    transition: transform 0.32s ease;
+  }
+
+  .nav-links.active {
+    transform: translateX(0);
+  }
+
+  .nav-links > li {
+    width: 100%;
+  }
+
+  .mobile-home {
+    display: block;
+  }
+
+  .nav-links > li > a,
+  .dropdown-toggle {
+    width: 100%;
+    padding: 15px 0;
+
+    display: flex;
+
+    color: var(--header-white);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+    font-size: 0.96rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .dropdown {
+    width: 100%;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  /* O próprio botão já possui a linha padrão.
+     A borda do bloco acima cria uma separação mais clara antes de Perfil. */
+  .dropdown > .dropdown-toggle {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .dropdown-menu {
+    position: static;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    transform: none;
+  }
+
+  .dropdown-menu a {
+    padding: 12px 0 12px 18px;
+
+    color: rgba(255, 255, 255, 0.84);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+
+    font-size: 0.89rem;
+  }
+
+  .dropdown-menu a:hover {
+    color: var(--header-white);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .mobile-menu-overlay {
+    position: fixed;
+    z-index: 10000;
+    inset: 0;
+
+    display: block;
+
+    background: rgba(0, 0, 0, 0.52);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s ease;
+  }
+
+  .mobile-menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .mobile-account-area,
+  .mobile-admin,
+  .mobile-login,
+  .mobile-logout {
+    display: block;
+  }
+
+  .mobile-account-area {
+    margin-top: 18px;
+  }
+
+  .nav-links .mobile-profile-card {
+    padding: 10px;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+  }
+
+  .mobile-profile-card .profile-copy strong {
+    max-width: 205px;
+    font-size: 0.88rem;
+  }
+
+  .nav-links .mobile-secondary-action {
+    margin-top: 9px;
+    padding: 12px 2px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+    font-weight: 650;
+  }
+
+  .mobile-login {
+    margin-top: 18px;
+  }
+
+  .nav-links .mobile-login > a {
+    padding: 12px 18px;
+
+    justify-content: center;
+    gap: 9px;
+
+    background: var(--header-green-light);
+    border: 0;
+    border-radius: 999px;
+
+    font-weight: 700;
+  }
+
+  .mobile-logout {
+    margin-top: 9px;
+  }
+
+  .mobile-logout form {
+    margin: 0;
+  }
+
+  .mobile-logout button {
+    width: 100%;
+    padding: 12px 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    color: var(--header-white);
+    background: rgba(255, 255, 255, 0.1);
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+/* Celulares menores */
+@media (max-width: 520px) {
+  .navbar {
+    min-height: 70px;
+    padding-inline: 14px;
+  }
+
+  .logo-area img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand-title {
+    max-width: 150px;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+
+  .nav-links {
+    width: min(305px, 88vw);
+    padding: 78px 23px 24px;
+  }
+}
+
+/* Telas muito baixas: reduz o espaçamento vertical do drawer.
+   O scroll continua disponível caso ainda seja necessário. */
+@media (max-width: 1100px) and (max-height: 700px) {
+  .nav-links {
+    padding-top: 70px;
+    padding-bottom: 18px;
+  }
+
+  .nav-links > li > a,
+  .dropdown-toggle {
+    padding-block: 11px;
+  }
+
+  .dropdown-menu a {
+    padding-block: 9px;
+  }
+
+  .mobile-account-area,
+  .mobile-login {
+    margin-top: 12px;
+  }
+
+  .nav-links .mobile-secondary-action,
+  .nav-links .mobile-login > a,
+  .mobile-logout button {
+    padding-block: 10px;
+  }
+}
+
+/* Acessibilidade: reduz animações se solicitado no sistema operacional. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-links,
+  .mobile-menu-overlay,
+  .login-btn,
+  .header-action-button,
+  .profile-card {
+    transition: none;
+  }
+}
+
+
+/* Evita o conteúdo da página rolar atrás do drawer mobile. */
+@media (max-width: 1100px) {
+  body.header-menu-open {
+    overflow: hidden;
+  }
+}

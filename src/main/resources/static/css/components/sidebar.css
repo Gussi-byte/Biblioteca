@@ -1,8 +1,3 @@
-/* ==========================================================
-   COMPONENTE COMPARTILHADO — SIDEBAR ADMINISTRATIVA
-   Usado por todas as telas internas via fragmento Thymeleaf.
-   ========================================================== */
-
 :root {
   --admin-sidebar-width: 280px;
   --admin-sidebar-bg: #fafcfb;
@@ -19,15 +14,39 @@
   width: var(--admin-sidebar-width) !important;
   min-width: var(--admin-sidebar-width) !important;
   max-width: var(--admin-sidebar-width) !important;
-  min-height: 100vh;
+  /* 100vh como fallback e 100dvh para respeitar a altura útil real da tela. */
+  min-height: 0;
   height: 100vh;
+  height: 100dvh;
   padding: 28px 22px;
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 50;
+
+  /* A sidebar passa a organizar logo, perfil, menu e rodapé em uma coluna.
+     Isso evita que o rodapé se sobreponha ao menu em notebooks baixos. */
+  display: flex;
+  flex-direction: column;
+
   overflow-y: auto;
+  overflow-x: hidden;
   background: var(--admin-sidebar-bg);
   border-right: 1px solid var(--admin-sidebar-border);
+  scrollbar-width: thin;
+  scrollbar-color: #c8d9ce transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #c8d9ce;
 }
 
 .admin-sidebar .brand {
@@ -146,10 +165,15 @@
 }
 
 .admin-sidebar .sidebar-footer {
-  position: absolute;
-  right: 22px;
-  bottom: 28px;
-  left: 22px;
+  /* Em vez de ficar preso por position:absolute, o rodapé ocupa o fim da
+     coluna flex. Em telas baixas ele nunca invade o menu principal. */
+  position: static;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  margin-top: auto;
+  padding-top: 24px;
+  flex-shrink: 0;
 }
 
 .admin-sidebar .sidebar-footer i {
@@ -182,7 +206,89 @@
   .admin-sidebar .profile-card { padding: 12px; margin-bottom: 22px; }
   .admin-sidebar .menu a,
   .admin-sidebar .sidebar-footer a { padding: 11px 12px; font-size: .92rem; }
-  .admin-sidebar .sidebar-footer { right: 18px; bottom: 22px; left: 18px; }
+  .admin-sidebar .sidebar-footer {
+    right: auto;
+    bottom: auto;
+    left: auto;
+    padding-top: 18px;
+  }
+}
+
+/* Notebook com pouca altura útil (ex.: 1366x768, zoom do navegador, barras
+   do sistema visíveis). Compacta verticalmente sem espremer a largura. */
+@media (min-width: 901px) and (max-height: 850px) {
+  .admin-sidebar {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .admin-sidebar .brand {
+    margin-bottom: 14px;
+  }
+
+  .admin-sidebar .brand img {
+    height: 82px;
+  }
+
+  .admin-sidebar .profile-card {
+    padding: 10px 12px;
+    margin: -8px 0 14px;
+  }
+
+  .admin-sidebar .profile-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .admin-sidebar .menu,
+  .admin-sidebar .sidebar-footer {
+    gap: 4px;
+  }
+
+  .admin-sidebar .menu a,
+  .admin-sidebar .sidebar-footer a {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .admin-sidebar .sidebar-footer {
+    padding-top: 14px;
+  }
+}
+
+/* Faixa extra para telas realmente baixas. A rolagem continua disponível
+   como segurança, mas normalmente todo o menu passa a caber sem corte. */
+@media (min-width: 901px) and (max-height: 720px) {
+  .admin-sidebar {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .admin-sidebar .brand {
+    margin-bottom: 10px;
+  }
+
+  .admin-sidebar .brand img {
+    height: 70px;
+  }
+
+  .admin-sidebar .profile-card {
+    padding: 8px 10px;
+    margin-top: -6px;
+    margin-bottom: 10px;
+  }
+
+  .admin-sidebar .menu a,
+  .admin-sidebar .sidebar-footer a {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    font-size: .86rem;
+  }
+
+  .admin-sidebar .sidebar-footer {
+    padding-top: 8px;
+  }
 }
 
 /* Tablet e mobile: sidebar vira drawer */
