@@ -144,24 +144,44 @@
 }
 
 .admin-sidebar .menu a,
-.admin-sidebar .sidebar-footer a {
+.admin-sidebar .sidebar-footer a,
+.admin-sidebar .sidebar-footer button {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
+  border: 0;
   border-radius: 14px;
+  background: transparent;
   color: var(--admin-green);
-  text-decoration: none;
+  font: inherit;
   font-weight: 650;
   line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
   transition: background-color .2s ease, color .2s ease;
 }
 
 .admin-sidebar .menu a:hover,
 .admin-sidebar .sidebar-footer a:hover,
+.admin-sidebar .sidebar-footer button:hover,
 .admin-sidebar .menu a.active {
   background: var(--admin-green-soft);
   color: var(--admin-green-dark);
+}
+
+.admin-sidebar .sidebar-footer form {
+  width: 100%;
+  margin: 0;
+}
+
+.admin-sidebar .sidebar-footer button:focus-visible {
+  outline: 2px solid var(--admin-green);
+  outline-offset: 2px;
 }
 
 .admin-sidebar .sidebar-footer {
@@ -205,7 +225,8 @@
   .admin-sidebar .brand img { width: 205px; height: 118px; }
   .admin-sidebar .profile-card { padding: 12px; margin-bottom: 22px; }
   .admin-sidebar .menu a,
-  .admin-sidebar .sidebar-footer a { padding: 11px 12px; font-size: .92rem; }
+  .admin-sidebar .sidebar-footer a,
+  .admin-sidebar .sidebar-footer button { padding: 11px 12px; font-size: .92rem; }
   .admin-sidebar .sidebar-footer {
     right: auto;
     bottom: auto;
@@ -247,7 +268,8 @@
   }
 
   .admin-sidebar .menu a,
-  .admin-sidebar .sidebar-footer a {
+  .admin-sidebar .sidebar-footer a,
+  .admin-sidebar .sidebar-footer button {
     padding-top: 9px;
     padding-bottom: 9px;
   }
@@ -280,7 +302,8 @@
   }
 
   .admin-sidebar .menu a,
-  .admin-sidebar .sidebar-footer a {
+  .admin-sidebar .sidebar-footer a,
+  .admin-sidebar .sidebar-footer button {
     padding-top: 7px;
     padding-bottom: 7px;
     font-size: .86rem;
@@ -386,5 +409,6 @@
   .admin-sidebar { width: min(260px, 84vw) !important; max-width: 84vw !important; padding: 20px 16px; }
   .admin-sidebar .brand img { width: 170px; height: 98px; }
   .admin-sidebar .menu a,
-  .admin-sidebar .sidebar-footer a { padding: 10px 12px; }
+  .admin-sidebar .sidebar-footer a,
+  .admin-sidebar .sidebar-footer button { padding: 10px 12px; }
 }

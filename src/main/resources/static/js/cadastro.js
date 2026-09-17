@@ -26,18 +26,23 @@ async function cadastrarUsuario(evento) {
 
   if (!nomeUsuario || !email || !telefone || !senha || !confirmarSenha) {
     exibirMensagem("Preencha todos os campos obrigatórios.", "erro");
+
     return;
   }
 
   if (senha.length < 8) {
     exibirMensagem("A senha deve possuir pelo menos 8 caracteres.", "erro");
+
     return;
   }
 
   if (senha !== confirmarSenha) {
     exibirMensagem("As senhas não coincidem.", "erro");
+
     return;
   }
+
+  limparMensagemFormulario();
 
   const dados = {
     nomeUsuario,
@@ -51,26 +56,14 @@ async function cadastrarUsuario(evento) {
   try {
     alterarEstadoBotao(botao, true);
 
-    const csrfToken = document
-      .querySelector('meta[name="_csrf"]')
-      ?.getAttribute("content");
-
-    const csrfHeader = document
-      .querySelector('meta[name="_csrf_header"]')
-      ?.getAttribute("content");
-
-    const headers = {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    };
-
-    if (csrfToken && csrfHeader) {
-      headers[csrfHeader] = csrfToken;
-    }
-
-    const resposta = await fetch("/api/usuarios", {
+    const resposta = await csrfFetch("/api/usuarios", {
       method: "POST",
-      headers,
+
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+
       body: JSON.stringify(dados),
     });
 
@@ -85,24 +78,58 @@ async function cadastrarUsuario(evento) {
 
     cadastroConcluido = true;
 
-    exibirMensagem("Conta criada com sucesso.", "sucesso");
+    notificar(
+      "success",
+      "Sua conta foi criada com sucesso. Você já pode fazer login.",
+      {
+        title: "Cadastro concluído",
+        duration: 1800,
+      },
+    );
 
     setTimeout(() => {
       window.location.href = "/login";
-    }, 1000);
+    }, 1900);
   } catch (erro) {
     console.error("Erro ao cadastrar usuário:", erro);
 
-    exibirMensagem(
+    notificar(
+      "error",
       erro.message || "Ocorreu um erro ao cadastrar o usuário.",
-      "erro",
+      {
+        title: "Erro no cadastro",
+        duration: 6000,
+      },
     );
   } finally {
+
     if (!cadastroConcluido) {
       alterarEstadoBotao(botao, false);
     }
   }
 }
+
+/* =====================================================
+   FEEDBACK
+===================================================== */
+
+function notificar(tipo, mensagem, opcoes = {}) {
+  const componenteToast = window.toast;
+
+  if (componenteToast && typeof componenteToast[tipo] === "function") {
+    componenteToast[tipo](mensagem, opcoes);
+
+    return;
+  }
+
+  console.warn("[cadastro] Componente toast não disponível.");
+
+  exibirMensagem(mensagem, tipo === "success" ? "sucesso" : "erro");
+}
+
+/* =====================================================
+   CAMPOS DE SENHA
+===================================================== */
 
 function configurarBotoesDeSenha() {
   const botoes = document.querySelectorAll(".password-toggle");
@@ -110,7 +137,9 @@ function configurarBotoesDeSenha() {
   botoes.forEach((botao) => {
     botao.addEventListener("click", () => {
       const targetId = botao.dataset.target;
+
       const campo = document.querySelector(`#${targetId}`);
+
       const icone = botao.querySelector("i");
 
       if (!campo || !icone) {
@@ -122,6 +151,7 @@ function configurarBotoesDeSenha() {
       campo.type = estaVisivel ? "password" : "text";
 
       icone.classList.toggle("fa-eye", estaVisivel);
+
       icone.classList.toggle("fa-eye-slash", !estaVisivel);
 
       botao.setAttribute(
@@ -131,6 +161,10 @@ function configurarBotoesDeSenha() {
     });
   });
 }
+
+/* =====================================================
+   MÁSCARA DE TELEFONE
+===================================================== */
 
 function configurarMascaraTelefone() {
   const campoTelefone = document.querySelector("#phone");
@@ -154,6 +188,10 @@ function configurarMascaraTelefone() {
   });
 }
 
+/* =====================================================
+   ESTADO DO BOTÃO
+===================================================== */
+
 function alterarEstadoBotao(botao, carregando) {
   if (!botao) {
     return;
@@ -172,18 +210,32 @@ function alterarEstadoBotao(botao, carregando) {
       `;
 }
 
+/* =====================================================
+   MENSAGENS DE VALIDAÇÃO DO FORMULÁRIO
+===================================================== */
+
 function exibirMensagem(texto, tipo) {
   let mensagem = document.querySelector(".form-message");
 
   if (!mensagem) {
     mensagem = document.createElement("div");
+
     mensagem.classList.add("form-message");
 
     const formulario = document.querySelector("#registerForm");
+
     formulario?.prepend(mensagem);
   }
 
   mensagem.textContent = texto;
+
   mensagem.classList.remove("sucesso", "erro");
+
   mensagem.classList.add(tipo);
+}
+
+function limparMensagemFormulario() {
+  const mensagem = document.querySelector(".form-message");
+
+  mensagem?.remove();
 }

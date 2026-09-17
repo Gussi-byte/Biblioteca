@@ -380,7 +380,7 @@
    Mantém desktop, mas reduz a reserva lateral.
    ========================================================= */
 
-@media (min-width: 1101px) and (max-width: 1320px) {
+@media (min-width: 1241px) and (max-width: 1320px) {
   .navbar {
     grid-template-columns: minmax(185px, 1fr) auto minmax(185px, 1fr);
     padding-inline: clamp(16px, 2vw, 26px);
@@ -419,7 +419,7 @@
    Troca preventiva para drawer antes de haver colisões.
    ========================================================= */
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .navbar {
     min-height: 76px;
     padding: 8px clamp(15px, 3vw, 22px);
@@ -700,7 +700,7 @@
 
 /* Telas muito baixas: reduz o espaçamento vertical do drawer.
    O scroll continua disponível caso ainda seja necessário. */
-@media (max-width: 1100px) and (max-height: 700px) {
+@media (max-width: 1240px) and (max-height: 700px) {
   .nav-links {
     padding-top: 70px;
     padding-bottom: 18px;
@@ -740,8 +740,545 @@
 
 
 /* Evita o conteúdo da página rolar atrás do drawer mobile. */
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   body.header-menu-open {
     overflow: hidden;
+  }
+}
+
+
+/* =========================================================
+   DRAWER MOBILE — REFINAMENTO VISUAL
+   Mantém o desktop intacto e organiza navegação, área
+   institucional, conta e saída como blocos distintos.
+   ========================================================= */
+
+.mobile-drawer-header,
+.mobile-section-label,
+.mobile-nav-icon {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .nav-links {
+    width: min(318px, 88vw);
+    padding: 22px 20px 20px;
+    gap: 3px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.035), transparent 150px),
+      var(--header-green);
+    box-shadow: -16px 0 42px rgba(9, 38, 18, .28);
+  }
+
+  .mobile-drawer-header {
+    min-height: 58px;
+    margin: 0 52px 18px 0;
+    padding: 0 0 16px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+
+  .mobile-drawer-brand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+  }
+
+  .mobile-drawer-brand img {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    padding: 2px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .mobile-drawer-brand > span {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .mobile-drawer-brand strong {
+    font-size: .82rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .mobile-drawer-brand small {
+    color: rgba(255,255,255,.68);
+    font-size: .62rem;
+    font-weight: 550;
+    letter-spacing: .02em;
+  }
+
+  .mobile-menu-button[aria-expanded="true"] {
+    position: fixed;
+    top: 17px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    color: #fff;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 11px;
+    font-size: 1.1rem;
+    box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  }
+
+  .nav-links > li > a,
+  .dropdown-toggle {
+    min-height: 48px;
+    padding: 0 12px;
+    gap: 12px;
+    border-bottom: 0;
+    border-radius: 10px;
+    font-size: .91rem;
+    font-weight: 620;
+    transition: background-color .18s ease, transform .18s ease;
+  }
+
+  .nav-links > li > a:hover,
+  .dropdown-toggle:hover {
+    background: rgba(255,255,255,.09);
+  }
+
+  .mobile-nav-icon {
+    width: 20px;
+    flex: 0 0 20px;
+    display: inline-grid;
+    place-items: center;
+    color: rgba(255,255,255,.78);
+    font-size: .92rem;
+  }
+
+  .dropdown {
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .dropdown > .dropdown-toggle {
+    border-bottom: 0;
+  }
+
+  .dropdown-menu {
+    margin: 2px 0 6px 32px;
+    padding-left: 9px;
+    border-left: 1px solid rgba(255,255,255,.16);
+  }
+
+  .dropdown-menu a {
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 8px;
+    color: rgba(255,255,255,.76);
+    font-size: .82rem;
+  }
+
+  .mobile-account-area {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,.14);
+  }
+
+  .nav-links .mobile-profile-card {
+    min-height: 60px;
+    padding: 9px 11px;
+    gap: 10px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 13px;
+  }
+
+  .nav-links .mobile-profile-card:hover {
+    background: rgba(255,255,255,.14);
+  }
+
+  .mobile-profile-card .profile-avatar {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: .78rem;
+  }
+
+  .mobile-profile-card .profile-copy strong {
+    max-width: 190px;
+    font-size: .83rem;
+  }
+
+  .mobile-profile-card .profile-copy small {
+    margin-top: 2px;
+    color: rgba(255,255,255,.66);
+    font-size: .63rem;
+  }
+
+  .mobile-section-label {
+    margin: 18px 0 5px;
+    padding: 0 11px;
+    display: block;
+    color: rgba(255,255,255,.52);
+    font-size: .60rem;
+    font-weight: 750;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+  }
+
+  .nav-links .mobile-secondary-action {
+    min-height: 46px;
+    margin: 0;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 10px;
+    background: rgba(20, 72, 32, .22);
+    font-size: .84rem;
+    font-weight: 650;
+  }
+
+  .nav-links .mobile-secondary-action i {
+    width: 20px;
+    text-align: center;
+    color: rgba(255,255,255,.78);
+  }
+
+  .mobile-logout {
+    margin-top: auto;
+    padding-top: 18px;
+  }
+
+  .mobile-logout form {
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.14);
+  }
+
+  .mobile-logout button {
+    min-height: 46px;
+    padding: 0 15px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 11px;
+    font-size: .86rem;
+  }
+
+  .mobile-logout button:hover {
+    background: rgba(255,255,255,.14);
+  }
+
+  .mobile-login {
+    margin-top: auto;
+    padding-top: 18px;
+  }
+
+  .nav-links .mobile-login > a {
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 11px;
+  }
+
+  .mobile-menu-overlay {
+    background: rgba(7, 22, 13, .60);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-links {
+    width: min(300px, 88vw);
+    padding: 18px 17px;
+  }
+
+  .mobile-menu-button[aria-expanded="true"] {
+    top: 14px;
+    right: 14px;
+  }
+
+  .mobile-drawer-header {
+    margin-right: 48px;
+  }
+}
+
+@media (max-width: 1240px) and (max-height: 700px) {
+  .nav-links {
+    padding-top: 14px;
+  }
+
+  .mobile-drawer-header {
+    min-height: 48px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  .mobile-drawer-brand img {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .nav-links > li > a,
+  .dropdown-toggle {
+    min-height: 42px;
+    padding-block: 0;
+  }
+
+  .mobile-account-area {
+    margin-top: 8px;
+    padding-top: 9px;
+  }
+
+  .mobile-section-label {
+    margin-top: 10px;
+  }
+
+  .mobile-logout {
+    padding-top: 8px;
+  }
+
+  .mobile-logout form {
+    padding-top: 9px;
+  }
+}
+
+
+/* =========================================================
+   NAVEGAÇÃO DESKTOP / LAPTOP
+   Escopo exclusivo acima de 1240px.
+   O drawer mobile permanece controlado pelas regras
+   @media (max-width: 1240px) existentes.
+   ========================================================= */
+@media (min-width: 1241px) {
+
+  /* Mantém os itens centrais organizados e com respiro */
+  .navbar > .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, .35vw, 8px);
+  }
+
+  /* Botões de navegação */
+  .navbar .desktop-nav-action {
+    position: relative;
+    min-height: 42px;
+    padding: 0 clamp(9px, .75vw, 14px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: rgba(255,255,255,.94);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    font-size: clamp(.78rem, .76vw, .90rem);
+    font-weight: 650;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color .20s ease,
+      border-color .20s ease,
+      transform .20s ease,
+      box-shadow .20s ease;
+  }
+
+  /* Os ícones antes usados só no drawer passam a fazer parte
+     intencionalmente do desktop */
+  .navbar .desktop-nav-action .mobile-nav-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: inline-grid;
+    place-items: center;
+    color: rgba(255,255,255,.86);
+    font-size: .88rem;
+    transform-origin: center;
+    transition:
+      transform .22s cubic-bezier(.2,.8,.2,1),
+      color .20s ease;
+  }
+
+  .navbar .desktop-nav-action:hover,
+  .navbar .desktop-nav-action:focus-visible {
+    background: rgba(255,255,255,.10);
+    border-color: rgba(255,255,255,.10);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(15,58,28,.10);
+  }
+
+  .navbar .desktop-nav-action:hover .mobile-nav-icon,
+  .navbar .desktop-nav-action:focus-visible .mobile-nav-icon {
+    color: #fff;
+    transform: translateY(-2px) scale(1.10);
+  }
+
+  .navbar .desktop-nav-action:active {
+    transform: translateY(0) scale(.98);
+  }
+
+  /* Pequeno indicador animado inferior */
+  .navbar .desktop-nav-action::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.92);
+    transform: translateX(-50%);
+    transition: width .20s ease;
+  }
+
+  .navbar .desktop-nav-action:hover::after,
+  .navbar .desktop-nav-action:focus-visible::after {
+    width: calc(100% - 22px);
+  }
+
+  /* Dropdown institucional */
+  .navbar .dropdown {
+    position: relative;
+  }
+
+  .navbar .dropdown > .desktop-nav-action {
+    cursor: pointer;
+  }
+
+  /* Evita que regras antigas deixem texto e ícone colados */
+  .navbar .desktop-nav-action > span {
+    display: inline-block;
+  }
+
+  /* Logo e ferramentas laterais não encolhem */
+  .header-brand,
+  .header-tools {
+    flex-shrink: 0;
+  }
+}
+
+/* Laptop: conserva ícones, mas reduz discretamente os espaços */
+@media (min-width: 1241px) and (max-width: 1450px) {
+  .navbar > .nav-links {
+    gap: 1px;
+  }
+
+  .navbar .desktop-nav-action {
+    min-height: 40px;
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: .77rem;
+  }
+
+  .navbar .desktop-nav-action .mobile-nav-icon {
+    width: 16px;
+    flex-basis: 16px;
+    font-size: .80rem;
+  }
+}
+
+/* Respeita usuários que preferem menos animação */
+@media (prefers-reduced-motion: reduce) and (min-width: 1241px) {
+  .navbar .desktop-nav-action,
+  .navbar .desktop-nav-action::after,
+  .navbar .desktop-nav-action .mobile-nav-icon {
+    transition: none;
+  }
+
+  .navbar .desktop-nav-action:hover,
+  .navbar .desktop-nav-action:focus-visible,
+  .navbar .desktop-nav-action:hover .mobile-nav-icon,
+  .navbar .desktop-nav-action:focus-visible .mobile-nav-icon {
+    transform: none;
+  }
+}
+
+
+/* =========================================================
+   AJUSTE FINAL — BOTÕES DESKTOP
+   Importante: exclusivo para > 1240px. Não interfere no drawer.
+   ========================================================= */
+@media (min-width: 1241px) {
+  .navbar .nav-links > li > .desktop-nav-action {
+    padding: 10px 13px;
+    gap: 8px;
+    border-radius: 11px;
+  }
+
+  .navbar .nav-links > li > .desktop-nav-action:hover,
+  .navbar .nav-links > li > .desktop-nav-action:focus-visible {
+    color: #fff;
+    background: rgba(255,255,255,.13);
+    border-color: rgba(255,255,255,.16);
+  }
+
+  .navbar .nav-links > li > .desktop-nav-action .mobile-nav-icon {
+    display: inline-grid;
+    margin: 0;
+  }
+}
+
+@media (min-width: 1241px) and (max-width: 1450px) {
+  .navbar {
+    grid-template-columns: minmax(195px, .9fr) auto minmax(195px, .9fr);
+    column-gap: 10px;
+    padding-inline: 24px;
+  }
+
+  .navbar .nav-links {
+    gap: 2px;
+  }
+
+  .navbar .nav-links > li > .desktop-nav-action {
+    padding-inline: 8px;
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE FINAL DO HEADER
+   > 1450px       : desktop confortável
+   1241px–1450px  : desktop compacto
+   <= 1240px      : drawer lateral
+   ========================================================= */
+@media (min-width: 1241px) and (max-width: 1450px) {
+  .navbar {
+    grid-template-columns: minmax(185px, .85fr) auto minmax(205px, .9fr);
+    column-gap: 8px;
+    padding-inline: 20px;
+  }
+
+  .navbar .nav-links {
+    gap: 0;
+  }
+
+  .navbar .nav-links > li > .desktop-nav-action {
+    min-height: 39px;
+    padding-inline: 7px;
+    gap: 5px;
+    font-size: .75rem;
+  }
+
+  .navbar .nav-links > li > .desktop-nav-action .mobile-nav-icon {
+    width: 15px;
+    flex-basis: 15px;
+    font-size: .78rem;
+  }
+
+  .header-tools {
+    gap: 6px;
+  }
+
+  .profile-card {
+    max-width: 178px;
+  }
+
+  .profile-copy strong {
+    max-width: 112px;
   }
 }
