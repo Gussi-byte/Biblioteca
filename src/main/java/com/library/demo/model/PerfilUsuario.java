@@ -2,6 +2,7 @@ package com.library.demo.model;
 
 public enum PerfilUsuario {
 
-    USUARIO,
+    LEITOR,
+    BIBLIOTECARIO,
     ADMINISTRADOR
 }

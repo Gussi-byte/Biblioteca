@@ -96,7 +96,7 @@ public class Usuario {
         }
 
         if (perfil == null) {
-            perfil = PerfilUsuario.USUARIO;
+            perfil = PerfilUsuario.LEITOR;
         }
     }
 

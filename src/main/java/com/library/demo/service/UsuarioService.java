@@ -59,7 +59,7 @@ public class UsuarioService {
         usuario.setTelefone(
                 normalizarTelefone(dados.getTelefone()));
 
-        usuario.setPerfil(PerfilUsuario.USUARIO);
+        usuario.setPerfil(PerfilUsuario.LEITOR);
         usuario.setAtivo(true);
 
         Usuario salvo = usuarioRepository.save(usuario);
