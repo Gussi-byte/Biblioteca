@@ -1,0 +1,21 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <th:block th:fragment="styles">
+      <link rel="stylesheet" th:href="@{/css/components/toast.css}" />
+    </th:block>
+  </head>
+
+  <body>
+    <th:block th:fragment="component">
+      <div
+        id="toast-container"
+        class="toast-container"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+
+      <script th:src="@{/js/components/toast.js}" defer></script>
+    </th:block>
+  </body>
+</html>

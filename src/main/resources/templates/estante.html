@@ -6,6 +6,7 @@
     <title>Detalhes da Obra</title>
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/estante.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -136,5 +137,6 @@
         </div>
       </section>
     </main>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

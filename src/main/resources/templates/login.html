@@ -11,6 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
       rel="stylesheet"
     />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
 
     <link
       rel="stylesheet"
@@ -58,7 +59,11 @@
       </section>
 
       <section class="form-panel">
-        <a th:href="@{/}" class="back-home" aria-label="Voltar para a página principal">
+        <a
+          th:href="@{/}"
+          class="back-home"
+          aria-label="Voltar para a página principal"
+        >
           <i class="fa-solid fa-arrow-left"></i>
           <span>Voltar para página inicial</span>
         </a>
@@ -107,7 +112,11 @@
                   required
                 />
 
-                <button type="button" class="password-toggle" id="passwordToggle">
+                <button
+                  type="button"
+                  class="password-toggle"
+                  id="passwordToggle"
+                >
                   <i class="fa-regular fa-eye"></i>
                 </button>
               </div>
@@ -139,5 +148,6 @@
       </section>
     </main>
     <script th:src="@{/js/login.js}"></script>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

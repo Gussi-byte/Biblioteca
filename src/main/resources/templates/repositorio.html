@@ -10,11 +10,13 @@
     <title>Biblioteca Digital | Cadastro de Obras</title>
     <link rel="stylesheet" th:href="@{/css/repositorio.css}" />
     <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-  
+
     <style>
       /* Padronização visual compartilhada do menu administrativo */
       :root {
@@ -68,7 +70,9 @@
          Logo, perfil do usuário e navegação principal
     ============================ -->
 
-    <th:block th:replace="~{fragments/sidebar :: adminSidebar('acervo')}"></th:block>
+    <th:block
+      th:replace="~{fragments/sidebar :: adminSidebar('acervo')}"
+    ></th:block>
 
     <!-- ===========================
          Conteúdo Principal
@@ -511,6 +515,7 @@
     </div>
 
     <script th:src="@{/js/repositorio.js}" defer></script>
-      <script defer th:src="@{/js/components/sidebar.js}"></script>
+    <script defer th:src="@{/js/components/sidebar.js}"></script>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>
