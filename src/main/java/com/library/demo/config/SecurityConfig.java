@@ -2,6 +2,7 @@ package com.library.demo.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,20 +49,16 @@ public class SecurityConfig {
 
                                 /*
                                  * =====================================================
-                                 * CSRF
-                                 * =====================================================
-                                 */
-                                .csrf(csrf -> csrf
-                                                .ignoringRequestMatchers(
-                                                                "/api/emprestimos/**"))
-
-                                /*
-                                 * =====================================================
                                  * AUTORIZAÇÃO DAS ROTAS
                                  * =====================================================
                                  */
                                 .authorizeHttpRequests(auth -> auth
 
+                                                /*
+                                                 * -------------------------------------------------
+                                                 * ROTAS E RECURSOS PÚBLICOS
+                                                 * -------------------------------------------------
+                                                 */
                                                 .requestMatchers(
                                                                 "/",
                                                                 "/login",
@@ -74,17 +71,31 @@ public class SecurityConfig {
                                                                 "/images/**",
                                                                 "/img/**",
                                                                 "/assets/**",
-                                                                "/uploads/**",
-                                                                "/api/acervo/**",
-                                                                "/api/usuarios",
-                                                                "/emprestimos",
-                                                                "/emprestimos/**",
+                                                                "/uploads/**")
+                                                .permitAll()
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/acervo/**")
+                                                .permitAll()
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/usuarios")
+                                                .permitAll()
+
+                                                .requestMatchers(
                                                                 "/repositorio",
                                                                 "/repositorio/**",
+                                                                "/emprestimos",
+                                                                "/emprestimos/**",
+                                                                "/api/obras/**",
                                                                 "/api/emprestimos/**",
-                                                                "/api/obras/**"
-                                                )
-                                                .permitAll()
+                                                                "/api/usuarios",
+                                                                "/api/usuarios/**")
+                                                .hasAnyRole(
+                                                                "BIBLIOTECARIO",
+                                                                "ADMINISTRADOR")
 
                                                 .anyRequest()
                                                 .authenticated())
