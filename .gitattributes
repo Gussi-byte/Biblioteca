@@ -1,2 +1,24 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+* text=auto eol=lf
+
+*.bat text eol=crlf
+
+*.sh text eol=lf
+
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+
+*.pdf binary
+*.zip binary
+
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
