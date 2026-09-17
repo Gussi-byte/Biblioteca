@@ -1,0 +1,23 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <body>
+    <th:block th:fragment="csrf">
+      <meta
+        name="_csrf"
+        th:content="${_csrf.token}"
+      />
+
+      <meta
+        name="_csrf_header"
+        th:content="${_csrf.headerName}"
+      />
+
+      <script
+        defer
+        th:src="@{/js/components/csrf.js}"
+      ></script>
+    </th:block>
+  </body>
+</html>

@@ -21,22 +21,33 @@
 
         <!-- NAVEGAÇÃO CENTRAL / DRAWER MOBILE -->
         <ul class="nav-links" id="main-navigation">
-
-          <li>
-            <a th:href="@{/}">Home</a>
+          <!-- CABEÇALHO DO DRAWER: SOMENTE MOBILE -->
+          <li class="mobile-drawer-header" aria-hidden="true">
+            <span class="mobile-drawer-brand">
+              <img th:src="@{/img/logo.png}" alt="" />
+              <span>
+                <strong>Biblioteca Municipal</strong>
+                <small>Pires do Rio - GO</small>
+              </span>
+            </span>
           </li>
 
           <li>
-            <a th:href="@{/acervo}">Acervo</a>
+            <a class="desktop-nav-action" th:href="@{/}"><i class="fa-solid fa-house mobile-nav-icon" aria-hidden="true"></i><span>Home</span></a>
           </li>
 
           <li>
-            <a th:href="@{/#servicos}">Serviços</a>
+            <a class="desktop-nav-action" th:href="@{/acervo}"><i class="fa-solid fa-book-open mobile-nav-icon" aria-hidden="true"></i><span>Acervo</span></a>
+          </li>
+
+          <li>
+            <a class="desktop-nav-action" th:href="@{/#servicos}"><i class="fa-solid fa-signs-post mobile-nav-icon" aria-hidden="true"></i><span>Serviços</span></a>
           </li>
 
           <li class="dropdown">
-            <button type="button" class="dropdown-toggle" aria-expanded="false">
-              Biblioteca Institucional
+            <button type="button" class="dropdown-toggle desktop-nav-action" aria-expanded="false">
+              <i class="fa-regular fa-calendar mobile-nav-icon" aria-hidden="true"></i>
+              <span>Biblioteca Institucional</span>
             </button>
 
             <ul class="dropdown-menu">
@@ -46,7 +57,7 @@
           </li>
 
           <li>
-            <a th:href="@{/perfil}">Perfil</a>
+            <a class="desktop-nav-action" th:href="@{/perfil}"><i class="fa-regular fa-user mobile-nav-icon" aria-hidden="true"></i><span>Perfil</span></a>
           </li>
 
           <!-- CONTA: SOMENTE MOBILE -->
@@ -54,27 +65,34 @@
             <a th:href="@{/perfil}" class="mobile-profile-card">
               <span
                 class="profile-avatar"
-                th:text="${usuarioLogado != null and usuarioLogado.nome != null
-              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nome, 0, 1))
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
               : 'U'}"
                 >U</span
               >
 
               <span class="profile-copy">
                 <strong
-                  th:text="${usuarioLogado != null and usuarioLogado.nome != null
-                ? usuarioLogado.nome
+                  th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+                ? usuarioLogado.nomeUsuario
                 : #authentication.name}"
                   >Usuário</strong
                 >
-                <small>Meu perfil</small>
+                <small sec:authorize="hasRole('ADMINISTRADOR')">Administrador</small>
+                <small sec:authorize="hasRole('BIBLIOTECARIO')">Bibliotecário</small>
+                <small sec:authorize="hasRole('LEITOR')">Leitor</small>
               </span>
             </a>
           </li>
 
-          <li class="mobile-admin" sec:authorize="hasRole('ADMINISTRADOR')">
+          <li class="mobile-section-label" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
+            <span>Área institucional</span>
+          </li>
+
+          <li class="mobile-admin" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
             <a th:href="@{/emprestimos}" class="mobile-secondary-action">
-              Painel administrativo
+              <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+              <span>Painel administrativo</span>
             </a>
           </li>
 
@@ -129,7 +147,7 @@
 
           <!-- Painel administrativo -->
           <a
-            sec:authorize="hasRole('ADMINISTRADOR')"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
             th:href="@{/emprestimos}"
             class="header-action-button admin-panel-button"
             aria-label="Abrir painel administrativo"
@@ -142,16 +160,16 @@
           <a th:href="@{/perfil}" class="profile-card">
             <span
               class="profile-avatar"
-              th:text="${usuarioLogado != null and usuarioLogado.nome != null
-            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nome, 0, 1))
+              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
             : 'U'}"
               >U</span
             >
 
             <span class="profile-copy">
               <strong
-                th:text="${usuarioLogado != null and usuarioLogado.nome != null
-              ? usuarioLogado.nome
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? usuarioLogado.nomeUsuario
               : #authentication.name}"
                 >Usuário</strong
               >
@@ -160,7 +178,13 @@
                 Administrador
               </small>
 
-              <small sec:authorize="!hasRole('ADMINISTRADOR')"> Leitor </small>
+              <small sec:authorize="hasRole('BIBLIOTECARIO')">
+                Bibliotecário
+              </small>
+
+              <small sec:authorize="hasRole('LEITOR')">
+                Leitor
+              </small>
             </span>
           </a>
 
