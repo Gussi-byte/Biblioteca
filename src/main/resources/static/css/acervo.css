@@ -145,7 +145,6 @@ img {
   align-items: center;
   gap: 7px;
   margin-bottom: 18px;
-  overflow-x: auto;
 }
 
 .search-tab {
@@ -738,7 +737,6 @@ img {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .book-footer {
@@ -933,9 +931,6 @@ img {
   .acervo-header,
   .acervo-header-overlay {
     min-height: 360px;
-  }
-
-  .search-box {
   }
 
   .search-form {
@@ -1253,7 +1248,6 @@ img {
     height: 116px;
   }
 }
-}
 
 @media (min-width: 901px) and (max-width: 1150px) {
 
@@ -1312,15 +1306,11 @@ img {
     height: 105px;
   }
 }
-}
 
 @media (min-width: 901px) and (max-height: 850px) {
   .acervo-header,
   .acervo-header-overlay {
     min-height: 340px;
-  }
-
-  .search-box {
   }
 }
 
