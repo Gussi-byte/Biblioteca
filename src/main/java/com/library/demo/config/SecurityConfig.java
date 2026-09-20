@@ -92,10 +92,16 @@ public class SecurityConfig {
                                                                 "/api/obras/**",
                                                                 "/api/emprestimos/**",
                                                                 "/api/usuarios",
-                                                                "/api/usuarios/**")
+                                                                "/api/usuarios/**",
+                                                                "/api/admin/reservas/**")
+
                                                 .hasAnyRole(
                                                                 "BIBLIOTECARIO",
                                                                 "ADMINISTRADOR")
+
+                                                .requestMatchers(
+                                                                "/api/reservas/**")
+                                                .authenticated()
 
                                                 .anyRequest()
                                                 .authenticated())
