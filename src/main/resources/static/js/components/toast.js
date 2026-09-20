@@ -1,3 +1,11 @@
+/*
+ * TOAST.JS — CÓDIGO ATUAL VALIDADO PARA RESERVAS
+ *
+ * Nenhuma alteração funcional foi necessária neste componente.
+ * O acervo_atualizado utiliza diretamente window.toast.success()
+ * e window.toast.error(), que já são expostos pelo arquivo atual.
+ */
+
 (() => {
   "use strict";
 
