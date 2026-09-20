@@ -4,6 +4,7 @@ public enum StatusObra {
 
     DISPONIVEL("Disponível", "available"),
     EMPRESTADO("Emprestado", "borrowed"),
+    RESERVADO("Reservado", "reserved"),
     REVISAO("Revisão", "maintenance"),
     RASCUNHO("Rascunho", "draft");
 

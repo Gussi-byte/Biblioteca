@@ -194,6 +194,12 @@ async function carregarEmprestimos() {
   renderizarEmprestimos();
 }
 
+/*
+ * Expõe somente a rotina de recarga para módulos complementares
+ * da própria tela, como emprestimos-reservas.js.
+ */
+window.carregarEmprestimos = carregarEmprestimos;
+
 function atualizarResumo() {
   const emprestados = emprestimos.filter((e) => e.status === "EMPRESTADO");
 
@@ -360,12 +366,15 @@ function renderizarEmprestimos() {
   if (!lista.length) {
     if (tabelaBody) {
       tabelaBody.innerHTML = `
-        <tr>
+        <tr class="loans-empty-row">
           <td
             colspan="7"
-            style="text-align:center; padding:32px;"
+            class="loans-empty-cell"
           >
-            Nenhum empréstimo encontrado.
+            <div class="loans-empty-state">
+              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+              <span>Nenhum empréstimo encontrado.</span>
+            </div>
           </td>
         </tr>
       `;

@@ -144,49 +144,69 @@ document.addEventListener("DOMContentLoaded", async () => {
          DISPONIBILIDADE
       ================================================= */
 
-      const disponivel = obra.status === "DISPONIVEL";
+      let disponibilidade;
 
-      const disponibilidade = disponivel
-        ? `
+      if (obra.status === "DISPONIVEL") {
+        disponibilidade = `
           <span class="availability available">
             <i class="fa-solid fa-circle"></i>
             Livre
           </span>
-        `
-        : `
+        `;
+      } else if (obra.status === "RESERVADO") {
+        disponibilidade = `
+          <span class="availability unavailable">
+            <i class="fa-solid fa-circle"></i>
+            Reservado
+          </span>
+        `;
+      } else if (obra.status === "EMPRESTADO") {
+        disponibilidade = `
           <span class="availability unavailable">
             <i class="fa-solid fa-circle"></i>
             Emprestado
           </span>
         `;
+      } else {
+        disponibilidade = `
+          <span class="availability unavailable">
+            <i class="fa-solid fa-circle"></i>
+            Indisponível
+          </span>
+        `;
+      }
 
       /* =================================================
          AÇÃO DA OBRA
-      ================================================= */
+       ================================================= */
 
-      const acao = disponivel
-        ? `
-          <button
-            type="button"
-            class="button-reserve"
-          >
-            <i class="fa-regular fa-bookmark"></i>
-            Reservar
-          </button>
-        `
-        : `
-          <button
-            type="button"
-            class="button-queue"
-          >
-            <i class="fa-solid fa-user-group"></i>
-            Entrar na fila
-          </button>
-        `;
+      const acao =
+        obra.status === "DISPONIVEL"
+          ? `
+            <button
+              type="button"
+              class="button-reserve"
+              data-obra-id="${obra.id}"
+            >
+              <i class="fa-regular fa-bookmark"></i>
+              <span>Reservar</span>
+            </button>
+          `
+          : `
+            <button
+              type="button"
+              class="button-queue"
+              disabled
+              aria-disabled="true"
+            >
+              <i class="fa-solid fa-ban"></i>
+              Indisponível
+            </button>
+          `;
 
       /* =================================================
          ESTRUTURA DO CARD
-      ================================================= */
+       ================================================= */
 
       resultsList.insertAdjacentHTML(
         "beforeend",
@@ -444,6 +464,142 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* =====================================================
      CARREGAMENTO INICIAL
   ===================================================== */
+
+  /* =====================================================
+     RESERVA DE OBRAS
+   ===================================================== */
+
+  async function obterMensagemErroReserva(resposta) {
+    try {
+      const contentType = resposta.headers.get("content-type") || "";
+
+      if (contentType.includes("application/json")) {
+        const dados = await resposta.json();
+
+        return (
+          dados.message ||
+          dados.mensagem ||
+          dados.error ||
+          "Não foi possível realizar a reserva."
+        );
+      }
+
+      const texto = await resposta.text();
+      return texto || "Não foi possível realizar a reserva.";
+    } catch {
+      return "Não foi possível realizar a reserva.";
+    }
+  }
+
+  function mostrarToastReserva(mensagem, tipo = "success") {
+    /*
+     * O toast.js atual expõe window.toast.success(), error(),
+     * warning() e info(). Não precisamos duplicar o componente.
+     */
+    if (window.toast && typeof window.toast[tipo] === "function") {
+      window.toast[tipo](mensagem);
+      return;
+    }
+
+    console.log(`[${tipo}] ${mensagem}`);
+  }
+
+  async function reservarObra(obraId, botao) {
+    const id = Number(obraId);
+
+    if (!Number.isInteger(id) || id <= 0 || !botao) {
+      mostrarToastReserva(
+        "Não foi possível identificar a obra selecionada.",
+        "error",
+      );
+      return;
+    }
+
+    const conteudoOriginal = botao.innerHTML;
+
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
+    botao.innerHTML = `
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <span>Reservando...</span>
+    `;
+
+    try {
+      if (typeof window.csrfFetch !== "function") {
+        throw new Error("O componente de segurança CSRF não está disponível.");
+      }
+
+      const resposta = await window.csrfFetch("/api/reservas", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          obraId: id,
+        }),
+      });
+
+      if (!resposta.ok) {
+        const mensagem = await obterMensagemErroReserva(resposta);
+        throw new Error(mensagem);
+      }
+
+      const reserva = await resposta.json();
+
+      /*
+       * O backend já persistiu a reserva. Aqui sincronizamos
+       * apenas o estado visual das coleções do acervo.
+       */
+      const obraNoAcervo = obras.find((obra) => obra.id === id);
+
+      if (obraNoAcervo) {
+        obraNoAcervo.status = "RESERVADO";
+      }
+
+      const obraNosResultados = resultadosAtuais.find((obra) => obra.id === id);
+
+      if (obraNosResultados) {
+        obraNosResultados.status = "RESERVADO";
+      }
+
+      renderResults(resultadosAtuais);
+
+      mostrarToastReserva(
+        "Reserva solicitada com sucesso. Acompanhe a confirmação em Minhas Reservas.",
+        "success",
+      );
+
+      console.log("Reserva criada:", reserva);
+    } catch (erro) {
+      console.error("Erro ao reservar obra:", erro);
+
+      if (botao.isConnected) {
+        botao.disabled = false;
+        botao.removeAttribute("aria-busy");
+        botao.innerHTML = conteudoOriginal;
+      }
+
+      mostrarToastReserva(
+        erro.message || "Não foi possível realizar a reserva.",
+        "error",
+      );
+    }
+  }
+
+  /* =====================================================
+     AÇÕES DOS CARDS
+   ===================================================== */
+
+  resultsList.addEventListener("click", async (event) => {
+    const botaoReserva = event.target.closest(".button-reserve");
+
+    if (!botaoReserva || botaoReserva.disabled) {
+      return;
+    }
+
+    await reservarObra(botaoReserva.dataset.obraId, botaoReserva);
+  });
 
   await carregarObras();
 
