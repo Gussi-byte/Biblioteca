@@ -1781,3 +1781,322 @@ body.modal-open {
     order: 3;
   }
 }
+
+/* ==========================================================================
+   PERFIL — ESTADO VAZIO DE EMPRÉSTIMOS
+   Os empréstimos mockados foram removidos. Este bloco permanece até a
+   integração da aba com os empréstimos reais do usuário autenticado.
+   ========================================================================== */
+
+.loans-toolbar--empty {
+  margin-bottom: 14px;
+}
+
+.profile-loans-empty {
+  min-height: 260px;
+  padding: 34px 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+
+  text-align: center;
+}
+
+.profile-loans-empty__icon {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 16px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+  background: #eef7f1;
+  color: var(--color-primary);
+  font-size: 1.35rem;
+}
+
+.profile-loans-empty h3 {
+  margin: 0;
+  color: #10223b;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.profile-loans-empty p {
+  max-width: 430px;
+  margin: 7px 0 0;
+  color: #6d7c8e;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.profile-loans-empty__action {
+  min-height: 40px;
+  margin-top: 20px;
+  padding: 0 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid #cfe3d5;
+  border-radius: 8px;
+  background: #fff;
+
+  color: var(--color-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.profile-loans-empty__action:hover {
+  border-color: #b8d7c1;
+  background: #f3f9f5;
+}
+
+.profile-loans-empty__action:focus-visible {
+  outline: 3px solid rgba(31, 155, 101, 0.16);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .profile-loans-empty {
+    min-height: 230px;
+    padding: 28px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .loans-toolbar--empty {
+    margin-bottom: 10px;
+  }
+
+  .profile-loans-empty {
+    min-height: 210px;
+    padding: 24px 16px;
+    border-radius: 10px;
+  }
+
+  .profile-loans-empty__icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 13px;
+    font-size: 1.2rem;
+  }
+
+  .profile-loans-empty h3 {
+    font-size: 1rem;
+  }
+
+  .profile-loans-empty p {
+    font-size: 0.84rem;
+  }
+
+  .profile-loans-empty__action {
+    width: 100%;
+    max-width: 260px;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-loans-empty__action {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — PADRONIZAÇÃO TIPOGRÁFICA
+   Hierarquia única para títulos, textos, metadados e ações.
+   ========================================================================== */
+
+.profile-content {
+  --profile-font-title: 1.35rem;       /* ~22px */
+  --profile-font-section: 1.05rem;     /* ~17px */
+  --profile-font-body: 0.875rem;       /* 14px */
+  --profile-font-secondary: 0.8125rem; /* 13px */
+  --profile-font-meta: 0.75rem;        /* 12px */
+  --profile-line-body: 1.5;
+}
+
+/* Títulos principais das abas/seções */
+.profile-content .loans-heading h2,
+.profile-content .reservations-heading h2,
+.profile-content .profile-panel > h2 {
+  font-size: var(--profile-font-title);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+/* Descrições introdutórias */
+.profile-content .loans-heading p,
+.profile-content .reservations-heading p,
+.profile-content .profile-panel > p {
+  font-size: var(--profile-font-body);
+  line-height: var(--profile-line-body);
+}
+
+/* Títulos internos: cards e estados vazios */
+.profile-content .loan-card h3,
+.profile-content .reservation-card h3,
+.profile-content .profile-loans-empty h3,
+.profile-content .profile-empty-state h3 {
+  font-size: var(--profile-font-section);
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* Corpo de texto */
+.profile-content .loan-card p,
+.profile-content .reservation-card p,
+.profile-content .profile-loans-empty p,
+.profile-content .profile-empty-state p {
+  font-size: var(--profile-font-body);
+  line-height: var(--profile-line-body);
+}
+
+/* Metadados e informações auxiliares */
+.profile-content small,
+.profile-content .loan-meta,
+.profile-content .reservation-meta,
+.profile-content .reservation-card__meta {
+  font-size: var(--profile-font-secondary);
+  line-height: 1.4;
+}
+
+/* Badges/status */
+.profile-content .status-badge,
+.profile-content .reservation-status,
+.profile-content [class*="badge"] {
+  font-size: var(--profile-font-meta);
+  line-height: 1.2;
+}
+
+/* Botões e links de ação */
+.profile-content button,
+.profile-content .profile-loans-empty__action {
+  font-size: var(--profile-font-body);
+  line-height: 1.2;
+}
+
+/* Mantém a navegação das abas consistente */
+.profile-tabs a,
+.profile-tabs button {
+  font-size: var(--profile-font-body);
+  line-height: 1.25;
+}
+
+/* Mobile: reduz somente os títulos; corpo permanece legível. */
+@media (max-width: 520px) {
+  .profile-content {
+    --profile-font-title: 1.2rem;
+    --profile-font-section: 1rem;
+    --profile-font-body: 0.875rem;
+    --profile-font-secondary: 0.8125rem;
+    --profile-font-meta: 0.75rem;
+  }
+
+  .profile-tabs a,
+  .profile-tabs button {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — TÍTULOS DE SEÇÃO UNIFICADOS
+   Uma classe comum evita diferenças de tamanho causadas pela estrutura
+   específica de cada painel.
+   ========================================================================== */
+
+.profile-content .profile-section-title {
+  margin-top: 0;
+  font-size: 1.35rem !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.profile-content .profile-section-description {
+  margin-top: 5px;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .profile-content .profile-section-title {
+    font-size: 1.2rem !important;
+  }
+
+  .profile-content .profile-section-description {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — CORREÇÃO DEFINITIVA DOS TÍTULOS DE SEÇÃO
+   O HTML atual não possui um ancestral .profile-content. As regras anteriores
+   dependiam dessa classe e, por isso, não eram aplicadas. A padronização agora
+   parte diretamente de .profile-tab-panel, que existe em todas as cinco abas.
+   ========================================================================== */
+
+.profile-tab-panel .profile-section-title {
+  margin: 0 0 4px !important;
+  color: #10223b !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+}
+
+.profile-tab-panel .profile-section-description {
+  margin: 0 !important;
+  color: #6d7c8e !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Neutraliza especificamente os estilos antigos do cabeçalho de empréstimos. */
+#painel-emprestimos .loans-heading h2.profile-section-title {
+  font-size: 1.35rem !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+}
+
+#painel-emprestimos .loans-heading p.profile-section-description {
+  margin-top: 0 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+}
+
+/* Mantém o mesmo respiro abaixo do cabeçalho em todas as abas. */
+.profile-tab-panel .profile-panel-heading,
+#painel-emprestimos .loans-toolbar--empty {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 520px) {
+  .profile-tab-panel .profile-section-title,
+  #painel-emprestimos .loans-heading h2.profile-section-title {
+    font-size: 1.2rem !important;
+  }
+
+  .profile-tab-panel .profile-section-description,
+  #painel-emprestimos .loans-heading p.profile-section-description {
+    font-size: 0.875rem !important;
+  }
+}
