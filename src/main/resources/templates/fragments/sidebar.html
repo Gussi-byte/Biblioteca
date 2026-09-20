@@ -1,0 +1,122 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <th:block th:fragment="adminSidebar(activePage)">
+      <header class="mobile-header admin-mobile-header">
+        <div class="mobile-header-left">
+          <button
+            class="mobile-menu-btn"
+            id="abrirMenuMobile"
+            type="button"
+            aria-label="Abrir menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <strong>Biblioteca Digital</strong>
+        </div>
+
+        <button
+          class="mobile-profile-avatar mobile-avatar"
+          type="button"
+          aria-label="Perfil do usuário"
+        >
+          <span
+            th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1)) : 'U'}"
+            >G</span
+          >
+        </button>
+      </header>
+
+      <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+      <aside
+        class="sidebar admin-sidebar"
+        id="sidebar"
+        aria-label="Menu administrativo"
+      >
+        <button
+          class="sidebar-close"
+          id="fecharMenuMobile"
+          type="button"
+          aria-label="Fechar menu"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="brand">
+          <img th:src="@{/img/logo_digital.png}" alt="Biblioteca Digital" />
+        </div>
+
+        <div class="profile-card">
+          <button
+            class="profile-avatar"
+            type="button"
+            aria-label="Perfil do usuário"
+          >
+            <span
+              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1)) : 'U'}"
+              >G</span
+            >
+          </button>
+          <div>
+            <strong
+              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? usuarioLogado.nomeUsuario : 'Usuário'}"
+              >Gustavo Henrique</strong
+            >
+            <span sec:authorize="hasRole('ADMINISTRADOR')">Administrador</span>
+            <span sec:authorize="hasRole('BIBLIOTECARIO')">Bibliotecário</span>
+            <span sec:authorize="hasRole('LEITOR')">Leitor</span>
+          </div>
+        </div>
+
+        <nav class="menu" aria-label="Navegação principal">
+          <a th:href="@{/}" th:classappend="${activePage == 'home'} ? ' active'"
+            >Home</a
+          >
+          <a
+            th:href="@{/repositorio}"
+            th:classappend="${activePage == 'acervo'} ? ' active'"
+            >Acervo</a
+          >
+          <a
+            th:href="@{/emprestimos}"
+            th:classappend="${activePage == 'emprestimos'} ? ' active'"
+            >Empréstimos</a
+          >
+          <a href="#" th:classappend="${activePage == 'usuarios'} ? ' active'"
+            >Usuários</a
+          >
+          <a href="#" th:classappend="${activePage == 'relatorios'} ? ' active'"
+            >Relatórios</a
+          >
+          <a
+            href="#"
+            th:classappend="${activePage == 'configuracoes'} ? ' active'"
+            >Configurações</a
+          >
+        </nav>
+
+        <div class="sidebar-footer">
+          <a href="#"
+            ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
+          >
+          <a href="#"
+            ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
+          >
+          <form th:action="@{/logout}" method="post">
+            <button type="submit">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+              <span>Sair</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+    </th:block>
+  </body>
+</html>

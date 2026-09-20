@@ -1,0 +1,220 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <header th:fragment="header" class="site-header">
+      <nav class="navbar" aria-label="Navegação principal">
+        <div class="mobile-menu-overlay" aria-hidden="true"></div>
+
+        <!-- MARCA / HOME -->
+        <a
+          th:href="@{/}"
+          class="logo-area"
+          aria-label="Biblioteca Municipal - Início"
+        >
+          <img th:src="@{/img/logo.png}" alt="Logo da Biblioteca Municipal" />
+          <span class="brand-title">BIBLIOTECA MUNICIPAL</span>
+        </a>
+
+        <!-- NAVEGAÇÃO CENTRAL / DRAWER MOBILE -->
+        <ul class="nav-links" id="main-navigation">
+          <!-- CABEÇALHO DO DRAWER: SOMENTE MOBILE -->
+          <li class="mobile-drawer-header" aria-hidden="true">
+            <span class="mobile-drawer-brand">
+              <img th:src="@{/img/logo.png}" alt="" />
+              <span>
+                <strong>Biblioteca Municipal</strong>
+                <small>Pires do Rio - GO</small>
+              </span>
+            </span>
+          </li>
+
+          <li>
+            <a class="desktop-nav-action" th:href="@{/}"><i class="fa-solid fa-house mobile-nav-icon" aria-hidden="true"></i><span>Home</span></a>
+          </li>
+
+          <li>
+            <a class="desktop-nav-action" th:href="@{/acervo}"><i class="fa-solid fa-book-open mobile-nav-icon" aria-hidden="true"></i><span>Acervo</span></a>
+          </li>
+
+          <li>
+            <a class="desktop-nav-action" th:href="@{/#servicos}"><i class="fa-solid fa-signs-post mobile-nav-icon" aria-hidden="true"></i><span>Serviços</span></a>
+          </li>
+
+          <li class="dropdown">
+            <button type="button" class="dropdown-toggle desktop-nav-action" aria-expanded="false">
+              <i class="fa-regular fa-calendar mobile-nav-icon" aria-hidden="true"></i>
+              <span>Biblioteca Institucional</span>
+            </button>
+
+            <ul class="dropdown-menu">
+              <li><a th:href="@{/#biblioteca}">Sobre a biblioteca</a></li>
+              <li><a th:href="@{/acervo}">Acervo</a></li>
+            </ul>
+          </li>
+
+          <li>
+            <a class="desktop-nav-action" th:href="@{/perfil}"><i class="fa-regular fa-user mobile-nav-icon" aria-hidden="true"></i><span>Perfil</span></a>
+          </li>
+
+          <!-- CONTA: SOMENTE MOBILE -->
+          <li class="mobile-account-area" sec:authorize="isAuthenticated()">
+            <a th:href="@{/perfil}" class="mobile-profile-card">
+              <span
+                class="profile-avatar"
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+              : 'U'}"
+                >U</span
+              >
+
+              <span class="profile-copy">
+                <strong
+                  th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+                ? usuarioLogado.nomeUsuario
+                : #authentication.name}"
+                  >Usuário</strong
+                >
+                <small sec:authorize="hasRole('ADMINISTRADOR')">Administrador</small>
+                <small sec:authorize="hasRole('BIBLIOTECARIO')">Bibliotecário</small>
+                <small sec:authorize="hasRole('LEITOR')">Leitor</small>
+              </span>
+            </a>
+          </li>
+
+          <li class="mobile-section-label" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
+            <span>Área institucional</span>
+          </li>
+
+          <li class="mobile-admin" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
+            <a th:href="@{/emprestimos}" class="mobile-secondary-action">
+              <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+              <span>Painel administrativo</span>
+            </a>
+          </li>
+
+          <li class="mobile-login" sec:authorize="!isAuthenticated()">
+            <a th:href="@{/login}">
+              <i
+                class="fa-solid fa-arrow-right-to-bracket"
+                aria-hidden="true"
+              ></i>
+              <span>Entrar</span>
+            </a>
+          </li>
+
+          <li class="mobile-logout" sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post">
+              <button type="submit">
+                <i
+                  class="fa-solid fa-arrow-right-from-bracket"
+                  aria-hidden="true"
+                ></i>
+                <span>Sair</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+
+        <!-- AÇÕES DESKTOP: VISITANTE -->
+        <div class="desktop-actions" sec:authorize="!isAuthenticated()">
+          <a th:href="@{/login}" class="login-btn">
+            <i
+              class="fa-solid fa-arrow-right-to-bracket"
+              aria-hidden="true"
+            ></i>
+            <span>Entrar</span>
+          </a>
+        </div>
+
+        <!-- AÇÕES DESKTOP: AUTENTICADO -->
+        <div
+          class="desktop-actions authenticated-actions"
+          sec:authorize="isAuthenticated()"
+        >
+          <!-- Notificações -->
+          <button
+            type="button"
+            class="header-action-button notification-button"
+            aria-label="Notificações"
+            title="Notificações"
+          >
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+          </button>
+
+          <!-- Painel administrativo -->
+          <a
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+            th:href="@{/emprestimos}"
+            class="header-action-button admin-panel-button"
+            aria-label="Abrir painel administrativo"
+            title="Painel administrativo"
+          >
+            <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+          </a>
+
+          <!-- Card do perfil -->
+          <a th:href="@{/perfil}" class="profile-card">
+            <span
+              class="profile-avatar"
+              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+            : 'U'}"
+              >U</span
+            >
+
+            <span class="profile-copy">
+              <strong
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? usuarioLogado.nomeUsuario
+              : #authentication.name}"
+                >Usuário</strong
+              >
+
+              <small sec:authorize="hasRole('ADMINISTRADOR')">
+                Administrador
+              </small>
+
+              <small sec:authorize="hasRole('BIBLIOTECARIO')">
+                Bibliotecário
+              </small>
+
+              <small sec:authorize="hasRole('LEITOR')">
+                Leitor
+              </small>
+            </span>
+          </a>
+
+          <!-- Logout -->
+          <form th:action="@{/logout}" method="post" class="logout-form">
+            <button
+              type="submit"
+              class="header-action-button logout-btn"
+              aria-label="Sair"
+              title="Sair"
+            >
+              <i
+                class="fa-solid fa-arrow-right-from-bracket"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- TOGGLE MOBILE -->
+        <button
+          type="button"
+          class="mobile-menu-button"
+          aria-label="Abrir menu"
+          aria-controls="main-navigation"
+          aria-expanded="false"
+        >
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+  </body>
+</html>

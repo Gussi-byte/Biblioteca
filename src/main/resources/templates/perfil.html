@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meu Perfil | Biblioteca Municipal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <link rel="stylesheet" th:href="@{/css/components/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/perfil.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+  </head>
+  <body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="page-shell">
+      <section class="page-title-row">
+        <div>
+          <h1>Meu Perfil</h1>
+          <p>Gerencie seus dados e acompanhe suas atividades na biblioteca.</p>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <div class="primary-column">
+          <section class="user-profile-card" aria-labelledby="profileName">
+            <div class="avatar-column">
+              <div class="user-profile-avatar" aria-hidden="true">GH</div>
+              <button
+                class="camera-button"
+                type="button"
+                aria-label="Alterar foto"
+              >
+                <i class="fa-solid fa-camera"></i>
+              </button>
+              <span class="camera-tooltip">Alterar foto</span>
+            </div>
+            <div class="identity-column">
+              <h2 id="profileName">Gustavo Henrique</h2>
+              <span class="role-pill"
+                ><i class="fa-solid fa-user"></i>Leitor</span
+              >
+              <ul class="identity-list">
+                <li>
+                  <i class="fa-regular fa-envelope"></i
+                  ><span>gustavo@email.com</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-phone"></i><span>(11) 91234-5678</span>
+                </li>
+                <li class="member-since">
+                  <i class="fa-regular fa-calendar"></i
+                  ><span>Membro desde 12 de mar. de 2024</span>
+                </li>
+              </ul>
+            </div>
+            <div class="library-card">
+              <div class="library-card-header">
+                <span>Carteirinha</span
+                ><i class="fa-solid fa-ellipsis-vertical"></i>
+              </div>
+              <strong class="member-id">#000142</strong>
+              <div
+                class="barcode"
+                aria-label="Código de barras ilustrativo"
+              ></div>
+              <span class="library-name">Biblioteca Municipal</span>
+              <small>LEITURA · CULTURA · COMUNIDADE</small>
+              <button class="card-link" type="button">
+                <i class="fa-solid fa-pen"></i> Editar meus dados
+              </button>
+            </div>
+          </section>
+
+          <nav class="profile-tabs" aria-label="Seções do perfil">
+            <a href="#emprestimos" class="active"
+              ><i class="fa-solid fa-book-open"></i
+              ><span>Meus Empréstimos</span></a
+            >
+            <a href="#"
+              ><i class="fa-regular fa-clock"></i
+              ><span>Minhas Reservas</span></a
+            >
+            <a href="#"
+              ><i class="fa-solid fa-clock-rotate-left"></i
+              ><span>Histórico</span></a
+            >
+            <a href="#"
+              ><i class="fa-regular fa-calendar-days"></i
+              ><span>Eventos Inscritos</span></a
+            >
+            <a href="#"
+              ><i class="fa-regular fa-user"></i><span>Dados Pessoais</span></a
+            >
+          </nav>
+
+          <section class="loans-section" id="emprestimos">
+            <div class="loans-toolbar">
+              <div class="loans-heading">
+                <div>
+                  <h2>Meus Empréstimos</h2>
+                  <p>
+                    Acompanhe os livros que você está utilizando no momento.
+                  </p>
+                </div>
+              </div>
+              <div class="toolbar-controls">
+                <label class="search-control"
+                  ><i class="fa-solid fa-magnifying-glass"></i
+                  ><input
+                    type="search"
+                    placeholder="Buscar por título, autor ou ISBN..."
+                    aria-label="Buscar empréstimo"
+                /></label>
+                <select aria-label="Filtrar por status">
+                  <option>Todos os status</option>
+                  <option>Em dia</option>
+                  <option>Vence em breve</option>
+                  <option>Atrasado</option>
+                </select>
+                <label class="sort-select"
+                  ><span>Ordenar por</span
+                  ><select aria-label="Ordenar empréstimos">
+                    <option>Data de devolução</option>
+                    <option>Título</option>
+                    <option>Autor</option>
+                  </select></label
+                >
+              </div>
+            </div>
+
+            <div class="loan-list">
+              <article
+                class="loan-card"
+                data-loan-id="1"
+                data-title="1984"
+                data-author="George Orwell"
+                data-cover="../img/1984.jpg"
+                data-year="1949"
+                data-edition="1ª Edição"
+                data-isbn="978-85-359-0277-1"
+                data-pages="328"
+                data-language="Português"
+                data-category="Ficção Científica"
+                data-summary="Um clássico distópico sobre vigilância, poder e controle da informação, acompanhando Winston Smith em uma sociedade dominada pelo Estado."
+                data-loan-date="01 de set. de 2026"
+                data-return-date="30 de set. de 2026"
+                data-status="Em dia"
+                data-remaining="16 dias restantes"
+              >
+                <img
+                  class="book-cover"
+                  src="../img/1984.jpg"
+                  alt="Capa do livro 1984"
+                />
+                <div class="book-info">
+                  <h3>1984</h3>
+                  <p class="author">George Orwell</p>
+                </div>
+                <div class="return-block">
+                  <div class="return-date">
+                    <div>
+                      <span>Devolução prevista</span
+                      ><strong>30 de set. de 2026</strong>
+                    </div>
+                  </div>
+                  <div class="remaining success">
+                    <strong>16 dias restantes</strong>
+                  </div>
+                </div>
+                <div class="loan-actions">
+                  <span class="status status-success">Em dia</span>
+                  <div class="action-buttons">
+                    <button
+                      class="secondary-button details-button"
+                      type="button"
+                    >
+                      Ver detalhes</button
+                    ><button
+                      class="primary-button quick-renew-button"
+                      type="button"
+                    >
+                      <i class="fa-solid fa-rotate"></i> Renovar
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="loan-card"
+                data-loan-id="2"
+                data-title="O Pequeno Príncipe"
+                data-author="Antoine de Saint-Exupéry"
+                data-cover="../img/pequeno-principe.avif"
+                data-year="1943"
+                data-edition="Edição brasileira"
+                data-isbn="978-85-359-0277-2"
+                data-pages="96"
+                data-language="Português"
+                data-category="Fábula"
+                data-summary="Uma narrativa poética sobre amizade, afeto, responsabilidade e o modo como enxergamos aquilo que realmente importa."
+                data-loan-date="08 de set. de 2026"
+                data-return-date="05 de out. de 2026"
+                data-status="Vence em breve"
+                data-remaining="8 dias restantes"
+              >
+                <img
+                  class="book-cover"
+                  src="../img/pequeno-principe.avif"
+                  alt="Capa do livro O Pequeno Príncipe"
+                />
+                <div class="book-info">
+                  <h3>O Pequeno Príncipe</h3>
+                  <p class="author">Antoine de Saint-Exupéry</p>
+                </div>
+                <div class="return-block">
+                  <div class="return-date">
+                    <div>
+                      <span>Devolução prevista</span
+                      ><strong>05 de out. de 2026</strong>
+                    </div>
+                  </div>
+                  <div class="remaining warning">
+                    <strong>8 dias restantes</strong>
+                  </div>
+                </div>
+                <div class="loan-actions">
+                  <span class="status status-warning">Vence em breve</span>
+                  <div class="action-buttons">
+                    <button
+                      class="secondary-button details-button"
+                      type="button"
+                    >
+                      Ver detalhes</button
+                    ><button
+                      class="primary-button quick-renew-button"
+                      type="button"
+                    >
+                      <i class="fa-solid fa-rotate"></i> Renovar
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article
+                class="loan-card"
+                data-loan-id="3"
+                data-title="Memórias Póstumas de Brás Cubas"
+                data-author="Machado de Assis"
+                data-cover="../img/memorias-postumas.png"
+                data-year="1881"
+                data-edition="Edição revisada"
+                data-isbn="978-85-359-0277-3"
+                data-pages="256"
+                data-language="Português"
+                data-category="Romance"
+                data-summary="Narrado por Brás Cubas depois de sua morte, o romance combina ironia, crítica social e memória para retratar a sociedade brasileira do século XIX."
+                data-loan-date="18 de ago. de 2026"
+                data-return-date="22 de set. de 2026"
+                data-status="Atrasado"
+                data-remaining="3 dias de atraso"
+              >
+                <img
+                  class="book-cover"
+                  src="../img/memorias-postumas.png"
+                  alt="Capa do livro Memórias Póstumas de Brás Cubas"
+                />
+                <div class="book-info">
+                  <h3>Memórias Póstumas de Brás Cubas</h3>
+                  <p class="author">Machado de Assis</p>
+                </div>
+                <div class="return-block">
+                  <div class="return-date">
+                    <div>
+                      <span>Devolução prevista</span
+                      ><strong>22 de set. de 2026</strong>
+                    </div>
+                  </div>
+                  <div class="remaining danger">
+                    <strong>3 dias de atraso</strong>
+                  </div>
+                </div>
+                <div class="loan-actions">
+                  <span class="status status-danger">Atrasado</span>
+                  <div class="action-buttons">
+                    <button
+                      class="secondary-button details-button"
+                      type="button"
+                    >
+                      Ver detalhes</button
+                    ><button
+                      class="primary-button quick-renew-button"
+                      type="button"
+                    >
+                      <i class="fa-solid fa-rotate"></i> Renovar
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <footer class="loans-footer">
+              <span>Exibindo 3 de 3 empréstimos</span>
+              <nav class="pagination" aria-label="Paginação dos empréstimos">
+                <button type="button" disabled>
+                  <i class="fa-solid fa-chevron-left"></i></button
+                ><button type="button" class="current">1</button
+                ><button type="button">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </nav>
+            </footer>
+          </section>
+        </div>
+
+        <aside class="sidebar">
+          <section class="side-card summary-card">
+            <h2>Resumo da conta</h2>
+            <div class="usage-box">
+              <div class="usage-heading">
+                <span>Limite de empréstimos</span><strong><b>3</b> / 5</strong>
+              </div>
+              <div
+                class="progress-track"
+                aria-label="3 de 5 empréstimos utilizados"
+              >
+                <span style="width: 60%"></span>
+              </div>
+              <small>Você ainda pode retirar 2 obras.</small>
+            </div>
+            <div class="summary-grid">
+              <article class="summary-item green">
+                <span>Empréstimos</span><strong>3</strong><small>ativos</small>
+              </article>
+              <article class="summary-item blue">
+                <span>Reservas</span><strong>1</strong><small>ativa</small>
+              </article>
+              <article class="summary-item red">
+                <span>Atrasos</span><strong>0</strong><small>pendentes</small>
+              </article>
+            </div>
+          </section>
+          <section class="side-card quick-card">
+            <h2>Mais para você</h2>
+            <a href="#"
+              ><span
+                ><strong>Explorar o acervo</strong
+                ><small
+                  >Descubra novas leituras no acervo da biblioteca</small
+                ></span
+              ><i class="fa-solid fa-chevron-right"></i
+            ></a>
+            <a href="#"
+              ><span
+                ><strong>Ajuda e suporte</strong
+                ><small
+                  >Tire dúvidas ou fale com a equipe da biblioteca</small
+                ></span
+              ><i class="fa-solid fa-chevron-right"></i
+            ></a>
+            <a href="#"
+              ><span
+                ><strong>Configurações</strong
+                ><small
+                  >Ajuste sua experiência de leitura e navegação</small
+                ></span
+              ><i class="fa-solid fa-chevron-right"></i
+            ></a>
+          </section>
+
+          <section
+            class="library-promo library-promo--compact"
+            aria-label="Destaque da Biblioteca Municipal"
+          >
+            <img
+              src="../img/biblioteca.png"
+              alt="Fachada da Biblioteca Municipal de Pires do Rio"
+            />
+            <div class="library-promo-overlay"></div>
+            <div class="library-promo-content">
+              <span class="promo-kicker">Biblioteca Municipal</span>
+              <h2>Descubra o que está acontecendo por aqui.</h2>
+              <a href="#" class="promo-button"
+                >Ver novidades <i class="fa-solid fa-arrow-right"></i
+              ></a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="modal-backdrop" id="loanModal" hidden>
+      <section
+        class="loan-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="loanModalTitle"
+        tabindex="-1"
+      >
+        <header class="loan-modal__header">
+          <div>
+            <span class="modal-eyebrow">Empréstimo atual</span>
+            <h2 id="loanModalTitle">Detalhes da obra</h2>
+          </div>
+          <button
+            class="modal-close"
+            type="button"
+            aria-label="Fechar detalhes"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+
+        <div class="loan-modal__body">
+          <div class="modal-book">
+            <img id="modalCover" src="" alt="" />
+            <div class="modal-book__intro">
+              <h3 id="modalBookTitle"></h3>
+              <p id="modalAuthor"></p>
+
+              <div class="modal-tags" id="modalTags" aria-label="Tags da obra">
+                <span class="modal-category" id="modalCategory"></span>
+              </div>
+            </div>
+          </div>
+
+          <dl class="book-meta">
+            <div>
+              <dt>Ano</dt>
+              <dd id="modalYear"></dd>
+            </div>
+            <div>
+              <dt>Edição</dt>
+              <dd id="modalEdition"></dd>
+            </div>
+            <div>
+              <dt>ISBN</dt>
+              <dd id="modalIsbn"></dd>
+            </div>
+            <div>
+              <dt>Páginas</dt>
+              <dd id="modalPages"></dd>
+            </div>
+            <div>
+              <dt>Idioma</dt>
+              <dd id="modalLanguage"></dd>
+            </div>
+          </dl>
+
+          <div class="modal-summary">
+            <h4>Sobre a obra</h4>
+            <p id="modalSummary"></p>
+          </div>
+
+          <div class="loan-data-box">
+            <div>
+              <span>Data do empréstimo</span>
+              <strong id="modalLoanDate"></strong>
+            </div>
+            <div>
+              <span>Devolução prevista</span>
+              <strong id="modalReturnDate"></strong>
+            </div>
+            <div class="loan-data-status">
+              <span>Status</span>
+              <strong id="modalRemaining"></strong>
+            </div>
+          </div>
+        </div>
+
+        <footer class="loan-modal__footer">
+          <button class="modal-renew" type="button">
+            <i class="fa-solid fa-rotate"></i> Renovar empréstimo
+          </button>
+          <button class="modal-cancel-loan" type="button">
+            <i class="fa-regular fa-circle-xmark"></i> Cancelar empréstimo
+          </button>
+          <button class="modal-secondary-close" type="button">Fechar</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="toast" id="profileToast" role="status" aria-live="polite"></div>
+    <script th:src="@{/js/components/header.js}" defer></script>
+    <script th:src="@{/js/perfil.js}" defer></script>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
+  </body>
+</html>

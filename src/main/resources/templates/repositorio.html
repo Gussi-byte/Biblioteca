@@ -9,10 +9,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca Digital | Cadastro de Obras</title>
     <link rel="stylesheet" th:href="@{/css/repositorio.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
+
+    <style>
+      /* Padronização visual compartilhada do menu administrativo */
+      :root {
+        --admin-sidebar-width: 280px;
+        --admin-footer-icon-size: 20px;
+      }
+
+      @media (min-width: 901px) {
+        .sidebar {
+          width: var(--admin-sidebar-width) !important;
+          min-width: var(--admin-sidebar-width) !important;
+          max-width: var(--admin-sidebar-width) !important;
+        }
+
+        /* Mantém o conteúdo exatamente após a sidebar, evitando sobreposição. */
+        .content {
+          width: calc(100% - var(--admin-sidebar-width)) !important;
+          margin-left: var(--admin-sidebar-width) !important;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: var(--admin-sidebar-width) !important;
+          max-width: 86vw !important;
+        }
+      }
+
+      .sidebar-footer a {
+        display: flex !important;
+        align-items: center !important;
+      }
+
+      .sidebar-footer a > i {
+        width: var(--admin-footer-icon-size) !important;
+        height: var(--admin-footer-icon-size) !important;
+        min-width: var(--admin-footer-icon-size) !important;
+        flex: 0 0 var(--admin-footer-icon-size) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+        text-align: center !important;
+      }
+    </style>
   </head>
 
   <body>
@@ -21,72 +70,9 @@
          Logo, perfil do usuário e navegação principal
     ============================ -->
 
-    <header class="mobile-header">
-      <div class="mobile-header-left">
-        <button
-          class="mobile-menu-btn"
-          id="abrirMenuMobile"
-          aria-label="Abrir menu"
-        >
-          <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <span>Biblioteca Digital</span>
-      </div>
-
-      <button class="mobile-profile-avatar" aria-label="Perfil do usuário">
-        G
-      </button>
-    </header>
-
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <aside class="sidebar" id="sidebar">
-      <!-- Logo institucional da biblioteca -->
-      <div class="brand">
-        <img th:src="@{/img/logo_digital.png}" alt="Biblioteca" />
-      </div>
-
-      <button
-        class="sidebar-close"
-        id="fecharMenuMobile"
-        aria-label="Fechar menu"
-      >
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <!-- Cartão do perfil logado -->
-      <div class="profile-card">
-        <button class="profile-avatar">G</button>
-        <div>
-          <!-- Deixando dinâmico caso passe o usuário na model -->
-          <strong
-            th:text="${usuarioLogado != null ? usuarioLogado.nome : 'Gustavo Henrique'}"
-            >Gustavo Henrique</strong
-          >
-          <span>Administrador</span>
-        </div>
-      </div>
-
-      <!-- Menu principal da aplicação -->
-      <nav class="menu">
-        <a th:href="@{/}">Home </a>
-        <a th:href="@{/repositorio}" class="active">Acervo</a>
-        <a href="#">Empréstimos</a>
-        <a href="#">Usuários</a>
-        <a href="#">Relatórios</a>
-        <a href="#">Configurações</a>
-      </nav>
-
-      <!-- Links auxiliares da barra lateral -->
-      <div class="sidebar-footer">
-        <a href="#"><i class="fa-solid fa-sliders"></i> Preferências</a>
-        <a href="#"><i class="fa-solid fa-circle-info"></i> Ajuda</a>
-        <a th:href="@{/logout}"
-          ><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</a
-        >
-      </div>
-    </aside>
+    <th:block
+      th:replace="~{fragments/sidebar :: adminSidebar('acervo')}"
+    ></th:block>
 
     <!-- ===========================
          Conteúdo Principal
@@ -529,5 +515,7 @@
     </div>
 
     <script th:src="@{/js/repositorio.js}" defer></script>
+    <script defer th:src="@{/js/components/sidebar.js}"></script>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

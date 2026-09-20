@@ -1,60 +1,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   /* =====================================================
-     MENU MOBILE
-  ===================================================== */
-  const menuToggle = document.querySelector(".menu-toggle");
-
-  const navLinks = document.querySelector(".nav-links");
-
-  const menuOverlay = document.querySelector(".menu-overlay");
-
-  function toggleMobileMenu() {
-    if (!menuToggle || !navLinks || !menuOverlay) {
-      return;
-    }
-
-    navLinks.classList.toggle("active");
-
-    menuOverlay.classList.toggle("active");
-
-    const isOpen = navLinks.classList.contains("active");
-
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-
-    const icon = menuToggle.querySelector("i");
-
-    if (icon) {
-      if (isOpen) {
-        icon.classList.remove("fa-bars");
-
-        icon.classList.add("fa-xmark");
-      } else {
-        icon.classList.remove("fa-xmark");
-
-        icon.classList.add("fa-bars");
-      }
-    }
-  }
-
-  menuToggle?.addEventListener("click", toggleMobileMenu);
-
-  menuOverlay?.addEventListener("click", () => {
-    if (navLinks?.classList.contains("active")) {
-      toggleMobileMenu();
-    }
-  });
-
-  navLinks?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      if (navLinks.classList.contains("active")) {
-        toggleMobileMenu();
-      }
-    });
-  });
-
-  /* =====================================================
      CARREGAMENTO DA OBRA
   ===================================================== */
+
   const partesUrl = window.location.pathname.split("/");
 
   const id = partesUrl[partesUrl.length - 1];
@@ -79,52 +27,136 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
+/* =====================================================
+   PREENCHIMENTO DOS DADOS DA OBRA
+===================================================== */
+
 function preencherEstante(obra) {
-  document.querySelector("#obraTitulo").textContent =
-    obra.titulo || "Título não informado";
+  /* ===================================================
+     TÍTULO
+  =================================================== */
 
-  document.querySelector("#obraAutor").textContent = obra.autores?.length
-    ? obra.autores.join(", ")
-    : "Autor não informado";
+  const titulo = document.querySelector("#obraTitulo");
 
-  document.querySelector("#obraAno").textContent =
-    obra.anoPublicacao ?? "Não informado";
+  if (titulo) {
+    titulo.textContent = obra.titulo || "Título não informado";
+  }
 
-  document.querySelector("#obraIsbn").textContent =
-    obra.isbn || "Não informado";
+  /* ===================================================
+     AUTOR
+  =================================================== */
 
-  document.querySelector("#obraIdioma").textContent =
-    obra.idioma || "Não informado";
+  const autor = document.querySelector("#obraAutor");
 
-  document.querySelector("#obraPaginas").textContent =
-    obra.quantidadePaginas ?? "Não informado";
+  if (autor) {
+    autor.textContent = obra.autores?.length
+      ? obra.autores.join(", ")
+      : "Autor não informado";
+  }
 
-  document.querySelector("#obraDescricao").textContent =
-    obra.descricao || "Descrição não informada";
+  /* ===================================================
+     ANO
+  =================================================== */
 
-  document.querySelector("#obraEdicao").textContent =
-    obra.edicao || "Não informado";
+  const ano = document.querySelector("#obraAno");
 
-  document.querySelector("#obraVolume").textContent =
-    obra.volume || "Não informado";
+  if (ano) {
+    ano.textContent = obra.anoPublicacao ?? "Não informado";
+  }
+
+  /* ===================================================
+     ISBN
+  =================================================== */
+
+  const isbn = document.querySelector("#obraIsbn");
+
+  if (isbn) {
+    isbn.textContent = obra.isbn || "Não informado";
+  }
+
+  /* ===================================================
+     IDIOMA
+  =================================================== */
+
+  const idioma = document.querySelector("#obraIdioma");
+
+  if (idioma) {
+    idioma.textContent = obra.idioma || "Não informado";
+  }
+
+  /* ===================================================
+     QUANTIDADE DE PÁGINAS
+  =================================================== */
+
+  const paginas = document.querySelector("#obraPaginas");
+
+  if (paginas) {
+    paginas.textContent = obra.quantidadePaginas ?? "Não informado";
+  }
+
+  /* ===================================================
+     DESCRIÇÃO
+  =================================================== */
+
+  const descricao = document.querySelector("#obraDescricao");
+
+  if (descricao) {
+    descricao.textContent = obra.descricao || "Descrição não informada";
+  }
+
+  /* ===================================================
+     EDIÇÃO
+  =================================================== */
+
+  const edicao = document.querySelector("#obraEdicao");
+
+  if (edicao) {
+    edicao.textContent = obra.edicao || "Não informado";
+  }
+
+  /* ===================================================
+     VOLUME
+  =================================================== */
+
+  const volume = document.querySelector("#obraVolume");
+
+  if (volume) {
+    volume.textContent = obra.volume || "Não informado";
+  }
+
+  /* ===================================================
+     CAPA
+  =================================================== */
 
   const capa = document.querySelector("#obraCapa");
 
-  capa.src = obra.nomeArquivoCapa
-    ? `/uploads/${obra.nomeArquivoCapa}`
-    : "/img/vazio.gif";
+  if (capa) {
+    capa.src = obra.nomeArquivoCapa
+      ? `/uploads/${obra.nomeArquivoCapa}`
+      : "/img/vazio.gif";
+
+    capa.alt = `Capa da obra ${obra.titulo || ""}`;
+  }
+
+  /* ===================================================
+     CATEGORIAS / TAGS
+  =================================================== */
 
   const categoriasContainer = document.querySelector("#obraCategorias");
 
-  categoriasContainer.innerHTML = "";
+  if (categoriasContainer) {
+    categoriasContainer.innerHTML = "";
 
-  (obra.categorias || []).forEach((categoria) => {
-    const tag = document.createElement("span");
+    const categorias = obra.categorias || [];
 
-    tag.classList.add("tag");
+    categorias.forEach((categoria) => {
+      const tag = document.createElement("span");
 
-    tag.textContent = categoria;
+      tag.classList.add("tag");
 
-    categoriasContainer.appendChild(tag);
-  });
+      tag.textContent = categoria;
+
+      categoriasContainer.appendChild(tag);
+    });
+  }
 }

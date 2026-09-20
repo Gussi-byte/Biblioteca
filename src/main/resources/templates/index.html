@@ -3,285 +3,407 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Biblioteca</title>
+    <title>Biblioteca Municipal de Pires do Rio</title>
+
+    <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <script th:src="@{/js/script.js}" defer></script>
   </head>
+
   <body>
-    <!-- ===========================
-         Cabeçalho do site
-    ============================ -->
+    <div th:replace="~{fragments/header :: header}"></div>
 
-    <header class="main-header">
-      
-      <div class="menu-overlay"></div>
-
-      <nav class="navbar">
-        <div class="logo-area">
-          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Digital" />
-          <span class="mobile-logo-text">BIBLIOTECA MUNICIPAL</span>
-        </div>
-
-        <ul class="nav-links" id="navLinks">
-          <li>
-            <a th:href="@{/}"> Home </a>
-          </li>
-
-          <li class="dropdown">
-            <a href="#">
-              Biblioteca Institucional
-
-              <i class="fa-solid fa-angle-down"></i>
-            </a>
-          </li>
-
-          <li>
-            <a href="#"> Extensões </a>
-          </li>
-
-          <li>
-            <a href="#"> Atividades Culturais </a>
-          </li>
-
-          <li class="mobile-login">
-            <a th:href="@{/login}">
-              <i class="fa-solid fa-arrow-right-to-bracket"></i>
-              Login
-            </a>
-          </li>
-        </ul>
-
-        <a th:href="@{/login}" class="login-btn">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          Login
-        </a>
-
-        <button
-          class="menu-toggle"
-          type="button"
-          aria-label="Abrir menu de navegação"
-          aria-controls="navLinks"
-          aria-expanded="false"
-        >
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </nav>
-    </header>
-
-    <!-- ===========================
-         Informações úteis
-    ============================ -->
-
-    <section class="info-section">
-      <div class="info-container">
-        <div class="info-list">
-          <h2>INFORMAÇÕES ÚTEIS</h2>
-
-          <div class="info-item">
-            <i class="fa-solid fa-book-open"></i>
-            <a th:href="@{/acervo}">Acervo</a>
-          </div>
-
-          <div class="info-item">
-            <i class="fa-regular fa-clock"></i>
-            <a href="#">Horário de Funcionamento</a>
-          </div>
-
-          <div class="info-item">
-            <i class="fa-solid fa-id-card"></i>
-            <a href="#">Renovação de Empréstimo</a>
-          </div>
-
-          <div class="info-item">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <a href="#">Doação de livros</a>
-          </div>
-
-          <div class="info-item">
-            <i class="fa-solid fa-book"></i>
-            <a href="#">Educativo</a>
-          </div>
-
-          <div class="info-item">
-            <i class="fa-regular fa-address-book"></i>
-            <a th:href="@{/repositorio}">Cadastro de Obras</a>
-          </div>
-        </div>
-
-        <div class="info-gallery">
-          <img
-            class="municipal-logo"
-            th:src="@{/img/logo_gestao.png}"
-            alt="Governo de Pires do Rio"
-          />
-
-          <div class="gallery-images">
-            <img th:src="@{/img/livros.png}" alt="Estante de livros" />
-            <img
-              th:src="@{/img/mulher.png}"
-              alt="Pessoa estudando na biblioteca"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===========================
-         Cards de Literatura
-    ============================ -->
-
-    <section class="literary-section">
-      <div class="literary-container">
-        <div class="literary-text">
-          <h2>NOSSA<br />LITERATURA</h2>
-
+    <main>
+      <section class="hero-section">
+        <div class="hero-content">
+          <span class="eyebrow">Leitura • Cultura • Comunidade</span>
+          <h1>Conhecimento, cultura e informação ao alcance de todos.</h1>
           <p>
-            Explore os principais livros, obras e materiais disponíveis na
-            Biblioteca Digital.
+            Explore o acervo da biblioteca, acompanhe serviços e conheça um
+            espaço público dedicado à leitura, à pesquisa e à cultura.
           </p>
 
-          <a href="#" class="literary-button">Acesse as recomendações do dia</a>
+          <div class="hero-actions">
+            <a th:href="@{/acervo}" class="btn btn-primary">
+              <i class="fa-solid fa-book-open"></i>
+              Explorar o acervo
+            </a>
+            <a href="#biblioteca" class="btn btn-secondary">
+              <i class="fa-regular fa-building"></i>
+              Conheça a biblioteca
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="hero-visual hero-carousel"
+          aria-roledescription="carrossel"
+          aria-label="Destaques visuais da biblioteca"
+        >
+          <div class="hero-slide is-active">
+            <img
+              th:src="@{/img/biblioteca.png}"
+              alt="Área externa da biblioteca"
+            />
+            <div class="hero-slide-caption">
+              <span>Espaço público</span>
+              <strong>Um ambiente preparado para leitura e descoberta.</strong>
+            </div>
+          </div>
+
+          <div class="hero-slide">
+            <img
+              th:src="@{/img/monumento.jpg}"
+              alt="Referência cultural de Pires do Rio"
+            />
+            <div class="hero-slide-caption">
+              <span>Cultura local</span>
+              <strong
+                >Memória, identidade e conhecimento próximos da
+                comunidade.</strong
+              >
+            </div>
+          </div>
+
+          <div class="hero-slide">
+            <img
+              th:src="@{/img/livros.png}"
+              alt="Livros disponíveis na biblioteca"
+            />
+            <div class="hero-slide-caption">
+              <span>Acervo</span>
+              <strong>Histórias, pesquisa e aprendizado em um só lugar.</strong>
+            </div>
+          </div>
+
+          <button
+            class="carousel-control carousel-prev"
+            type="button"
+            aria-label="Imagem anterior"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button
+            class="carousel-control carousel-next"
+            type="button"
+            aria-label="Próxima imagem"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+          <div class="carousel-status">
+            <span class="carousel-counter" aria-live="polite">1 / 3</span>
+            <div class="carousel-dots" aria-label="Selecionar imagem">
+              <button
+                class="is-active"
+                type="button"
+                aria-label="Mostrar imagem 1"
+              ></button>
+              <button type="button" aria-label="Mostrar imagem 2"></button>
+              <button type="button" aria-label="Mostrar imagem 3"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="services-section" id="servicos">
+        <div class="section-heading">
+          <span class="section-label">Acesso rápido</span>
+          <h2>Serviços da biblioteca</h2>
+          <p>
+            Os principais recursos estão organizados em um único lugar para
+            facilitar o acesso de visitantes, leitores e equipe interna.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <a th:href="@{/acervo}" class="service-card service-card-featured">
+            <div class="service-icon">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <h3>Acervo</h3>
+            <p>Consulte livros, obras e materiais disponíveis na biblioteca.</p>
+            <span>Explorar acervo <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+
+          <a th:href="@{/emprestimos}" class="service-card">
+            <div class="service-icon">
+              <i class="fa-solid fa-right-left"></i>
+            </div>
+            <h3>Empréstimos</h3>
+            <p>
+              Acompanhe empréstimos, devoluções e informações de circulação.
+            </p>
+            <span>Acessar <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+
+          <a href="#localizacao" class="service-card">
+            <div class="service-icon"><i class="fa-regular fa-clock"></i></div>
+            <h3>Horários</h3>
+            <p>
+              Consulte os horários de funcionamento e atendimento ao público.
+            </p>
+            <span>Ver horários <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+
+          <a href="#" class="service-card">
+            <div class="service-icon"><i class="fa-solid fa-gift"></i></div>
+            <h3>Doação de livros</h3>
+            <p>
+              Saiba como contribuir para a ampliação e preservação do acervo.
+            </p>
+            <span>Saiba mais <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+
+          <a href="#" class="service-card">
+            <div class="service-icon">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3>Educativo</h3>
+            <p>
+              Conheça ações educativas, projetos e atividades de incentivo à
+              leitura.
+            </p>
+            <span>Conhecer <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+
+          <a href="#cultura" class="service-card">
+            <div class="service-icon">
+              <i class="fa-regular fa-calendar-days"></i>
+            </div>
+            <h3>Eventos e cultura</h3>
+            <p>
+              Acompanhe atividades culturais, encontros, oficinas e programação.
+            </p>
+            <span>Ver atividades <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="collection-section">
+        <div class="section-heading section-heading-inline">
+          <div>
+            <span class="section-label">Descubra novas leituras</span>
+            <h2>Destaques do acervo</h2>
+          </div>
+          <a th:href="@{/acervo}" class="text-link">
+            Ver todo o acervo <i class="fa-solid fa-arrow-right"></i>
+          </a>
         </div>
 
         <div class="books-grid">
-          <div class="book-card">
-            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
-            <h3>Livro 1</h3>
-            <span>Subtítulo</span>
-          </div>
+          <article class="book-card">
+            <div class="book-cover">
+              <img th:src="@{/img/vazio.gif}" alt="Capa do livro" />
+            </div>
+            <div class="book-info">
+              <span>Livro</span>
+              <h3>Livro 1</h3>
+              <p>Subtítulo ou autor</p>
+            </div>
+          </article>
+          <article class="book-card">
+            <div class="book-cover">
+              <img th:src="@{/img/vazio.gif}" alt="Capa do livro" />
+            </div>
+            <div class="book-info">
+              <span>Livro</span>
+              <h3>Livro 2</h3>
+              <p>Subtítulo ou autor</p>
+            </div>
+          </article>
+          <article class="book-card">
+            <div class="book-cover">
+              <img th:src="@{/img/vazio.gif}" alt="Capa do livro" />
+            </div>
+            <div class="book-info">
+              <span>Livro</span>
+              <h3>Livro 3</h3>
+              <p>Subtítulo ou autor</p>
+            </div>
+          </article>
+          <article class="book-card">
+            <div class="book-cover">
+              <img th:src="@{/img/vazio.gif}" alt="Capa do livro" />
+            </div>
+            <div class="book-info">
+              <span>Livro</span>
+              <h3>Livro 4</h3>
+              <p>Subtítulo ou autor</p>
+            </div>
+          </article>
+        </div>
+      </section>
 
-          <div class="book-card highlight">
-            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
-            <h3>Livro 2</h3>
-            <span>Subtítulo</span>
-          </div>
+      <div class="section-transition transition-to-culture" aria-hidden="true">
+        <span></span>
+      </div>
 
-          <div class="book-card">
-            <img th:src="@{/img/vazio.gif}" alt="Livro vazio" />
-            <h3>Livro 3</h3>
-            <span>Subtítulo</span>
+      <section class="culture-section" id="cultura">
+        <div class="culture-copy">
+          <span class="section-label">Cultura e comunidade regional</span>
+          <h2>Mais do que livros: um espaço de encontro e aprendizado.</h2>
+          <p>
+            A biblioteca também é um ambiente para ações culturais, atividades
+            educativas, projetos de leitura e aproximação com a comunidade.
+          </p>
+          <a href="#" class="btn btn-secondary">Ver atividades culturais</a>
+        </div>
+
+        <div class="culture-image">
+          <img
+            th:src="@{/img/mulher.png}"
+            alt="Pessoa estudando na biblioteca"
+          />
+        </div>
+      </section>
+
+      <div class="section-transition transition-to-about" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <section class="about-section" id="biblioteca">
+        <div class="about-image">
+          <img
+            th:src="@{/img/livros.png}"
+            alt="Estantes e livros da biblioteca"
+          />
+        </div>
+
+        <div class="about-copy">
+          <span class="section-label">Conheça a biblioteca </span>
+          <h2>Um espaço público dedicado à educação e ao conhecimento.</h2>
+          <p>
+            Este espaço público promove acesso à informação, incentivo à leitura
+            e apoio à formação cultural da comunidade.
+          </p>
+
+          <div class="about-points">
+            <div>
+              <i class="fa-solid fa-book"></i
+              ><span>Acervo para diferentes públicos</span>
+            </div>
+            <div>
+              <i class="fa-solid fa-users"></i
+              ><span>Atendimento à comunidade</span>
+            </div>
+            <div>
+              <i class="fa-solid fa-landmark"></i
+              ><span>Espaço municipal de cultura</span>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ===========================
-         Exibição do Local
-    ============================ -->
-    <section class="hero-slider">
-      <div class="hero-wrapper">
-        <button class="hero-arrow hero-prev" type="button">
-          <i class="fa-solid fa-chevron-left"></i>
-        </button>
-
-        <div
-          class="hero-slide active"
-          style="background-image: url(&quot;/img/biblioteca.png&quot;)"
-        ></div>
-
-        <div
-          class="hero-slide"
-          style="background-image: url(&quot;/img/monumento.jpg&quot;)"
-        ></div>
-
-        <div class="hero-overlay"></div>
-
-        <div class="hero-caption">
-          <span
-            ><i class="fa-brands fa-bimobject"></i>Biblioteca Municipal</span
-          >
-
-          <h3>Um espaço para leitura,<br />pesquisa e conhecimento</h3>
-
+      <section class="location-section" id="localizacao">
+        <div class="section-heading">
+          <span class="section-label">Localização</span>
+          <h2>Visite a Biblioteca</h2>
           <p>
-            Ambiente acolhedor, acessível e dedicado à educação e à cultura de
-            Pires do Rio.
+            Estamos localizados no centro de Pires do Rio, com fácil acesso para
+            toda a comunidade.
           </p>
         </div>
 
-        <div class="hero-dots">
-          <span class="active"></span>
-          <span></span>
-          <span></span>
-        </div>
-
-        <button class="hero-arrow hero-next" type="button">
-          <i class="fa-solid fa-chevron-right"></i>
-        </button>
-      </div>
-    </section>
-
-    <section class="map-section">
-      <div class="map-header">
-        <span class="section-label">Localização</span>
-        <h2>Visite a Biblioteca</h2>
-        <p>
-          Estamos localizados no centro de Pires do Rio, com fácil acesso para
-          toda a comunidade.
-        </p>
-      </div>
-
-      <div class="location-card">
-        <div class="map-container">
-          <iframe
-            src="https://www.google.com/maps?q=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO&output=embed"
-            allowfullscreen=""
-            loading="lazy"
-          >
-          </iframe>
-        </div>
-
-        <div class="location-info">
-          <div class="location-title">
-            <i class="fa-solid fa-location-dot"></i>
-            <div>
-              <h3>Biblioteca Municipal</h3>
-              <span>Pires do Rio - GO</span>
-            </div>
+        <div class="location-card">
+          <div class="map-container">
+            <iframe
+              src="https://www.google.com/maps?q=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO&output=embed"
+              allowfullscreen=""
+              loading="lazy"
+              title="Mapa da Biblioteca Municipal de Pires do Rio"
+            ></iframe>
           </div>
 
-          <div class="info-box">
-            <i class="fa-solid fa-map-location-dot"></i>
-            <div>
-              <strong>Endereço</strong>
-              <p>Praça Francisco Felipe Machado, s/n - Centro</p>
+          <div class="location-info">
+            <div class="location-title">
+              <div class="location-icon">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <h3>Biblioteca Municipal</h3>
+                <span>Pires do Rio - GO</span>
+              </div>
             </div>
-          </div>
 
-          <div class="info-box">
-            <i class="fa-regular fa-clock"></i>
-            <div>
-              <strong>Funcionamento</strong>
-              <p>Segunda a Sexta • 08:00 às 17:00</p>
+            <div class="info-box">
+              <i class="fa-solid fa-map-location-dot"></i>
+              <div>
+                <strong>Endereço</strong>
+                <p>Praça Francisco Felipe Machado, s/n - Centro</p>
+              </div>
             </div>
-          </div>
-
-          <div class="info-box">
-            <i class="fa-solid fa-envelope"></i>
-            <div>
-              <strong>Contato</strong>
-              <p>Entre em contato para mais informações</p>
+            <div class="info-box">
+              <i class="fa-regular fa-clock"></i>
+              <div>
+                <strong>Funcionamento</strong>
+                <p>Segunda a Sexta • 08:00 às 17:00</p>
+              </div>
             </div>
-          </div>
+            <div class="info-box">
+              <i class="fa-solid fa-envelope"></i>
+              <div>
+                <strong>Contato</strong>
+                <p>Entre em contato para mais informações</p>
+              </div>
+            </div>
 
-          <div class="location-actions">
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO"
-              target="_blank"
-              class="route-button"
-            >
-              <i class="fa-solid fa-route"></i>
-              Traçar rota
-            </a>
-
-            <a href="#" class="contact-button"> Fale Conosco </a>
+            <div class="location-actions">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Biblioteca%20P%C3%BAblica%20Pires%20do%20Rio%20GO"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                <i class="fa-solid fa-route"></i>
+                Traçar rota
+              </a>
+              <a href="#" class="btn btn-secondary">Fale conosco</a>
+            </div>
           </div>
         </div>
+      </section>
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Municipal" />
+          <div>
+            <strong>Biblioteca Municipal</strong><span>Pires do Rio - GO</span>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a th:href="@{/acervo}">Acervo</a>
+          <a href="#servicos">Serviços</a>
+          <a href="#biblioteca">Biblioteca</a>
+          <a href="#localizacao">Localização</a>
+        </div>
+
+        <img
+          class="municipal-logo"
+          th:src="@{/img/logo_gestao.png}"
+          alt="Governo de Pires do Rio"
+        />
       </div>
-    </section>
+    </footer>
+
+    <button
+      class="back-to-top"
+      id="backToTop"
+      type="button"
+      aria-label="Voltar ao topo da página"
+      title="Voltar ao topo"
+    >
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+    <script th:src="@{/js/components/header.js}" defer></script>
+    <script th:src="@{/js/script.js}" defer></script>
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

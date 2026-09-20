@@ -1,9 +1,3 @@
-// ======================================================
-// REPOSITÓRIO.JS
-// Cadastro, edição, exclusão, tags e upload de capas
-// Integração: Thymeleaf + Spring Boot + PostgreSQL
-// ======================================================
-
 "use strict";
 
 // ======================================================
@@ -77,10 +71,11 @@ const labelsFiltro = {
   tag: "Tag",
 };
 
-// Mapeamento de todos os elementos da DOM e definição do estado local.
-// A constante TAMANHO_MAXIMO_CAPA impõe uma restrição de 5MB no cliente.
-
 const TAMANHO_MAXIMO_CAPA = 5 * 1024 * 1024;
+
+// ======================================================
+// 3. FUNÇÕES AUXILIARES
+// ======================================================
 
 function definirValor(elemento, valor, valorPadrao = "") {
   if (elemento) {
@@ -100,7 +95,10 @@ function extrairNomes(lista, propriedadeAlternativa) {
   if (Array.isArray(lista)) {
     return lista
       .map((item) => {
-        if (typeof item === "string") return item;
+        if (typeof item === "string") {
+          return item;
+        }
+
         return item?.nome;
       })
       .filter(Boolean);
@@ -121,7 +119,9 @@ function extrairNomes(lista, propriedadeAlternativa) {
 }
 
 function definirEstadoBotaoSalvar(texto, desabilitado = false) {
-  if (!btnSalvar) return;
+  if (!btnSalvar) {
+    return;
+  }
 
   btnSalvar.textContent = texto;
   btnSalvar.disabled = desabilitado;
@@ -131,10 +131,22 @@ function obterIdObraAtual() {
   return campoId?.value?.trim() || "";
 }
 
-/**
- * Sincroniza o array de tags selecionadas com o input hidden
- * que é enviado no formulário para o backend.
+/*
+ * Helper para manter o uso do componente centralizado
+ * dentro deste módulo.
  */
+function notificar(tipo, mensagem, opcoes = {}) {
+  if (window.toast && typeof window.toast[tipo] === "function") {
+    window.toast[tipo](mensagem, opcoes);
+    return;
+  }
+
+  console.warn(`[repositorio] Toast "${tipo}" não disponível:`, mensagem);
+}
+
+// ======================================================
+// 4. CONTROLE DAS TAGS
+// ======================================================
 
 function sincronizarCategoriasHidden() {
   if (categoriasHidden) {
@@ -175,7 +187,9 @@ function preencherTagsSelecionadas(tags = []) {
 function alternarTag(chip) {
   const tag = chip.dataset.tag;
 
-  if (!tag) return;
+  if (!tag) {
+    return;
+  }
 
   chip.classList.toggle("active");
 
@@ -259,21 +273,27 @@ function exibirCapaExistente(nomeArquivoCapa) {
   }
 }
 
-/**
- * Validação de cliente para garantir que apenas imagens dentro
- * do limite de tamanho sejam processadas antes do envio.
+/*
+ * Validação da capa no cliente.
  */
-
 function validarArquivoCapa(arquivo) {
-  if (!arquivo) return false;
+  if (!arquivo) {
+    return false;
+  }
 
   if (!arquivo.type.startsWith("image/")) {
-    alert("Selecione um arquivo de imagem válido.");
+    notificar("warning", "Selecione um arquivo de imagem válido.", {
+      title: "Arquivo inválido",
+    });
+
     return false;
   }
 
   if (arquivo.size > TAMANHO_MAXIMO_CAPA) {
-    alert("A imagem deve ter no máximo 5 MB.");
+    notificar("warning", "A imagem deve ter no máximo 5 MB.", {
+      title: "Imagem muito grande",
+    });
+
     return false;
   }
 
@@ -297,7 +317,12 @@ function visualizarNovaCapa(arquivo) {
   };
 
   leitor.onerror = () => {
-    alert("Não foi possível carregar a prévia da imagem.");
+    console.error("Não foi possível carregar a prévia da imagem.");
+
+    notificar("error", "Não foi possível carregar a prévia da imagem.", {
+      title: "Erro ao carregar imagem",
+    });
+
     limparPreviewCapa();
   };
 
@@ -314,6 +339,7 @@ function resetarFormulario() {
   }
 
   definirValor(campoId, "");
+
   limparTagsSelecionadas();
   limparPreviewCapa();
 
@@ -384,6 +410,7 @@ function popularFormulario(obra) {
   const nomesCategorias = extrairNomes(obra.categorias, obra.categoriasNomes);
 
   preencherTagsSelecionadas(nomesCategorias);
+
   exibirCapaExistente(obra.nomeArquivoCapa);
 }
 
@@ -406,26 +433,30 @@ function fecharSidebarMobile() {
 }
 
 // ======================================================
-// 9. INTEGRAÇÃO API (Fetch)
+// 9. INTEGRAÇÃO API
 // ======================================================
 
-/**
- * Busca os dados da obra via GET na API.
- * Utiliza o ID do elemento selecionado para popular o modal.
+/*
+ * Busca os dados da obra para abrir o formulário
+ * no modo de edição.
  */
-
 async function prepararEdicao(elemento) {
   const id = elemento?.dataset?.id;
 
   if (!id) {
     console.error("O elemento clicado não possui data-id.");
-    alert("Não foi possível identificar a obra selecionada.");
+
+    notificar("warning", "Não foi possível identificar a obra selecionada.", {
+      title: "Obra não identificada",
+    });
+
     return;
   }
 
   try {
     const response = await fetch(`/api/obras/${id}`, {
       method: "GET",
+
       headers: {
         Accept: "application/json",
       },
@@ -459,30 +490,44 @@ async function prepararEdicao(elemento) {
     }
   } catch (erro) {
     console.error("Erro ao carregar a obra:", erro);
-    alert("Não foi possível carregar os dados da obra.");
+
+    notificar("error", "Não foi possível carregar os dados da obra.", {
+      title: "Erro ao carregar obra",
+      duration: 6000,
+    });
   }
 }
 
-// Torna a função acessível para onclick="prepararEdicao(this)"
+/*
+ * Necessário porque o HTML chama:
+ * onclick="prepararEdicao(this)"
+ */
 window.prepararEdicao = prepararEdicao;
 
-/**
- * Envia os dados atualizados via PUT.
- * Utiliza FormData para garantir que campos de texto e arquivos
- * sejam enviados corretamente como multipart/form-data.
+/*
+ * Atualização de obra via PUT.
+ *
+ * Quando não existe ID, o formulário continua seguindo
+ * normalmente para POST /repositorio/salvar.
  */
-
 async function salvarEdicao(event) {
   const id = obterIdObraAtual();
 
   sincronizarCategoriasHidden();
 
-  // Sem ID: permite o POST normal para /repositorio/salvar
+  /*
+   * Sem ID:
+   * cadastro de nova obra continua sendo tratado
+   * pelo Controller Spring.
+   */
   if (!id) {
     return;
   }
 
-  // Com ID: edição via API
+  /*
+   * Com ID:
+   * intercepta o submit e utiliza a API de edição.
+   */
   event.preventDefault();
 
   const formData = new FormData(formObra);
@@ -492,7 +537,7 @@ async function salvarEdicao(event) {
   definirEstadoBotaoSalvar("Salvando...", true);
 
   try {
-    const response = await fetch(`/api/obras/${id}`, {
+    const response = await csrfFetch(`/api/obras/${id}`, {
       method: "PUT",
       body: formData,
     });
@@ -505,33 +550,60 @@ async function salvarEdicao(event) {
       );
     }
 
-    alert("Obra atualizada com sucesso!");
-    window.location.reload();
+    fecharPopup();
+
+    notificar("success", "As alterações da obra foram salvas com sucesso.", {
+      title: "Obra atualizada",
+      duration: 1500,
+    });
+
+    /*
+     * Pequeno intervalo para permitir que o usuário
+     * visualize o toast antes da atualização da página.
+     */
+    setTimeout(() => {
+      window.location.reload();
+    }, 1600);
   } catch (erro) {
     console.error("Erro ao atualizar a obra:", erro);
-    alert("Não foi possível atualizar a obra.");
+
+    notificar("error", erro.message || "Não foi possível atualizar a obra.", {
+      title: "Erro ao atualizar obra",
+      duration: 6000,
+    });
 
     definirEstadoBotaoSalvar("Salvar alterações");
   }
 }
 
-/**
- * Executa a remoção da obra via DELETE.
+/*
+ * Exclusão da obra via DELETE.
  */
-
 async function excluirObra() {
   const id = obterIdObraAtual();
 
   if (!id) {
-    alert("Nenhuma obra foi selecionada.");
+    notificar("warning", "Nenhuma obra foi selecionada.", {
+      title: "Selecione uma obra",
+    });
+
     return;
   }
 
+  /*
+   * Mantemos confirm(), pois esta ação exige
+   * uma decisão explícita do usuário.
+   *
+   * Futuramente podemos substituí-lo por
+   * um modal de confirmação próprio.
+   */
   const confirmado = confirm(
     "Esta ação removerá a obra do banco de dados. Deseja continuar?",
   );
 
-  if (!confirmado) return;
+  if (!confirmado) {
+    return;
+  }
 
   if (btnDeletar) {
     btnDeletar.disabled = true;
@@ -539,19 +611,41 @@ async function excluirObra() {
   }
 
   try {
-    const response = await fetch(`/api/obras/${id}`, {
+    const response = await csrfFetch(`/api/obras/${id}`, {
       method: "DELETE",
     });
 
     if (!response.ok) {
-      throw new Error(`Falha ao excluir obra. Código: ${response.status}`);
+      let mensagem = "";
+
+      try {
+        mensagem = await response.text();
+      } catch {
+        // resposta sem corpo
+      }
+
+      throw new Error(
+        mensagem || `Falha ao excluir obra. Código: ${response.status}`,
+      );
     }
 
-    alert("Obra excluída com sucesso!");
-    window.location.reload();
+    fecharPopup();
+
+    notificar("success", "A obra foi excluída com sucesso.", {
+      title: "Obra excluída",
+      duration: 1500,
+    });
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 1600);
   } catch (erro) {
     console.error("Erro ao excluir a obra:", erro);
-    alert("Não foi possível excluir a obra.");
+
+    notificar("error", erro.message || "Não foi possível excluir a obra.", {
+      title: "Erro ao excluir obra",
+      duration: 6000,
+    });
 
     if (btnDeletar) {
       btnDeletar.disabled = false;
@@ -561,7 +655,7 @@ async function excluirObra() {
 }
 
 // ======================================================
-// 11. FILTRAGEM VISUAL DOS CARDS
+// 10. FILTRAGEM VISUAL DOS CARDS
 // ======================================================
 
 function obterTextoCard(card) {
@@ -581,15 +675,6 @@ function obterTextoCard(card) {
     completo: normalizarTexto(card.textContent),
   };
 }
-
-// ======================================================
-// 4. FILTRAGEM DE UI
-// ======================================================
-
-/**
- * Filtra os cards exibidos na tela baseando-se no texto e no critério selecionado,
- * atualizando o contador de exibição em tempo real.
- */
 
 function filtrarCards() {
   const termo = normalizarTexto(campoBusca?.value);
@@ -619,6 +704,7 @@ function filtrarCards() {
 
   if (contadorExibicao) {
     const inicio = quantidadeVisivel > 0 ? 1 : 0;
+
     const fim = quantidadeVisivel;
 
     contadorExibicao.innerHTML = `
@@ -630,6 +716,7 @@ function filtrarCards() {
     `;
   }
 }
+
 function alternarCampoFiltro() {
   const indiceAtual = camposFiltro.indexOf(campoFiltroAtual);
 
@@ -645,11 +732,13 @@ function alternarCampoFiltro() {
 }
 
 // ======================================================
-// 12. ZOOM DA CAPA
+// 11. ZOOM DA CAPA
 // ======================================================
 
 function abrirZoomCapa() {
-  if (!zoomImage?.src) return;
+  if (!zoomImage?.src) {
+    return;
+  }
 
   imageZoomOverlay?.classList.add("active");
 }
@@ -659,13 +748,8 @@ function fecharZoomCapa() {
 }
 
 // ======================================================
-// 13. EVENTOS
+// 12. EVENTOS
 // ======================================================
-
-// Listeners da Sidebar Mobile
-abrirMenuMobile?.addEventListener("click", abrirSidebarMobile);
-fecharMenuMobile?.addEventListener("click", fecharSidebarMobile);
-sidebarOverlay?.addEventListener("click", fecharSidebarMobile);
 
 tagChips.forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -711,7 +795,9 @@ modal?.addEventListener("click", (event) => {
 
 // Listener Global de Teclas
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape") {
+    return;
+  }
 
   if (sidebar?.classList.contains("active")) {
     fecharSidebarMobile();
@@ -733,7 +819,7 @@ campoBusca?.addEventListener("input", filtrarCards);
 botaoCampoFiltro?.addEventListener("click", alternarCampoFiltro);
 
 // ======================================================
-// 14. INICIALIZAÇÃO
+// 13. INICIALIZAÇÃO
 // ======================================================
 
 function inicializarRepositorio() {

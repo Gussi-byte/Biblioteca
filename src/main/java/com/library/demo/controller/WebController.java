@@ -30,4 +30,14 @@ public class WebController {
     public String cadastro() {
         return "cadastro";
     }
+
+    @GetMapping("/emprestimos")
+    public String emprestimos() {
+        return "emprestimos";
+    }
+
+    @GetMapping("/perfil")
+    public String perfil() {
+        return "perfil";
+    }
 }
