@@ -130,6 +130,56 @@
   font-weight: 800;
 }
 
+
+/* Data da solicitação */
+.requests-table__date-cell {
+  white-space: nowrap;
+}
+
+.request-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 150px;
+}
+
+.request-date__icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+
+  display: grid;
+  place-items: center;
+
+  color: #237a49;
+  background: #edf8f1;
+  border: 1px solid #dceee2;
+  border-radius: 9px;
+
+  font-size: 0.78rem;
+}
+
+.request-date__text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.request-date__day {
+  color: var(--gray-900);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.request-date__time {
+  color: var(--gray-600);
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+
 .request-pending-badge {
   display: inline-flex;
   align-items: center;
@@ -675,6 +725,25 @@
 
   .requests-reader {
     align-items: center;
+  }
+
+
+  .request-date {
+    min-width: 0;
+  }
+
+  .request-date__icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .request-date__day {
+    font-size: 0.76rem;
+  }
+
+  .request-date__time {
+    font-size: 0.68rem;
   }
 
   .requests-table tbody td:nth-child(3)::before,

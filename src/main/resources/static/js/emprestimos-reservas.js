@@ -110,6 +110,67 @@ document.addEventListener("DOMContentLoaded", () => {
     }).format(dt);
   }
 
+  function criarDataSolicitacao(valor) {
+    const wrap = document.createElement("div");
+    wrap.className = "request-date";
+
+    const icon = document.createElement("span");
+    icon.className = "request-date__icon";
+    icon.setAttribute("aria-hidden", "true");
+
+    const iconElement = document.createElement("i");
+    iconElement.className = "fa-regular fa-calendar";
+    icon.appendChild(iconElement);
+
+    const texto = document.createElement("div");
+    texto.className = "request-date__text";
+
+    if (!valor) {
+      const vazio = document.createElement("span");
+      vazio.className = "request-date__day";
+      vazio.textContent = "—";
+      texto.appendChild(vazio);
+      wrap.append(icon, texto);
+      return wrap;
+    }
+
+    const valorNormalizado =
+      typeof valor === "string" && !/[zZ]|[+-]\d\d:\d\d$/.test(valor)
+        ? `${valor}`
+        : valor;
+
+    const dt = new Date(valorNormalizado);
+
+    if (Number.isNaN(dt.getTime())) {
+      const fallback = document.createElement("span");
+      fallback.className = "request-date__day";
+      fallback.textContent = formatarDataHora(valor);
+      texto.appendChild(fallback);
+      wrap.append(icon, texto);
+      return wrap;
+    }
+
+    const dia = document.createElement("span");
+    dia.className = "request-date__day";
+    dia.textContent = new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(dt);
+
+    const hora = document.createElement("span");
+    hora.className = "request-date__time";
+    hora.textContent = new Intl.DateTimeFormat("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(dt);
+
+    texto.append(dia, hora);
+    wrap.append(icon, texto);
+
+    return wrap;
+  }
+
   function iniciais(nome) {
     return (
       String(nome || "?")
@@ -224,7 +285,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Data
       const tdData = document.createElement("td");
-      tdData.textContent = formatarDataHora(reserva.criadoEm);
+      tdData.className = "requests-table__date-cell";
+      tdData.appendChild(criarDataSolicitacao(reserva.criadoEm));
 
       // Status
       const tdStatus = document.createElement("td");

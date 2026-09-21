@@ -33,20 +33,45 @@
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/}"><i class="fa-solid fa-house mobile-nav-icon" aria-hidden="true"></i><span>Home</span></a>
+            <a class="desktop-nav-action" th:href="@{/}"
+              ><i
+                class="fa-solid fa-house mobile-nav-icon"
+                aria-hidden="true"
+              ></i
+              ><span>Home</span></a
+            >
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/acervo}"><i class="fa-solid fa-book-open mobile-nav-icon" aria-hidden="true"></i><span>Acervo</span></a>
+            <a class="desktop-nav-action" th:href="@{/acervo}"
+              ><i
+                class="fa-solid fa-book-open mobile-nav-icon"
+                aria-hidden="true"
+              ></i
+              ><span>Acervo</span></a
+            >
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/#servicos}"><i class="fa-solid fa-signs-post mobile-nav-icon" aria-hidden="true"></i><span>Serviços</span></a>
+            <a class="desktop-nav-action" th:href="@{/#servicos}"
+              ><i
+                class="fa-solid fa-signs-post mobile-nav-icon"
+                aria-hidden="true"
+              ></i
+              ><span>Serviços</span></a
+            >
           </li>
 
           <li class="dropdown">
-            <button type="button" class="dropdown-toggle desktop-nav-action" aria-expanded="false">
-              <i class="fa-regular fa-calendar mobile-nav-icon" aria-hidden="true"></i>
+            <button
+              type="button"
+              class="dropdown-toggle desktop-nav-action"
+              aria-expanded="false"
+            >
+              <i
+                class="fa-regular fa-calendar mobile-nav-icon"
+                aria-hidden="true"
+              ></i>
               <span>Biblioteca Institucional</span>
             </button>
 
@@ -57,7 +82,13 @@
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/perfil}"><i class="fa-regular fa-user mobile-nav-icon" aria-hidden="true"></i><span>Perfil</span></a>
+            <a class="desktop-nav-action" th:href="@{/perfil}"
+              ><i
+                class="fa-regular fa-user mobile-nav-icon"
+                aria-hidden="true"
+              ></i
+              ><span>Perfil</span></a
+            >
           </li>
 
           <!-- CONTA: SOMENTE MOBILE -->
@@ -78,18 +109,28 @@
                 : #authentication.name}"
                   >Usuário</strong
                 >
-                <small sec:authorize="hasRole('ADMINISTRADOR')">Administrador</small>
-                <small sec:authorize="hasRole('BIBLIOTECARIO')">Bibliotecário</small>
+                <small sec:authorize="hasRole('ADMINISTRADOR')"
+                  >Administrador</small
+                >
+                <small sec:authorize="hasRole('BIBLIOTECARIO')"
+                  >Bibliotecário</small
+                >
                 <small sec:authorize="hasRole('LEITOR')">Leitor</small>
               </span>
             </a>
           </li>
 
-          <li class="mobile-section-label" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
+          <li
+            class="mobile-section-label"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+          >
             <span>Área institucional</span>
           </li>
 
-          <li class="mobile-admin" sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')">
+          <li
+            class="mobile-admin"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+          >
             <a th:href="@{/emprestimos}" class="mobile-secondary-action">
               <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
               <span>Painel administrativo</span>
@@ -136,14 +177,72 @@
           sec:authorize="isAuthenticated()"
         >
           <!-- Notificações -->
-          <button
-            type="button"
-            class="header-action-button notification-button"
-            aria-label="Notificações"
-            title="Notificações"
+          <div
+            class="notification-center"
+            data-notification-center
+            th:attr="data-csrf-token=${_csrf.token},data-csrf-header=${_csrf.headerName}"
           >
-            <i class="fa-regular fa-bell" aria-hidden="true"></i>
-          </button>
+            <button
+              type="button"
+              class="header-action-button notification-button"
+              data-notification-trigger
+              aria-label="Notificações"
+              aria-expanded="false"
+              aria-controls="header-notification-panel"
+              title="Notificações"
+            >
+              <i class="fa-regular fa-bell" aria-hidden="true"></i>
+
+              <span
+                class="notification-badge"
+                data-notification-badge
+                aria-hidden="true"
+                hidden
+              >
+                0
+              </span>
+            </button>
+
+            <section
+              id="header-notification-panel"
+              class="notification-panel"
+              data-notification-panel
+              role="region"
+              aria-labelledby="header-notification-title"
+              hidden
+            >
+              <div class="notification-panel__header">
+                <div class="notification-panel__heading">
+                  <strong id="header-notification-title"> Notificações </strong>
+
+                  <span data-notification-summary> Carregando... </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="notification-read-all"
+                  data-notification-read-all
+                  disabled
+                  title="Marcar todas as notificações como lidas"
+                >
+                  Marcar todas
+                </button>
+              </div>
+
+              <div
+                class="notification-list"
+                data-notification-list
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <div class="notification-state">
+                  <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+
+                  <span>Carregando notificações...</span>
+                </div>
+              </div>
+            </section>
+          </div>
 
           <!-- Painel administrativo -->
           <a
@@ -182,9 +281,7 @@
                 Bibliotecário
               </small>
 
-              <small sec:authorize="hasRole('LEITOR')">
-                Leitor
-              </small>
+              <small sec:authorize="hasRole('LEITOR')"> Leitor </small>
             </span>
           </a>
 
@@ -215,6 +312,12 @@
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
       </nav>
+
+      <script
+        sec:authorize="isAuthenticated()"
+        defer
+        th:src="@{/js/components/notifications.js}"
+      ></script>
     </header>
   </body>
 </html>
