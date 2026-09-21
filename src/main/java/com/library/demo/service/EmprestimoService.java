@@ -24,12 +24,17 @@ public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
     private final ObraRepository obraRepository;
     private final UsuarioRepository usuarioRepository;
+    private final NotificacaoService notificacaoService;
 
-    public EmprestimoService(EmprestimoRepository emprestimoRepository, ObraRepository obraRepository,
-            UsuarioRepository usuarioRepository) {
+    public EmprestimoService(
+            EmprestimoRepository emprestimoRepository,
+            ObraRepository obraRepository,
+            UsuarioRepository usuarioRepository,
+            NotificacaoService notificacaoService) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     private long calcularDiasRestantes(LocalDate dataDevolucaoPrevista) {
@@ -113,7 +118,12 @@ public class EmprestimoService {
         e.setObservacoes(dto.getObservacoes());
         obra.setStatus(StatusObra.EMPRESTADO);
         obraRepository.save(obra);
-        return paraResposta(emprestimoRepository.save(e));
+
+        Emprestimo emprestimoSalvo = emprestimoRepository.save(e);
+
+        notificacaoService.notificarEmprestimoRealizado(emprestimoSalvo);
+
+        return paraResposta(emprestimoSalvo);
     }
 
     @Transactional

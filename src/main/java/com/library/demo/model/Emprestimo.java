@@ -39,12 +39,36 @@ public class Emprestimo {
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 
+    @Column(name = "aviso_devolucao_enviado_em")
+    private LocalDateTime avisoDevolucaoEnviadoEm;
+
     @PrePersist
     public void prePersist() {
         if (criadoEm == null)
             criadoEm = LocalDateTime.now();
         if (status == null)
             status = StatusEmprestimo.ATIVO;
+    }
+
+    public void registrarAvisoDevolucao(LocalDateTime agora) {
+        if (agora == null) {
+            throw new IllegalArgumentException(
+                    "A data do aviso de devolução é obrigatória.");
+        }
+
+        if (status != StatusEmprestimo.ATIVO) {
+            throw new IllegalStateException(
+                    "Somente empréstimos ativos podem receber aviso de devolução.");
+        }
+
+        if (dataDevolucaoPrevista == null) {
+            throw new IllegalStateException(
+                    "O empréstimo não possui previsão de devolução.");
+        }
+
+        if (avisoDevolucaoEnviadoEm == null) {
+            avisoDevolucaoEnviadoEm = agora;
+        }
     }
 
     public Long getId() {
@@ -109,5 +133,9 @@ public class Emprestimo {
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;
+    }
+
+    public LocalDateTime getAvisoDevolucaoEnviadoEm() {
+        return avisoDevolucaoEnviadoEm;
     }
 }

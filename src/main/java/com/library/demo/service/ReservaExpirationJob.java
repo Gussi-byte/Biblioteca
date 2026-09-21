@@ -16,10 +16,7 @@ public class ReservaExpirationJob {
         this.reservaService = reservaService;
     }
 
-    @Scheduled(
-            fixedDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}",
-            initialDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}"
-    )
+    @Scheduled(fixedDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}", initialDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}")
     public void expirarReservasVencidas() {
         reservaService.expirarVencidas();
     }

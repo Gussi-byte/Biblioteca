@@ -19,10 +19,6 @@ import com.library.demo.repository.AutorRepository;
 import com.library.demo.repository.CategoriaRepository;
 import com.library.demo.repository.ObraRepository;
 
-/**
- * Service para gerenciamento das regras de negócio relacionadas às Obras.
- * Gerencia persistência, processamento de arquivos de capa e relacionamentos complexos.
- */
 @Service
 public class ObraService {
 
@@ -40,11 +36,9 @@ public class ObraService {
         this.categoriaRepository = categoriaRepository;
     }
 
-    /**
-     * Persiste uma nova obra tratando autores, categorias e upload de imagem.
-     */
     @Transactional
-    public Obra salvarComRelacionamentos(Obra obra, String autorNomes, String categoriasNomes, MultipartFile arquivoCapa) {
+    public Obra salvarComRelacionamentos(Obra obra, String autorNomes, String categoriasNomes,
+            MultipartFile arquivoCapa) {
 
         // --- 1. Processamento de Autores (Busca ou cria novos) ---
         List<Autor> autores = new ArrayList<>();
@@ -94,10 +88,12 @@ public class ObraService {
     }
 
     /**
-     * Atualiza dados de uma obra existente, incluindo seus relacionamentos e arquivo de capa.
+     * Atualiza dados de uma obra existente, incluindo seus relacionamentos e
+     * arquivo de capa.
      */
     @Transactional
-    public Obra atualizarComRelacionamentos(Long id, Obra dadosAtualizados, String autorNomes, String categoriasNomes, MultipartFile arquivoCapa) {
+    public Obra atualizarComRelacionamentos(Long id, Obra dadosAtualizados, String autorNomes, String categoriasNomes,
+            MultipartFile arquivoCapa) {
 
         // Validação de existência da obra
         Obra obraExistente = obraRepository.findById(id)
@@ -180,14 +176,15 @@ public class ObraService {
     }
 
     /**
-     * Busca uma obra específica por ID, forçando o carregamento 
+     * Busca uma obra específica por ID, forçando o carregamento
      * dos relacionamentos de autores e categorias.
      */
     @Transactional(readOnly = true)
     public Optional<Obra> buscarPorId(Long id) {
         Optional<Obra> obra = obraRepository.findById(id);
 
-        // Força a inicialização das coleções lazy para evitar LazyInitializationException
+        // Força a inicialização das coleções lazy para evitar
+        // LazyInitializationException
         obra.ifPresent(item -> {
             item.getAutores().size();
             item.getCategorias().size();

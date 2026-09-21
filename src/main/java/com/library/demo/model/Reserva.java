@@ -19,14 +19,11 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(
-        name = "reservas",
-        indexes = {
-                @Index(name = "idx_reserva_usuario_status", columnList = "usuario_id,status"),
-                @Index(name = "idx_reserva_obra_status", columnList = "obra_id,status"),
-                @Index(name = "idx_reserva_status_expira_em", columnList = "status,expira_em")
-        }
-)
+@Table(name = "reservas", indexes = {
+        @Index(name = "idx_reserva_usuario_status", columnList = "usuario_id,status"),
+        @Index(name = "idx_reserva_obra_status", columnList = "obra_id,status"),
+        @Index(name = "idx_reserva_status_expira_em", columnList = "status,expira_em")
+})
 public class Reserva {
 
     @Id
@@ -66,6 +63,9 @@ public class Reserva {
     @Column(name = "atendido_em")
     private LocalDateTime atendidoEm;
 
+    @Column(name = "aviso_expiracao_enviado_em")
+    private LocalDateTime avisoExpiracaoEnviadoEm;
+
     protected Reserva() {
         // Construtor exigido pelo JPA.
     }
@@ -73,13 +73,11 @@ public class Reserva {
     private Reserva(Builder builder) {
         this.obra = Objects.requireNonNull(
                 builder.obra,
-                "A obra da reserva é obrigatória."
-        );
+                "A obra da reserva é obrigatória.");
 
         this.usuario = Objects.requireNonNull(
                 builder.usuario,
-                "O usuário da reserva é obrigatório."
-        );
+                "O usuário da reserva é obrigatório.");
 
         this.criadoEm = builder.criadoEm;
         this.status = StatusReserva.PENDENTE;
@@ -106,14 +104,12 @@ public class Reserva {
 
         if (!status.permiteAprovacao()) {
             throw new IllegalStateException(
-                    "Somente reservas pendentes podem ser aprovadas."
-            );
+                    "Somente reservas pendentes podem ser aprovadas.");
         }
 
         if (!expiraEm.isAfter(agora)) {
             throw new IllegalArgumentException(
-                    "A data de expiração deve ser posterior à aprovação."
-            );
+                    "A data de expiração deve ser posterior à aprovação.");
         }
 
         status = StatusReserva.APROVADA;
@@ -126,8 +122,7 @@ public class Reserva {
 
         if (!status.permiteRejeicao()) {
             throw new IllegalStateException(
-                    "Somente reservas pendentes podem ser rejeitadas."
-            );
+                    "Somente reservas pendentes podem ser rejeitadas.");
         }
 
         status = StatusReserva.REJEITADA;
@@ -139,8 +134,7 @@ public class Reserva {
 
         if (!status.permiteCancelamento()) {
             throw new IllegalStateException(
-                    "Esta reserva não pode ser cancelada."
-            );
+                    "Esta reserva não pode ser cancelada.");
         }
 
         status = StatusReserva.CANCELADA;
@@ -152,14 +146,12 @@ public class Reserva {
 
         if (!status.sujeitaExpiracao()) {
             throw new IllegalStateException(
-                    "Somente reservas aprovadas podem expirar."
-            );
+                    "Somente reservas aprovadas podem expirar.");
         }
 
         if (!estaExpiradaEm(agora)) {
             throw new IllegalStateException(
-                    "A reserva ainda está dentro do prazo de retirada."
-            );
+                    "A reserva ainda está dentro do prazo de retirada.");
         }
 
         status = StatusReserva.EXPIRADA;
@@ -170,19 +162,37 @@ public class Reserva {
 
         if (!status.permiteAtendimento()) {
             throw new IllegalStateException(
-                    "Somente reservas aprovadas podem ser atendidas."
-            );
+                    "Somente reservas aprovadas podem ser atendidas.");
         }
 
         status = StatusReserva.ATENDIDA;
         atendidoEm = agora;
     }
 
+    public void registrarAvisoExpiracao(LocalDateTime agora) {
+        Objects.requireNonNull(
+                agora,
+                "A data do aviso de expiração é obrigatória.");
+
+        if (status != StatusReserva.APROVADA) {
+            throw new IllegalStateException(
+                    "Somente reservas aprovadas podem receber aviso de expiração.");
+        }
+
+        if (expiraEm == null) {
+            throw new IllegalStateException(
+                    "A reserva aprovada não possui prazo de expiração.");
+        }
+
+        if (avisoExpiracaoEnviadoEm == null) {
+            avisoExpiracaoEnviadoEm = agora;
+        }
+    }
+
     public boolean estaExpiradaEm(LocalDateTime instante) {
         Objects.requireNonNull(
                 instante,
-                "O instante de comparação é obrigatório."
-        );
+                "O instante de comparação é obrigatório.");
 
         return status.sujeitaExpiracao()
                 && expiraEm != null
@@ -227,6 +237,10 @@ public class Reserva {
 
     public LocalDateTime getAtendidoEm() {
         return atendidoEm;
+    }
+
+    public LocalDateTime getAvisoExpiracaoEnviadoEm() {
+        return avisoExpiracaoEnviadoEm;
     }
 
     public static final class Builder {

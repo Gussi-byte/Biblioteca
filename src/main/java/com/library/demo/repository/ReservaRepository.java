@@ -13,33 +13,35 @@ import com.library.demo.model.StatusReserva;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
-    boolean existsByObraIdAndStatusIn(
-            Long obraId,
-            Collection<StatusReserva> status
-    );
+        boolean existsByObraIdAndStatusIn(
+                        Long obraId,
+                        Collection<StatusReserva> status);
 
-    Optional<Reserva> findFirstByObraIdAndStatusIn(
-            Long obraId,
-            Collection<StatusReserva> status
-    );
+        Optional<Reserva> findFirstByObraIdAndStatusIn(
+                        Long obraId,
+                        Collection<StatusReserva> status);
 
-    boolean existsByUsuarioIdAndObraIdAndStatusIn(
-            Long usuarioId,
-            Long obraId,
-            Collection<StatusReserva> status
-    );
+        boolean existsByUsuarioIdAndObraIdAndStatusIn(
+                        Long usuarioId,
+                        Long obraId,
+                        Collection<StatusReserva> status);
 
-    @EntityGraph(attributePaths = {"obra", "obra.autores", "usuario"})
-    List<Reserva> findAllByOrderByCriadoEmDesc();
+        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
+        List<Reserva> findAllByOrderByCriadoEmDesc();
 
-    @EntityGraph(attributePaths = {"obra", "obra.autores", "usuario"})
-    List<Reserva> findByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
+        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
+        List<Reserva> findByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
 
-    @EntityGraph(attributePaths = {"obra", "obra.autores", "usuario"})
-    Optional<Reserva> findByIdAndUsuarioId(Long id, Long usuarioId);
+        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
+        Optional<Reserva> findByIdAndUsuarioId(Long id, Long usuarioId);
 
-    List<Reserva> findByStatusAndExpiraEmLessThanEqual(
-            StatusReserva status,
-            LocalDateTime limite
-    );
+        List<Reserva> findByStatusAndExpiraEmLessThanEqual(
+                        StatusReserva status,
+                        LocalDateTime limite);
+
+        @EntityGraph(attributePaths = { "obra", "usuario" })
+        List<Reserva> findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+                        StatusReserva status,
+                        LocalDateTime inicio,
+                        LocalDateTime limite);
 }

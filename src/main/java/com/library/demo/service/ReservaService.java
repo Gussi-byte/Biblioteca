@@ -24,14 +24,14 @@ public class ReservaService {
 
     private static final List<StatusReserva> STATUS_BLOQUEANTES = List.of(
             StatusReserva.PENDENTE,
-            StatusReserva.APROVADA
-    );
+            StatusReserva.APROVADA);
 
     private final ReservaRepository reservaRepository;
     private final ReservaObraRepository obraRepository;
     private final UsuarioRepository usuarioRepository;
     private final ReservaMapper reservaMapper;
     private final ReservaProperties properties;
+    private final NotificacaoService notificacaoService;
     private final Clock clock;
 
     public ReservaService(
@@ -40,12 +40,14 @@ public class ReservaService {
             UsuarioRepository usuarioRepository,
             ReservaMapper reservaMapper,
             ReservaProperties properties,
+            NotificacaoService notificacaoService,
             Clock clock) {
         this.reservaRepository = reservaRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
         this.reservaMapper = reservaMapper;
         this.properties = properties;
+        this.notificacaoService = notificacaoService;
         this.clock = clock;
     }
 
@@ -101,7 +103,11 @@ public class ReservaService {
 
         reserva.aprovar(agora, expiraEm);
 
-        return reservaMapper.paraResposta(reservaRepository.save(reserva));
+        Reserva reservaSalva = reservaRepository.save(reserva);
+
+        notificacaoService.notificarReservaAprovada(reservaSalva);
+
+        return reservaMapper.paraResposta(reservaSalva);
     }
 
     @Transactional
@@ -121,7 +127,11 @@ public class ReservaService {
         reserva.rejeitar(agora);
         liberarObraSeReservada(reserva.getObra().getId());
 
-        return reservaMapper.paraResposta(reservaRepository.save(reserva));
+        Reserva reservaSalva = reservaRepository.save(reserva);
+
+        notificacaoService.notificarReservaRejeitada(reservaSalva);
+
+        return reservaMapper.paraResposta(reservaSalva);
     }
 
     @Transactional
