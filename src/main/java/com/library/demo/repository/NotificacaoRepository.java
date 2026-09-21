@@ -1,0 +1,25 @@
+package com.library.demo.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.library.demo.model.Notificacao;
+
+public interface NotificacaoRepository
+                extends JpaRepository<Notificacao, Long> {
+
+        List<Notificacao> findTop20ByUsuarioIdOrderByCriadoEmDesc(
+                        Long usuarioId);
+
+        long countByUsuarioIdAndLidaFalse(
+                        Long usuarioId);
+
+        Optional<Notificacao> findByIdAndUsuarioId(
+                        Long id,
+                        Long usuarioId);
+
+        List<Notificacao> findByUsuarioIdAndLidaFalseOrderByCriadoEmDesc(
+                        Long usuarioId);
+}
