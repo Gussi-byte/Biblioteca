@@ -1,0 +1,24 @@
+package com.library.demo.reserva.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+@Component
+@ConfigurationProperties(prefix = "biblioteca.reserva")
+public class ReservaProperties {
+
+    private int prazoDias = 3;
+
+    public int getPrazoDias() {
+        return prazoDias;
+    }
+
+    public void setPrazoDias(int prazoDias) {
+        if (prazoDias <= 0) {
+            throw new IllegalArgumentException(
+                    "biblioteca.reserva.prazo-dias deve ser maior que zero.");
+        }
+
+        this.prazoDias = prazoDias;
+    }
+}

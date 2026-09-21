@@ -8,7 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import com.library.demo.security.CustomUserDetailsService;
+import com.library.demo.usuario.security.CustomUserDetailsService;
 
 @Configuration
 public class SecurityConfig {
