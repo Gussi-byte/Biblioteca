@@ -7,9 +7,20 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    private final UploadProperties uploadProperties;
+
+    public WebConfig(UploadProperties uploadProperties) {
+        this.uploadProperties = uploadProperties;
+    }
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String diretorioExterno = uploadProperties.getDiretorio().toUri().toString();
+        if (!diretorioExterno.endsWith("/"))
+            diretorioExterno += "/";
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:src/main/resources/static/uploads/");
+                .addResourceLocations(
+                        diretorioExterno,
+                        "classpath:/static/uploads/");
     }
 }
