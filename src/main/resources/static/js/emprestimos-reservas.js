@@ -1,68 +1,36 @@
-/* ==========================================================
-   EMPRÉSTIMOS — SOLICITAÇÕES DE RESERVA
-   Arquivo complementar ao emprestimos.js atual.
-   ========================================================== */
-
+/* Empréstimos — solicitações de reserva + renovação — Etapa 2B */
 document.addEventListener("DOMContentLoaded", () => {
   const API_RESERVAS = "/api/admin/reservas";
-
-  const abasStatus = document.querySelector("#abasStatus");
+  const API_RENOVACOES = "/api/admin/renovacoes";
+  const $ = (s) => document.querySelector(s);
+  const abasStatus = $("#abasStatus");
   const abaSolicitacoes = abasStatus?.querySelector(
     '[data-status="SOLICITACOES"]',
   );
+  const painelEmprestimos = $("#painelTabelaEmprestimos");
+  const rodapeEmprestimos = $("#rodapeTabelaEmprestimos");
+  const contadorEmprestimos = $("#contadorEmprestimos");
+  const painelSolicitacoes = $("#painelSolicitacoes");
+  const tabela = $("#tabelaSolicitacoesBody");
+  const contador = $("#contadorSolicitacoes");
+  const contadorAba = $("#contadorSolicitacoesAba");
+  const botaoAtualizar = $("#botaoAtualizar") || $("#atualizarEmprestimos");
 
-  const painelEmprestimos = document.querySelector("#painelTabelaEmprestimos");
-  const rodapeEmprestimos = document.querySelector("#rodapeTabelaEmprestimos");
-  const contadorEmprestimos = document.querySelector("#contadorEmprestimos");
-  const painelSolicitacoes = document.querySelector("#painelSolicitacoes");
-  const tabelaSolicitacoes = document.querySelector("#tabelaSolicitacoesBody");
-  const contadorSolicitacoes = document.querySelector("#contadorSolicitacoes");
-  const contadorAba = document.querySelector("#contadorSolicitacoesAba");
-  const botaoAtualizar = document.querySelector("#atualizarPainel");
+  const modalReserva = $("#modalSolicitacaoReserva");
+  const modalRejeitarReserva = $("#modalRejeitarSolicitacao");
+  const modalRenovacao = $("#modalSolicitacaoRenovacao");
+  let reservas = [],
+    renovacoes = [],
+    selecionada = null,
+    tipoSelecionado = null;
+  let carregando = false,
+    carregado = false;
 
-  const modal = document.querySelector("#modalSolicitacaoReserva");
-  const fecharModal = document.querySelector("#fecharModalSolicitacao");
-  const voltarModal = document.querySelector("#voltarSolicitacao");
-  const botaoAprovar = document.querySelector("#aprovarSolicitacao");
-  const botaoRejeitar = document.querySelector("#rejeitarSolicitacao");
-
-  const modalRejeitar = document.querySelector("#modalRejeitarSolicitacao");
-  const cancelarRejeicao = document.querySelector(
-    "#cancelarRejeicaoSolicitacao",
-  );
-  const confirmarRejeicao = document.querySelector(
-    "#confirmarRejeicaoSolicitacao",
-  );
-  const textoRejeicao = document.querySelector("#textoRejeitarSolicitacao");
-
-  const capa = document.querySelector("#solicitacaoCapa");
-  const titulo = document.querySelector("#solicitacaoTitulo");
-  const autor = document.querySelector("#solicitacaoAutor");
-  const isbn = document.querySelector("#solicitacaoIsbn");
-  const usuario = document.querySelector("#solicitacaoUsuario");
-  const usuarioInfo = document.querySelector("#solicitacaoUsuarioInfo");
-  const data = document.querySelector("#solicitacaoData");
-
-  let reservas = [];
-  let reservaSelecionada = null;
-  let carregado = false;
-  let carregando = false;
-
-  if (
-    !abasStatus ||
-    !abaSolicitacoes ||
-    !painelSolicitacoes ||
-    !tabelaSolicitacoes
-  ) {
-    return;
-  }
+  if (!abasStatus || !abaSolicitacoes || !painelSolicitacoes || !tabela) return;
 
   function toast(tipo, mensagem, opcoes = {}) {
-    if (window.toast && typeof window.toast[tipo] === "function") {
-      window.toast[tipo](mensagem, opcoes);
-      return;
-    }
-
+    if (window.toast && typeof window.toast[tipo] === "function")
+      return window.toast[tipo](mensagem, opcoes);
     console.log(`[${tipo}] ${mensagem}`);
   }
 
@@ -71,519 +39,498 @@ document.addEventListener("DOMContentLoaded", () => {
     const body = tipo.includes("application/json")
       ? await response.json()
       : await response.text();
-
     if (!response.ok) {
       const mensagem =
         typeof body === "object"
           ? body?.mensagem || body?.message || body?.error
           : body;
-
       throw new Error(
         mensagem ||
           `Não foi possível concluir a operação. HTTP ${response.status}`,
       );
     }
-
     return body;
   }
 
-  function formatarDataHora(valor) {
-    if (!valor) return "—";
-
-    const valorNormalizado =
-      typeof valor === "string" && !/[zZ]|[+-]\d\d:\d\d$/.test(valor)
-        ? `${valor}`
-        : valor;
-
-    const dt = new Date(valorNormalizado);
-
-    if (Number.isNaN(dt.getTime())) {
-      return "—";
-    }
-
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(dt);
-  }
-
-  function criarDataSolicitacao(valor) {
-    const wrap = document.createElement("div");
-    wrap.className = "request-date";
-
-    const icon = document.createElement("span");
-    icon.className = "request-date__icon";
-    icon.setAttribute("aria-hidden", "true");
-
-    const iconElement = document.createElement("i");
-    iconElement.className = "fa-regular fa-calendar";
-    icon.appendChild(iconElement);
-
-    const texto = document.createElement("div");
-    texto.className = "request-date__text";
-
-    if (!valor) {
-      const vazio = document.createElement("span");
-      vazio.className = "request-date__day";
-      vazio.textContent = "—";
-      texto.appendChild(vazio);
-      wrap.append(icon, texto);
-      return wrap;
-    }
-
-    const valorNormalizado =
-      typeof valor === "string" && !/[zZ]|[+-]\d\d:\d\d$/.test(valor)
-        ? `${valor}`
-        : valor;
-
-    const dt = new Date(valorNormalizado);
-
-    if (Number.isNaN(dt.getTime())) {
-      const fallback = document.createElement("span");
-      fallback.className = "request-date__day";
-      fallback.textContent = formatarDataHora(valor);
-      texto.appendChild(fallback);
-      wrap.append(icon, texto);
-      return wrap;
-    }
-
-    const dia = document.createElement("span");
-    dia.className = "request-date__day";
-    dia.textContent = new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(dt);
-
-    const hora = document.createElement("span");
-    hora.className = "request-date__time";
-    hora.textContent = new Intl.DateTimeFormat("pt-BR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(dt);
-
-    texto.append(dia, hora);
-    wrap.append(icon, texto);
-
-    return wrap;
-  }
-
-  function iniciais(nome) {
-    return (
-      String(nome || "?")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((parte) => parte.charAt(0).toUpperCase())
-        .join("") || "?"
-    );
-  }
-
-  function obterUrlCapa(nome) {
-    const arquivo = String(nome || "").trim();
-    return arquivo
-      ? `/uploads/${encodeURIComponent(arquivo)}`
+  const fmtData = (v) =>
+    v
+      ? new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" }).format(
+          new Date(`${String(v).slice(0, 10)}T12:00:00Z`),
+        )
+      : "—";
+  const fmtDataHora = (v) => {
+    if (!v) return "—";
+    const d = new Date(v);
+    return Number.isNaN(d.getTime())
+      ? "—"
+      : new Intl.DateTimeFormat("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(d);
+  };
+  const iniciais = (nome) =>
+    String(nome || "?")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join("") || "?";
+  const capaUrl = (nome) =>
+    nome
+      ? String(nome).startsWith("/uploads/")
+        ? nome
+        : `/uploads/${encodeURIComponent(nome)}`
       : "/img/vazio.gif";
+  const reservasPendentes = () =>
+    reservas.filter((r) => r.status === "PENDENTE");
+  const renovacoesPendentes = () =>
+    renovacoes.filter((r) => r.status === "PENDENTE");
+
+  function estadoTabela(msg) {
+    tabela.replaceChildren();
+    const tr = document.createElement("tr"),
+      td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "requests-table__state";
+    td.textContent = msg;
+    tr.append(td);
+    tabela.append(tr);
   }
 
-  function reservasPendentes() {
-    return reservas.filter((reserva) => reserva.status === "PENDENTE");
+  function badgeTipo(tipo) {
+    const b = document.createElement("span");
+    b.className = `request-kind-badge request-kind-badge--${tipo === "RENOVACAO" ? "renewal" : "reservation"}`;
+    b.innerHTML =
+      tipo === "RENOVACAO"
+        ? '<i class="fa-solid fa-rotate"></i> Renovação'
+        : '<i class="fa-regular fa-bookmark"></i> Reserva';
+    return b;
   }
 
   function atualizarContadores() {
-    const total = reservasPendentes().length;
-
-    contadorAba.textContent = String(total);
-    contadorAba.hidden = total === 0;
-
-    if (contadorSolicitacoes) {
-      contadorSolicitacoes.textContent =
+    const total = reservasPendentes().length + renovacoesPendentes().length;
+    if (contadorAba) {
+      contadorAba.textContent = String(total);
+      contadorAba.hidden = total === 0;
+    }
+    if (contador)
+      contador.textContent =
         total === 1
           ? "Exibindo 1 solicitação pendente"
           : `Exibindo ${total} solicitações pendentes`;
-    }
   }
 
-  function criarEstadoTabela(mensagem) {
-    tabelaSolicitacoes.replaceChildren();
-
+  function linhaReserva(r) {
     const tr = document.createElement("tr");
-    const td = document.createElement("td");
-
-    td.colSpan = 5;
-    td.className = "requests-table__state";
-    td.textContent = mensagem;
-
-    tr.appendChild(td);
-    tabelaSolicitacoes.appendChild(tr);
+    tr.dataset.tipoSolicitacao = "RESERVA";
+    const tdObra = document.createElement("td");
+    const wrap = document.createElement("div");
+    wrap.className = "requests-book";
+    const img = document.createElement("img");
+    img.className = "requests-book__cover";
+    img.src = capaUrl(r.obra?.capa);
+    img.alt = `Capa de ${r.obra?.titulo || "obra"}`;
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = "/img/vazio.gif";
+    };
+    const txt = document.createElement("div");
+    txt.append(badgeTipo("RESERVA"));
+    const strong = document.createElement("strong");
+    strong.textContent = r.obra?.titulo || "Título não informado";
+    const small = document.createElement("small");
+    small.textContent = r.obra?.autor || "Autor não informado";
+    txt.append(strong, small);
+    wrap.append(img, txt);
+    tdObra.append(wrap);
+    const tdLeitor = document.createElement("td"),
+      leitor = document.createElement("div");
+    leitor.className = "requests-reader";
+    const av = document.createElement("span");
+    av.className = "requests-reader__avatar";
+    av.textContent = iniciais(r.usuario?.nome);
+    const lt = document.createElement("div"),
+      ln = document.createElement("strong"),
+      le = document.createElement("small");
+    ln.textContent = r.usuario?.nome || "Usuário não informado";
+    le.textContent = r.usuario?.email || "E-mail não informado";
+    lt.append(ln, le);
+    leitor.append(av, lt);
+    tdLeitor.append(leitor);
+    const tdData = document.createElement("td");
+    tdData.textContent = fmtDataHora(r.criadoEm);
+    const tdStatus = document.createElement("td");
+    tdStatus.innerHTML =
+      '<span class="request-pending-badge"><i class="fa-solid fa-circle"></i><span>Pendente</span></span>';
+    const tdAcao = document.createElement("td"),
+      btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "request-view-btn";
+    btn.dataset.reservaId = String(r.id);
+    btn.title = "Analisar reserva";
+    btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+    tdAcao.append(btn);
+    tr.append(tdObra, tdLeitor, tdData, tdStatus, tdAcao);
+    return tr;
   }
 
-  function renderizarSolicitacoes() {
-    const lista = reservasPendentes();
+  function linhaRenovacao(r) {
+    const tr = document.createElement("tr");
+    tr.dataset.tipoSolicitacao = "RENOVACAO";
+    const tdObra = document.createElement("td"),
+      wrap = document.createElement("div");
+    wrap.className = "requests-book";
+    const txt = document.createElement("div");
+    txt.append(badgeTipo("RENOVACAO"));
+    const strong = document.createElement("strong");
+    strong.textContent = r.obra || "Obra não informada";
+    const small = document.createElement("small");
+    small.textContent = `Empréstimo #${r.emprestimoId ?? "—"} • prazo ${fmtData(r.devolucaoAtual)}`;
+    txt.append(strong, small);
+    wrap.append(txt);
+    tdObra.append(wrap);
+    const tdLeitor = document.createElement("td"),
+      leitor = document.createElement("div");
+    leitor.className = "requests-reader";
+    const av = document.createElement("span");
+    av.className = "requests-reader__avatar";
+    av.textContent = iniciais(r.usuario);
+    const lt = document.createElement("div"),
+      ln = document.createElement("strong"),
+      le = document.createElement("small");
+    ln.textContent = r.usuario || "Usuário não informado";
+    le.textContent = `ID: ${r.usuarioId ?? "—"}`;
+    lt.append(ln, le);
+    leitor.append(av, lt);
+    tdLeitor.append(leitor);
+    const tdData = document.createElement("td");
+    tdData.textContent = fmtDataHora(r.solicitadoEm);
+    const tdStatus = document.createElement("td");
+    tdStatus.innerHTML =
+      '<span class="request-pending-badge"><i class="fa-solid fa-circle"></i><span>Pendente</span></span>';
+    const tdAcao = document.createElement("td"),
+      btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "request-view-btn";
+    btn.dataset.renovacaoId = String(r.id);
+    btn.title = "Analisar renovação";
+    btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+    tdAcao.append(btn);
+    tr.append(tdObra, tdLeitor, tdData, tdStatus, tdAcao);
+    return tr;
+  }
 
+  function renderizar() {
     atualizarContadores();
-
-    if (!lista.length) {
-      criarEstadoTabela("Nenhuma solicitação de reserva aguardando aprovação.");
-      return;
-    }
-
-    tabelaSolicitacoes.replaceChildren();
-
-    lista.forEach((reserva) => {
-      const tr = document.createElement("tr");
-
-      // Obra
-      const tdObra = document.createElement("td");
-      const obraWrap = document.createElement("div");
-      obraWrap.className = "requests-book";
-
-      const img = document.createElement("img");
-      img.className = "requests-book__cover";
-      img.src = obterUrlCapa(reserva.obra?.capa);
-      img.alt = reserva.obra?.titulo
-        ? `Capa da obra ${reserva.obra.titulo}`
-        : "Capa da obra";
-      img.addEventListener(
-        "error",
-        () => {
-          img.src = "/img/vazio.gif";
-        },
-        { once: true },
-      );
-
-      const obraTexto = document.createElement("div");
-      const obraTitulo = document.createElement("strong");
-      obraTitulo.textContent = reserva.obra?.titulo || "Título não informado";
-      const obraAutor = document.createElement("small");
-      obraAutor.textContent = reserva.obra?.autor || "Autor não informado";
-      obraTexto.append(obraTitulo, obraAutor);
-      obraWrap.append(img, obraTexto);
-      tdObra.appendChild(obraWrap);
-
-      // Leitor
-      const tdLeitor = document.createElement("td");
-      const leitorWrap = document.createElement("div");
-      leitorWrap.className = "requests-reader";
-
-      const avatar = document.createElement("span");
-      avatar.className = "requests-reader__avatar";
-      avatar.textContent = iniciais(reserva.usuario?.nome);
-
-      const leitorTexto = document.createElement("div");
-      const leitorNome = document.createElement("strong");
-      leitorNome.textContent = reserva.usuario?.nome || "Usuário não informado";
-      const leitorEmail = document.createElement("small");
-      leitorEmail.textContent =
-        reserva.usuario?.email || "E-mail não informado";
-      leitorTexto.append(leitorNome, leitorEmail);
-      leitorWrap.append(avatar, leitorTexto);
-      tdLeitor.appendChild(leitorWrap);
-
-      // Data
-      const tdData = document.createElement("td");
-      tdData.className = "requests-table__date-cell";
-      tdData.appendChild(criarDataSolicitacao(reserva.criadoEm));
-
-      // Status
-      const tdStatus = document.createElement("td");
-      const badge = document.createElement("span");
-      badge.className = "request-pending-badge";
-      const dot = document.createElement("i");
-      dot.className = "fa-solid fa-circle";
-      dot.setAttribute("aria-hidden", "true");
-      const badgeText = document.createElement("span");
-      badgeText.textContent = "Pendente";
-      badge.append(dot, badgeText);
-      tdStatus.appendChild(badge);
-
-      // Ações
-      const tdAcoes = document.createElement("td");
-      const visualizar = document.createElement("button");
-      visualizar.type = "button";
-      visualizar.className = "request-view-btn";
-      visualizar.dataset.reservaId = String(reserva.id);
-      visualizar.title = "Analisar solicitação";
-      visualizar.setAttribute(
-        "aria-label",
-        `Analisar reserva de ${reserva.obra?.titulo || "obra"}`,
-      );
-
-      const eye = document.createElement("i");
-      eye.className = "fa-regular fa-eye";
-      eye.setAttribute("aria-hidden", "true");
-      visualizar.appendChild(eye);
-      tdAcoes.appendChild(visualizar);
-
-      tr.append(tdObra, tdLeitor, tdData, tdStatus, tdAcoes);
-      tabelaSolicitacoes.appendChild(tr);
-    });
+    const itens = [
+      ...reservasPendentes().map((item) => ({
+        tipo: "RESERVA",
+        data: item.criadoEm,
+        item,
+      })),
+      ...renovacoesPendentes().map((item) => ({
+        tipo: "RENOVACAO",
+        data: item.solicitadoEm,
+        item,
+      })),
+    ].sort((a, b) => new Date(a.data || 0) - new Date(b.data || 0));
+    if (!itens.length)
+      return estadoTabela("Nenhuma solicitação aguardando análise.");
+    tabela.replaceChildren();
+    itens.forEach((x) =>
+      tabela.append(
+        x.tipo === "RESERVA" ? linhaReserva(x.item) : linhaRenovacao(x.item),
+      ),
+    );
   }
 
   async function carregarSolicitacoes({ silencioso = false } = {}) {
     if (carregando) return;
-
     carregando = true;
-
-    if (!silencioso) {
-      criarEstadoTabela("Carregando solicitações...");
-    }
-
+    if (!silencioso) estadoTabela("Carregando solicitações...");
     try {
-      const response = await fetch(API_RESERVAS, {
-        headers: { Accept: "application/json" },
-        credentials: "same-origin",
-      });
-
-      reservas = await lerResposta(response);
+      const [rr, rn] = await Promise.all([
+        fetch(API_RESERVAS, {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        }),
+        fetch(`${API_RENOVACOES}/pendentes`, {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        }),
+      ]);
+      reservas = await lerResposta(rr);
+      renovacoes = await lerResposta(rn);
+      if (!Array.isArray(reservas)) reservas = [];
+      if (!Array.isArray(renovacoes)) renovacoes = [];
       carregado = true;
-      renderizarSolicitacoes();
-    } catch (erro) {
-      console.error("Erro ao carregar solicitações:", erro);
-      criarEstadoTabela("Não foi possível carregar as solicitações.");
-      toast("error", erro.message, {
-        title: "Falha ao carregar reservas",
-      });
+      renderizar();
+    } catch (e) {
+      console.error(e);
+      estadoTabela("Não foi possível carregar as solicitações.");
+      toast("error", e.message, { title: "Falha ao carregar solicitações" });
     } finally {
       carregando = false;
     }
   }
 
-  function mostrarPainelSolicitacoes(ativo) {
+  function mostrarPainel(ativo) {
     painelSolicitacoes.hidden = !ativo;
-
     if (painelEmprestimos) {
       painelEmprestimos.hidden = ativo;
+      painelEmprestimos.style.display = ativo ? "none" : "";
     }
-
     if (rodapeEmprestimos) {
       rodapeEmprestimos.hidden = ativo;
       rodapeEmprestimos.style.display = ativo ? "none" : "";
     }
-
     if (contadorEmprestimos) {
       contadorEmprestimos.hidden = ativo;
       contadorEmprestimos.style.display = ativo ? "none" : "";
     }
-
-    document.querySelectorAll("[data-loan-only]").forEach((elemento) => {
-      elemento.hidden = ativo;
-      elemento.style.display = ativo ? "none" : "";
+    document.querySelectorAll("[data-loan-only]").forEach((el) => {
+      el.hidden = ativo;
+      el.style.display = ativo ? "none" : "";
     });
+    if (ativo && !carregado) carregarSolicitacoes();
+  }
 
-    if (ativo && !carregado) {
-      carregarSolicitacoes();
+  function abrirReserva(r) {
+    selecionada = r;
+    tipoSelecionado = "RESERVA";
+    const capa = $("#solicitacaoCapa");
+    if (capa) {
+      capa.src = capaUrl(r.obra?.capa);
+      capa.onerror = () => {
+        capa.onerror = null;
+        capa.src = "/img/vazio.gif";
+      };
+    }
+    if ($("#solicitacaoTitulo"))
+      $("#solicitacaoTitulo").textContent =
+        r.obra?.titulo || "Título não informado";
+    if ($("#solicitacaoAutor"))
+      $("#solicitacaoAutor").textContent =
+        r.obra?.autor || "Autor não informado";
+    if ($("#solicitacaoIsbn"))
+      $("#solicitacaoIsbn").textContent =
+        `ISBN: ${r.obra?.isbn || "não informado"}`;
+    if ($("#solicitacaoUsuario"))
+      $("#solicitacaoUsuario").textContent =
+        r.usuario?.nome || "Usuário não informado";
+    if ($("#solicitacaoUsuarioInfo"))
+      $("#solicitacaoUsuarioInfo").textContent =
+        [r.usuario?.id ? `ID: ${r.usuario.id}` : null, r.usuario?.email]
+          .filter(Boolean)
+          .join(" • ") || "—";
+    if ($("#solicitacaoData"))
+      $("#solicitacaoData").textContent = fmtDataHora(r.criadoEm);
+    modalReserva?.classList.add("active");
+    modalReserva?.setAttribute("aria-hidden", "false");
+  }
+  function fecharReserva() {
+    modalReserva?.classList.remove("active");
+    modalReserva?.setAttribute("aria-hidden", "true");
+    if (tipoSelecionado === "RESERVA") {
+      selecionada = null;
+      tipoSelecionado = null;
     }
   }
 
-  function preencherModal(reserva) {
-    reservaSelecionada = reserva;
-
-    capa.src = obterUrlCapa(reserva.obra?.capa);
-    capa.alt = reserva.obra?.titulo
-      ? `Capa da obra ${reserva.obra.titulo}`
-      : "Capa da obra";
-
-    capa.onerror = () => {
-      capa.onerror = null;
-      capa.src = "/img/vazio.gif";
-    };
-
-    titulo.textContent = reserva.obra?.titulo || "Título não informado";
-    autor.textContent = reserva.obra?.autor || "Autor não informado";
-    isbn.textContent = `ISBN: ${reserva.obra?.isbn || "não informado"}`;
-
-    usuario.textContent = reserva.usuario?.nome || "Usuário não informado";
-
-    const detalhesUsuario = [];
-    if (reserva.usuario?.id) detalhesUsuario.push(`ID: ${reserva.usuario.id}`);
-    if (reserva.usuario?.email) detalhesUsuario.push(reserva.usuario.email);
-
-    usuarioInfo.textContent = detalhesUsuario.join(" • ") || "—";
-    data.textContent = formatarDataHora(reserva.criadoEm);
+  function abrirRenovacao(r) {
+    selecionada = r;
+    tipoSelecionado = "RENOVACAO";
+    $("#renovacaoObra").textContent = r.obra || "Obra não informada";
+    $("#renovacaoLeitor").textContent =
+      `${r.usuario || "Usuário não informado"} • ID ${r.usuarioId ?? "—"}`;
+    $("#renovacaoDataAtual").textContent = fmtData(r.devolucaoAtual);
+    $("#renovacaoSolicitadaEm").textContent =
+      `Solicitada em ${fmtDataHora(r.solicitadoEm)}`;
+    const input = $("#renovacaoNovaData");
+    if (input && r.devolucaoAtual) {
+      input.min = r.dataMinimaPermitida || "";
+      input.max = r.dataMaximaPermitida || "";
+      input.value = r.dataMaximaPermitida || "";
+    }
+    if ($("#renovacaoObservacao")) $("#renovacaoObservacao").value = "";
+    modalRenovacao?.classList.add("active");
+    modalRenovacao?.setAttribute("aria-hidden", "false");
+  }
+  function fecharRenovacao() {
+    modalRenovacao?.classList.remove("active");
+    modalRenovacao?.setAttribute("aria-hidden", "true");
+    if (tipoSelecionado === "RENOVACAO") {
+      selecionada = null;
+      tipoSelecionado = null;
+    }
   }
 
-  function abrirModalReserva(reserva) {
-    preencherModal(reserva);
-    modal?.classList.add("active");
-    modal?.setAttribute("aria-hidden", "false");
-  }
-
-  function fecharModalReserva() {
-    modal?.classList.remove("active");
-    modal?.setAttribute("aria-hidden", "true");
-    reservaSelecionada = null;
-  }
-
-  function abrirConfirmacaoRejeicao() {
-    if (!reservaSelecionada) return;
-
-    textoRejeicao.textContent = `Deseja rejeitar a reserva de "${reservaSelecionada.obra?.titulo || "esta obra"}"?`;
-
-    modalRejeitar?.classList.add("active");
-    modalRejeitar?.setAttribute("aria-hidden", "false");
-  }
-
-  function fecharConfirmacaoRejeicao() {
-    modalRejeitar?.classList.remove("active");
-    modalRejeitar?.setAttribute("aria-hidden", "true");
-  }
-
-  async function alterarStatus(acao) {
-    if (!reservaSelecionada) return;
-
-    const id = reservaSelecionada.id;
-    const botao = acao === "aprovar" ? botaoAprovar : confirmarRejeicao;
-    const original = botao.innerHTML;
-
-    botao.disabled = true;
-    botao.innerHTML =
-      '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
-
+  async function decidirReserva(acao) {
+    if (tipoSelecionado !== "RESERVA" || !selecionada) return;
+    const id = selecionada.id,
+      botao =
+        acao === "aprovar"
+          ? $("#aprovarSolicitacao")
+          : $("#confirmarRejeicaoSolicitacao"),
+      original = botao?.innerHTML;
+    if (botao) {
+      botao.disabled = true;
+      botao.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
+    }
     try {
-      if (typeof window.csrfFetch !== "function") {
-        throw new Error("O componente de segurança CSRF não está disponível.");
-      }
-
+      if (typeof window.csrfFetch !== "function")
+        throw new Error("Componente CSRF não disponível.");
       const response = await window.csrfFetch(`${API_RESERVAS}/${id}/${acao}`, {
         method: "PATCH",
         headers: { Accept: "application/json" },
       });
-
       const atualizada = await lerResposta(response);
-
-      reservas = reservas.map((reserva) =>
-        reserva.id === id ? atualizada : reserva,
-      );
-
-      renderizarSolicitacoes();
-
-      if (acao === "rejeitar") {
-        fecharConfirmacaoRejeicao();
-      }
-
-      fecharModalReserva();
-
+      reservas = reservas.map((r) => (r.id === id ? atualizada : r));
+      renderizar();
+      modalRejeitarReserva?.classList.remove("active");
+      fecharReserva();
       toast(
         "success",
-        acao === "aprovar"
-          ? "A reserva foi aprovada e o prazo para retirada começou a contar."
-          : "A solicitação foi rejeitada e a obra voltou a ficar disponível.",
-        {
-          title:
-            acao === "aprovar" ? "Reserva aprovada" : "Solicitação rejeitada",
-        },
+        acao === "aprovar" ? "Reserva aprovada." : "Reserva rejeitada.",
+        { title: "Solicitação analisada" },
       );
-    } catch (erro) {
-      console.error(`Erro ao ${acao} reserva:`, erro);
-
-      toast("error", erro.message, {
-        title: acao === "aprovar" ? "Falha ao aprovar" : "Falha ao rejeitar",
-      });
+    } catch (e) {
+      toast("error", e.message, { title: "Falha ao analisar reserva" });
     } finally {
-      botao.disabled = false;
-      botao.innerHTML = original;
+      if (botao) {
+        botao.disabled = false;
+        botao.innerHTML = original;
+      }
     }
   }
 
-  abasStatus.addEventListener("click", (event) => {
-    const botao = event.target.closest("button[data-status]");
-    if (!botao) return;
+  async function decidirRenovacao(acao) {
+    if (tipoSelecionado !== "RENOVACAO" || !selecionada) return;
+    const botao =
+        acao === "aprovar" ? $("#aprovarRenovacao") : $("#rejeitarRenovacao"),
+      original = botao?.innerHTML;
+    if (botao) {
+      botao.disabled = true;
+      botao.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
+    }
+    try {
+      if (typeof window.csrfFetch !== "function")
+        throw new Error("Componente CSRF não disponível.");
+      const body = {
+        observacao: $("#renovacaoObservacao")?.value?.trim() || null,
+      };
+      if (acao === "aprovar")
+        body.novaDataDevolucao = $("#renovacaoNovaData")?.value || null;
+      const response = await window.csrfFetch(
+        `${API_RENOVACOES}/${selecionada.id}/${acao}`,
+        {
+          method: "PATCH",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        },
+      );
+      const atualizada = await lerResposta(response);
+      renovacoes = renovacoes.map((r) =>
+        r.id === selecionada.id ? atualizada : r,
+      );
+      renderizar();
+      fecharRenovacao();
+      toast(
+        "success",
+        acao === "aprovar"
+          ? `Renovação aprovada até ${fmtData(atualizada.novaDataDevolucao)}.`
+          : "Renovação rejeitada.",
+        { title: "Renovação analisada" },
+      );
+    } catch (e) {
+      toast("error", e.message, { title: "Falha ao analisar renovação" });
+    } finally {
+      if (botao) {
+        botao.disabled = false;
+        botao.innerHTML = original;
+      }
+    }
+  }
 
-    mostrarPainelSolicitacoes(botao.dataset.status === "SOLICITACOES");
+  abasStatus.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-status]");
+    if (b) mostrarPainel(b.dataset.status === "SOLICITACOES");
+  });
+  tabela.addEventListener("click", (e) => {
+    const rb = e.target.closest("[data-reserva-id]"),
+      rn = e.target.closest("[data-renovacao-id]");
+    if (rb) {
+      const r = reservas.find((x) => x.id === Number(rb.dataset.reservaId));
+      if (r) abrirReserva(r);
+    } else if (rn) {
+      const r = renovacoes.find((x) => x.id === Number(rn.dataset.renovacaoId));
+      if (r) abrirRenovacao(r);
+    }
   });
 
-  tabelaSolicitacoes.addEventListener("click", (event) => {
-    const botao = event.target.closest("[data-reserva-id]");
-    if (!botao) return;
+  $("#fecharModalSolicitacao")?.addEventListener("click", fecharReserva);
+  $("#voltarSolicitacao")?.addEventListener("click", fecharReserva);
+  $("#aprovarSolicitacao")?.addEventListener("click", () =>
+    decidirReserva("aprovar"),
+  );
+  $("#rejeitarSolicitacao")?.addEventListener("click", () => {
+    if (!selecionada) return;
+    $("#textoRejeitarSolicitacao").textContent =
+      `Deseja rejeitar a reserva de \"${selecionada.obra?.titulo || "esta obra"}\"?`;
+    modalRejeitarReserva?.classList.add("active");
+  });
+  $("#cancelarRejeicaoSolicitacao")?.addEventListener("click", () =>
+    modalRejeitarReserva?.classList.remove("active"),
+  );
+  $("#confirmarRejeicaoSolicitacao")?.addEventListener("click", () =>
+    decidirReserva("rejeitar"),
+  );
 
-    const id = Number(botao.dataset.reservaId);
-    const reserva = reservas.find((item) => item.id === id);
-
-    if (reserva) {
-      abrirModalReserva(reserva);
-    }
+  $("#fecharModalRenovacao")?.addEventListener("click", fecharRenovacao);
+  $("#voltarRenovacao")?.addEventListener("click", fecharRenovacao);
+  $("#aprovarRenovacao")?.addEventListener("click", () =>
+    decidirRenovacao("aprovar"),
+  );
+  $("#rejeitarRenovacao")?.addEventListener("click", () =>
+    decidirRenovacao("rejeitar"),
+  );
+  modalReserva?.addEventListener("click", (e) => {
+    if (e.target === modalReserva) fecharReserva();
+  });
+  modalRenovacao?.addEventListener("click", (e) => {
+    if (e.target === modalRenovacao) fecharRenovacao();
   });
 
   botaoAtualizar?.addEventListener("click", async () => {
-    if (botaoAtualizar.disabled) {
-      return;
-    }
-
-    const abaAtiva = abasStatus.querySelector("button[data-status].active");
-
-    const statusAtivo = abaAtiva?.dataset.status || "TODOS";
-
+    const ativa =
+      abasStatus.querySelector("button[data-status].active")?.dataset.status ||
+      "TODOS";
+    if (ativa !== "SOLICITACOES") return;
     botaoAtualizar.disabled = true;
-    botaoAtualizar.classList.add("is-loading");
-    botaoAtualizar.setAttribute("aria-busy", "true");
-
     try {
-      if (statusAtivo === "SOLICITACOES") {
-        await carregarSolicitacoes({ silencioso: true });
-      } else if (typeof window.carregarEmprestimos === "function") {
-        await window.carregarEmprestimos();
-      } else if (typeof carregarEmprestimos === "function") {
-        await carregarEmprestimos();
-      } else {
-        throw new Error(
-          "A rotina de atualização dos empréstimos não está disponível.",
-        );
-      }
-
-      toast("success", "Dados atualizados.", {
+      await carregarSolicitacoes({ silencioso: true });
+      toast("success", "Solicitações atualizadas.", {
         title: "Atualização concluída",
-        duration: 2500,
       });
-    } catch (erro) {
-      console.error("Erro ao atualizar a aba atual:", erro);
-
-      toast("error", erro.message || "Não foi possível atualizar os dados.", {
-        title: "Falha ao atualizar",
-      });
+    } catch {
     } finally {
       botaoAtualizar.disabled = false;
-      botaoAtualizar.classList.remove("is-loading");
-      botaoAtualizar.removeAttribute("aria-busy");
     }
   });
-
-  fecharModal?.addEventListener("click", fecharModalReserva);
-  voltarModal?.addEventListener("click", fecharModalReserva);
-
-  modal?.addEventListener("click", (event) => {
-    if (event.target === modal) {
-      fecharModalReserva();
-    }
-  });
-
-  botaoAprovar?.addEventListener("click", () => alterarStatus("aprovar"));
-  botaoRejeitar?.addEventListener("click", abrirConfirmacaoRejeicao);
-
-  cancelarRejeicao?.addEventListener("click", fecharConfirmacaoRejeicao);
-
-  modalRejeitar?.addEventListener("click", (event) => {
-    if (event.target === modalRejeitar) {
-      fecharConfirmacaoRejeicao();
-    }
-  });
-
-  confirmarRejeicao?.addEventListener("click", () => alterarStatus("rejeitar"));
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-
-    if (modalRejeitar?.classList.contains("active")) {
-      fecharConfirmacaoRejeicao();
-      return;
-    }
-
-    if (modal?.classList.contains("active")) {
-      fecharModalReserva();
-    }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (modalRenovacao?.classList.contains("active")) fecharRenovacao();
+    else if (modalRejeitarReserva?.classList.contains("active"))
+      modalRejeitarReserva.classList.remove("active");
+    else if (modalReserva?.classList.contains("active")) fecharReserva();
   });
 
   carregarSolicitacoes({ silencioso: true });
