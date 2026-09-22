@@ -391,7 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
      * fetch(...)
      */
 
-    showToast(`Teste: solicitação de renovação de "${title}" realizada.`);
+    showToast("Solicitação de renovação será disponibilizada na próxima etapa.");
   });
 
   /* ==========================================================
@@ -417,7 +417,7 @@ document.addEventListener("DOMContentLoaded", () => {
      * TESTE / MOCK
      */
 
-    showToast(`Teste: empréstimo de "${title}" cancelado.`);
+    showToast("Cancelamento de empréstimo ainda não está disponível.");
 
     /*
      * Fecha o popup após a confirmação.
@@ -442,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
        * TESTE / MOCK
        */
 
-      showToast(`Teste: solicitação de renovação de "${title}" realizada.`);
+      showToast("Solicitação de renovação será disponibilizada na próxima etapa.");
     });
   });
 
