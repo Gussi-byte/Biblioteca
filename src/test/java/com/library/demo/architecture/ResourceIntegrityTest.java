@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 import org.junit.jupiter.api.Test;
 
@@ -128,6 +129,18 @@ class ResourceIntegrityTest {
         verificarExiste(STATIC.resolve("css/estante.css"));
         verificarExiste(STATIC.resolve("img/vazio.gif"));
         verificarExiste(TEMPLATES.resolve("estante.html"));
+    }
+
+    @Test
+    void acervoNaoDeveInserirDadosDoBancoSemEscapeNoHtml() throws IOException {
+        String javascript = Files.readString(
+                STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);
+
+        assertTrue(javascript.contains("function escaparHtml"));
+        assertFalse(javascript.contains("${obra.titulo}"));
+        assertFalse(javascript.contains("${obra.autor}"));
+        assertFalse(javascript.contains("${obra.descricao}"));
+        assertFalse(javascript.contains("<span>${categoria}</span>"));
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)

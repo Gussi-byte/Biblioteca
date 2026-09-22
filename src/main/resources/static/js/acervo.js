@@ -1,5 +1,14 @@
 let obras = [];
 
+function escaparHtml(valor) {
+  return String(valor ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 function converterObraDaApi(obra) {
   return {
     id: obra.id,
@@ -23,7 +32,7 @@ function converterObraDaApi(obra) {
     status: obra.status,
 
     capa: obra.nomeArquivoCapa
-      ? `/uploads/${obra.nomeArquivoCapa}`
+      ? `/uploads/${encodeURIComponent(obra.nomeArquivoCapa)}`
       : "/img/vazio.gif",
   };
 }
@@ -137,8 +146,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     itensVisiveis.forEach((obra, index) => {
       const tags = obra.categorias
-        .map((categoria) => `<span>${categoria}</span>`)
+        .map((categoria) => `<span>${escaparHtml(categoria)}</span>`)
         .join("");
+
+      const obraId = encodeURIComponent(String(obra.id));
 
       /* =================================================
          DISPONIBILIDADE
@@ -186,7 +197,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <button
               type="button"
               class="button-reserve"
-              data-obra-id="${obra.id}"
+              data-obra-id="${escaparHtml(obra.id)}"
             >
               <i class="fa-regular fa-bookmark"></i>
               <span>Reservar</span>
@@ -223,8 +234,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="book-cover">
 
               <img
-                src="${obra.capa}"
-                alt="Capa da obra ${obra.titulo}"
+                src="${escaparHtml(obra.capa)}"
+                alt="Capa da obra ${escaparHtml(obra.titulo)}"
               />
 
             </div>
@@ -239,14 +250,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div>
 
                   <a
-                    href="/estante/${obra.id}"
+                    href="/estante/${obraId}"
                     class="book-title"
                   >
-                    ${obra.titulo}
+                    ${escaparHtml(obra.titulo)}
                   </a>
 
                   <p class="book-author">
-                    ${obra.autor}
+                    ${escaparHtml(obra.autor)}
                   </p>
 
                 </div>
@@ -262,17 +273,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 <span>
                   <i class="fa-solid fa-book-open"></i>
-                  ${obra.tipo}
+                  ${escaparHtml(obra.tipo)}
                 </span>
 
                 <span>
                   <i class="fa-regular fa-calendar"></i>
-                  ${obra.ano ?? "Ano não informado"}
+                  ${escaparHtml(obra.ano ?? "Ano não informado")}
                 </span>
 
                 <span class="obra-isbn">
                   <i class="fa-solid fa-barcode"></i>
-                  ISBN: ${obra.isbn}
+                  ISBN: ${escaparHtml(obra.isbn)}
                 </span>
 
               </div>
@@ -280,7 +291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
               <!-- Descrição -->
               <p class="book-description">
-                ${obra.descricao}
+                ${escaparHtml(obra.descricao)}
               </p>
 
 
@@ -297,7 +308,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="book-actions">
 
                   <a
-                    href="/estante/${obra.id}"
+                    href="/estante/${obraId}"
                     class="button-details"
                   >
                     <i class="fa-solid fa-circle-info"></i>
