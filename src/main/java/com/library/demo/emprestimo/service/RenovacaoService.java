@@ -1,0 +1,126 @@
+package com.library.demo.emprestimo.service;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
+import com.library.demo.emprestimo.dto.SolicitacaoRenovacaoDTO;
+import com.library.demo.emprestimo.model.Emprestimo;
+import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
+import com.library.demo.emprestimo.model.StatusEmprestimo;
+import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
+import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
+import com.library.demo.notificacao.service.NotificacaoService;
+import com.library.demo.reserva.model.StatusReserva;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.shared.exception.ConflitoNegocioException;
+
+@Service
+public class RenovacaoService {
+  private final EmprestimoRepository emprestimos;
+  private final SolicitacaoRenovacaoRepository pedidos;
+  private final ReservaRepository reservas;
+  private final NotificacaoService notificacoes;
+  private final Clock clock;
+  private final int diasRenovacao;
+
+  public RenovacaoService(EmprestimoRepository emprestimos, SolicitacaoRenovacaoRepository pedidos,
+      ReservaRepository reservas, NotificacaoService notificacoes, Clock clock,
+      @Value("${biblioteca.renovacao.prazo-dias:7}") int diasRenovacao) {
+    this.emprestimos = emprestimos;
+    this.pedidos = pedidos;
+    this.reservas = reservas;
+    this.notificacoes = notificacoes;
+    this.clock = clock;
+    if (diasRenovacao < 1)
+      throw new IllegalArgumentException("Prazo de renovação inválido.");
+    this.diasRenovacao = diasRenovacao;
+  }
+
+  @Transactional
+  public SolicitacaoRenovacaoDTO solicitar(Long emprestimoId, Long usuarioId) {
+    Emprestimo e = emprestimos.bloquearPorId(emprestimoId)
+        .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
+    if (!e.getUsuario().getId().equals(usuarioId))
+      throw new IllegalArgumentException("Empréstimo não encontrado.");
+    validarRenovavel(e);
+    if (pedidos.existsByEmprestimoIdAndStatus(emprestimoId, StatusSolicitacaoRenovacao.PENDENTE))
+      throw new ConflitoNegocioException("Já existe uma renovação pendente para este empréstimo.");
+    return dto(pedidos.save(new SolicitacaoRenovacao(e, LocalDateTime.now(clock))));
+  }
+
+  @Transactional(readOnly = true)
+  public List<SolicitacaoRenovacaoDTO> meusPedidos(Long usuarioId) {
+    return pedidos.findByEmprestimoUsuarioIdOrderBySolicitadoEmDesc(usuarioId).stream().map(this::dto).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public List<SolicitacaoRenovacaoDTO> pendentes() {
+    return pedidos.findByStatusOrderBySolicitadoEmAsc(StatusSolicitacaoRenovacao.PENDENTE).stream().map(this::dto)
+        .toList();
+  }
+
+  @Transactional
+  public SolicitacaoRenovacaoDTO aprovar(Long id, DecisaoRenovacaoDTO decisao) {
+    // A ordem de bloqueio é empréstimo -> solicitação, como em solicitar().
+    SolicitacaoRenovacao preliminar = pedidos.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
+    Emprestimo e = emprestimos.bloquearPorId(preliminar.getEmprestimo().getId())
+        .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
+    SolicitacaoRenovacao pedido = pedidos.bloquearPorId(id)
+        .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
+    if (pedido.getStatus() != StatusSolicitacaoRenovacao.PENDENTE)
+      throw new ConflitoNegocioException("Solicitação já analisada.");
+    validarRenovavel(e);
+    LocalDate minimo = e.getDataDevolucaoPrevista().plusDays(1);
+    LocalDate limite = e.getDataDevolucaoPrevista().plusDays(diasRenovacao);
+    LocalDate nova = decisao == null ? null : decisao.novaDataDevolucao();
+    if (nova == null)
+      nova = limite;
+    if (nova.isBefore(minimo) || nova.isAfter(limite))
+      throw new IllegalArgumentException("Nova data deve ficar entre " + minimo + " e " + limite + ".");
+    e.setDataDevolucaoPrevista(nova);
+    pedido.aprovar(nova, decisao == null ? null : decisao.observacao(), LocalDateTime.now(clock));
+    notificacoes.notificarRenovacaoAprovada(e, nova);
+    return dto(pedido);
+  }
+
+  @Transactional
+  public SolicitacaoRenovacaoDTO rejeitar(Long id, String motivo) {
+    SolicitacaoRenovacao preliminar = pedidos.findById(id)
+        .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
+    emprestimos.bloquearPorId(preliminar.getEmprestimo().getId())
+        .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
+    SolicitacaoRenovacao pedido = pedidos.bloquearPorId(id)
+        .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
+    pedido.rejeitar(motivo, LocalDateTime.now(clock));
+    notificacoes.notificarRenovacaoRejeitada(pedido.getEmprestimo());
+    return dto(pedido);
+  }
+
+  private void validarRenovavel(Emprestimo e) {
+    if (e.getStatus() != StatusEmprestimo.ATIVO)
+      throw new ConflitoNegocioException("Somente empréstimos ativos podem ser renovados.");
+    if (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)))
+      throw new ConflitoNegocioException("Empréstimo em atraso exige atendimento da biblioteca.");
+    if (reservas.existsByObraIdAndStatusIn(e.getObra().getId(),
+        List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA)))
+      throw new ConflitoNegocioException("A obra possui reserva pendente ou aprovada.");
+  }
+
+  private SolicitacaoRenovacaoDTO dto(SolicitacaoRenovacao s) {
+    Emprestimo e = s.getEmprestimo();
+    LocalDate base = s.getDataDevolucaoAnterior();
+    return new SolicitacaoRenovacaoDTO(s.getId(), e.getId(), e.getUsuario().getId(), e.getUsuario().getNomeUsuario(),
+        e.getObra().getTitulo(), s.getStatus().name(), e.getDataDevolucaoPrevista(), s.getDataDevolucaoAnterior(),
+        s.getNovaDataDevolucao(), base.plusDays(1), base.plusDays(diasRenovacao),
+        s.getSolicitadoEm(), s.getAnalisadoEm(), s.getObservacao());
+  }
+}

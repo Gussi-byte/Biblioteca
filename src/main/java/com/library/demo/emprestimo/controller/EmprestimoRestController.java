@@ -15,15 +15,24 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
+import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
+import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 import com.library.demo.emprestimo.service.EmprestimoService;
 
 @RestController
 @RequestMapping("/api/emprestimos")
 public class EmprestimoRestController {
     private final EmprestimoService service;
+    private final UsuarioAutenticadoFacade autenticado;
 
-    public EmprestimoRestController(EmprestimoService service) {
+    public EmprestimoRestController(EmprestimoService service, UsuarioAutenticadoFacade autenticado) {
         this.service = service;
+        this.autenticado = autenticado;
+    }
+
+    @GetMapping("/me")
+    public List<EmprestimoPerfilDTO> meusEmprestimos() {
+        return service.listarDoUsuario(autenticado.obter().getId());
     }
 
     @GetMapping

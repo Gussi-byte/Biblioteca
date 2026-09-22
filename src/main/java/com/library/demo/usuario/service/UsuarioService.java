@@ -67,6 +67,11 @@ public class UsuarioService {
                 return converterParaResposta(salvo);
         }
 
+        @Transactional(readOnly = true)
+        public UsuarioRespostaDTO buscarPerfil(Usuario usuarioAutenticado) {
+                return converterParaResposta(usuarioAutenticado);
+        }
+
         private void validarDados(
                         CadastroUsuarioDTO dados) {
                 if (dados == null) {

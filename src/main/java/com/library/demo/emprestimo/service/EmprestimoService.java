@@ -1,6 +1,8 @@
 package com.library.demo.emprestimo.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,17 +11,20 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
-import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.acervo.model.Obra;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
 import com.library.demo.acervo.model.StatusObra;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.usuario.repository.UsuarioRepository;
-
+import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
+import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
+import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
+import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.emprestimo.model.Emprestimo;
+import com.library.demo.emprestimo.model.StatusEmprestimo;
+import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
+import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.notificacao.service.NotificacaoService;
+import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.repository.UsuarioRepository;
 
 @Service
 public class EmprestimoService {
@@ -27,21 +32,27 @@ public class EmprestimoService {
     private final ObraRepository obraRepository;
     private final UsuarioRepository usuarioRepository;
     private final NotificacaoService notificacaoService;
+    private final SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository;
+    private final Clock clock;
 
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
             ObraRepository obraRepository,
             UsuarioRepository usuarioRepository,
-            NotificacaoService notificacaoService) {
+            NotificacaoService notificacaoService,
+            SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
+            Clock clock) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
         this.notificacaoService = notificacaoService;
+        this.solicitacaoRenovacaoRepository = solicitacaoRenovacaoRepository;
+        this.clock = clock;
     }
 
     private long calcularDiasRestantes(LocalDate dataDevolucaoPrevista) {
         return ChronoUnit.DAYS.between(
-                LocalDate.now(),
+                LocalDate.now(clock),
                 dataDevolucaoPrevista);
     }
 
@@ -102,7 +113,9 @@ public class EmprestimoService {
         if (dto.getDataDevolucaoPrevista().isBefore(dto.getDataEmprestimo()))
             throw new IllegalArgumentException("A previsão de devolução não pode ser anterior à data do empréstimo.");
 
-        Obra obra = obraRepository.findById(dto.getObraId())
+        // Usa o mesmo lock empregado pelo fluxo de reservas. Assim, empréstimo x
+        // empréstimo e empréstimo x reserva não conseguem consumir a mesma obra.
+        Obra obra = obraRepository.findByIdForUpdate(dto.getObraId())
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
         Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
@@ -130,12 +143,21 @@ public class EmprestimoService {
 
     @Transactional
     public Map<String, Object> devolver(Long id) {
-        Emprestimo e = emprestimoRepository.findById(id)
+        // Renovação e devolução seguem a mesma ordem de lock: empréstimo primeiro.
+        Emprestimo e = emprestimoRepository.bloquearPorId(id)
                 .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
         if (e.getStatus() == StatusEmprestimo.DEVOLVIDO)
             return paraResposta(e);
         e.setStatus(StatusEmprestimo.DEVOLVIDO);
-        e.setDataDevolucaoReal(LocalDate.now());
+        e.setDataDevolucaoReal(LocalDate.now(clock));
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+        solicitacaoRenovacaoRepository
+                .findByEmprestimoIdAndStatus(id, StatusSolicitacaoRenovacao.PENDENTE)
+                .forEach(pedido -> {
+                    pedido.rejeitar("Empréstimo devolvido antes da análise da renovação.", agora);
+                    notificacaoService.notificarRenovacaoRejeitada(e);
+                });
         e.getObra().setStatus(StatusObra.DISPONIVEL);
         obraRepository.save(e.getObra());
         return paraResposta(emprestimoRepository.save(e));
@@ -144,8 +166,14 @@ public class EmprestimoService {
     @Transactional
     public void excluir(Long id) {
 
-        Emprestimo emprestimo = emprestimoRepository.findById(id)
+        Emprestimo emprestimo = emprestimoRepository.bloquearPorId(id)
                 .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
+
+        // Histórico de renovações é auditável e não deve ser excluído em cascata.
+        if (solicitacaoRenovacaoRepository.existsByEmprestimoId(id)) {
+            throw new ConflitoNegocioException(
+                    "Este empréstimo possui histórico de renovação e não pode ser excluído.");
+        }
 
         if (emprestimo.getStatus() == StatusEmprestimo.ATIVO) {
 
@@ -160,6 +188,28 @@ public class EmprestimoService {
         emprestimoRepository.delete(emprestimo);
     }
 
+    @Transactional(readOnly = true)
+    public List<EmprestimoPerfilDTO> listarDoUsuario(Long usuarioId) {
+        return emprestimoRepository.findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(usuarioId)
+                .stream().map(e -> {
+                    Obra o = e.getObra();
+                    String autor = o.getAutores() == null || o.getAutores().isEmpty()
+                            ? "Autor não informado"
+                            : o.getAutores().get(0).getNome();
+                    String categoria = o.getCategorias() == null || o.getCategorias().isEmpty()
+                            ? "Obra"
+                            : o.getCategorias().get(0).getNome();
+                    return new EmprestimoPerfilDTO(
+                            e.getId(), o.getId(), o.getTitulo(), autor,
+                            o.getNomeArquivoCapa(), categoria, o.getDescricao(),
+                            o.getAnoPublicacao(), o.getEdicao(), o.getIsbn(),
+                            o.getQuantidadePaginas(), o.getIdioma(),
+                            e.getDataEmprestimo(), e.getDataDevolucaoPrevista(),
+                            e.getDataDevolucaoReal(), e.getStatus().name(),
+                            calcularDiasRestantes(e.getDataDevolucaoPrevista()));
+                }).toList();
+    }
+
     private Map<String, Object> paraResposta(Emprestimo e) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", e.getId());
@@ -170,7 +220,7 @@ public class EmprestimoService {
         m.put("prazo", calcularPrazo(e.getDataDevolucaoPrevista()));
         m.put("diasRestantes", calcularDiasRestantes(e.getDataDevolucaoPrevista()));
         String statusVisual = e.getStatus() == StatusEmprestimo.DEVOLVIDO ? "DEVOLVIDO"
-                : (e.getDataDevolucaoPrevista().isBefore(LocalDate.now()) ? "ATRASADO" : "EMPRESTADO");
+                : (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)) ? "ATRASADO" : "EMPRESTADO");
         m.put("status", statusVisual);
         Obra o = e.getObra();
         Usuario u = e.getUsuario();

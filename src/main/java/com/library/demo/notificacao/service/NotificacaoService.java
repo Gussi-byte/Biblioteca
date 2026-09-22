@@ -11,15 +11,15 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.notificacao.dto.NotificacaoRespostaDTO;
 import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.notificacao.model.Notificacao;
-import com.library.demo.reserva.model.Reserva;
 import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.reserva.model.StatusReserva;
+import com.library.demo.notificacao.dto.NotificacaoRespostaDTO;
+import com.library.demo.notificacao.model.Notificacao;
 import com.library.demo.notificacao.model.TipoNotificacao;
-import com.library.demo.usuario.model.Usuario;
 import com.library.demo.notificacao.repository.NotificacaoRepository;
+import com.library.demo.reserva.model.Reserva;
+import com.library.demo.reserva.model.StatusReserva;
+import com.library.demo.usuario.model.Usuario;
 
 @Service
 public class NotificacaoService {
@@ -188,6 +188,22 @@ public class NotificacaoService {
                                 TipoNotificacao.EMPRESTIMO_VENCENDO,
                                 "Prazo de devolução próximo",
                                 mensagem,
+                                LINK_EMPRESTIMOS);
+        }
+
+        @Transactional
+        public NotificacaoRespostaDTO notificarRenovacaoAprovada(Emprestimo emprestimo, LocalDate novaData) {
+                return criar(emprestimo.getUsuario(), TipoNotificacao.RENOVACAO_APROVADA,
+                                "Renovação aprovada", "Seu empréstimo de \"" + emprestimo.getObra().getTitulo()
+                                                + "\" foi renovado até " + novaData.format(FORMATADOR_DATA) + ".",
+                                LINK_EMPRESTIMOS);
+        }
+
+        @Transactional
+        public NotificacaoRespostaDTO notificarRenovacaoRejeitada(Emprestimo emprestimo) {
+                return criar(emprestimo.getUsuario(), TipoNotificacao.RENOVACAO_REJEITADA,
+                                "Renovação rejeitada", "Sua solicitação de renovação de \""
+                                                + emprestimo.getObra().getTitulo() + "\" não foi aprovada.",
                                 LINK_EMPRESTIMOS);
         }
 

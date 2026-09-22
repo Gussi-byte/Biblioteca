@@ -107,6 +107,11 @@ public class Emprestimo {
     }
 
     public void setDataDevolucaoPrevista(LocalDate dataDevolucaoPrevista) {
+        if (this.dataDevolucaoPrevista != null
+                && !this.dataDevolucaoPrevista.equals(dataDevolucaoPrevista)) {
+            // Uma nova data representa um novo ciclo de aviso.
+            this.avisoDevolucaoEnviadoEm = null;
+        }
         this.dataDevolucaoPrevista = dataDevolucaoPrevista;
     }
 

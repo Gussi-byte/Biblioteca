@@ -84,6 +84,13 @@ public class SecurityConfig {
                                                                 "/api/usuarios")
                                                 .permitAll()
 
+                                                .requestMatchers(HttpMethod.GET,
+                                                                "/api/usuarios/me",
+                                                                "/api/emprestimos/me")
+                                                .authenticated()
+
+                                                .requestMatchers("/api/renovacoes/**").authenticated()
+
                                                 .requestMatchers(
                                                                 "/repositorio",
                                                                 "/repositorio/**",
@@ -93,7 +100,8 @@ public class SecurityConfig {
                                                                 "/api/emprestimos/**",
                                                                 "/api/usuarios",
                                                                 "/api/usuarios/**",
-                                                                "/api/admin/reservas/**")
+                                                                "/api/admin/reservas/**",
+                                                                "/api/admin/renovacoes/**")
 
                                                 .hasAnyRole(
                                                                 "BIBLIOTECARIO",
