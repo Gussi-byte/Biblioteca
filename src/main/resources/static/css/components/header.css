@@ -1332,16 +1332,35 @@
 
     width: 44px;
     height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 44px;
+    max-height: 44px;
     flex: 0 0 44px;
+    padding: 0;
 
     display: grid;
     place-items: center;
 
     color: var(--header-white);
     background: transparent;
+    border: 1px solid transparent;
+    border-radius: 50%;
 
     font-size: 1.45rem;
+    line-height: 1;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+      color .18s ease,
+      background-color .18s ease,
+      border-color .18s ease;
+  }
+
+  .mobile-menu-button i {
+    line-height: 1;
+    transform: none;
   }
 
   .nav-links {
@@ -1649,18 +1668,36 @@
 
   .mobile-menu-button[aria-expanded="true"] {
     position: fixed;
-    top: 16px;
-    right: 16px;
-
-    width: 40px;
-    height: 40px;
+    top: 14px;
+    right: 14px;
 
     color: #fff;
-    background: rgba(255,255,255,.10);
-    border: 1px solid rgba(255,255,255,.22);
-    border-radius: 11px;
+    background: transparent;
+    border-color: transparent;
 
-    font-size: 1.05rem;
+    font-size: 1.15rem;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .mobile-menu-button[aria-expanded="true"]:active {
+    background: transparent;
+    opacity: .7;
+    transform: none;
+  }
+
+  .mobile-menu-button[aria-expanded="true"]:focus-visible {
+    outline: 2px solid rgba(255,255,255,.82);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .mobile-menu-button[aria-expanded="true"]:hover {
+      background: transparent;
+      border-color: transparent;
+      opacity: .82;
+      transform: none;
+    }
   }
 
   body.header-menu-open {
