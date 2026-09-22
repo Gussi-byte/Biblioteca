@@ -370,7 +370,7 @@
               <label>Status</label>
               <select id="obra-status" th:field="*{status}">
                 <option
-                  th:each="status : ${T(com.library.demo.model.StatusObra).values()}"
+                  th:each="status : ${T(com.library.demo.acervo.model.StatusObra).values()}"
                   th:value="${status.name()}"
                   th:text="${status.descricao}"
                 ></option>
