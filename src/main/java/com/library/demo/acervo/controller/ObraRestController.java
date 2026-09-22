@@ -20,7 +20,8 @@ import com.library.demo.acervo.service.ObraService;
 
 /**
  * Controller REST para exposição dos dados das obras.
- * Fornece endpoints para consumo externo, com mapeamento manual para controle do JSON.
+ * Fornece endpoints para consumo externo, com mapeamento manual para controle
+ * do JSON.
  */
 @RestController
 @RequestMapping("/api/obras")
@@ -38,8 +39,7 @@ public class ObraRestController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> buscarPorId(
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
         return obraService.buscarPorId(id)
                 .map(obra -> {
                     // Utiliza LinkedHashMap para garantir a ordem dos campos no JSON
@@ -61,12 +61,14 @@ public class ObraRestController {
                     resposta.put("status", obra.getStatus() != null ? obra.getStatus().name() : "DISPONIVEL");
 
                     // Transformação das coleções em Mapas simplificados para o DTO de resposta
-                    resposta.put("autores", obra.getAutores() == null ? List.of() : obra.getAutores()
+                    resposta.put("autores", obra.getAutores() == null ? List.of()
+                            : obra.getAutores()
                                     .stream()
                                     .map(autor -> Map.of("id", autor.getId(), "nome", autor.getNome()))
                                     .toList());
 
-                    resposta.put("categorias", obra.getCategorias() == null ? List.of() : obra.getCategorias()
+                    resposta.put("categorias", obra.getCategorias() == null ? List.of()
+                            : obra.getCategorias()
                                     .stream()
                                     .map(categoria -> Map.of("id", categoria.getId(), "nome", categoria.getNome()))
                                     .toList());
@@ -82,18 +84,14 @@ public class ObraRestController {
     @PutMapping("/{id}")
     public ResponseEntity<Obra> atualizarObra(
             @PathVariable Long id,
-            @ModelAttribute Obra dadosAtualizados, 
+            @ModelAttribute Obra dadosAtualizados,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
-            @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa) { 
+            @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa) {
 
-        try {
-            // Delega a lógica de atualização com relacionamentos para o Service
-            Obra obraSalva = obraService.atualizarComRelacionamentos(id, dadosAtualizados, autorNomes, categoriasNomes, arquivoCapa);
-            return ResponseEntity.ok(obraSalva);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Obra obraSalva = obraService.atualizarComRelacionamentos(
+                id, dadosAtualizados, autorNomes, categoriasNomes, arquivoCapa);
+        return ResponseEntity.ok(obraSalva);
     }
 
     /**
@@ -101,11 +99,7 @@ public class ObraRestController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarObra(@PathVariable Long id) {
-        try {
-            obraService.deletar(id);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        obraService.deletar(id);
+        return ResponseEntity.noContent().build();
     }
 }
