@@ -107,7 +107,7 @@ class PackageArchitectureTest {
 
     private static boolean declaraPacoteLegado(String conteudo, String pacote) {
         return conteudo.lines()
-                .map(String::trim)
+                .map(linha -> linha.trim())
                 .anyMatch(linha ->
                         linha.equals("package " + pacote + ";")
                         || linha.startsWith("package " + pacote + "."));
@@ -115,7 +115,7 @@ class PackageArchitectureTest {
 
     private static boolean importaPacoteLegado(String conteudo, String pacote) {
         return conteudo.lines()
-                .map(String::trim)
+                .map(linha -> linha.trim())
                 .anyMatch(linha ->
                         linha.startsWith("import " + pacote + ".")
                         || linha.startsWith("import static " + pacote + "."));
@@ -123,7 +123,7 @@ class PackageArchitectureTest {
 
     private static String extrairPackage(String conteudo) {
         return conteudo.lines()
-                .map(String::trim)
+                .map(linha -> linha.trim())
                 .filter(linha -> linha.startsWith("package ") && linha.endsWith(";"))
                 .map(linha -> linha.substring(
                         "package ".length(),

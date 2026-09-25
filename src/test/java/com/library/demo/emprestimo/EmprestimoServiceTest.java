@@ -14,10 +14,11 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.model.Obra;
@@ -44,13 +45,12 @@ class EmprestimoServiceTest {
     @Mock NotificacaoService notificacoes;
     @Mock SolicitacaoRenovacaoRepository renovacoes;
 
-    private final Clock clock = Clock.fixed(Instant.parse("2026-09-22T15:00:00Z"), ZoneOffset.UTC);
-    private EmprestimoService service;
+    @Spy
+    private Clock clock = Clock.fixed(
+            Instant.parse("2026-09-22T15:00:00Z"), ZoneOffset.UTC);
 
-    @BeforeEach
-    void preparar() {
-        service = new EmprestimoService(emprestimos, obras, usuarios, notificacoes, renovacoes, clock);
-    }
+    @InjectMocks
+    private EmprestimoService service;
 
     @Test
     void deveBloquearObraAoCriarEmprestimo() {
