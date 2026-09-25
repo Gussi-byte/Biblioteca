@@ -18,6 +18,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import com.library.demo.usuario.model.Usuario;
+
 /**
  * Mensagem persistida para um usuário. O builder garante os campos obrigatórios
  * e {@link #marcarComoLida(LocalDateTime)} torna a leitura idempotente.
@@ -90,8 +91,9 @@ public class Notificacao {
         return new Builder();
     }
 
+    /** Callback invocado por reflexão pelo JPA antes da primeira persistência. */
     @PrePersist
-    void prePersist() {
+    protected void prePersist() {
 
         if (criadoEm == null) {
             criadoEm = LocalDateTime.now();

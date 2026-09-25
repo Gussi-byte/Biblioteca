@@ -173,15 +173,11 @@ public class NotificacaoService {
                                         "O empréstimo informado já está em atraso.");
                 }
 
-                String descricaoPrazo;
-
-                if (dias == 0) {
-                        descricaoPrazo = "vence hoje";
-                } else if (dias == 1) {
-                        descricaoPrazo = "vence amanhã";
-                } else {
-                        descricaoPrazo = "vence em " + dias + " dias";
-                }
+                String descricaoPrazo = switch (Long.compare(dias, 1L)) {
+                        case -1 -> "vence hoje";
+                        case 0 -> "vence amanhã";
+                        default -> "vence em " + dias + " dias";
+                };
 
                 String mensagem = "O prazo de devolução de \""
                                 + emprestimo.getObra().getTitulo()
