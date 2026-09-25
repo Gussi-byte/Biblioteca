@@ -11,6 +11,8 @@ public interface UsuarioRepository
 
     Optional<Usuario> findByEmailIgnoreCase(String email);
 
+    Optional<Usuario> findByGoogleSubject(String googleSubject);
+
     Optional<Usuario> findByNomeUsuarioIgnoreCase(
             String nomeUsuario
     );
@@ -20,4 +22,9 @@ public interface UsuarioRepository
     boolean existsByNomeUsuarioIgnoreCase(
             String nomeUsuario
     );
+
+    default Optional<Usuario> findByIdentidade(String identidade) {
+        return findByEmailIgnoreCase(identidade)
+                .or(() -> findByGoogleSubject(identidade));
+    }
 }

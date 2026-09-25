@@ -1,9 +1,8 @@
 package com.library.demo.shared.web;
 
 import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -11,22 +10,15 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
-    private final UsuarioRepository usuarioRepository;
+    private final UsuarioAutenticadoFacade usuarioAutenticado;
 
-    public GlobalControllerAdvice(UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
+    public GlobalControllerAdvice(UsuarioAutenticadoFacade usuarioAutenticado) {
+        this.usuarioAutenticado = usuarioAutenticado;
     }
 
     @ModelAttribute("usuarioLogado")
     public Usuario adicionarUsuarioLogado(Authentication authentication) {
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken) {
-            return null;
-        }
-
-        return usuarioRepository
-                .findByEmailIgnoreCase(authentication.getName())
+        return usuarioAutenticado.localizar(authentication)
                 .orElse(null);
     }
 }

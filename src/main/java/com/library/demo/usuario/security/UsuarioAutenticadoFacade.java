@@ -1,5 +1,7 @@
 package com.library.demo.usuario.security;
 
+import java.util.Optional;
+
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,16 +24,19 @@ public class UsuarioAutenticadoFacade {
                 .getContext()
                 .getAuthentication();
 
+        return localizar(authentication)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Não existe usuário autenticado válido na sessão atual."
+                ));
+    }
+
+    public Optional<Usuario> localizar(Authentication authentication) {
         if (authentication == null
                 || !authentication.isAuthenticated()
                 || authentication instanceof AnonymousAuthenticationToken) {
-            throw new IllegalStateException("Não existe usuário autenticado na sessão atual.");
+            return Optional.empty();
         }
 
-        return usuarioRepository
-                .findByEmailIgnoreCase(authentication.getName())
-                .orElseThrow(() -> new IllegalStateException(
-                        "O usuário autenticado não foi encontrado no banco de dados."
-                ));
+        return usuarioRepository.findByIdentidade(authentication.getName());
     }
 }

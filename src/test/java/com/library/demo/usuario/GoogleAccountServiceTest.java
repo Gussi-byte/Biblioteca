@@ -1,0 +1,250 @@
+package com.library.demo.usuario;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+
+import com.library.demo.usuario.model.PerfilUsuario;
+import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.usuario.service.GoogleAccountService;
+
+@ExtendWith(MockitoExtension.class)
+class GoogleAccountServiceTest {
+
+    @Mock
+    private UsuarioRepository usuarios;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @InjectMocks
+    private GoogleAccountService service;
+
+    @Test
+    void deveCriarNovoUsuarioGoogleComoLeitor() {
+        when(usuarios.findByGoogleSubject("google-123"))
+                .thenReturn(Optional.empty());
+        when(usuarios.findByEmailIgnoreCase("leitor@example.com"))
+                .thenReturn(Optional.empty());
+        when(usuarios.existsByNomeUsuarioIgnoreCase("Leitor Exemplo"))
+                .thenReturn(false);
+        when(passwordEncoder.encode(any(String.class)))
+                .thenReturn("senha-aleatoria-codificada");
+        when(usuarios.save(any(Usuario.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        Usuario resultado = service.cadastrar(
+                "google-123",
+                "Leitor@Example.com",
+                true,
+                "Leitor Exemplo");
+
+        assertEquals("leitor@example.com", resultado.getEmail());
+        assertEquals("google-123", resultado.getGoogleSubject());
+        assertEquals(PerfilUsuario.LEITOR, resultado.getPerfil());
+        assertEquals(true, resultado.getAtivo());
+        assertNotNull(resultado.getSenha());
+        assertEquals("senha-aleatoria-codificada", resultado.getSenha());
+        assertNull(resultado.getTelefone());
+    }
+
+    @Test
+    void deveExigirLoginLocalAntesDeVincularContaExistente() {
+        Usuario existente = usuarioExistente(true);
+        existente.setPerfil(PerfilUsuario.ADMINISTRADOR);
+        existente.setSenha("senha-ja-codificada");
+
+        when(usuarios.findByGoogleSubject("google-456"))
+                .thenReturn(Optional.empty());
+        when(usuarios.findByEmailIgnoreCase("admin@example.com"))
+                .thenReturn(Optional.of(existente));
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.autenticar(
+                        "google-456",
+                        "admin@example.com",
+                        true));
+
+        assertEquals("google_vinculo_necessario",
+                erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveVincularAposLoginLocalSemAlterarPerfilOuSenha() {
+        Usuario existente = usuarioExistente(true);
+        existente.setId(10L);
+        existente.setPerfil(PerfilUsuario.ADMINISTRADOR);
+        existente.setSenha("senha-ja-codificada");
+
+        when(usuarios.findById(10L)).thenReturn(Optional.of(existente));
+        when(usuarios.findByGoogleSubject("google-456"))
+                .thenReturn(Optional.empty());
+        when(usuarios.save(existente)).thenReturn(existente);
+
+        Usuario resultado = service.vincular(
+                10L,
+                "google-456",
+                "admin@example.com",
+                true);
+
+        assertSame(existente, resultado);
+        assertEquals("google-456", resultado.getGoogleSubject());
+        assertEquals(PerfilUsuario.ADMINISTRADOR, resultado.getPerfil());
+        assertEquals("senha-ja-codificada", resultado.getSenha());
+    }
+
+    @Test
+    void deveRecusarEmailNaoVerificado() {
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.autenticar(
+                        "google-789",
+                        "leitor@example.com",
+                        false));
+
+        assertEquals("google_email_nao_verificado",
+                erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarUsuarioDesativadoJaVinculado() {
+        Usuario desativado = usuarioExistente(false);
+        desativado.setGoogleSubject("google-inativo");
+
+        when(usuarios.findByGoogleSubject("google-inativo"))
+                .thenReturn(Optional.of(desativado));
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.autenticar(
+                        "google-inativo",
+                        "admin@example.com",
+                        true));
+
+        assertEquals("usuario_desativado", erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarGoogleSubjectVinculadoAOutroUsuario() {
+        Usuario existente = usuarioExistente(true);
+        existente.setId(10L);
+
+        Usuario outroUsuario = usuarioExistente(true);
+        outroUsuario.setId(20L);
+        outroUsuario.setGoogleSubject("google-diferente");
+
+        when(usuarios.findById(10L)).thenReturn(Optional.of(existente));
+        when(usuarios.findByGoogleSubject("google-diferente"))
+                .thenReturn(Optional.of(outroUsuario));
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.vincular(
+                        10L,
+                        "google-diferente",
+                        "admin@example.com",
+                        true));
+
+        assertEquals("google_conta_ja_vinculada",
+                erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveGerarNomeAlternativoQuandoNomeJaExistir() {
+        when(usuarios.findByGoogleSubject("google-nome"))
+                .thenReturn(Optional.empty());
+        when(usuarios.findByEmailIgnoreCase("outro@example.com"))
+                .thenReturn(Optional.empty());
+        when(usuarios.existsByNomeUsuarioIgnoreCase("Nome Repetido"))
+                .thenReturn(true);
+        when(usuarios.existsByNomeUsuarioIgnoreCase("Nome Repetido (2)"))
+                .thenReturn(false);
+        when(passwordEncoder.encode(any(String.class)))
+                .thenReturn("senha-aleatoria-codificada");
+        when(usuarios.save(any(Usuario.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        service.cadastrar(
+                "google-nome",
+                "outro@example.com",
+                true,
+                "Nome Repetido");
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarios).save(captor.capture());
+        assertEquals("Nome Repetido (2)", captor.getValue().getNomeUsuario());
+    }
+
+    @Test
+    void loginGoogleNaoDeveCriarContaImplicitamente() {
+        when(usuarios.findByGoogleSubject("google-novo"))
+                .thenReturn(Optional.empty());
+        when(usuarios.findByEmailIgnoreCase("novo@example.com"))
+                .thenReturn(Optional.empty());
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.autenticar(
+                        "google-novo",
+                        "novo@example.com",
+                        true));
+
+        assertEquals("google_cadastro_necessario",
+                erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void cadastroGoogleDeveRecusarEmailLocalJaExistente() {
+        Usuario existente = usuarioExistente(true);
+
+        when(usuarios.findByGoogleSubject("google-existente"))
+                .thenReturn(Optional.empty());
+        when(usuarios.findByEmailIgnoreCase("admin@example.com"))
+                .thenReturn(Optional.of(existente));
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.cadastrar(
+                        "google-existente",
+                        "admin@example.com",
+                        true,
+                        "Administrador"));
+
+        assertEquals("google_email_ja_cadastrado",
+                erro.getError().getErrorCode());
+        verify(usuarios, never()).save(any());
+    }
+
+    private Usuario usuarioExistente(boolean ativo) {
+        Usuario usuario = new Usuario();
+        usuario.setEmail("admin@example.com");
+        usuario.setNomeUsuario("Administrador");
+        usuario.setPerfil(PerfilUsuario.ADMINISTRADOR);
+        usuario.setAtivo(ativo);
+        return usuario;
+    }
+}

@@ -25,6 +25,10 @@ import jakarta.persistence.UniqueConstraint;
         @UniqueConstraint(
             name = "uk_usuario_nome_usuario",
             columnNames = "nome_usuario"
+        ),
+        @UniqueConstraint(
+            name = "uk_usuario_google_subject",
+            columnNames = "google_subject"
         )
     }
 )
@@ -37,13 +41,13 @@ public class Usuario {
     @Column(
         name = "nome_usuario",
         nullable = false,
-        length = 80
+        length = RegrasUsuario.NOME_MAXIMO
     )
     private String nomeUsuario;
 
     @Column(
         nullable = false,
-        length = 150
+        length = RegrasUsuario.EMAIL_MAXIMO
     )
     private String email;
 
@@ -54,7 +58,13 @@ public class Usuario {
     private String senha;
 
     @Column(
-        length = 25
+        name = "google_subject",
+        length = 255
+    )
+    private String googleSubject;
+
+    @Column(
+        length = RegrasUsuario.TELEFONE_MAXIMO
     )
     private String telefone;
 
@@ -135,6 +145,14 @@ public class Usuario {
 
     public void setSenha(String senha) {
         this.senha = senha;
+    }
+
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
+
+    public void setGoogleSubject(String googleSubject) {
+        this.googleSubject = googleSubject;
     }
 
     public String getTelefone() {

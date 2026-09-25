@@ -28,6 +28,11 @@ public class CustomUserDetailsService implements UserDetailsService {
                         new UsernameNotFoundException(
                                 "Usuário não encontrado"));
 
+        if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
+            throw new UsernameNotFoundException(
+                    "Esta conta utiliza login pelo Google");
+        }
+
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())

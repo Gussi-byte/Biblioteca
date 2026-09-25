@@ -9,141 +9,108 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import com.library.demo.usuario.security.CustomUserDetailsService;
+import com.library.demo.usuario.security.GoogleOAuthFailureHandler;
+import com.library.demo.usuario.security.GoogleOAuthSuccessHandler;
+import com.library.demo.usuario.security.GoogleOidcUserService;
 
 @Configuration
 public class SecurityConfig {
 
-        private final CustomUserDetailsService customUserDetailsService;
-        private final PasswordEncoder passwordEncoder;
+    private final CustomUserDetailsService customUserDetailsService;
+    private final GoogleOidcUserService googleOidcUserService;
+    private final GoogleOAuthFailureHandler googleOAuthFailureHandler;
+    private final GoogleOAuthSuccessHandler googleOAuthSuccessHandler;
+    private final PasswordEncoder passwordEncoder;
 
-        public SecurityConfig(
-                        CustomUserDetailsService customUserDetailsService,
-                        PasswordEncoder passwordEncoder) {
+    public SecurityConfig(
+            CustomUserDetailsService customUserDetailsService,
+            GoogleOidcUserService googleOidcUserService,
+            GoogleOAuthFailureHandler googleOAuthFailureHandler,
+            GoogleOAuthSuccessHandler googleOAuthSuccessHandler,
+            PasswordEncoder passwordEncoder) {
+        this.customUserDetailsService = customUserDetailsService;
+        this.googleOidcUserService = googleOidcUserService;
+        this.googleOAuthFailureHandler = googleOAuthFailureHandler;
+        this.googleOAuthSuccessHandler = googleOAuthSuccessHandler;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-                this.customUserDetailsService = customUserDetailsService;
-                this.passwordEncoder = passwordEncoder;
-        }
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(customUserDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return provider;
+    }
 
-        @Bean
-        public DaoAuthenticationProvider authenticationProvider() {
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+                .authenticationProvider(authenticationProvider())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/login/",
+                                "/oauth2/**",
+                                "/login/oauth2/**",
+                                "/conta/google/entrar",
+                                "/conta/google/cadastrar",
+                                "/acervo",
+                                "/estante/**",
+                                "/cadastro",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/img/**",
+                                "/assets/**",
+                                "/uploads/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/acervo/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/usuarios/me",
+                                "/api/emprestimos/me")
+                        .authenticated()
+                        .requestMatchers("/api/renovacoes/**")
+                        .authenticated()
+                        .requestMatchers("/actuator/**")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                "/repositorio",
+                                "/repositorio/**",
+                                "/emprestimos",
+                                "/emprestimos/**",
+                                "/api/obras/**",
+                                "/api/emprestimos/**",
+                                "/api/usuarios",
+                                "/api/usuarios/**",
+                                "/api/admin/reservas/**",
+                                "/api/admin/renovacoes/**")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers("/api/reservas/**")
+                        .authenticated()
+                        .anyRequest()
+                        .authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("username")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?erro=true")
+                        .permitAll())
+                .oauth2Login(oauth -> oauth
+                        .loginPage("/login")
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .oidcUserService(googleOidcUserService::loadUser))
+                        .successHandler(googleOAuthSuccessHandler)
+                        .failureHandler(googleOAuthFailureHandler))
+                .logout(logout -> logout.logoutSuccessUrl("/"));
 
-                DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
-
-                provider.setPasswordEncoder(passwordEncoder);
-
-                return provider;
-        }
-
-        @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http)
-                        throws Exception {
-
-                http
-
-                                /*
-                                 * =====================================================
-                                 * AUTENTICAÇÃO
-                                 * =====================================================
-                                 */
-                                .authenticationProvider(authenticationProvider())
-
-                                /*
-                                 * =====================================================
-                                 * AUTORIZAÇÃO DAS ROTAS
-                                 * =====================================================
-                                 */
-                                .authorizeHttpRequests(auth -> auth
-
-                                                /*
-                                                 * -------------------------------------------------
-                                                 * ROTAS E RECURSOS PÚBLICOS
-                                                 * -------------------------------------------------
-                                                 */
-                                                .requestMatchers(
-                                                                "/",
-                                                                "/login",
-                                                                "/login/",
-                                                                "/acervo",
-                                                                "/estante/**",
-                                                                "/cadastro",
-                                                                "/css/**",
-                                                                "/js/**",
-                                                                "/images/**",
-                                                                "/img/**",
-                                                                "/assets/**",
-                                                                "/uploads/**")
-                                                .permitAll()
-
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/api/acervo/**")
-                                                .permitAll()
-
-                                                .requestMatchers(
-                                                                HttpMethod.POST,
-                                                                "/api/usuarios")
-                                                .permitAll()
-
-                                                .requestMatchers(HttpMethod.GET,
-                                                                "/api/usuarios/me",
-                                                                "/api/emprestimos/me")
-                                                .authenticated()
-
-                                                .requestMatchers("/api/renovacoes/**").authenticated()
-
-                                                .requestMatchers(
-                                                                "/repositorio",
-                                                                "/repositorio/**",
-                                                                "/emprestimos",
-                                                                "/emprestimos/**",
-                                                                "/api/obras/**",
-                                                                "/api/emprestimos/**",
-                                                                "/api/usuarios",
-                                                                "/api/usuarios/**",
-                                                                "/api/admin/reservas/**",
-                                                                "/api/admin/renovacoes/**")
-
-                                                .hasAnyRole(
-                                                                "BIBLIOTECARIO",
-                                                                "ADMINISTRADOR")
-
-                                                .requestMatchers(
-                                                                "/api/reservas/**")
-                                                .authenticated()
-
-                                                .anyRequest()
-                                                .authenticated())
-
-                                /*
-                                 * =====================================================
-                                 * LOGIN
-                                 * =====================================================
-                                 */
-                                .formLogin(form -> form
-
-                                                .loginPage("/login")
-
-                                                .loginProcessingUrl("/login")
-
-                                                .usernameParameter("username")
-
-                                                .passwordParameter("password")
-
-                                                .defaultSuccessUrl("/", true)
-
-                                                .failureUrl("/login?erro=true")
-
-                                                .permitAll())
-
-                                /*
-                                 * =====================================================
-                                 * LOGOUT
-                                 * =====================================================
-                                 */
-                                .logout(logout -> logout
-
-                                                .logoutSuccessUrl("/"));
-
-                return http.build();
-        }
+        return http.build();
+    }
 }
