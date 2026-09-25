@@ -103,9 +103,17 @@
         </nav>
 
         <div class="sidebar-footer">
-          <a href="#"
-            ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
+          <button
+            sec:authorize="hasRole('ADMINISTRADOR')"
+            class="preferences-trigger"
+            id="abrirPreferencias"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="modalPreferencias"
           >
+            <i class="fa-solid fa-sliders"></i>
+            <span>Preferências</span>
+          </button>
           <a href="#"
             ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
           >
@@ -117,6 +125,11 @@
           </form>
         </div>
       </aside>
+
+      <th:block
+        sec:authorize="hasRole('ADMINISTRADOR')"
+        th:replace="~{fragments/preferences :: preferencesModal}"
+      ></th:block>
     </th:block>
   </body>
 </html>

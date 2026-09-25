@@ -132,6 +132,19 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void preferenciasDevemSerRenderizadasSomenteParaAdministradores() throws IOException {
+        String sidebar = Files.readString(
+                TEMPLATES.resolve("fragments/sidebar.html"), StandardCharsets.UTF_8);
+        String modal = Files.readString(
+                TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
+
+        assertTrue(sidebar.contains("sec:authorize=\"hasRole('ADMINISTRADOR')\""));
+        assertTrue(sidebar.contains("fragments/preferences :: preferencesModal"));
+        assertTrue(modal.contains("sec:authorize=\"hasRole('ADMINISTRADOR')\""));
+        assertFalse(modal.contains("hasRole('BIBLIOTECARIO')"));
+    }
+
+    @Test
     void acervoNaoDeveInserirDadosDoBancoSemEscapeNoHtml() throws IOException {
         String javascript = Files.readString(
                 STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);

@@ -1,3 +1,5 @@
+@import url("preferences-modal.css");
+
 :root {
   --admin-sidebar-width: 280px;
   --admin-sidebar-bg: #fafcfb;
