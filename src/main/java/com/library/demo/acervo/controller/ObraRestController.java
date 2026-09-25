@@ -24,7 +24,7 @@ import com.library.demo.acervo.service.ObraService;
  * do JSON.
  */
 @RestController
-@RequestMapping("/api/obras")
+@RequestMapping("/api/obras/{id}")
 public class ObraRestController {
 
     private final ObraService obraService;
@@ -37,7 +37,7 @@ public class ObraRestController {
      * Busca uma obra pelo ID e retorna um objeto JSON customizado,
      * transformando autores e categorias em listas simplificadas.
      */
-    @GetMapping("/{id}")
+    @GetMapping
     public ResponseEntity<Map<String, Object>> buscarPorId(
             @PathVariable Long id) {
         return obraService.buscarPorId(id)
@@ -81,7 +81,7 @@ public class ObraRestController {
     /**
      * Atualiza os dados de uma obra via requisição multipart/form-data.
      */
-    @PutMapping("/{id}")
+    @PutMapping
     public ResponseEntity<Obra> atualizarObra(
             @PathVariable Long id,
             @ModelAttribute Obra dadosAtualizados,
@@ -97,7 +97,7 @@ public class ObraRestController {
     /**
      * Remove uma obra do repositório através do ID.
      */
-    @DeleteMapping("/{id}")
+    @DeleteMapping
     public ResponseEntity<Void> deletarObra(@PathVariable Long id) {
         obraService.deletar(id);
         return ResponseEntity.noContent().build();
