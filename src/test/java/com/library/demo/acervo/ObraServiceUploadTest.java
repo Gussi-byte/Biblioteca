@@ -1,6 +1,8 @@
 package com.library.demo.acervo;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +23,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.Autor;
+import com.library.demo.acervo.model.Categoria;
 import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
@@ -70,6 +75,58 @@ class ObraServiceUploadTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.salvarComRelacionamentos(obra, null, null, arquivo));
+    }
+
+    @Test
+    void deveReutilizarRelacionamentosExistentesAoSalvar() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        Autor autor = new Autor("Machado de Assis");
+        Categoria categoria = new Categoria();
+        categoria.setNome("Romance");
+
+        when(autores.findByNomeIgnoreCase("Machado de Assis"))
+                .thenReturn(Optional.of(autor));
+        when(categorias.findByNomeIgnoreCase("Romance"))
+                .thenReturn(Optional.of(categoria));
+        when(obras.save(obra)).thenReturn(obra);
+
+        service.salvarComRelacionamentos(
+                obra,
+                " Machado de Assis, Machado de Assis ",
+                " Romance, Romance ",
+                null);
+
+        assertEquals(1, obra.getAutores().size());
+        assertEquals(1, obra.getCategorias().size());
+        assertSame(autor, obra.getAutores().getFirst());
+        assertSame(categoria, obra.getCategorias().getFirst());
+    }
+
+    @Test
+    void deveAplicarMesmaResolucaoDeRelacionamentosAoAtualizar() {
+        ObraService service = service();
+        Obra existente = new Obra();
+        Obra novosDados = new Obra();
+        novosDados.setTitulo("Título atualizado");
+        Autor autor = new Autor("Clarice Lispector");
+        Categoria categoria = new Categoria();
+        categoria.setNome("Literatura");
+
+        when(obras.findById(1L)).thenReturn(Optional.of(existente));
+        when(autores.findByNomeIgnoreCase("Clarice Lispector"))
+                .thenReturn(Optional.of(autor));
+        when(categorias.findByNomeIgnoreCase("Literatura"))
+                .thenReturn(Optional.of(categoria));
+        when(obras.save(existente)).thenReturn(existente);
+
+        Obra resultado = service.atualizarComRelacionamentos(
+                1L, novosDados, "Clarice Lispector", "Literatura", null);
+
+        assertSame(existente, resultado);
+        assertEquals("Título atualizado", resultado.getTitulo());
+        assertSame(autor, resultado.getAutores().getFirst());
+        assertSame(categoria, resultado.getCategorias().getFirst());
     }
 
     private ObraService service() {
