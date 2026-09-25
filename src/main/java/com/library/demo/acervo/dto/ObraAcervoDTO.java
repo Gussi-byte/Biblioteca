@@ -2,6 +2,10 @@ package com.library.demo.acervo.dto;
 
 import java.util.List;
 
+/**
+ * Representação de leitura de uma obra enviada pela API do acervo.
+ * Autores e categorias são reduzidos a nomes para não expor o grafo JPA.
+ */
 public class ObraAcervoDTO {
 
     private Long id;

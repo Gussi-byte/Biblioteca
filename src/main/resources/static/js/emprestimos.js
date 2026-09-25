@@ -1,3 +1,8 @@
+/*
+ * Gestão administrativa de empréstimos.
+ * A lista recebida da API alimenta resumo, filtros e tabela; os modais cuidam
+ * do registro, da devolução e da exclusão sem duplicar o estado do servidor.
+ */
 const API_EMPRESTIMOS = "/api/emprestimos";
 
 let emprestimos = [];
@@ -46,6 +51,7 @@ const resumoAVencer = document.getElementById("resumoAVencer");
 const resumoAtrasados = document.getElementById("resumoAtrasados");
 const resumoDevolvidosMes = document.getElementById("resumoDevolvidosMes");
 
+// Funções de apresentação e normalização usadas pelos filtros e pela tabela.
 function formatarDataParaInput(data) {
   const ano = data.getFullYear();
   const mes = String(data.getMonth() + 1).padStart(2, "0");
@@ -127,6 +133,8 @@ async function lerResposta(response) {
 }
 
 async function carregarOpcoes() {
+  // O formulário aceita somente obras disponíveis e usuários ativos definidos
+  // pelo backend, que continua sendo a fonte de verdade dessas regras.
   const response = await fetch(`${API_EMPRESTIMOS}/opcoes`, {
     headers: {
       Accept: "application/json",
@@ -182,6 +190,7 @@ async function carregarOpcoes() {
 }
 
 async function carregarEmprestimos() {
+  // Substitui o estado local por um retrato completo antes de recalcular a tela.
   const response = await fetch(API_EMPRESTIMOS, {
     headers: {
       Accept: "application/json",
@@ -270,6 +279,8 @@ function estaDentroDoPeriodo(dataEmprestimo, dataDevolucao, inicio, fim) {
 }
 
 function obterEmprestimosFiltrados() {
+  // Todos os filtros são combinados sobre a lista original; renderizações
+  // sucessivas não filtram um resultado já reduzido.
   const termo = normalizarBusca(buscaEmprestimos?.value);
 
   const statusSelect = filtroStatus?.value || "TODOS";
@@ -361,6 +372,7 @@ function rotuloStatus(status) {
 }
 
 function renderizarEmprestimos() {
+  // Reconstrói somente o corpo da tabela e preserva controles/modais externos.
   const lista = obterEmprestimosFiltrados();
 
   if (!lista.length) {
@@ -536,6 +548,7 @@ function renderizarEmprestimos() {
 }
 
 async function abrirModalEmprestimo() {
+  // Atualiza opções no momento da abertura para não oferecer dados obsoletos.
   try {
     await carregarOpcoes();
 
@@ -616,6 +629,7 @@ function fecharModalExclusao() {
 }
 
 async function excluirEmprestimo() {
+  // A confirmação mantém o ID fora do DOM e só fecha após resposta bem-sucedida.
   if (!emprestimoPendenteExclusao) {
     return;
   }
@@ -690,6 +704,8 @@ async function excluirEmprestimo() {
 }
 
 async function registrarEmprestimo(event) {
+  // O servidor repete as validações e aplica o lock da obra; a checagem local
+  // existe apenas para oferecer retorno imediato.
   event.preventDefault();
 
   const payload = {
@@ -739,6 +755,7 @@ async function registrarEmprestimo(event) {
 }
 
 async function registrarDevolucao(id) {
+  // A lista é recarregada porque a devolução também altera status e resumos.
   if (!confirm("Confirmar a devolução desta obra?")) {
     return;
   }
@@ -932,6 +949,7 @@ tabelaBody?.addEventListener("click", (event) => {
    INICIALIZAÇÃO
 ===================================================== */
 
+// Inicialização: define datas, carrega filtros/opções e só então mostra a lista.
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     await Promise.all([carregarEmprestimos(), carregarOpcoes()]);

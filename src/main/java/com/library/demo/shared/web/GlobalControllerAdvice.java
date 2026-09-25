@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+/** Disponibiliza o usuário logado para todos os templates renderizados. */
 @ControllerAdvice
 public class GlobalControllerAdvice {
 

@@ -11,6 +11,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.reserva.model.StatusReserva;
 
+/**
+ * Consultas das filas de reserva, histórico do leitor e reservas que precisam
+ * expirar ou receber lembrete.
+ */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         boolean existsByObraIdAndStatusIn(

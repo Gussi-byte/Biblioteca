@@ -1,6 +1,11 @@
 (() => {
   "use strict";
 
+  /*
+   * Controla menu responsivo e dropdown do cabeçalho compartilhado. O estado
+   * visual e os atributos ARIA são atualizados juntos em todas as saídas.
+   */
+
   function iniciarHeader() {
     const header = document.querySelector(".site-header");
 

@@ -1,4 +1,8 @@
 (() => {
+  /*
+   * Controla a sidebar administrativa no modo móvel e mantém classes visuais,
+   * overlay e estado ARIA consistentes ao abrir, fechar ou redimensionar.
+   */
   const sidebar = document.getElementById("sidebar");
   const overlay = document.getElementById("sidebarOverlay");
   const openButton = document.getElementById("abrirMenuMobile");

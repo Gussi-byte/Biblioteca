@@ -1,6 +1,12 @@
 (() => {
   "use strict";
 
+  /*
+   * Central de notificações compartilhada.
+   * Mantém lista e contador locais, sincroniza ações com a API e faz polling
+   * leve somente do contador; a lista completa é renovada quando necessário.
+   */
+
   const ENDPOINTS = {
     listar: "/api/notificacoes",
     contarNaoLidas: "/api/notificacoes/nao-lidas/contagem",
@@ -72,6 +78,7 @@
     }
 
     function updateBadge(previousCount = unreadCount) {
+      // Além do número, sincroniza rótulo acessível e anima apenas novas chegadas.
       const quantity = Math.max(0, Number(unreadCount) || 0);
 
       trigger.classList.toggle(
@@ -284,6 +291,7 @@
     }
 
     function renderNotifications() {
+      // A lista é recriada a partir do estado local para evitar itens duplicados.
       list.replaceChildren();
       list.setAttribute("aria-busy", "false");
 
@@ -331,6 +339,7 @@
     }
 
     async function request(url, options = {}) {
+      // Centraliza CSRF e o tratamento HTTP de todas as mutações do componente.
       const method = (options.method || "GET").toUpperCase();
       const headers = new Headers(options.headers || {});
 
@@ -387,6 +396,7 @@
     }
 
     async function loadNotifications({ showLoading = false } = {}) {
+      // Uma trava impede respostas fora de ordem quando abertura e polling coincidem.
       if (loading) {
         return;
       }
@@ -437,6 +447,7 @@
     }
 
     async function refreshUnreadCount() {
+      // O polling do contador transfere menos dados enquanto o painel está fechado.
       if (countLoading || document.hidden) {
         return;
       }
@@ -477,6 +488,7 @@
     }
 
     async function openNotification(notification, button) {
+      // Marca como lida antes de navegar, mantendo o badge coerente na próxima tela.
       if (!notification) {
         return;
       }
@@ -517,6 +529,7 @@
     }
 
     async function deleteNotification(notification, button) {
+      // Remove localmente apenas depois que o servidor confirma a propriedade/ação.
       if (!notification || !notification.id) {
         return;
       }
@@ -602,6 +615,7 @@
     }
 
     function startPolling() {
+      // A aba oculta não precisa gerar consultas; visibilitychange retoma depois.
       if (pollTimer !== null) {
         window.clearInterval(pollTimer);
       }

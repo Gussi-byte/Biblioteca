@@ -7,6 +7,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Entrada do cadastro local. As anotações rejeitam dados básicos inválidos na
+ * borda; as regras complementares continuam no serviço.
+ */
 public class CadastroUsuarioDTO {
 
     @NotBlank(message = "O nome de usuário é obrigatório.")

@@ -1,4 +1,8 @@
-/* Perfil autenticado + empréstimos + solicitação de renovação — Etapa 2B */
+/*
+ * Dados pessoais e empréstimos do perfil autenticado.
+ * Carrega conta, empréstimos e pedidos de renovação; cruza essas coleções para
+ * habilitar ações e preencher o modal de detalhes com o estado mais recente.
+ */
 document.addEventListener("DOMContentLoaded", () => {
   const $ = (s) => document.querySelector(s);
   const set = (s, v) => {
@@ -100,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadUser() {
+    // Dados pessoais vêm de um endpoint autenticado e nunca dos atributos HTML.
     try {
       const u = await getJSON("/api/usuarios/me");
       set("#profileName", u.nomeUsuario);
@@ -147,6 +152,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const ultimaDo = (id) => renovacoes.find((r) => r.emprestimoId === id);
 
   function configurarBotaoRenovar(botao, emprestimo) {
+    // O botão combina o estado do empréstimo com o último pedido conhecido para
+    // impedir uma nova solicitação enquanto já houver análise pendente.
     if (!botao) return;
     const pendente = pendenteDo(emprestimo.id);
     const atrasado = Number(emprestimo.diasRestantes) < 0;
@@ -170,6 +177,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function solicitarRenovacao(emprestimo, botao) {
+    // O estado temporário evita duplo clique; a resposta confirmada é incorporada
+    // à coleção local para atualizar o card sem esperar outro carregamento.
     if (!emprestimo || botao?.disabled) return;
     const textoOriginal = botao.innerHTML;
     botao.disabled = true;
@@ -202,6 +211,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showDetails(l, button) {
+    // O modal recebe o empréstimo selecionado e guarda o disparador para devolver
+    // o foco quando for fechado.
     emprestimoModal = l;
     const modal = $("#loanModal");
     if (!modal) return;
@@ -265,6 +276,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderLoans(loans) {
+    // Cards são construídos com APIs do DOM para que texto vindo do servidor não
+    // seja interpretado como HTML.
     const list = $("#profileLoansList"),
       empty = $("#profileLoansEmpty");
     if (!list || !empty) return;
@@ -352,6 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadRenovacoes() {
+    // Pedidos são carregados antes dos empréstimos para configurar ações corretas.
     try {
       const dados = await getJSON("/api/renovacoes/me");
       renovacoes = Array.isArray(dados) ? dados : [];
@@ -362,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadLoans() {
+    // O carregamento principal só renderiza depois de conhecer as renovações.
     try {
       const loans = await getJSON("/api/emprestimos/me");
       if (!Array.isArray(loans))

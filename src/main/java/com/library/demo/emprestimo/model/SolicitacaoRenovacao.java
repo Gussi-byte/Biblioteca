@@ -18,6 +18,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import com.library.demo.shared.exception.ConflitoNegocioException;
 
+/**
+ * Pedido auditável de extensão do prazo de um empréstimo. Os métodos de
+ * domínio restringem a decisão ao estado pendente e registram quando ocorreu.
+ */
 @Entity
 @Table(name = "solicitacoes_renovacao", indexes = {
         @Index(name = "idx_renovacao_emprestimo_status", columnList = "emprestimo_id,status") })
@@ -86,6 +90,7 @@ public class SolicitacaoRenovacao {
     }
 
     public void aprovar(LocalDate novaData, String observacao, LocalDateTime agora) {
+        // A data anterior fica preservada para auditoria da alteração de prazo.
         exigirPendente();
         status = StatusSolicitacaoRenovacao.APROVADA;
         novaDataDevolucao = novaData;
@@ -94,6 +99,7 @@ public class SolicitacaoRenovacao {
     }
 
     public void rejeitar(String motivo, LocalDateTime agora) {
+        // Rejeitar encerra o pedido, mas não altera o prazo do empréstimo.
         exigirPendente();
         status = StatusSolicitacaoRenovacao.REJEITADA;
         observacao = normalizarObservacao(motivo);

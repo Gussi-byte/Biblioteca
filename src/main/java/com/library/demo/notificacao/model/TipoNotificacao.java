@@ -1,5 +1,6 @@
 package com.library.demo.notificacao.model;
 
+/** Eventos de negócio apresentados na central de notificações. */
 public enum TipoNotificacao {
 
     RESERVA_APROVADA,

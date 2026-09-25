@@ -11,6 +11,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * Padroniza exceções de validação, conflito e recurso ausente em respostas JSON
+ * com status HTTP coerente para todos os endpoints.
+ */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 

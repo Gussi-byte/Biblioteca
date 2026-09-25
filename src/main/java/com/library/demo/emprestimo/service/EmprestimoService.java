@@ -26,6 +26,10 @@ import com.library.demo.notificacao.service.NotificacaoService;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
+/**
+ * Orquestra retirada, devolução, exclusão e consultas de empréstimos. Mantém o
+ * status da obra consistente e dispara as notificações relacionadas ao fluxo.
+ */
 @Service
 public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
@@ -78,12 +82,14 @@ public class EmprestimoService {
         return Math.abs(dias) + " dias em atraso";
     }
 
+    /** Retorna a fila administrativa em ordem de movimentação mais recente. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listar() {
         return emprestimoRepository.findAllByOrderByDataEmprestimoDescIdDesc().stream().map(this::paraResposta)
                 .toList();
     }
 
+    /** Monta as obras disponíveis e os leitores ativos aceitos pelo formulário. */
     @Transactional(readOnly = true)
     public Map<String, Object> opcoes() {
         List<Map<String, Object>> obras = obraRepository.findAll().stream()
@@ -105,6 +111,7 @@ public class EmprestimoService {
         return Map.of("obras", obras, "usuarios", usuarios);
     }
 
+    /** Valida a retirada, bloqueia a obra e registra empréstimo e notificação. */
     @Transactional
     public Map<String, Object> criar(NovoEmprestimoDTO dto) {
         if (dto == null || dto.getObraId() == null || dto.getUsuarioId() == null || dto.getDataEmprestimo() == null
@@ -141,6 +148,7 @@ public class EmprestimoService {
         return paraResposta(emprestimoSalvo);
     }
 
+    /** Finaliza o empréstimo, rejeita renovações pendentes e libera a obra. */
     @Transactional
     public Map<String, Object> devolver(Long id) {
         // Renovação e devolução seguem a mesma ordem de lock: empréstimo primeiro.
@@ -163,6 +171,10 @@ public class EmprestimoService {
         return paraResposta(emprestimoRepository.save(e));
     }
 
+    /**
+     * Exclui apenas registros sem histórico de renovação e devolve a obra ao
+     * acervo quando o empréstimo ainda estava ativo.
+     */
     @Transactional
     public void excluir(Long id) {
 
@@ -188,6 +200,7 @@ public class EmprestimoService {
         emprestimoRepository.delete(emprestimo);
     }
 
+    /** Projeta o histórico do leitor com os dias restantes calculados hoje. */
     @Transactional(readOnly = true)
     public List<EmprestimoPerfilDTO> listarDoUsuario(Long usuarioId) {
         return emprestimoRepository.findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(usuarioId)

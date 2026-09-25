@@ -1,5 +1,6 @@
 package com.library.demo.acervo.model;
 
+/** Tipos de material aceitos no catálogo da biblioteca. */
 public enum TipoObra {
 
     LIVRO("Livro"),

@@ -10,6 +10,10 @@ import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.shared.exception.RecursoNaoEncontradoException;
 
+/**
+ * Serviço de consulta do catálogo. Carrega entidades e as converte para o DTO
+ * enxuto consumido pelas páginas públicas.
+ */
 @Service
 public class AcervoService {
 
@@ -19,6 +23,7 @@ public class AcervoService {
         this.obraRepository = obraRepository;
     }
 
+    /** Lista o catálogo completo já desacoplado das entidades JPA. */
     @Transactional(readOnly = true)
     public List<ObraAcervoDTO> listarObras() {
 
@@ -29,6 +34,7 @@ public class AcervoService {
                 .toList();
     }
 
+    /** Localiza uma obra ou produz o erro de domínio traduzido para HTTP 404. */
     @Transactional(readOnly = true)
     public ObraAcervoDTO buscarPorId(Long id) {
 

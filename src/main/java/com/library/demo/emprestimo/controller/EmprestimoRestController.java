@@ -19,6 +19,10 @@ import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
 import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 import com.library.demo.emprestimo.service.EmprestimoService;
 
+/**
+ * API de empréstimos. Separa as operações do leitor autenticado das ações de
+ * gestão protegidas por perfil no caminho administrativo.
+ */
 @RestController
 @RequestMapping("/api/emprestimos")
 public class EmprestimoRestController {

@@ -2,6 +2,7 @@ package com.library.demo.emprestimo.dto;
 
 import java.time.LocalDate;
 
+/** Entrada usada pela equipe para registrar um empréstimo e seu prazo. */
 public class NovoEmprestimoDTO {
     private Long obraId;
     private Long usuarioId;

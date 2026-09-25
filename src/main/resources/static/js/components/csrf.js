@@ -1,3 +1,8 @@
+/*
+ * Adaptador global de fetch para requisições que alteram estado.
+ * Métodos seguros seguem sem alteração; nos demais, o token publicado pelo
+ * Spring no HTML é anexado ao cabeçalho esperado pelo backend.
+ */
 window.csrfFetch = async function (url, options = {}) {
   const method = (options.method || "GET").toUpperCase();
 

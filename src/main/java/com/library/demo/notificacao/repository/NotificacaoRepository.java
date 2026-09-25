@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.library.demo.notificacao.model.Notificacao;
 
+/** Consultas da caixa de notificações sempre segmentadas por usuário. */
 public interface NotificacaoRepository
                 extends JpaRepository<Notificacao, Long> {
 

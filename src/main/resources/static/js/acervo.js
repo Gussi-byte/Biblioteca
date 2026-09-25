@@ -1,3 +1,8 @@
+/*
+ * Tela pública do acervo.
+ * Fluxo: busca as obras na API, normaliza o contrato recebido, mantém a lista
+ * em memória e deriva dela a busca, os filtros, a paginação e as reservas.
+ */
 let obras = [];
 
 function escaparHtml(valor) {

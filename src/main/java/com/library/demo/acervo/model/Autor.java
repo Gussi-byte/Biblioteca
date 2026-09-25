@@ -5,6 +5,10 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
+/**
+ * Autor reutilizável entre obras. O relacionamento inverso permite navegar
+ * pelo catálogo sem duplicar o cadastro do mesmo nome.
+ */
 @Entity
 @Table(name = "autores")
 public class Autor {

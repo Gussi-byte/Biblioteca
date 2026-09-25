@@ -32,6 +32,10 @@ import jakarta.persistence.UniqueConstraint;
         )
     }
 )
+/**
+ * Conta local da biblioteca. Pode autenticar por senha, por identidade Google
+ * vinculada, ou por ambas, mantendo perfil e estado ativo em um único registro.
+ */
 public class Usuario {
 
     @Id
@@ -94,6 +98,7 @@ public class Usuario {
     public Usuario() {
     }
 
+    /** Normaliza os dados e define campos padrão no primeiro salvamento. */
     @PrePersist
     public void antesDeSalvar() {
         LocalDateTime agora = LocalDateTime.now();
@@ -110,6 +115,7 @@ public class Usuario {
         }
     }
 
+    /** Reaplica normalizações e atualiza o instante de modificação. */
     @PreUpdate
     public void antesDeAtualizar() {
         atualizadoEm = LocalDateTime.now();

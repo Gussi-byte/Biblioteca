@@ -14,6 +14,7 @@ import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
 
 import jakarta.persistence.LockModeType;
 
+/** Persistência e filas de análise dos pedidos de renovação. */
 public interface SolicitacaoRenovacaoRepository extends JpaRepository<SolicitacaoRenovacao, Long> {
     boolean existsByEmprestimoId(Long emprestimoId);
 

@@ -8,6 +8,10 @@ import jakarta.persistence.*;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.usuario.model.Usuario;
 
+/**
+ * Registra a circulação de uma obra entre a retirada e a devolução. Mantém as
+ * datas operacionais e o controle de envio do lembrete de prazo.
+ */
 @Entity
 @Table(name = "emprestimos")
 public class Emprestimo {
@@ -45,6 +49,7 @@ public class Emprestimo {
     @Column(name = "aviso_devolucao_enviado_em")
     private LocalDateTime avisoDevolucaoEnviadoEm;
 
+    /** Garante o estado inicial e a data de criação antes da primeira gravação. */
     @PrePersist
     public void prePersist() {
         if (criadoEm == null)

@@ -4,6 +4,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Publica as capas externas em {@code /uploads/**} e mantém os arquivos
+ * empacotados como fallback para instalações existentes.
+ */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

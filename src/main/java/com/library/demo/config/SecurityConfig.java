@@ -13,6 +13,10 @@ import com.library.demo.usuario.security.GoogleOAuthFailureHandler;
 import com.library.demo.usuario.security.GoogleOAuthSuccessHandler;
 import com.library.demo.usuario.security.GoogleOidcUserService;
 
+/**
+ * Define autenticação local e Google, autorização por perfil, login/logout e
+ * os endpoints públicos. Esta é a política de segurança HTTP da aplicação.
+ */
 @Configuration
 public class SecurityConfig {
 
@@ -35,6 +39,7 @@ public class SecurityConfig {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** Adapta o serviço de usuários e o BCrypt ao provedor de login local. */
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider =
@@ -43,6 +48,7 @@ public class SecurityConfig {
         return provider;
     }
 
+    /** Monta a cadeia de filtros e conecta os handlers do fluxo OAuth2. */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {

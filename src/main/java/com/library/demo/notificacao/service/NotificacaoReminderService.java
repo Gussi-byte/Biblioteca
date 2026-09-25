@@ -16,6 +16,10 @@ import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
 
+/**
+ * Seleciona itens dentro das janelas configuradas e envia cada lembrete uma
+ * única vez, registrando o instante do aviso na própria entidade.
+ */
 @Service
 public class NotificacaoReminderService {
 
@@ -38,6 +42,7 @@ public class NotificacaoReminderService {
                 this.clock = clock;
         }
 
+        /** Processa em uma transação os dois tipos de lembrete e retorna totais. */
         @Transactional
         public Resultado processarLembretes() {
 
@@ -65,6 +70,7 @@ public class NotificacaoReminderService {
                                                 limite);
 
                 for (Reserva reserva : reservas) {
+                        // O marcador salvo junto com a reserva impede reenvio no próximo job.
                         notificacaoService.notificarReservaProximaDeExpirar(reserva);
                         reserva.registrarAvisoExpiracao(agora);
                         reservaRepository.save(reserva);
@@ -87,6 +93,7 @@ public class NotificacaoReminderService {
                                                 limite);
 
                 for (Emprestimo emprestimo : emprestimos) {
+                        // Notificação e marcador são confirmados na mesma transação.
                         notificacaoService.notificarEmprestimoProximoDoPrazo(emprestimo);
                         emprestimo.registrarAvisoDevolucao(agora);
                         emprestimoRepository.save(emprestimo);

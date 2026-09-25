@@ -21,6 +21,10 @@ import com.library.demo.reserva.model.Reserva;
 import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.usuario.model.Usuario;
 
+/**
+ * Constrói as mensagens originadas pelos eventos de reserva, empréstimo e
+ * renovação e oferece as operações da caixa pessoal de notificações.
+ */
 @Service
 public class NotificacaoService {
 
@@ -43,6 +47,7 @@ public class NotificacaoService {
                 this.clock = clock;
         }
 
+        /** Registra a aprovação e informa ao leitor a data-limite de retirada. */
         @Transactional
         public NotificacaoRespostaDTO notificarReservaAprovada(
                         Reserva reserva) {
@@ -93,6 +98,7 @@ public class NotificacaoService {
                                 LINK_RESERVAS);
         }
 
+        /** Avisa que a janela de retirada está próxima do fim. */
         @Transactional
         public NotificacaoRespostaDTO notificarReservaProximaDeExpirar(
                         Reserva reserva) {
@@ -129,6 +135,7 @@ public class NotificacaoService {
                                 LINK_RESERVAS);
         }
 
+        /** Confirma o empréstimo e apresenta seu prazo de devolução. */
         @Transactional
         public NotificacaoRespostaDTO notificarEmprestimoRealizado(
                         Emprestimo emprestimo) {
@@ -150,6 +157,7 @@ public class NotificacaoService {
                                 LINK_EMPRESTIMOS);
         }
 
+        /** Gera lembrete com texto ajustado à quantidade de dias restante. */
         @Transactional
         public NotificacaoRespostaDTO notificarEmprestimoProximoDoPrazo(
                         Emprestimo emprestimo) {
@@ -207,6 +215,7 @@ public class NotificacaoService {
                                 LINK_EMPRESTIMOS);
         }
 
+        /** Retorna as vinte mensagens mais recentes da caixa do usuário. */
         @Transactional(readOnly = true)
         public List<NotificacaoRespostaDTO> listarDoUsuario(
                         Long usuarioId) {
@@ -236,6 +245,7 @@ public class NotificacaoService {
                                                 usuarioId);
         }
 
+        /** Marca somente uma notificação pertencente ao usuário informado. */
         @Transactional
         public NotificacaoRespostaDTO marcarComoLida(
                         Long notificacaoId,
@@ -264,6 +274,7 @@ public class NotificacaoService {
                                 notificacaoRepository.save(notificacao));
         }
 
+        /** Usa um único instante para marcar toda a caixa não lida. */
         @Transactional
         public int marcarTodasComoLidas(
                         Long usuarioId) {

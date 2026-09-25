@@ -15,6 +15,7 @@ import com.library.demo.usuario.service.UsuarioService;
 
 import jakarta.validation.Valid;
 
+/** API de cadastro local e consulta do perfil do usuário autenticado. */
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioRestController {

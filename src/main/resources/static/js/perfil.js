@@ -1,3 +1,8 @@
+/*
+ * Interações do modal de empréstimo no perfil.
+ * Lê os dados já renderizados nos cards, reflete o status no modal e mantém
+ * foco, fechamento por teclado e mensagens acessíveis durante as ações.
+ */
 document.addEventListener("DOMContentLoaded", () => {
   /* ==========================================================
      ELEMENTOS PRINCIPAIS DO MODAL

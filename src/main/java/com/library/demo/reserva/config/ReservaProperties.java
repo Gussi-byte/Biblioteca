@@ -3,6 +3,7 @@ package com.library.demo.reserva.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/** Configuração do prazo concedido após a aprovação de uma reserva. */
 @Component
 @ConfigurationProperties(prefix = "biblioteca.reserva")
 public class ReservaProperties {

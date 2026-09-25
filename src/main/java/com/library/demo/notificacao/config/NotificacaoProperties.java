@@ -3,6 +3,7 @@ package com.library.demo.notificacao.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/** Define com quanta antecedência os lembretes automáticos são enviados. */
 @Component
 @ConfigurationProperties(prefix = "biblioteca.notificacao")
 public class NotificacaoProperties {

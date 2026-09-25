@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.library.demo.usuario.model.Usuario;
 
+/** Busca contas pelas identidades local e Google e verifica unicidade. */
 public interface UsuarioRepository
         extends JpaRepository<Usuario, Long> {
 

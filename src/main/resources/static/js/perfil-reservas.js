@@ -72,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================== */
 
   async function carregarReservas() {
+    // O controle carregando evita chamadas concorrentes ao trocar rapidamente de aba.
     if (carregando) {
       return;
     }
@@ -111,6 +112,8 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================== */
 
   function renderizarReservas(reservas) {
+    // O backend informa permissões como podeCancelar; a interface apenas reflete
+    // a decisão e não tenta reproduzir todas as transições do domínio.
     limparContainer();
 
     if (!Array.isArray(reservas)) {
@@ -315,6 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================== */
 
   function abrirModalCancelamento(reserva, card, button) {
+    // Guarda contexto e foco para concluir a ação ou cancelar sem perder navegação.
     if (
       !cancelModal ||
       !cancelModalDialog ||
@@ -398,6 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   async function cancelarReserva(reserva, card, button) {
+    // Após o DELETE, o card é atualizado/removido conforme a resposta confirmada.
     if (!cancelModalConfirm) {
       return;
     }

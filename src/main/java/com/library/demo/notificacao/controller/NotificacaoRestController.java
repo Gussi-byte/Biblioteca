@@ -17,6 +17,10 @@ import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 import com.library.demo.notificacao.service.NotificacaoService;
 
+/**
+ * API da central de notificações do usuário autenticado. Todas as alterações
+ * são filtradas pelo dono para impedir leitura ou exclusão de registros alheios.
+ */
 @RestController
 @RequestMapping("/api/notificacoes")
 public class NotificacaoRestController {

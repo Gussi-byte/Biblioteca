@@ -18,6 +18,10 @@ import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 import com.library.demo.reserva.service.ReservaService;
 
+/**
+ * Endpoints da área do leitor para criar, listar e cancelar as próprias
+ * reservas, sempre usando a identidade da sessão autenticada.
+ */
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaRestController {

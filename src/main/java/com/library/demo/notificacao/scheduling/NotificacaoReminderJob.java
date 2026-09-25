@@ -4,6 +4,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.library.demo.notificacao.service.NotificacaoReminderService;
+/** Dispara periodicamente a busca de reservas e empréstimos próximos do prazo. */
 @Component
 public class NotificacaoReminderJob {
 

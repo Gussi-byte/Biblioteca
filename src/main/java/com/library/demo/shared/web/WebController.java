@@ -3,6 +3,7 @@ package com.library.demo.shared.web;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/** Mapeia as rotas de navegação para seus templates Thymeleaf. */
 @Controller
 public class WebController {
 

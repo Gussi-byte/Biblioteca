@@ -22,6 +22,10 @@ import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.reserva.repository.ReservaRepository;
 import com.library.demo.shared.exception.ConflitoNegocioException;
 
+/**
+ * Aplica as regras de solicitação e decisão de renovação. Locks e validações
+ * impedem pedido duplicado, prazo vencido ou renovação quando há reserva ativa.
+ */
 @Service
 public class RenovacaoService {
   private final EmprestimoRepository emprestimos;
@@ -44,6 +48,7 @@ public class RenovacaoService {
     this.diasRenovacao = diasRenovacao;
   }
 
+  /** Abre um pedido pendente somente para o dono de um empréstimo renovável. */
   @Transactional
   public SolicitacaoRenovacaoDTO solicitar(Long emprestimoId, Long usuarioId) {
     Emprestimo e = emprestimos.bloquearPorId(emprestimoId)
@@ -67,6 +72,7 @@ public class RenovacaoService {
         .toList();
   }
 
+  /** Aprova o pedido, altera o vencimento e comunica o leitor. */
   @Transactional
   public SolicitacaoRenovacaoDTO aprovar(Long id, DecisaoRenovacaoDTO decisao) {
     // A ordem de bloqueio é empréstimo -> solicitação, como em solicitar().
@@ -92,6 +98,7 @@ public class RenovacaoService {
     return dto(pedido);
   }
 
+  /** Encerra o pedido sem alterar o empréstimo e comunica a rejeição. */
   @Transactional
   public SolicitacaoRenovacaoDTO rejeitar(Long id, String motivo) {
     SolicitacaoRenovacao preliminar = pedidos.findById(id)

@@ -1,5 +1,6 @@
 package com.library.demo.reserva.model;
 
+/** Estados da reserva e regras de transição consultadas pelo domínio. */
 public enum StatusReserva {
 
     PENDENTE("Pendente", "pending"),

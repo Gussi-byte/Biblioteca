@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Escolhe o destino final após login/cadastro ou vínculo Google bem-sucedido. */
 @Component
 public class GoogleOAuthSuccessHandler implements AuthenticationSuccessHandler {
 

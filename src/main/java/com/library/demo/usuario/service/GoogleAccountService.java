@@ -13,6 +13,10 @@ import com.library.demo.usuario.model.RegrasUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
+/**
+ * Implementa login, cadastro e vínculo por Google. Valida a identidade OIDC,
+ * preserva a unicidade de e-mail/subject e nunca vincula contas implicitamente.
+ */
 @Service
 public class GoogleAccountService {
 
@@ -26,6 +30,7 @@ public class GoogleAccountService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** Autentica apenas contas já vinculadas; e-mail igual exige vínculo explícito. */
     @Transactional(readOnly = true)
     public Usuario autenticar(
             String googleSubject,
@@ -59,6 +64,7 @@ public class GoogleAccountService {
                 "Esta conta ainda não foi cadastrada. Use a tela de cadastro.");
     }
 
+    /** Cria uma conta Google nova quando subject e e-mail ainda estão livres. */
     @Transactional
     public Usuario cadastrar(
             String googleSubject,
@@ -100,6 +106,7 @@ public class GoogleAccountService {
         return usuarioRepository.save(novoUsuario);
     }
 
+    /** Vincula uma identidade Google à conta local de mesmo e-mail. */
     @Transactional
     public Usuario vincular(
             Long usuarioId,
@@ -187,6 +194,7 @@ public class GoogleAccountService {
     }
 
     private String gerarNomeUnico(String nome, String email) {
+        // Sufixos numéricos preservam um nome legível quando já existe homônimo.
         String nomeBase = RegrasUsuario.normalizarNome(nome);
 
         if (nomeBase == null) {

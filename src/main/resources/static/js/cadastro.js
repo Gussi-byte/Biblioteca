@@ -1,3 +1,8 @@
+/*
+ * Cadastro local de usuários.
+ * Valida o formulário no cliente, envia os dados com proteção CSRF, apresenta
+ * o retorno da API e configura os controles auxiliares de senha e telefone.
+ */
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.querySelector("#registerForm");
 

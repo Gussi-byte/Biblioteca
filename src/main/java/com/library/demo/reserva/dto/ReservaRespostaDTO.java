@@ -4,6 +4,10 @@ import java.time.LocalDateTime;
 
 import com.library.demo.reserva.model.StatusReserva;
 
+/**
+ * Projeção de uma reserva para as interfaces, com resumos da obra e do leitor
+ * e permissões já derivadas do estado atual.
+ */
 public record ReservaRespostaDTO(
                 Long id,
                 StatusReserva status,

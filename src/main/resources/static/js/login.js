@@ -1,5 +1,11 @@
 "use strict";
 
+/*
+ * Comportamento da tela de login.
+ * Controla a visibilidade da senha, traduz parâmetros de retorno em feedback
+ * para o usuário e bloqueia o botão enquanto o Spring processa o formulário.
+ */
+
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.querySelector(".login-form");
 

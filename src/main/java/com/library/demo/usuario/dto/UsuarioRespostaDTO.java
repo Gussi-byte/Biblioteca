@@ -2,6 +2,7 @@ package com.library.demo.usuario.dto;
 
 import java.time.LocalDateTime;
 
+/** Dados seguros do perfil, sem senha nem identificadores internos do OAuth. */
 public class UsuarioRespostaDTO {
 
     private Long id;

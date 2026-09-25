@@ -10,6 +10,10 @@ import org.springframework.stereotype.Component;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
+/**
+ * Ponto único para resolver a identidade do Spring Security em uma entidade
+ * local, evitando repetir essa lógica nos controllers.
+ */
 @Component
 public class UsuarioAutenticadoFacade {
 

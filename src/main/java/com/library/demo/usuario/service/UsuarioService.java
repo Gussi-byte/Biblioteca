@@ -12,6 +12,10 @@ import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 import com.library.demo.shared.exception.ConflitoNegocioException;
 
+/**
+ * Executa o cadastro local: valida e normaliza os dados, verifica unicidade,
+ * aplica BCrypt e define o perfil inicial do leitor.
+ */
 @Service
 public class UsuarioService {
 
@@ -25,7 +29,8 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-        @Transactional
+    /** Cadastra uma conta local e devolve somente os campos seguros do perfil. */
+    @Transactional
     public UsuarioRespostaDTO cadastrar(CadastroUsuarioDTO dados) {
         validarDados(dados);
 
@@ -45,7 +50,8 @@ public class UsuarioService {
         return converterParaResposta(usuarioRepository.save(usuario));
     }
 
-        @Transactional(readOnly = true)
+    /** Converte a entidade autenticada para a resposta pública do perfil. */
+    @Transactional(readOnly = true)
     public UsuarioRespostaDTO buscarPerfil(Usuario usuarioAutenticado) {
         return converterParaResposta(usuarioAutenticado);
     }

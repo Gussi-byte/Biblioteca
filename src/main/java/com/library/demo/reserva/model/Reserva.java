@@ -21,6 +21,10 @@ import jakarta.persistence.Version;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.usuario.model.Usuario;
 
+/**
+ * Agregado que controla o ciclo de vida de uma reserva. As transições ficam
+ * concentradas aqui para impedir estados ou datas incompatíveis.
+ */
 @Entity
 @Table(name = "reservas", indexes = {
         @Index(name = "idx_reserva_usuario_status", columnList = "usuario_id,status"),
@@ -102,6 +106,7 @@ public class Reserva {
     }
 
     public void aprovar(LocalDateTime agora, LocalDateTime expiraEm) {
+        // Aprovação inicia a janela em que o leitor pode retirar a obra.
         Objects.requireNonNull(agora, "A data de aprovação é obrigatória.");
         Objects.requireNonNull(expiraEm, "A data de expiração é obrigatória.");
 
@@ -133,6 +138,7 @@ public class Reserva {
     }
 
     public void cancelar(LocalDateTime agora) {
+        // Cancelamento é permitido tanto ao leitor quanto à administração.
         Objects.requireNonNull(agora, "A data de cancelamento é obrigatória.");
 
         if (!status.permiteCancelamento()) {
@@ -145,6 +151,7 @@ public class Reserva {
     }
 
     public void expirar(LocalDateTime agora) {
+        // Somente reservas aprovadas e vencidas podem passar para EXPIRADA.
         Objects.requireNonNull(agora, "A data de expiração é obrigatória.");
 
         if (!status.sujeitaExpiracao()) {

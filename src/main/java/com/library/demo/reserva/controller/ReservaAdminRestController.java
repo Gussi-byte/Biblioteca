@@ -16,6 +16,10 @@ import com.library.demo.reserva.dto.NovaReservaAdminDTO;
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
 import com.library.demo.reserva.service.ReservaService;
 
+/**
+ * Endpoints administrativos para consultar, criar e decidir reservas em nome
+ * dos leitores.
+ */
 @RestController
 @RequestMapping("/api/admin/reservas")
 public class ReservaAdminRestController {

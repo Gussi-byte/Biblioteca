@@ -21,6 +21,10 @@ import com.library.demo.usuario.repository.UsuarioRepository;
 
 import com.library.demo.notificacao.service.NotificacaoService;
 
+/**
+ * Coordena o ciclo completo de reservas e sincroniza o status da obra. Os
+ * locks do repositório evitam que reserva e empréstimo consumam a mesma obra.
+ */
 @Service
 public class ReservaService {
 
@@ -53,12 +57,14 @@ public class ReservaService {
         this.clock = clock;
     }
 
+    /** Cria uma reserva para o leitor autenticado. */
     @Transactional
     public ReservaRespostaDTO criarParaUsuario(Long usuarioId, Long obraId) {
         Usuario usuario = obterUsuarioAtivo(usuarioId);
         return criar(usuario, obraId);
     }
 
+    /** Cria uma reserva em nome de um leitor escolhido pela administração. */
     @Transactional
     public ReservaRespostaDTO criarAdministrativa(Long usuarioId, Long obraId) {
         Usuario usuario = obterUsuarioAtivo(usuarioId);
@@ -88,6 +94,7 @@ public class ReservaService {
                 .toList();
     }
 
+    /** Aprova a solicitação e inicia a janela configurada para retirada. */
     @Transactional
     public ReservaRespostaDTO aprovarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
@@ -112,6 +119,7 @@ public class ReservaService {
         return reservaMapper.paraResposta(reservaSalva);
     }
 
+    /** Rejeita a solicitação, libera a obra e notifica o leitor. */
     @Transactional
     public ReservaRespostaDTO rejeitarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
@@ -136,6 +144,7 @@ public class ReservaService {
         return reservaMapper.paraResposta(reservaSalva);
     }
 
+    /** Cancela uma reserva somente quando ela pertence ao leitor informado. */
     @Transactional
     public ReservaRespostaDTO cancelarDoUsuario(Long reservaId, Long usuarioId) {
         validarId(reservaId, "Reserva inválida.");
@@ -175,6 +184,7 @@ public class ReservaService {
     }
 
     private ReservaRespostaDTO criar(Usuario usuario, Long obraId) {
+        // O lock mantém atômicas a validação e a troca de disponibilidade.
         validarId(obraId, "A obra da reserva é obrigatória.");
 
         Obra obra = obraRepository.findByIdForUpdate(obraId)

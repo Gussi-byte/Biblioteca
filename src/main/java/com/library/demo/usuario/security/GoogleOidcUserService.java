@@ -12,6 +12,10 @@ import org.springframework.stereotype.Service;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.service.GoogleAccountService;
 
+/**
+ * Converte a identidade OIDC do Google em uma conta local conforme o contexto
+ * salvo na sessão e devolve ao Spring as permissões dessa conta.
+ */
 @Service
 public class GoogleOidcUserService {
 

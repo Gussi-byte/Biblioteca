@@ -5,6 +5,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * Guarda temporariamente na sessão qual operação iniciou o OAuth. O contexto é
+ * consumido no sucesso ou na falha para evitar seu reaproveitamento acidental.
+ */
 public final class GoogleOAuthSession {
 
     private static final String FLUXO =
@@ -48,6 +52,7 @@ public final class GoogleOAuthSession {
     }
 
     public static Contexto consumir() {
+        // Ler e remover no mesmo ponto torna o contexto de uso único.
         Contexto contexto = consultar();
         HttpSession session = sessaoAtual();
 

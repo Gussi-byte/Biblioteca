@@ -1,4 +1,8 @@
-/* Empréstimos — solicitações de reserva + renovação — Etapa 2B */
+/*
+ * Fila administrativa de solicitações.
+ * Reserva e renovação são carregadas em paralelo, unificadas na mesma tabela e
+ * decididas em modais específicos; após cada ação a fonte é consultada de novo.
+ */
 document.addEventListener("DOMContentLoaded", () => {
   const API_RESERVAS = "/api/admin/reservas";
   const API_RENOVACOES = "/api/admin/renovacoes";
@@ -28,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!abasStatus || !abaSolicitacoes || !painelSolicitacoes || !tabela) return;
 
+  // Utilitários de comunicação com os componentes globais e com a API.
   function toast(tipo, mensagem, opcoes = {}) {
     if (window.toast && typeof window.toast[tipo] === "function")
       return window.toast[tipo](mensagem, opcoes);
@@ -224,6 +229,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderizar() {
+    // As duas origens são projetadas em linhas compatíveis e ordenadas para a
+    // equipe trabalhar em uma única fila de solicitações pendentes.
     atualizarContadores();
     const itens = [
       ...reservasPendentes().map((item) => ({
@@ -248,6 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function carregarSolicitacoes({ silencioso = false } = {}) {
+    // Promise.all mantém reservas e renovações no mesmo instante de atualização.
     if (carregando) return;
     carregando = true;
     if (!silencioso) estadoTabela("Carregando solicitações...");
@@ -278,6 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function mostrarPainel(ativo) {
+    // Alterna entre a tabela principal de empréstimos e a fila de solicitações.
     painelSolicitacoes.hidden = !ativo;
     if (painelEmprestimos) {
       painelEmprestimos.hidden = ativo;
@@ -369,6 +378,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function decidirReserva(acao) {
+    // Aprovação, rejeição e cancelamento compartilham o mesmo encerramento:
+    // limpar seleção, fechar o modal e buscar novamente o estado persistido.
     if (tipoSelecionado !== "RESERVA" || !selecionada) return;
     const id = selecionada.id,
       botao =
@@ -409,6 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function decidirRenovacao(acao) {
+    // A data/observação são enviadas somente na decisão que as utiliza.
     if (tipoSelecionado !== "RENOVACAO" || !selecionada) return;
     const botao =
         acao === "aprovar" ? $("#aprovarRenovacao") : $("#rejeitarRenovacao"),

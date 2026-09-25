@@ -11,6 +11,10 @@ import com.library.demo.acervo.model.Obra;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.usuario.model.Usuario;
 
+/**
+ * Converte a entidade de reserva em resposta da API e calcula informações
+ * temporais dependentes do relógio da aplicação.
+ */
 @Component
 public class ReservaMapper {
 

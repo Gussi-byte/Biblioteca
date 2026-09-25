@@ -11,6 +11,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Traduz falhas internas do OAuth em parâmetros de tela adequados ao contexto
+ * que iniciou a autenticação.
+ */
 @Component
 public class GoogleOAuthFailureHandler implements AuthenticationFailureHandler {
 

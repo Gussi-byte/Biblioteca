@@ -5,6 +5,7 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
+/** Categoria de classificação compartilhada por várias obras do acervo. */
 @Entity
 @Table(name = "categorias")
 public class Categoria {

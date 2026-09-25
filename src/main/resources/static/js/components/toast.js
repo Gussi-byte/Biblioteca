@@ -1,9 +1,7 @@
 /*
- * TOAST.JS — CÓDIGO ATUAL VALIDADO PARA RESERVAS
- *
- * Nenhuma alteração funcional foi necessária neste componente.
- * O acervo_atualizado utiliza diretamente window.toast.success()
- * e window.toast.error(), que já são expostos pelo arquivo atual.
+ * Componente global de feedback temporário.
+ * Cria mensagens acessíveis por tipo, limita a quantidade visível, controla
+ * animação/tempo de vida e expõe a API window.toast para todas as telas.
  */
 
 (() => {

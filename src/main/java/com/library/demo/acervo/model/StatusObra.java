@@ -1,5 +1,6 @@
 package com.library.demo.acervo.model;
 
+/** Estados de disponibilidade usados pelas regras de reserva e empréstimo. */
 public enum StatusObra {
 
     DISPONIVEL("Disponível", "available"),

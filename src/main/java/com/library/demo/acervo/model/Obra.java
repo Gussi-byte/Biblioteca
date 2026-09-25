@@ -17,6 +17,11 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidade central do acervo. Reúne os metadados bibliográficos, a capa e os
+ * relacionamentos com autores e categorias; seu status controla se pode ser
+ * reservada ou emprestada.
+ */
 @Entity
 @Table(name = "obras")
 public class Obra {

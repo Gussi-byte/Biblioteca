@@ -2,7 +2,10 @@ package com.library.demo.emprestimo.dto;
 
 import java.time.LocalDate;
 
-/** Dados estritamente necessários para a área pessoal do leitor. */
+/**
+ * Dados necessários para a área pessoal do leitor, incluindo o prazo calculado
+ * para orientar a interface sem expor a entidade completa.
+ */
 public record EmprestimoPerfilDTO(
                 Long id, Long obraId, String titulo, String autor,
                 String capa, String categoria, String descricao,

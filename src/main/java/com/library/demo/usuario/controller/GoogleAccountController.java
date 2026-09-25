@@ -10,6 +10,10 @@ import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * Inicia os três contextos do OAuth Google — login, cadastro e vínculo — antes
+ * de redirecionar para o provedor.
+ */
 @Controller
 @RequestMapping("/conta/google")
 public class GoogleAccountController {

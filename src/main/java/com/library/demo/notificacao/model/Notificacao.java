@@ -18,6 +18,10 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 import com.library.demo.usuario.model.Usuario;
+/**
+ * Mensagem persistida para um usuário. O builder garante os campos obrigatórios
+ * e {@link #marcarComoLida(LocalDateTime)} torna a leitura idempotente.
+ */
 @Entity
 @Table(name = "notificacoes", indexes = {
         @Index(name = "idx_notificacao_usuario_lida", columnList = "usuario_id,lida"),
@@ -99,7 +103,7 @@ public class Notificacao {
     }
 
     public void marcarComoLida(LocalDateTime agora) {
-
+        // Chamadas repetidas não substituem a data da primeira leitura.
         Objects.requireNonNull(
                 agora,
                 "A data de leitura é obrigatória.");

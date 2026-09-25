@@ -1,5 +1,11 @@
 "use strict";
 
+/*
+ * Administração do repositório de obras.
+ * Centraliza estado do formulário, categorias e capa; o mesmo modal atende
+ * criação e edição, enquanto busca, exclusão e visualização ficam sincronizadas.
+ */
+
 // ======================================================
 // 1. SELETORES PRINCIPAIS
 // ======================================================

@@ -15,6 +15,10 @@ import com.library.demo.emprestimo.model.StatusEmprestimo;
 
 import jakarta.persistence.LockModeType;
 
+/**
+ * Consultas de empréstimos para gestão, perfil e lembretes. As operações de
+ * mudança de estado usam lock pessimista para evitar decisões concorrentes.
+ */
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("select e from Emprestimo e where e.id=:id")
