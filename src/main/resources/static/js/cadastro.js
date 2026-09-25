@@ -24,7 +24,7 @@ async function cadastrarUsuario(evento) {
   const senha = document.querySelector("#password")?.value;
   const confirmarSenha = document.querySelector("#confirmPassword")?.value;
 
-  if (!nomeUsuario || !email || !telefone || !senha || !confirmarSenha) {
+  if (!nomeUsuario || !email || !senha || !confirmarSenha) {
     exibirMensagem("Preencha todos os campos obrigatórios.", "erro");
 
     return;
@@ -47,7 +47,7 @@ async function cadastrarUsuario(evento) {
   const dados = {
     nomeUsuario,
     email,
-    telefone,
+    telefone: telefone || null,
     senha,
   };
 

@@ -297,6 +297,35 @@
                 </p>
               </div>
             </div>
+            <div class="google-link-card">
+              <div>
+                <strong>Login com Google</strong>
+                <p th:if="${usuarioLogado.googleSubject == null}">
+                  Vincule a conta com o mesmo e-mail para habilitar uma forma
+                  adicional e segura de acesso.
+                </p>
+                <p th:if="${usuarioLogado.googleSubject != null}">
+                  Sua conta da biblioteca já está vinculada ao Google.
+                </p>
+              </div>
+              <form
+                method="post"
+                th:action="@{/conta/google/vincular}"
+                th:if="${usuarioLogado.googleSubject == null}"
+              >
+                <button class="google-link-button" type="submit">
+                  <i class="fa-brands fa-google"></i>
+                  Vincular Google
+                </button>
+              </form>
+              <span
+                class="google-link-status"
+                th:if="${usuarioLogado.googleSubject != null}"
+              >
+                <i class="fa-solid fa-circle-check"></i>
+                Vinculado
+              </span>
+            </div>
           </section>
         </div>
         <aside class="sidebar">

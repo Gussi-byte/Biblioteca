@@ -1,5 +1,67 @@
 @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap");
 
+.google-link-card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.google-link-card strong {
+  color: #10223b;
+}
+
+.google-link-card p {
+  margin-top: 5px;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.google-link-button,
+.google-link-status {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.google-link-button {
+  color: #fff;
+  background: var(--color-primary);
+  cursor: pointer;
+}
+
+.google-link-button:hover {
+  background: var(--color-primary-strong);
+}
+
+.google-link-status {
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+}
+
+@media (max-width: 640px) {
+  .google-link-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .google-link-button {
+    width: 100%;
+  }
+}
+
 :root {
   --color-primary: #2e7d32;
   --color-primary-strong: #236527;

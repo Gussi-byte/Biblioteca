@@ -39,6 +39,32 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => el.classList.remove("is-visible"), 3200);
   }
 
+  function exibirRetornoDoGoogle() {
+    const parametros = new URLSearchParams(window.location.search);
+
+    if (parametros.get("googleVinculado") === "true") {
+      toast(
+        "success",
+        "Conta do Google vinculada com sucesso.",
+        "Login com Google",
+      );
+      parametros.delete("googleVinculado");
+    } else if (parametros.get("oauth2Erro") === "vinculo") {
+      toast(
+        "error",
+        "Não foi possível vincular a conta. Confirme se o Google usa o mesmo e-mail do seu perfil.",
+        "Login com Google",
+      );
+      parametros.delete("oauth2Erro");
+    } else {
+      return;
+    }
+
+    const consulta = parametros.toString();
+    const urlLimpa = `${window.location.pathname}${consulta ? `?${consulta}` : ""}${window.location.hash}`;
+    history.replaceState(null, "", urlLimpa);
+  }
+
   async function lerResposta(response) {
     const tipo = response.headers.get("content-type") || "";
     const body = tipo.includes("application/json")
@@ -364,6 +390,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (reservations) reservations.textContent = "—";
   const usage = $(".usage-box");
   if (usage) usage.hidden = true;
+
+  exibirRetornoDoGoogle();
 
   (async () => {
     await Promise.all([loadUser(), loadRenovacoes()]);

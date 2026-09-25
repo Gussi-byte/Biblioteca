@@ -387,6 +387,13 @@ a {
   font-weight: 700;
 }
 
+.optional-label {
+  margin-left: 5px;
+  color: #829087;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .label-row {
   display: flex;
   align-items: center;
