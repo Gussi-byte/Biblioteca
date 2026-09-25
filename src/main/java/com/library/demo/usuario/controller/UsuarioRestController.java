@@ -13,6 +13,8 @@ import com.library.demo.usuario.dto.UsuarioRespostaDTO;
 import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 import com.library.demo.usuario.service.UsuarioService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioRestController {
@@ -34,7 +36,7 @@ public class UsuarioRestController {
 
     @PostMapping
     public ResponseEntity<UsuarioRespostaDTO> cadastrar(
-            @RequestBody CadastroUsuarioDTO dados) {
+            @Valid @RequestBody CadastroUsuarioDTO dados) {
         UsuarioRespostaDTO usuario = usuarioService.cadastrar(dados);
 
         return ResponseEntity

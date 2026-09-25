@@ -1,0 +1,34 @@
+package com.library.demo.usuario;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import com.library.demo.usuario.model.RegrasUsuario;
+
+class RegrasUsuarioTest {
+
+    @Test
+    void deveNormalizarDadosRecebidosPorFluxosDiferentes() {
+        assertEquals("Maria da Silva",
+                RegrasUsuario.normalizarNome("  Maria   da Silva  "));
+        assertEquals("maria@example.com",
+                RegrasUsuario.normalizarEmail(" Maria@Example.com "));
+        assertEquals("64912345678",
+                RegrasUsuario.normalizarTelefone("(64) 91234-5678"));
+        assertNull(RegrasUsuario.normalizarTelefone("  "));
+    }
+
+    @Test
+    void deveValidarLimitesTecnicosDoCadastro() {
+        assertTrue(RegrasUsuario.emailValido("leitor@example.com"));
+        assertFalse(RegrasUsuario.emailValido("email-sem-dominio"));
+        assertTrue(RegrasUsuario.telefoneValido("(64) 3333-4444"));
+        assertFalse(RegrasUsuario.telefoneValido("1234"));
+        assertTrue(RegrasUsuario.senhaCompativelComBcrypt("senha-segura"));
+        assertFalse(RegrasUsuario.senhaCompativelComBcrypt("á".repeat(37)));
+    }
+}

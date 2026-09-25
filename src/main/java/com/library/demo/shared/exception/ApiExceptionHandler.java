@@ -7,11 +7,28 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> tratarCamposInvalidos(
+            MethodArgumentNotValidException erro) {
+        String mensagem = erro.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(campo -> campo.getDefaultMessage())
+                .filter(texto -> texto != null && !texto.isBlank())
+                .findFirst()
+                .orElse("Verifique os campos informados.");
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("mensagem", mensagem));
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> tratarErroDeValidacao(
