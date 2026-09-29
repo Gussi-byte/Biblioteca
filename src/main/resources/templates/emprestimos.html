@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-br">
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -9,6 +13,7 @@
     <link rel="stylesheet" th:href="@{/css/emprestimos-reservas.css}" />
     <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <link
