@@ -195,7 +195,7 @@
                       id="statusLogoPreferencias"
                       role="status"
                     >
-                      As imagens ficam dispon&iacute;veis apenas nesta sess&atilde;o
+                      As imagens ser&atilde;o salvas ao confirmar as altera&ccedil;&otilde;es
                     </small>
                   </div>
 
@@ -238,7 +238,11 @@
                       <p class="preferences-eyebrow">Galeria de imagens</p>
                       <h4>Escolha uma imagem para configurar</h4>
                     </div>
-                    <span id="contadorImagensMarca">2 imagens</span>
+                    <span
+                      id="contadorImagensMarca"
+                      th:text="|${#lists.size(identidadeVisual.imagens)} imagens|"
+                      >2 imagens</span
+                    >
                   </div>
 
                   <div class="branding-library__layout">
@@ -248,34 +252,37 @@
                       aria-label="Imagens dispon&iacute;veis"
                     >
                       <button
+                        th:each="imagem, iteracao : ${identidadeVisual.imagens}"
                         class="branding-asset"
+                        th:classappend="${iteracao.first} ? ' is-selected'"
                         type="button"
-                        data-brand-asset="municipal"
-                        data-name="Logo municipal"
-                        data-slots="publicHeader,footer"
+                        th:attr="data-brand-asset=${imagem.id},
+                          data-name=${imagem.nome},
+                          data-slots=${imagem.destinosCsv()},
+                          data-alt=${imagem.textoAlternativo},
+                          data-effect=${imagem.efeito},
+                          data-crop-shape=${imagem.formatoRecorte},
+                          data-metadata=${imagem.metadados},
+                          data-default-resource=${imagem.recursoPadrao},
+                          data-removable=${imagem.removivel},
+                          data-public-header-size=${imagem.cabecalhoPublicoTamanho},
+                          data-admin-sidebar-size=${imagem.menuAdministrativoTamanho},
+                          data-auth-pages-size=${imagem.paginasAcessoTamanho},
+                          data-footer-size=${imagem.rodapePublicoTamanho}"
                       >
-                        <span class="branding-asset__thumbnail">
-                          <img th:src="@{/img/logo.png}" alt="" />
+                        <span
+                          class="branding-asset__thumbnail"
+                          th:attr="data-shape=${imagem.formatoRecorte}"
+                        >
+                          <img
+                            th:src="${imagem.url}"
+                            alt=""
+                            th:attr="data-effect=${imagem.efeito}"
+                          />
                         </span>
                         <span class="branding-asset__info">
-                          <strong>Logo municipal</strong>
-                          <small>Cabe&ccedil;alho &middot; Rodap&eacute;</small>
-                        </span>
-                        <i class="fa-solid fa-check" aria-hidden="true"></i>
-                      </button>
-                      <button
-                        class="branding-asset is-selected"
-                        type="button"
-                        data-brand-asset="digital"
-                        data-name="Biblioteca Digital"
-                        data-slots="adminSidebar,authPages"
-                      >
-                        <span class="branding-asset__thumbnail">
-                          <img th:src="@{/img/logo_digital.png}" alt="" />
-                        </span>
-                        <span class="branding-asset__info">
-                          <strong>Biblioteca Digital</strong>
-                          <small>Menu administrativo &middot; Acesso</small>
+                          <strong th:text="${imagem.nome}">Imagem da marca</strong>
+                          <small>Destino configurado</small>
                         </span>
                         <i class="fa-solid fa-check" aria-hidden="true"></i>
                       </button>
@@ -289,13 +296,13 @@
                         <span class="branding-asset-editor__thumbnail">
                           <img
                             id="imagemSelecionadaMarca"
-                            th:src="@{/img/logo_digital.png}"
-                            alt=""
+                            th:src="@{/img/logo_generica.png}"
+                            alt="Minha Biblioteca"
                           />
                         </span>
                         <div>
                           <small>Imagem selecionada</small>
-                          <h4 id="tituloEditorImagem">Biblioteca Digital</h4>
+                          <h4 id="tituloEditorImagem">Logo gen&eacute;rica</h4>
                           <span id="metadadosImagemMarca"
                             >Imagem padr&atilde;o do sistema</span
                           >

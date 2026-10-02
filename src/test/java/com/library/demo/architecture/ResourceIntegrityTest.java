@@ -170,13 +170,41 @@ class ResourceIntegrityTest {
     }
 
     @Test
-    void modalDePreferenciasDeveSalvarTemaPelaApi() throws IOException {
+    void modalDePreferenciasDeveSalvarTemaEIdentidadePelaApi() throws IOException {
         String javascript = Files.readString(
                 STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
 
-        assertTrue(javascript.contains("/api/preferencias/tema"));
+        assertTrue(javascript.contains("/api/preferencias/identidade"));
+        assertTrue(javascript.contains("tema: theme"));
         assertTrue(javascript.contains("window.csrfFetch"));
         assertTrue(javascript.contains("document.documentElement.dataset.theme"));
+    }
+
+    @Test
+    void identidadeVisualDeveSerPersistidaEAplicadaNosDestinos() throws IOException {
+        String javascript = Files.readString(
+                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+        String preferencias = Files.readString(
+                TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
+        String cabecalho = Files.readString(
+                TEMPLATES.resolve("fragments/header.html"), StandardCharsets.UTF_8);
+        String sidebar = Files.readString(
+                TEMPLATES.resolve("fragments/sidebar.html"), StandardCharsets.UTF_8);
+        String login = Files.readString(
+                TEMPLATES.resolve("login.html"), StandardCharsets.UTF_8);
+        String cadastro = Files.readString(
+                TEMPLATES.resolve("cadastro.html"), StandardCharsets.UTF_8);
+        String index = Files.readString(
+                TEMPLATES.resolve("index.html"), StandardCharsets.UTF_8);
+
+        assertTrue(javascript.contains("/api/preferencias/identidade"));
+        assertTrue(javascript.contains("new FormData()"));
+        assertTrue(preferencias.contains("${identidadeVisual.imagens}"));
+        assertTrue(cabecalho.contains("identidadeVisual.cabecalhoPublico.url"));
+        assertTrue(sidebar.contains("identidadeVisual.menuAdministrativo.url"));
+        assertTrue(login.contains("identidadeVisual.paginasAcesso.url"));
+        assertTrue(cadastro.contains("identidadeVisual.paginasAcesso.url"));
+        assertTrue(index.contains("identidadeVisual.rodapePublico.url"));
     }
 
     @Test

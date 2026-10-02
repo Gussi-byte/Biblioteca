@@ -37,7 +37,13 @@
       <section class="brand-panel">
         <div class="brand-content">
           <div class="library-logo">
-            <img src="../img/logo_digital.png" alt="Logo da Biblioteca" />
+            <img
+              class="brand-image"
+              th:classappend="| brand-image--${identidadeVisual.paginasAcesso.tamanho}|"
+              th:src="${identidadeVisual.paginasAcesso.url}"
+              th:alt="${identidadeVisual.paginasAcesso.textoAlternativo}"
+              th:attr="data-brand-effect=${identidadeVisual.paginasAcesso.efeito}"
+            />
           </div>
 
           <h1>
