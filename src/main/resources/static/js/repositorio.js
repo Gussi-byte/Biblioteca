@@ -22,6 +22,11 @@ const cancelarModal = document.getElementById("cancelarModal");
 const formObra = document.querySelector(".obra-form");
 const btnSalvar = document.querySelector(".btn-salvar");
 const btnDeletar = document.getElementById("deletarModal");
+const modalExcluirObra = document.getElementById("modalExcluirObra");
+const dialogExcluirObra = modalExcluirObra?.querySelector(".delete-dialog");
+const textoModalExcluirObra = document.getElementById("textoModalExcluirObra");
+const btnCancelarExclusao = document.getElementById("cancelarExclusaoObra");
+const btnConfirmarExclusao = document.getElementById("confirmarExclusaoObra");
 
 const campoId = document.getElementById("obra-id");
 const campoTitulo = document.getElementById("obra-titulo");
@@ -67,6 +72,7 @@ const fecharMenuMobile = document.getElementById("fecharMenuMobile");
 
 let tagsSelecionadas = [];
 let campoFiltroAtual = "titulo";
+let exclusaoEmAndamento = false;
 
 const camposFiltro = ["titulo", "autores", "data", "tag"];
 
@@ -148,6 +154,26 @@ function notificar(tipo, mensagem, opcoes = {}) {
   }
 
   console.warn(`[repositorio] Toast "${tipo}" não disponível:`, mensagem);
+}
+
+async function lerMensagemErro(response, mensagemPadrao) {
+  try {
+    const corpo = (await response.text()).trim();
+
+    if (!corpo) {
+      return mensagemPadrao;
+    }
+
+    try {
+      const dados = JSON.parse(corpo);
+
+      return dados.mensagem || dados.message || mensagemPadrao;
+    } catch {
+      return corpo;
+    }
+  } catch {
+    return mensagemPadrao;
+  }
 }
 
 // ======================================================
@@ -549,11 +575,12 @@ async function salvarEdicao(event) {
     });
 
     if (!response.ok) {
-      const mensagem = await response.text();
-
-      throw new Error(
-        mensagem || `Falha ao atualizar obra. Código: ${response.status}`,
+      const mensagem = await lerMensagemErro(
+        response,
+        `Falha ao atualizar obra. Código: ${response.status}`,
       );
+
+      throw new Error(mensagem);
     }
 
     fecharPopup();
@@ -582,10 +609,7 @@ async function salvarEdicao(event) {
   }
 }
 
-/*
- * Exclusão da obra via DELETE.
- */
-async function excluirObra() {
+function abrirConfirmacaoExclusao() {
   const id = obterIdObraAtual();
 
   if (!id) {
@@ -596,24 +620,72 @@ async function excluirObra() {
     return;
   }
 
-  /*
-   * Mantemos confirm(), pois esta ação exige
-   * uma decisão explícita do usuário.
-   *
-   * Futuramente podemos substituí-lo por
-   * um modal de confirmação próprio.
-   */
-  const confirmado = confirm(
-    "Esta ação removerá a obra do banco de dados. Deseja continuar?",
-  );
+  const titulo = campoTitulo?.value?.trim();
 
-  if (!confirmado) {
+  if (textoModalExcluirObra) {
+    textoModalExcluirObra.textContent = titulo
+      ? `Tem certeza de que deseja excluir “${titulo}”?`
+      : "Tem certeza de que deseja excluir esta obra?";
+  }
+
+  if (btnCancelarExclusao) {
+    btnCancelarExclusao.disabled = false;
+  }
+
+  if (btnConfirmarExclusao) {
+    btnConfirmarExclusao.disabled = false;
+    btnConfirmarExclusao.innerHTML = `
+      <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+      <span>Excluir obra</span>
+    `;
+  }
+
+  dialogExcluirObra?.setAttribute("aria-busy", "false");
+
+  modalExcluirObra?.classList.add("active");
+  modalExcluirObra?.setAttribute("aria-hidden", "false");
+
+  requestAnimationFrame(() => {
+    btnCancelarExclusao?.focus();
+  });
+}
+
+function fecharConfirmacaoExclusao({ restaurarFoco = true } = {}) {
+  if (exclusaoEmAndamento) {
     return;
   }
 
-  if (btnDeletar) {
-    btnDeletar.disabled = true;
-    btnDeletar.textContent = "Excluindo...";
+  modalExcluirObra?.classList.remove("active");
+  modalExcluirObra?.setAttribute("aria-hidden", "true");
+
+  if (restaurarFoco && modal?.classList.contains("active")) {
+    btnDeletar?.focus();
+  }
+}
+
+/*
+ * Exclusão da obra via DELETE, executada após a confirmação no modal.
+ */
+async function excluirObra() {
+  const id = obterIdObraAtual();
+
+  if (!id || exclusaoEmAndamento) {
+    return;
+  }
+
+  exclusaoEmAndamento = true;
+  dialogExcluirObra?.setAttribute("aria-busy", "true");
+
+  if (btnCancelarExclusao) {
+    btnCancelarExclusao.disabled = true;
+  }
+
+  if (btnConfirmarExclusao) {
+    btnConfirmarExclusao.disabled = true;
+    btnConfirmarExclusao.innerHTML = `
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+      <span>Excluindo...</span>
+    `;
   }
 
   try {
@@ -622,19 +694,17 @@ async function excluirObra() {
     });
 
     if (!response.ok) {
-      let mensagem = "";
-
-      try {
-        mensagem = await response.text();
-      } catch {
-        // resposta sem corpo
-      }
-
-      throw new Error(
-        mensagem || `Falha ao excluir obra. Código: ${response.status}`,
+      const mensagem = await lerMensagemErro(
+        response,
+        `Falha ao excluir obra. Código: ${response.status}`,
       );
+
+      throw new Error(mensagem);
     }
 
+    exclusaoEmAndamento = false;
+    dialogExcluirObra?.setAttribute("aria-busy", "false");
+    fecharConfirmacaoExclusao({ restaurarFoco: false });
     fecharPopup();
 
     notificar("success", "A obra foi excluída com sucesso.", {
@@ -653,9 +723,21 @@ async function excluirObra() {
       duration: 6000,
     });
 
-    if (btnDeletar) {
-      btnDeletar.disabled = false;
-      btnDeletar.textContent = "Excluir";
+    exclusaoEmAndamento = false;
+    dialogExcluirObra?.setAttribute("aria-busy", "false");
+
+    if (btnCancelarExclusao) {
+      btnCancelarExclusao.disabled = false;
+    }
+
+    if (btnConfirmarExclusao) {
+      btnConfirmarExclusao.disabled = false;
+      btnConfirmarExclusao.innerHTML = `
+        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+        <span>Excluir obra</span>
+      `;
+
+      btnConfirmarExclusao.focus();
     }
   }
 }
@@ -771,7 +853,11 @@ fecharModal?.addEventListener("click", fecharPopup);
 
 cancelarModal?.addEventListener("click", fecharPopup);
 
-btnDeletar?.addEventListener("click", excluirObra);
+btnDeletar?.addEventListener("click", abrirConfirmacaoExclusao);
+
+btnCancelarExclusao?.addEventListener("click", fecharConfirmacaoExclusao);
+
+btnConfirmarExclusao?.addEventListener("click", excluirObra);
 
 formObra?.addEventListener("submit", salvarEdicao);
 
@@ -799,9 +885,50 @@ modal?.addEventListener("click", (event) => {
   }
 });
 
+modalExcluirObra?.addEventListener("click", (event) => {
+  if (event.target === modalExcluirObra) {
+    fecharConfirmacaoExclusao();
+  }
+});
+
 // Listener Global de Teclas
 document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Tab" &&
+    modalExcluirObra?.classList.contains("active")
+  ) {
+    const botoesFocaveis = [btnCancelarExclusao, btnConfirmarExclusao].filter(
+      (botao) => botao && !botao.disabled,
+    );
+
+    if (!botoesFocaveis.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const primeiroBotao = botoesFocaveis[0];
+    const ultimoBotao = botoesFocaveis[botoesFocaveis.length - 1];
+
+    if (!botoesFocaveis.includes(document.activeElement)) {
+      event.preventDefault();
+      primeiroBotao.focus();
+    } else if (event.shiftKey && document.activeElement === primeiroBotao) {
+      event.preventDefault();
+      ultimoBotao.focus();
+    } else if (!event.shiftKey && document.activeElement === ultimoBotao) {
+      event.preventDefault();
+      primeiroBotao.focus();
+    }
+
+    return;
+  }
+
   if (event.key !== "Escape") {
+    return;
+  }
+
+  if (modalExcluirObra?.classList.contains("active")) {
+    fecharConfirmacaoExclusao();
     return;
   }
 
