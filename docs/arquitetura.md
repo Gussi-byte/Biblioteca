@@ -65,7 +65,7 @@ H2 ou PostgreSQL
 
 ## Pacotes e domínios
 
-**86 tipos Java** distribuídos em **9 áreas**.
+**96 tipos Java** distribuídos em **9 áreas**.
 
 | Área | Tipos | Camadas | Responsabilidade |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ H2 ou PostgreSQL
 | config | 6 | raiz | Reúne configurações técnicas do Spring, segurança, agendamento, relógio da aplicação, recursos web e armazenamento local de arquivos. |
 | emprestimo | 14 | controller, dto, model, repository, service | Implementa o ciclo de empréstimos e solicitações de renovação, com regras de prazo, devolução, autorização e integração com reservas e notificações. |
 | notificacao | 9 | config, controller, dto, model, repository, scheduling, service | Produz, consulta e agenda notificações relacionadas a empréstimos, renovações e reservas dos usuários. |
-| preferencia | 7 | controller, dto, model, repository, service | Mantém preferências visuais globais da biblioteca, incluindo o tema ativo e os contratos usados pela interface whitelabel. |
+| preferencia | 17 | controller, dto, model, repository, service | Mantém o tema, a galeria persistida e as imagens aplicadas pela interface whitelabel. |
 | raiz | 1 | raiz | Ponto de entrada da aplicação Biblioteca Municipal e raiz dos módulos de domínio, infraestrutura e recursos compartilhados. |
 | reserva | 13 | config, controller, dto, mapper, model, repository, scheduling, service | Controla criação, análise, atendimento, cancelamento e expiração de reservas, preservando as transições válidas do domínio. |
 | shared | 6 | exception, web | Contém componentes compartilhados entre domínios, como tratamento de erros, dados comuns das páginas e integração transversal com a camada web. |
@@ -108,9 +108,10 @@ A tabela conta imports entre áreas. Ela indica acoplamento estático, não cham
 | emprestimo | notificacao | 2 |
 | emprestimo | reserva | 2 |
 | preferencia | usuario | 2 |
-| shared | preferencia | 2 |
+| shared | preferencia | 4 |
 | shared | usuario | 2 |
 | acervo | config | 1 |
+| preferencia | config | 1 |
 | reserva | notificacao | 1 |
 | shared | acervo | 1 |
 | usuario | shared | 1 |
