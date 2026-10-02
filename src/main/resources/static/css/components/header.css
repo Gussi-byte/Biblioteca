@@ -11,6 +11,9 @@
   --header-green: #2e7d32;
   --header-green-dark: #236b2a;
   --header-green-light: #12b94f;
+  --header-action-bg: #12b94f;
+  --header-action-hover-bg: #159e47;
+  --header-action-text: #ffffff;
   --header-white: #ffffff;
   --header-text-dark: #243229;
   --header-border: #dce7df;
@@ -232,8 +235,8 @@
   justify-content: center;
   gap: 8px;
 
-  color: var(--header-white);
-  background: var(--header-green-light);
+  color: var(--header-action-text);
+  background: var(--header-action-bg);
   border-radius: 999px;
 
   font-size: clamp(0.84rem, 0.25vw + 0.76rem, 0.95rem);
@@ -246,8 +249,8 @@
 }
 
 .login-btn:hover {
-  color: var(--header-white);
-  background: #159e47;
+  color: var(--header-action-text);
+  background: var(--header-action-hover-bg);
   transform: translateY(-1px);
 }
 
@@ -1631,9 +1634,15 @@
     min-height: 46px;
     padding: 0 16px;
     justify-content: center;
-    background: var(--header-green-light);
+    color: var(--header-action-text);
+    background: var(--header-action-bg);
     border-radius: 11px;
     font-weight: 700;
+  }
+
+  .nav-links .mobile-login > a:hover {
+    color: var(--header-action-text);
+    background: var(--header-action-hover-bg);
   }
 
   .mobile-logout {

@@ -95,6 +95,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>cropperjs</artifactId>
+            <version>2.1.0</version>
+        </dependency>
     </dependencies>
 
     <build>

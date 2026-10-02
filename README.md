@@ -75,6 +75,17 @@ Regras reutilizadas por mais de um fluxo devem ter uma única implementação.
 e Google. `UsuarioAutenticadoFacade` é o ponto único para resolver a conta da
 sessão, independentemente de a autenticação ter ocorrido por senha ou Google.
 
+## Documentação técnica
+
+Os documentos em [`docs`](docs) separam a visão macro da aplicação do catálogo
+detalhado dos tipos Java. A arquitetura apresenta pilha técnica, camadas,
+pacotes e dependências; o catálogo registra a responsabilidade e a localização
+de cada classe, interface, record e enum.
+
+As descrições dos domínios ficam nos arquivos `package-info.java`, enquanto o
+papel de cada tipo deve ser registrado no JavaDoc da própria classe. Consulte
+o [`guia da documentação`](docs/README.md) para acessar os documentos.
+
 ## Segurança
 
 - Senhas são armazenadas com `PasswordEncoder`; texto puro não é persistido.

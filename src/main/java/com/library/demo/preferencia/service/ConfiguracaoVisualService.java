@@ -9,6 +9,10 @@ import com.library.demo.preferencia.model.TemaBiblioteca;
 import com.library.demo.preferencia.repository.ConfiguracaoVisualRepository;
 import com.library.demo.usuario.model.Usuario;
 
+/**
+ * Consulta e atualiza o tema global, validando o código informado e registrando
+ * o administrador responsável pela mudança.
+ */
 @Service
 public class ConfiguracaoVisualService {
 
