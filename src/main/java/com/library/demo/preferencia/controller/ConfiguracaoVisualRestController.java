@@ -13,6 +13,10 @@ import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 
 import jakarta.validation.Valid;
 
+/**
+ * Expõe a consulta pública do tema ativo e a atualização administrativa da
+ * configuração visual global da biblioteca.
+ */
 @RestController
 @RequestMapping("/api/preferencias/tema")
 public class ConfiguracaoVisualRestController {
