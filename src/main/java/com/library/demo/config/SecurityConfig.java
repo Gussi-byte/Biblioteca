@@ -75,6 +75,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/acervo/**")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/preferencias/tema")
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET,
@@ -84,6 +86,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/renovacoes/**")
                         .authenticated()
                         .requestMatchers("/actuator/**")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/preferencias/**")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers(
                                 "/repositorio",

@@ -265,7 +265,7 @@ summary {
   line-height: 1.08;
   letter-spacing: -0.032em;
   font-weight: 590;
-  color: #123c2a;
+  color: var(--color-primary-strong);
 }
 
 .hero-content > p {

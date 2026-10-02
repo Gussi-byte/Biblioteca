@@ -145,6 +145,41 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void paginasDevemCarregarTemaGlobalRenderizadoPeloServidor() throws IOException {
+        List<String> paginas = List.of(
+                "acervo.html",
+                "cadastro.html",
+                "emprestimos.html",
+                "estante.html",
+                "index.html",
+                "login.html",
+                "perfil.html",
+                "repositorio.html");
+
+        for (String pagina : paginas) {
+            String conteudo = Files.readString(
+                    TEMPLATES.resolve(pagina), StandardCharsets.UTF_8);
+
+            assertTrue(
+                    conteudo.contains("data-theme=${configuracaoVisual.tema}"),
+                    () -> pagina + " não recebe o tema do servidor");
+            assertTrue(
+                    conteudo.contains("@{/css/components/theme.css}"),
+                    () -> pagina + " não carrega os tokens globais");
+        }
+    }
+
+    @Test
+    void modalDePreferenciasDeveSalvarTemaPelaApi() throws IOException {
+        String javascript = Files.readString(
+                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+
+        assertTrue(javascript.contains("/api/preferencias/tema"));
+        assertTrue(javascript.contains("window.csrfFetch"));
+        assertTrue(javascript.contains("document.documentElement.dataset.theme"));
+    }
+
+    @Test
     void acervoNaoDeveInserirDadosDoBancoSemEscapeNoHtml() throws IOException {
         String javascript = Files.readString(
                 STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);

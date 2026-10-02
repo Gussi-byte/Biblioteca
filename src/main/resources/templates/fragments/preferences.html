@@ -591,29 +591,53 @@
                     <label>
                       <span>Header p&uacute;blico</span>
                       <span class="color-input-wrap">
-                        <input id="corPrincipal" type="color" value="#16845b" />
-                        <output for="corPrincipal">#16845B</output>
+                        <input
+                          id="corPrincipal"
+                          type="color"
+                          value="#2e7d32"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corPrincipal">#2E7D32</output>
                       </span>
                     </label>
                     <label>
-                      <span>Bot&otilde;es e a&ccedil;&otilde;es</span>
+                      <span>Destaques e detalhes</span>
                       <span class="color-input-wrap">
-                        <input id="corDestaque" type="color" value="#f0b429" />
-                        <output for="corDestaque">#F0B429</output>
+                        <input
+                          id="corDestaque"
+                          type="color"
+                          value="#78b83c"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corDestaque">#78B83C</output>
                       </span>
                     </label>
                     <label>
                       <span>Fundo do site</span>
                       <span class="color-input-wrap">
-                        <input id="corFundo" type="color" value="#f7faf8" />
-                        <output for="corFundo">#F7FAF8</output>
+                        <input
+                          id="corFundo"
+                          type="color"
+                          value="#f7faf7"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corFundo">#F7FAF7</output>
                       </span>
                     </label>
                     <label>
                       <span>Texto do site</span>
                       <span class="color-input-wrap">
-                        <input id="corTexto" type="color" value="#18332a" />
-                        <output for="corTexto">#18332A</output>
+                        <input
+                          id="corTexto"
+                          type="color"
+                          value="#263238"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corTexto">#263238</output>
                       </span>
                     </label>
                     <label>
@@ -623,14 +647,19 @@
                           id="corSidebarAdmin"
                           type="color"
                           value="#fafcfb"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
                         />
                         <output for="corSidebarAdmin">#FAFCFB</output>
                       </span>
                     </label>
                   </div>
-                  <div class="theme-scope-note">
+                  <div
+                    class="theme-scope-note"
+                    id="escopoCoresPersonalizadas"
+                  >
                     <i class="fa-solid fa-fill"></i>
-                    Modais, alertas e cores de status permanecem fora do tema.
+                    As opções de personalização estão disabilitadas no momento, Por favor utilize os temas predefinidos!
                   </div>
                 </div>
               </div>
@@ -926,10 +955,10 @@ Descubra novos mundos, encontre suas pr&oacute;ximas leituras e aproveite todos 
 
           <footer class="preferences-modal__footer">
             <p>
-              <i class="fa-solid fa-flask" aria-hidden="true"></i>
-              <span
-                ><strong>Modo de prot&oacute;tipo:</strong> os ajustes ainda
-                n&atilde;o ser&atilde;o permanentes.</span
+              <i class="fa-solid fa-palette" aria-hidden="true"></i>
+              <span id="statusPreferencias" role="status"
+                >Escolha uma paleta e salve para aplic&aacute;-la em todo o
+                sistema.</span
               >
             </p>
             <div>
@@ -945,8 +974,8 @@ Descubra novos mundos, encontre suas pr&oacute;ximas leituras e aproveite todos 
                 id="validarPreferencias"
                 type="button"
               >
-                <i class="fa-solid fa-check-double" aria-hidden="true"></i>
-                Validar configura&ccedil;&atilde;o
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                Salvar altera&ccedil;&otilde;es
               </button>
             </div>
           </footer>

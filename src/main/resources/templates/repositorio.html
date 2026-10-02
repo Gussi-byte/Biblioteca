@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <!-- ===========================
        Cabeçalho do Documento
        Links de CSS, fonte de ícones e metadados
@@ -11,6 +15,7 @@
     <link rel="stylesheet" th:href="@{/css/repositorio.css}" />
     <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link
       rel="stylesheet"

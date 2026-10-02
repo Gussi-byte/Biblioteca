@@ -1470,7 +1470,7 @@ button {
   background: var(--metric-color);
 }
 .summary-card .summary-item.green {
-  --metric-color: #2e7d32;
+  --metric-color: var(--color-primary);
 }
 .summary-card .summary-item.blue {
   --metric-color: #527b9d;

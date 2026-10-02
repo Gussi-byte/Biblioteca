@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -20,6 +24,7 @@
     <link rel="stylesheet" th:href="@{/css/perfil-abas.css}" />
     <link rel="stylesheet" th:href="@{/css/perfil-reservas.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
   <body>
     <div th:replace="~{fragments/header :: header}"></div>

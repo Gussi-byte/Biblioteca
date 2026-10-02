@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,6 +25,7 @@
       th:href="@{/css/components/oauth-login.css}"
     />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
 
   <body>

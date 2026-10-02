@@ -1,8 +1,8 @@
 (() => {
   /*
    * Editor de preferências visuais disponível ao administrador.
-   * Mantém uma prévia local de paleta, imagens, destinos e dimensões; nesta
-   * versão a validação demonstra o estado, sem persistência no servidor.
+   * Mantém uma prévia local das preferências. A paleta geral já possui
+   * persistência; as demais seções continuam como protótipo nesta etapa.
    */
   const modal = document.getElementById("modalPreferencias");
   const openButton = document.getElementById("abrirPreferencias");
@@ -35,10 +35,12 @@
   const borderRadius = document.getElementById("arredondamentoPreferencias");
   const borderRadiusValue = document.getElementById("valorArredondamento");
   const validateButton = document.getElementById("validarPreferencias");
-  const footerStatus = modal.querySelector(".preferences-modal__footer > p span");
+  const footerStatus = document.getElementById("statusPreferencias");
   const defaultValidateLabel = validateButton?.innerHTML || "";
+  const defaultFooterStatus = footerStatus?.textContent.trim() || "";
   let validateFeedbackTimeout = null;
   let previousFocus = null;
+  let themeAtOpen = "verde";
 
   const slotNames = {
     publicHeader: "Header",
@@ -49,10 +51,10 @@
 
   const palettes = {
     verde: {
-      primary: "#16845b",
-      accent: "#f0b429",
-      background: "#f7faf8",
-      text: "#18332a",
+      primary: "#2e7d32",
+      accent: "#78b83c",
+      background: "#f7faf7",
+      text: "#263238",
       sidebar: "#fafcfb",
     },
     azul: {
@@ -63,15 +65,15 @@
       sidebar: "#f7fafd",
     },
     monocromatico: {
-      primary: "#17191b",
+      primary: "#2b2d2f",
       accent: "#555a5e",
       background: "#f5f5f5",
       text: "#17191b",
       sidebar: "#ffffff",
     },
     amarelo: {
-      primary: "#282c2e",
-      accent: "#e4b900",
+      primary: "#34383a",
+      accent: "#d2aa00",
       background: "#f1f1ee",
       text: "#202426",
       sidebar: "#2d3133",
@@ -85,6 +87,16 @@
     text: document.getElementById("corTexto"),
     sidebar: document.getElementById("corSidebarAdmin"),
   };
+  const themeRadios = Array.from(
+    modal.querySelectorAll("input[name='temaBiblioteca']"),
+  );
+  const themeCards = Array.from(modal.querySelectorAll("[data-theme-card]"));
+
+  const normalizeTheme = (theme) =>
+    Object.prototype.hasOwnProperty.call(palettes, theme) ? theme : "verde";
+
+  const currentTheme = () =>
+    normalizeTheme(document.documentElement.dataset.theme);
 
   const emptyAssignments = () =>
     Object.fromEntries(
@@ -149,16 +161,50 @@
     if (moveFocus) selectedTab.focus();
   };
 
+  const syncThemeControls = (theme) => {
+    const normalizedTheme = normalizeTheme(theme);
+    const palette = palettes[normalizedTheme];
+
+    themeRadios.forEach((radio) => {
+      radio.checked = radio.value === normalizedTheme;
+    });
+    themeCards.forEach((card) => {
+      card.classList.toggle(
+        "is-selected",
+        card.dataset.themeCard === normalizedTheme,
+      );
+    });
+    Object.entries(palette).forEach(([name, value]) => {
+      const input = colorControls[name];
+      if (!input) return;
+      input.value = value;
+      updateColorOutput(input);
+    });
+  };
+
+  const applyTheme = (theme) => {
+    const normalizedTheme = normalizeTheme(theme);
+    document.documentElement.dataset.theme = normalizedTheme;
+    syncThemeControls(normalizedTheme);
+  };
+
   const open = () => {
     // Preserva o foco anterior para restaurar a navegação ao fechar o diálogo.
     previousFocus = document.activeElement;
+    themeAtOpen = currentTheme();
+    syncThemeControls(themeAtOpen);
+    if (footerStatus) {
+      footerStatus.textContent = defaultFooterStatus;
+      footerStatus.classList.remove("has-error");
+    }
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("preferences-modal-open");
     window.requestAnimationFrame(() => dialog?.focus());
   };
 
-  const close = () => {
+  const close = ({ restoreTheme = true } = {}) => {
+    if (restoreTheme) applyTheme(themeAtOpen);
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("preferences-modal-open");
@@ -266,7 +312,9 @@
   };
 
   openButton.addEventListener("click", open);
-  closeButtons.forEach((button) => button.addEventListener("click", close));
+  closeButtons.forEach((button) =>
+    button.addEventListener("click", () => close()),
+  );
   modal.addEventListener("click", (event) => {
     if (event.target === modal) close();
   });
@@ -431,29 +479,24 @@
     });
   });
 
-  modal.querySelectorAll("input[name='temaBiblioteca']").forEach((radio) => {
+  themeRadios.forEach((radio) => {
     radio.addEventListener("change", () => {
-      modal.querySelectorAll("[data-theme-card]").forEach((card) => {
-        card.classList.toggle("is-selected", card.contains(radio));
-      });
-      const palette = palettes[radio.value];
-      if (!palette) return;
-      Object.entries(palette).forEach(([name, value]) => {
-        const input = colorControls[name];
-        if (!input) return;
-        input.value = value;
-        updateColorOutput(input);
-      });
+      applyTheme(radio.value);
+      if (footerStatus) {
+        footerStatus.textContent =
+          "Prévia ativa. Salve para aplicar a paleta em todo o sistema.";
+        footerStatus.classList.remove("has-error");
+      }
     });
   });
 
   Object.values(colorControls).forEach((input) => {
     input?.addEventListener("input", () => {
       updateColorOutput(input);
-      modal.querySelectorAll("input[name='temaBiblioteca']").forEach((radio) => {
+      themeRadios.forEach((radio) => {
         radio.checked = false;
       });
-      modal.querySelectorAll("[data-theme-card]").forEach((card) => {
+      themeCards.forEach((card) => {
         card.classList.remove("is-selected");
       });
     });
@@ -463,25 +506,67 @@
     .filter(Boolean)
     .forEach((control) => control.addEventListener("input", updateRangeOutputs));
 
-  validateButton?.addEventListener("click", () => {
-    const configuredSlots = Object.keys(slotNames).filter((slot) =>
-      assets.some((asset) => asset.assignments[slot].enabled),
-    ).length;
-    const selectedFont = modal.querySelector("input[name='fonteSistema']:checked")
-      ?.closest(".font-option")
-      ?.querySelector("strong")?.textContent;
+  validateButton?.addEventListener("click", async () => {
+    const selectedTheme = themeRadios.find((radio) => radio.checked)?.value;
 
-    if (footerStatus) {
-      footerStatus.textContent = `${assets.length} imagens · ${configuredSlots} de ${Object.keys(slotNames).length} destinos · ${selectedFont || "Fonte não definida"}`;
+    if (!selectedTheme) {
+      if (footerStatus) {
+        footerStatus.textContent = "Selecione uma paleta antes de salvar.";
+        footerStatus.classList.add("has-error");
+      }
+      return;
     }
+
+    validateButton.disabled = true;
     validateButton.innerHTML =
-      '<i class="fa-solid fa-check" aria-hidden="true"></i> Configuração consistente';
-    validateButton.classList.add("is-confirmed");
-    window.clearTimeout(validateFeedbackTimeout);
-    validateFeedbackTimeout = window.setTimeout(() => {
+      '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Salvando...';
+    footerStatus?.classList.remove("has-error");
+
+    try {
+      if (typeof window.csrfFetch !== "function") {
+        throw new Error("Não foi possível validar a segurança da requisição.");
+      }
+
+      const response = await window.csrfFetch("/api/preferencias/tema", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tema: selectedTheme }),
+      });
+      const body = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(body.mensagem || "Não foi possível salvar o tema.");
+      }
+
+      const savedTheme = normalizeTheme(body.tema);
+      applyTheme(savedTheme);
+      themeAtOpen = savedTheme;
+
+      if (footerStatus) {
+        footerStatus.textContent =
+          "Tema salvo. A paleta será carregada automaticamente nas outras páginas.";
+      }
+      validateButton.innerHTML =
+        '<i class="fa-solid fa-check" aria-hidden="true"></i> Alterações salvas';
+      validateButton.classList.add("is-confirmed");
+    } catch (error) {
+      if (footerStatus) {
+        footerStatus.textContent =
+          error instanceof Error
+            ? error.message
+            : "Não foi possível salvar o tema.";
+        footerStatus.classList.add("has-error");
+      }
       validateButton.innerHTML = defaultValidateLabel;
       validateButton.classList.remove("is-confirmed");
-    }, 2200);
+    } finally {
+      validateButton.disabled = false;
+      window.clearTimeout(validateFeedbackTimeout);
+      validateFeedbackTimeout = window.setTimeout(() => {
+        validateButton.innerHTML = defaultValidateLabel;
+        validateButton.classList.remove("is-confirmed");
+      }, 2200);
+    }
   });
 
   window.addEventListener("beforeunload", () => {
@@ -493,4 +578,5 @@
   renderGallery();
   renderEditor();
   updateRangeOutputs();
+  syncThemeControls(currentTheme());
 })();

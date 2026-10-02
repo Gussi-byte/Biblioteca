@@ -346,7 +346,7 @@ a {
 }
 
 .back-home:hover {
-  color: #2e7d32;
+  color: var(--green-primary);
   opacity: 1;
 }
 

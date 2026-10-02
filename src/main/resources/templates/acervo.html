@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="UTF-8" />
 
@@ -10,6 +14,7 @@
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/acervo.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link
       rel="stylesheet"
