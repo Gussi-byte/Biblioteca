@@ -238,6 +238,9 @@
   --header-green: var(--theme-primary);
   --header-green-dark: var(--theme-primary-strong);
   --header-green-light: var(--theme-primary-bright);
+  --header-action-bg: var(--theme-accent);
+  --header-action-hover-bg: var(--theme-accent-strong);
+  --header-action-text: var(--theme-on-accent);
   --header-white: var(--theme-on-primary);
   --header-text-dark: var(--theme-text);
   --header-border: var(--theme-border);
