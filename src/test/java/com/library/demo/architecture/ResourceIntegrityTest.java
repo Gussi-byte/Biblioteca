@@ -180,6 +180,90 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void acoesPublicasEDestaquesDeAcessoDevemAcompanharTema() throws IOException {
+        String tema = Files.readString(
+                STATIC.resolve("css/components/theme.css"), StandardCharsets.UTF_8);
+        String cabecalho = Files.readString(
+                STATIC.resolve("css/components/header.css"), StandardCharsets.UTF_8);
+        String paginaInicial = Files.readString(
+                STATIC.resolve("css/style.css"), StandardCharsets.UTF_8);
+        String login = Files.readString(
+                STATIC.resolve("css/login.css"), StandardCharsets.UTF_8);
+        String cadastro = Files.readString(
+                STATIC.resolve("css/cadastro.css"), StandardCharsets.UTF_8);
+
+        assertTrue(tema.contains("--header-action-bg: var(--theme-accent)"));
+        assertTrue(tema.contains("--header-action-text: var(--theme-on-accent)"));
+        assertTrue(cabecalho.contains("background: var(--header-action-bg)"));
+        assertTrue(paginaInicial.contains("var(--header-action-bg, var(--theme-accent))"));
+        assertFalse(paginaInicial.contains("background: #1cc053"),
+                "O botão Entrar não deve manter o verde fixo");
+        assertTrue(login.contains("var(--theme-accent, var(--green-muted))"));
+        assertTrue(login.contains("var(--theme-on-accent, #ffffff)"));
+        assertTrue(cadastro.contains("var(--theme-accent, var(--green-muted))"));
+        assertTrue(cadastro.contains("var(--theme-on-accent, #ffffff)"));
+    }
+
+    @Test
+    void editorDeIdentidadeDevePreservarOriginalEPermitirRecorte() throws IOException {
+        String modal = Files.readString(
+                TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
+        String javascript = Files.readString(
+                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+        String estilos = Files.readString(
+                STATIC.resolve("css/components/preferences-modal.css"), StandardCharsets.UTF_8);
+        String pom = Files.readString(Path.of("pom.xml"), StandardCharsets.UTF_8);
+
+        assertTrue(pom.contains("<artifactId>cropperjs</artifactId>"));
+        assertTrue(getClass().getResource(
+                "/META-INF/resources/webjars/cropperjs/2.1.0/dist/cropper.min.js") != null);
+        assertTrue(modal.contains("id=\"modalRecorteMarca\""));
+        assertTrue(modal.contains("name=\"formatoRecorteMarca\""));
+        assertTrue(modal.contains("/webjars/cropperjs/2.1.0/dist/cropper.min.js"));
+        assertTrue(javascript.contains("originalSrc"));
+        assertTrue(javascript.contains("selection.$toCanvas"));
+        assertTrue(javascript.contains("canvasForCropFormat"));
+        assertTrue(javascript.contains("context.arc("),
+                "O formato circular deve gerar um PNG com recorte circular real");
+        assertTrue(javascript.contains("cropPreview.replaceChildren(previewCanvas)"),
+                "A prévia deve usar um canvas estável e limitado pelo painel");
+        assertFalse(javascript.contains("document.createElement(\"cropper-viewer\")"),
+                "A troca de formatos não deve recriar viewers reativos");
+        assertFalse(javascript.contains("selection.initialAspectRatio = format.ratio"),
+                "A troca de formatos não deve acumular reinicializações da seleção");
+        assertTrue(javascript.contains("URL.revokeObjectURL"));
+        assertTrue(modal.contains("Arraste qualquer borda ou canto"));
+        assertTrue(modal.contains("&Aacute;rea externa transparente"));
+        assertTrue(estilos.contains("--preferences-primary: #2d3236"),
+                "O painel de preferências deve usar uma identidade neutra");
+        assertFalse(estilos.contains("--preferences-primary: var(--theme-primary"),
+                "Os controles do painel não devem herdar a cor do tema configurado");
+        int resetTransform = javascript.indexOf("image.$resetTransform()");
+        int recentralizacao = javascript.indexOf(
+                "image.$center(\"contain\")", resetTransform);
+        assertTrue(resetTransform >= 0 && recentralizacao > resetTransform,
+                "O reset deve recentralizar e conter a imagem depois de zerar a transformação");
+    }
+
+    @Test
+    void textosDoPainelDePreferenciasDevemSerDiretosEConsistentes() throws IOException {
+        String modal = Files.readString(
+                TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
+        String javascript = Files.readString(
+                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+        Pattern rotuloComPontoFinal = Pattern.compile(
+                "(?is)[\\p{L};]\\.\\s*</(?:small|strong|span|button|legend|label)\\s*>");
+
+        assertTrue(modal.contains(
+                "Personalize a apar&ecirc;ncia e a identidade do sistema"));
+        assertFalse(modal.contains(
+                "Defina a identidade e a experi&ecirc;ncia visual de todo o sistema"));
+        assertFalse(rotuloComPontoFinal.matcher(modal).find(),
+                "Rótulos e textos auxiliares não devem terminar com ponto final");
+        assertFalse(javascript.contains("Salvando..."));
+    }
+
+    @Test
     void acervoNaoDeveInserirDadosDoBancoSemEscapeNoHtml() throws IOException {
         String javascript = Files.readString(
                 STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);
