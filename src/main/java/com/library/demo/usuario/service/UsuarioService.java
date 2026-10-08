@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
 import com.library.demo.usuario.dto.CadastroUsuarioDTO;
 import com.library.demo.usuario.dto.UsuarioRespostaDTO;
 import com.library.demo.usuario.model.PerfilUsuario;
@@ -11,10 +12,11 @@ import com.library.demo.usuario.model.RegrasUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.shared.exception.RecursoNaoEncontradoException;
 
 /**
- * Executa o cadastro local: valida e normaliza os dados, verifica unicidade,
- * aplica BCrypt e define o perfil inicial do leitor.
+ * Cadastra e atualiza contas locais: valida e normaliza os dados, verifica
+ * unicidade, aplica BCrypt no cadastro e preserva os campos protegidos.
  */
 @Service
 public class UsuarioService {
@@ -54,6 +56,72 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioRespostaDTO buscarPerfil(Usuario usuarioAutenticado) {
         return converterParaResposta(usuarioAutenticado);
+    }
+
+    /** Atualiza somente os dados pessoais permitidos da própria conta. */
+    @Transactional
+    public UsuarioRespostaDTO atualizarPerfil(
+            Long usuarioId,
+            AtualizacaoPerfilDTO dados) {
+        if (usuarioId == null) {
+            throw new IllegalArgumentException(
+                    "Não foi possível identificar o usuário autenticado.");
+        }
+        validarAtualizacao(dados);
+
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Usuário não encontrado."));
+        String email = RegrasUsuario.normalizarEmail(dados.getEmail());
+        String nome = RegrasUsuario.normalizarNome(dados.getNomeUsuario());
+
+        if (usuarioRepository.existsByEmailIgnoreCaseAndIdNot(
+                email, usuarioId)) {
+            throw new ConflitoNegocioException(
+                    "Já existe uma conta cadastrada com este e-mail.");
+        }
+        if (usuarioRepository.existsByNomeUsuarioIgnoreCaseAndIdNot(
+                nome, usuarioId)) {
+            throw new ConflitoNegocioException(
+                    "Este nome de usuário já está em uso.");
+        }
+
+        usuario.setNomeUsuario(nome);
+        usuario.setEmail(email);
+        usuario.setTelefone(
+                RegrasUsuario.normalizarTelefone(dados.getTelefone()));
+
+        return converterParaResposta(usuarioRepository.saveAndFlush(usuario));
+    }
+
+    private void validarAtualizacao(AtualizacaoPerfilDTO dados) {
+        if (dados == null) {
+            throw new IllegalArgumentException(
+                    "Os dados do perfil são obrigatórios.");
+        }
+
+        String nome = RegrasUsuario.normalizarNome(dados.getNomeUsuario());
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException(
+                    "O nome de usuário é obrigatório.");
+        }
+        if (nome.length() < RegrasUsuario.NOME_MINIMO
+                || nome.length() > RegrasUsuario.NOME_MAXIMO) {
+            throw new IllegalArgumentException(
+                    "O nome deve possuir entre 2 e 80 caracteres.");
+        }
+
+        String email = RegrasUsuario.normalizarEmail(dados.getEmail());
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
+        }
+        if (!RegrasUsuario.emailValido(email)) {
+            throw new IllegalArgumentException("Informe um e-mail válido.");
+        }
+        if (!RegrasUsuario.telefoneValido(dados.getTelefone())) {
+            throw new IllegalArgumentException(
+                    "Informe um telefone válido com DDD.");
+        }
     }
 
     private void validarDados(CadastroUsuarioDTO dados) {
@@ -118,6 +186,12 @@ public class UsuarioService {
                 usuario.getTelefone(),
                 usuario.getPerfil().name(),
                 usuario.getAtivo(),
-                usuario.getCriadoEm());
+                usuario.getCriadoEm(),
+                usuario.getAtualizadoEm(),
+                usuario.getFotoPerfilUrlResolvida(),
+                usuario.getFotoPerfilUrl() != null
+                        && !usuario.getFotoPerfilUrl().isBlank(),
+                usuario.getGoogleSubject() != null
+                        && !usuario.getGoogleSubject().isBlank());
     }
 }

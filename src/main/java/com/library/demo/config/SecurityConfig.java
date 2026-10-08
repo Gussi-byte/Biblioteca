@@ -83,6 +83,10 @@ public class SecurityConfig {
                                 "/api/usuarios/me",
                                 "/api/emprestimos/me")
                         .authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/me")
+                        .authenticated()
+                        .requestMatchers("/api/usuarios/me/**")
+                        .authenticated()
                         .requestMatchers("/api/renovacoes/**")
                         .authenticated()
                         .requestMatchers("/actuator/**")

@@ -36,6 +36,15 @@ public class GoogleAccountService {
             String googleSubject,
             String email,
             Boolean emailVerificado) {
+        return autenticar(googleSubject, email, emailVerificado, null);
+    }
+
+    @Transactional
+    public Usuario autenticar(
+            String googleSubject,
+            String email,
+            Boolean emailVerificado,
+            String fotoGoogleUrl) {
 
         IdentidadeGoogle identidade = validarIdentidadeGoogle(
                 googleSubject, email, emailVerificado);
@@ -46,6 +55,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
+            atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
 
@@ -71,6 +81,16 @@ public class GoogleAccountService {
             String email,
             Boolean emailVerificado,
             String nome) {
+        return cadastrar(googleSubject, email, emailVerificado, nome, null);
+    }
+
+    @Transactional
+    public Usuario cadastrar(
+            String googleSubject,
+            String email,
+            Boolean emailVerificado,
+            String nome,
+            String fotoGoogleUrl) {
 
         IdentidadeGoogle identidade = validarIdentidadeGoogle(
                 googleSubject, email, emailVerificado);
@@ -81,6 +101,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
+            atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
 
@@ -100,6 +121,7 @@ public class GoogleAccountService {
         novoUsuario.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
         novoUsuario.setTelefone(null);
         novoUsuario.setGoogleSubject(identidade.subject());
+        novoUsuario.setFotoGoogleUrl(normalizarFotoGoogle(fotoGoogleUrl));
         novoUsuario.setPerfil(PerfilUsuario.LEITOR);
         novoUsuario.setAtivo(true);
 
@@ -113,6 +135,16 @@ public class GoogleAccountService {
             String googleSubject,
             String email,
             Boolean emailVerificado) {
+        return vincular(usuarioId, googleSubject, email, emailVerificado, null);
+    }
+
+    @Transactional
+    public Usuario vincular(
+            Long usuarioId,
+            String googleSubject,
+            String email,
+            Boolean emailVerificado,
+            String fotoGoogleUrl) {
 
         if (usuarioId == null) {
             throw falha("usuario_local_ausente",
@@ -152,7 +184,27 @@ public class GoogleAccountService {
         }
 
         usuario.setGoogleSubject(identidade.subject());
+        usuario.setFotoGoogleUrl(normalizarFotoGoogle(fotoGoogleUrl));
         return usuarioRepository.save(usuario);
+    }
+
+    private void atualizarFotoGoogle(Usuario usuario, String fotoGoogleUrl) {
+        String fotoNormalizada = normalizarFotoGoogle(fotoGoogleUrl);
+        if (fotoNormalizada != null) {
+            usuario.setFotoGoogleUrl(fotoNormalizada);
+        }
+    }
+
+    private String normalizarFotoGoogle(String fotoGoogleUrl) {
+        if (fotoGoogleUrl == null || fotoGoogleUrl.isBlank()) {
+            return null;
+        }
+        String normalizada = fotoGoogleUrl.trim();
+        if (normalizada.length() > 2048
+                || !normalizada.regionMatches(true, 0, "https://", 0, 8)) {
+            return null;
+        }
+        return normalizada;
     }
 
     private IdentidadeGoogle validarIdentidadeGoogle(

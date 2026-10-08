@@ -67,5 +67,9 @@ class ApplicationContextTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "/img/logo_generica.png")));
+        mvc.perform(get("/perfil").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"avatarCropModal\"")));
     }
 }

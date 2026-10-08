@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
@@ -57,5 +58,27 @@ class UsuarioAutenticadoFacadeTest {
                 .thenReturn(Optional.of(usuario));
 
         assertEquals(usuario, facade.localizar(autenticacao).orElseThrow());
+    }
+
+    @Test
+    void deveAtualizarIdentidadeDaSessaoDepoisDaTrocaDeEmail() {
+        UsuarioAutenticadoFacade facade = new UsuarioAutenticadoFacade(
+                mock(UsuarioRepository.class));
+        var autenticacao = UsernamePasswordAuthenticationToken.authenticated(
+                "antigo@example.com", null, List.of(() -> "ROLE_LEITOR"));
+        SecurityContextHolder.getContext().setAuthentication(autenticacao);
+
+        try {
+            facade.atualizarIdentidadeLocal(
+                    "antigo@example.com", "novo@example.com");
+
+            assertEquals(
+                    "novo@example.com",
+                    SecurityContextHolder.getContext()
+                            .getAuthentication()
+                            .getName());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 }
