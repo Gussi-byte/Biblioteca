@@ -274,6 +274,79 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void editorDaFotoDePerfilDeveSerClicavelEControlarOperacoes() throws IOException {
+        String perfil = Files.readString(
+                TEMPLATES.resolve("perfil.html"), StandardCharsets.UTF_8);
+        String javascript = Files.readString(
+                STATIC.resolve("js/perfil-avatar.js"), StandardCharsets.UTF_8);
+        String estilos = Files.readString(
+                STATIC.resolve("css/perfil.css"), StandardCharsets.UTF_8);
+
+        assertTrue(perfil.contains("class=\"profile-avatar-trigger\""));
+        assertTrue(perfil.contains("class=\"profile-avatar-edit-overlay\""));
+        assertFalse(perfil.contains("class=\"camera-button\""));
+        assertTrue(estilos.contains(".profile-avatar-trigger:hover .profile-avatar-edit-overlay"));
+        assertTrue(estilos.contains("cursor: pointer"));
+
+        assertTrue(javascript.contains("image.$center(\"contain\")"));
+        assertFalse(perfil.contains("id=\"avatarCropReset\""));
+        assertFalse(javascript.contains("resetEditor"));
+        assertTrue(javascript.contains("image.translatable = false"));
+        assertTrue(javascript.contains("image.scalable = false"));
+        assertTrue(javascript.contains("image.rotatable = false"));
+        assertTrue(javascript.contains("image.skewable = false"));
+        assertTrue(javascript.contains("selection.movable = true"));
+        assertTrue(javascript.contains("selection.resizable = false"));
+        assertTrue(javascript.contains("selection.zoomable = false"),
+                "A imagem deve permanecer fixa enquanto o usuário posiciona o recorte");
+        assertTrue(javascript.contains("canvas.scaleStep = 0"));
+        assertTrue(javascript.contains("allowOnlyCircleMovement"));
+        assertTrue(javascript.contains("cropper-handle[action=\"select\"]"));
+        assertTrue(javascript.contains("cropper-handle:not([action=\"move\"])"),
+                "Somente o controle responsável por mover o círculo deve permanecer");
+        assertTrue(estilos.contains(".avatar-action[hidden]"),
+                "O botão de remoção deve permanecer oculto durante o fallback");
+        assertTrue(perfil.contains("id=\"avatarFallbackNotice\""));
+        assertTrue(perfil.contains("Foto vinculada ao Google"));
+        assertTrue(perfil.contains("class=\"avatar-crop-instructions\""));
+        assertTrue(estilos.contains(".avatar-fallback-notice__eyebrow"));
+        assertTrue(javascript.contains("A foto do Google é usada como padrão"));
+        assertTrue(javascript.contains("new AbortController()"));
+        assertTrue(javascript.contains("controller.abort()"),
+                "Upload e remoção não podem ficar carregando indefinidamente");
+    }
+
+    @Test
+    void dadosPessoaisDevemUsarFormularioBloqueadoComRestauracao() throws IOException {
+        String perfil = Files.readString(
+                TEMPLATES.resolve("perfil.html"), StandardCharsets.UTF_8);
+        String javascript = Files.readString(
+                STATIC.resolve("js/perfil-dados.js"), StandardCharsets.UTF_8);
+        String estilos = Files.readString(
+                STATIC.resolve("css/perfil.css"), StandardCharsets.UTF_8);
+
+        assertTrue(perfil.contains("id=\"profileDataForm\""));
+        assertTrue(perfil.contains("id=\"profileDataFields\" disabled"));
+        assertTrue(perfil.contains("id=\"profileEditButton\""));
+        assertFalse(perfil.contains("class=\"card-link\""));
+        assertTrue(perfil.indexOf("class=\"personal-data-actions\"")
+                < perfil.indexOf("id=\"profileEditButton\""),
+                "As ações do formulário devem permanecer no rodapé");
+        assertTrue(perfil.contains("id=\"profileCreatedAt\""));
+        assertTrue(perfil.contains("id=\"profileUpdatedAt\""));
+        assertTrue(perfil.contains("class=\"promo-button\" href=\"/\""));
+        assertTrue(javascript.contains("method: \"PUT\""));
+        assertTrue(javascript.contains("fillProfileForm(usuarioConfirmado)"),
+                "Falhas e cancelamentos devem restaurar os últimos dados confirmados");
+        assertTrue(javascript.contains("profile:tabchange"));
+        assertTrue(javascript.contains("profilePhoneInput.setCustomValidity"));
+        assertTrue(javascript.contains("user.atualizadoEm || user.criadoEm"));
+        assertTrue(estilos.contains(".personal-data-card.is-locked .personal-data-input"));
+        assertTrue(estilos.contains(".personal-data-card.is-editing"));
+        assertTrue(estilos.contains("grid-template-rows: auto 46px minmax(34px, auto)"));
+    }
+
+    @Test
     void textosDoPainelDePreferenciasDevemSerDiretosEConsistentes() throws IOException {
         String modal = Files.readString(
                 TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);

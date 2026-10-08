@@ -108,14 +108,28 @@
             <a th:href="@{/perfil}" class="mobile-profile-card">
               <span
                 class="profile-avatar"
-                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
-              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
-              : 'U'}"
-                >U</span
+                data-profile-avatar
               >
+                <img
+                  alt=""
+                  data-avatar-image
+                  referrerpolicy="no-referrer"
+                  th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                  th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+                />
+                <span
+                  data-avatar-initials
+                  th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                  th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+                ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+                : 'U'}"
+                  >U</span
+                >
+              </span>
 
               <span class="profile-copy">
                 <strong
+                  data-profile-name
                   th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
                 ? usuarioLogado.nomeUsuario
                 : #authentication.name}"
@@ -271,14 +285,28 @@
           <a th:href="@{/perfil}" class="profile-card">
             <span
               class="profile-avatar"
-              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
-            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
-            : 'U'}"
-              >U</span
+              data-profile-avatar
             >
+              <img
+                alt=""
+                data-avatar-image
+                referrerpolicy="no-referrer"
+                th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+              />
+              <span
+                data-avatar-initials
+                th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+              : 'U'}"
+                >U</span
+              >
+            </span>
 
             <span class="profile-copy">
               <strong
+                data-profile-name
                 th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
               ? usuarioLogado.nomeUsuario
               : #authentication.name}"
