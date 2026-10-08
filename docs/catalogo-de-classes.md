@@ -189,7 +189,8 @@ Gerencia usuários, perfis, cadastro, autenticação por senha, OpenID Connect c
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
 | GoogleAccountController | controller | class | Inicia os três contextos do OAuth Google — login, cadastro e vínculo — antes de redirecionar para o provedor. | [abrir](../src/main/java/com/library/demo/usuario/controller/GoogleAccountController.java) |
-| UsuarioRestController | controller | class | API de cadastro local e consulta do perfil do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/controller/UsuarioRestController.java) |
+| UsuarioRestController | controller | class | API de cadastro local, consulta e atualização do perfil do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/controller/UsuarioRestController.java) |
+| AtualizacaoPerfilDTO | dto | class | Campos editáveis e validações da atualização dos dados pessoais do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/dto/AtualizacaoPerfilDTO.java) |
 | CadastroUsuarioDTO | dto | class | Entrada do cadastro local. As anotações rejeitam dados básicos inválidos na borda; as regras complementares continuam no serviço. | [abrir](../src/main/java/com/library/demo/usuario/dto/CadastroUsuarioDTO.java) |
 | UsuarioRespostaDTO | dto | class | Dados seguros do perfil, sem senha nem identificadores internos do OAuth. | [abrir](../src/main/java/com/library/demo/usuario/dto/UsuarioRespostaDTO.java) |
 | PerfilUsuario | model | enum | Perfis usados pela autorização de rotas e ações administrativas. | [abrir](../src/main/java/com/library/demo/usuario/model/PerfilUsuario.java) |
@@ -202,8 +203,9 @@ Gerencia usuários, perfis, cadastro, autenticação por senha, OpenID Connect c
 | GoogleOAuthSuccessHandler | security | class | Escolhe o destino final após login/cadastro ou vínculo Google bem-sucedido. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOAuthSuccessHandler.java) |
 | GoogleOidcUserService | security | class | Converte a identidade OIDC do Google em uma conta local conforme o contexto salvo na sessão e devolve ao Spring as permissões dessa conta. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOidcUserService.java) |
 | UsuarioAutenticadoFacade | security | class | Ponto único para resolver a identidade do Spring Security em uma entidade local, evitando repetir essa lógica nos controllers. | [abrir](../src/main/java/com/library/demo/usuario/security/UsuarioAutenticadoFacade.java) |
+| FotoPerfilService | service | class | Valida, normaliza e armazena a foto personalizada de cada usuário, preservando a imagem do Google como fallback. | [abrir](../src/main/java/com/library/demo/usuario/service/FotoPerfilService.java) |
 | GoogleAccountService | service | class | Implementa login, cadastro e vínculo por Google. Valida a identidade OIDC, preserva a unicidade de e-mail/subject e nunca vincula contas implicitamente. | [abrir](../src/main/java/com/library/demo/usuario/service/GoogleAccountService.java) |
-| UsuarioService | service | class | Executa o cadastro local: valida e normaliza os dados, verifica unicidade, aplica BCrypt e define o perfil inicial do leitor. | [abrir](../src/main/java/com/library/demo/usuario/service/UsuarioService.java) |
+| UsuarioService | service | class | Cadastra e atualiza contas locais, validando, normalizando e preservando a unicidade dos dados pessoais. | [abrir](../src/main/java/com/library/demo/usuario/service/UsuarioService.java) |
 
 ## Manutenção
 
