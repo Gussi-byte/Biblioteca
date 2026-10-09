@@ -3,8 +3,15 @@
  * Carrega conta, empréstimos e pedidos de renovação; cruza essas coleções para
  * habilitar ações e preencher o modal de detalhes com o estado mais recente.
  */
+import {
+  formatarData,
+  lerRespostaHttp,
+  obterUrlCapa,
+} from "./components/biblioteca.js";
+import { requisicaoComCsrf } from "./components/csrf.js";
+import { notificar } from "./components/toast.js";
+
 document.addEventListener("DOMContentLoaded", () => {
-  const { formatarData, lerRespostaHttp, obterUrlCapa } = window.Biblioteca;
   const $ = (s) => document.querySelector(s);
   const set = (s, v) => {
     const el = $(s);
@@ -131,19 +138,13 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
     fillProfileForm(user);
-    window.profileAvatar?.render(user);
+    document.dispatchEvent(
+      new CustomEvent("perfil:usuario-carregado", { detail: user }),
+    );
   }
 
   function toast(tipo, mensagem, titulo) {
-    if (window.toast && typeof window.toast[tipo] === "function") {
-      window.toast[tipo](mensagem, titulo ? { title: titulo } : {});
-      return;
-    }
-    const el = $("#profileToast");
-    if (!el) return;
-    el.textContent = mensagem;
-    el.classList.add("is-visible");
-    setTimeout(() => el.classList.remove("is-visible"), 3200);
+    notificar(tipo, mensagem, titulo ? { title: titulo } : {});
   }
 
   function exibirRetornoDoGoogle() {
@@ -238,10 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setProfileStatus("Salvando alterações...");
 
     try {
-      if (typeof window.csrfFetch !== "function") {
-        throw new Error("Componente de segurança indisponível. Recarregue a página.");
-      }
-      const response = await window.csrfFetch("/api/usuarios/me", {
+      const response = await requisicaoComCsrf("/api/usuarios/me", {
         method: "PUT",
         credentials: "same-origin",
         headers: {
@@ -333,9 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     botao.disabled = true;
     botao.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
     try {
-      if (typeof window.csrfFetch !== "function")
-        throw new Error("Componente CSRF não disponível.");
-      const response = await window.csrfFetch(
+      const response = await requisicaoComCsrf(
         `/api/renovacoes/emprestimos/${emprestimo.id}`,
         {
           method: "POST",

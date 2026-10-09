@@ -3,6 +3,10 @@
  * Valida o formulário no cliente, envia os dados com proteção CSRF, apresenta
  * o retorno da API e configura os controles auxiliares de senha e telefone.
  */
+import { configurarBotoesSenha } from "./components/campo-senha.js";
+import { requisicaoComCsrf } from "./components/csrf.js";
+import { notificar } from "./components/toast.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.querySelector("#registerForm");
 
@@ -13,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   formulario.addEventListener("submit", cadastrarUsuario);
 
-  configurarBotoesDeSenha();
+  configurarBotoesSenha(formulario);
   configurarMascaraTelefone();
 });
 
@@ -61,7 +65,7 @@ async function cadastrarUsuario(evento) {
   try {
     alterarEstadoBotao(botao, true);
 
-    const resposta = await csrfFetch("/api/usuarios", {
+    const resposta = await requisicaoComCsrf("/api/usuarios", {
       method: "POST",
 
       headers: {
@@ -112,59 +116,6 @@ async function cadastrarUsuario(evento) {
       alterarEstadoBotao(botao, false);
     }
   }
-}
-
-/* =====================================================
-   FEEDBACK
-===================================================== */
-
-function notificar(tipo, mensagem, opcoes = {}) {
-  const componenteToast = window.toast;
-
-  if (componenteToast && typeof componenteToast[tipo] === "function") {
-    componenteToast[tipo](mensagem, opcoes);
-
-    return;
-  }
-
-  console.warn("[cadastro] Componente toast não disponível.");
-
-  exibirMensagem(mensagem, tipo === "success" ? "sucesso" : "erro");
-}
-
-/* =====================================================
-   CAMPOS DE SENHA
-===================================================== */
-
-function configurarBotoesDeSenha() {
-  const botoes = document.querySelectorAll(".password-toggle");
-
-  botoes.forEach((botao) => {
-    botao.addEventListener("click", () => {
-      const targetId = botao.dataset.target;
-
-      const campo = document.querySelector(`#${targetId}`);
-
-      const icone = botao.querySelector("i");
-
-      if (!campo || !icone) {
-        return;
-      }
-
-      const estaVisivel = campo.type === "text";
-
-      campo.type = estaVisivel ? "password" : "text";
-
-      icone.classList.toggle("fa-eye", estaVisivel);
-
-      icone.classList.toggle("fa-eye-slash", !estaVisivel);
-
-      botao.setAttribute(
-        "aria-label",
-        estaVisivel ? "Mostrar senha" : "Ocultar senha",
-      );
-    });
-  });
 }
 
 /* =====================================================

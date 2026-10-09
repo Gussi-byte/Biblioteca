@@ -1,3 +1,5 @@
+import { toast } from "./components/toast.js";
+
 (() => {
   "use strict";
 
@@ -238,9 +240,7 @@
 
       await navigator.clipboard.writeText(window.location.href);
 
-      if (window.toast?.success) {
-        window.toast.success("Link da obra copiado.");
-      }
+      toast.success("Link da obra copiado.");
     } catch (erro) {
       // AbortError ocorre quando o próprio usuário fecha o compartilhamento.
       if (erro?.name !== "AbortError") {

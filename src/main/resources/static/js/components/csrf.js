@@ -1,24 +1,28 @@
 /*
- * Adaptador global de fetch para requisições que alteram estado.
- * Métodos seguros seguem sem alteração; nos demais, o token publicado pelo
- * Spring no HTML é anexado ao cabeçalho esperado pelo backend.
+ * Cliente HTTP com proteção CSRF para requisições que alteram estado.
+ * O módulo resolve o token no momento da chamada e não publica APIs globais.
  */
-window.csrfFetch = async function (url, options = {}) {
-  const method = (options.method || "GET").toUpperCase();
+async function requisicaoComCsrf(url, opcoes = {}) {
+  const metodo = (opcoes.method || "GET").toUpperCase();
 
   const metodosSeguros = ["GET", "HEAD", "OPTIONS", "TRACE"];
 
-  if (metodosSeguros.includes(method)) {
-    return fetch(url, options);
+  if (metodosSeguros.includes(metodo)) {
+    return fetch(url, opcoes);
   }
 
+  const fonteAlternativa = document.querySelector(
+    "[data-csrf-token][data-csrf-header]",
+  );
   const token = document
     .querySelector('meta[name="_csrf"]')
-    ?.getAttribute("content");
+    ?.getAttribute("content")
+    ?? fonteAlternativa?.dataset.csrfToken;
 
   const headerName = document
     .querySelector('meta[name="_csrf_header"]')
-    ?.getAttribute("content");
+    ?.getAttribute("content")
+    ?? fonteAlternativa?.dataset.csrfHeader;
 
   if (!token || !headerName) {
     throw new Error(
@@ -26,12 +30,14 @@ window.csrfFetch = async function (url, options = {}) {
     );
   }
 
-  const headers = new Headers(options.headers || {});
+  const headers = new Headers(opcoes.headers || {});
 
   headers.set(headerName, token);
 
   return fetch(url, {
-    ...options,
+    ...opcoes,
     headers,
   });
-};
+}
+
+export { requisicaoComCsrf };

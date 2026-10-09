@@ -3,20 +3,22 @@
  * A lista recebida da API alimenta resumo, filtros e tabela; os modais cuidam
  * do registro, da devolução e da exclusão sem duplicar o estado do servidor.
  */
-const {
-  escaparHtml,
-  formatarData: formatarDataBR,
+import {
+  formatarData as formatarDataBR,
   formatarDataParaInput,
-  lerRespostaHttp: lerResposta,
-  normalizarTexto: normalizarBusca,
-  obterIniciais: iniciais,
-  obterUrlCapa,
-} = window.Biblioteca;
-
-const API_EMPRESTIMOS = "/api/emprestimos";
+} from "./components/biblioteca.js";
+import { toast } from "./components/toast.js";
+import {
+  criarEmprestimo,
+  devolverEmprestimo,
+  excluirEmprestimo as excluirEmprestimoNaApi,
+  listarEmprestimos,
+  obterOpcoesEmprestimo,
+} from "./funcionalidades/emprestimos/api-emprestimos.js";
+import { criarPainelEmprestimos } from "./funcionalidades/emprestimos/painel-emprestimos.js";
+import { rotuloStatus } from "./funcionalidades/emprestimos/regras-emprestimos.js";
 
 let emprestimos = [];
-let statusAbaAtual = "TODOS";
 let emprestimoPendenteExclusao = null;
 
 const botaoAbrirModal = document.getElementById("abrirModalEmprestimo");
@@ -47,19 +49,13 @@ const campoDataEmprestimo = document.getElementById("dataEmprestimo");
 const campoDataDevolucao = document.getElementById("dataDevolucao");
 const campoObservacoes = document.getElementById("observacoesEmprestimo");
 
-const tabelaBody = document.getElementById("tabelaEmprestimosBody");
-const contadorEmprestimos = document.getElementById("contadorEmprestimos");
-const buscaEmprestimos = document.getElementById("buscaEmprestimos");
-const filtroStatus = document.getElementById("filtroStatus");
-const filtroDataInicial = document.getElementById("filtroDataInicial");
-const filtroDataFinal = document.getElementById("filtroDataFinal");
 const filtroUsuario = document.getElementById("filtroUsuario");
-const abasStatus = document.getElementById("abasStatus");
 
-const resumoEmprestados = document.getElementById("resumoEmprestados");
-const resumoAVencer = document.getElementById("resumoAVencer");
-const resumoAtrasados = document.getElementById("resumoAtrasados");
-const resumoDevolvidosMes = document.getElementById("resumoDevolvidosMes");
+const painelEmprestimos = criarPainelEmprestimos({
+  aoVisualizar: visualizarEmprestimo,
+  aoDevolver: registrarDevolucao,
+  aoExcluir: abrirModalExclusao,
+});
 
 function preencherDatasPadrao() {
   const hoje = new Date();
@@ -77,13 +73,7 @@ function preencherDatasPadrao() {
 async function carregarOpcoes() {
   // O formulário aceita somente obras disponíveis e usuários ativos definidos
   // pelo backend, que continua sendo a fonte de verdade dessas regras.
-  const response = await fetch(`${API_EMPRESTIMOS}/opcoes`, {
-    headers: {
-      Accept: "application/json",
-    },
-  });
-
-  const dados = await lerResposta(response);
+  const dados = await obterOpcoesEmprestimo();
 
   if (!campoObra || !campoUsuario) {
     throw new Error(
@@ -133,360 +123,8 @@ async function carregarOpcoes() {
 
 async function carregarEmprestimos() {
   // Substitui o estado local por um retrato completo antes de recalcular a tela.
-  const response = await fetch(API_EMPRESTIMOS, {
-    headers: {
-      Accept: "application/json",
-    },
-  });
-
-  emprestimos = await lerResposta(response);
-
-  atualizarResumo();
-  renderizarEmprestimos();
-}
-
-/*
- * Expõe somente a rotina de recarga para módulos complementares
- * da própria tela, como emprestimos-reservas.js.
- */
-window.carregarEmprestimos = carregarEmprestimos;
-
-function atualizarResumo() {
-  const emprestados = emprestimos.filter((e) => e.status === "EMPRESTADO");
-
-  const atrasados = emprestimos.filter((e) => e.status === "ATRASADO");
-
-  const devolvidos = emprestimos.filter((e) => e.status === "DEVOLVIDO");
-
-  const aVencer = emprestimos.filter(
-    (e) =>
-      e.status === "EMPRESTADO" && e.diasRestantes >= 0 && e.diasRestantes <= 3,
-  );
-
-  if (resumoEmprestados) {
-    resumoEmprestados.textContent = emprestados.length;
-  }
-
-  if (resumoAVencer) {
-    resumoAVencer.textContent = aVencer.length;
-  }
-
-  if (resumoAtrasados) {
-    resumoAtrasados.textContent = atrasados.length;
-  }
-
-  if (resumoDevolvidosMes) {
-    resumoDevolvidosMes.textContent = devolvidos.length;
-  }
-}
-
-function correspondeStatus(emprestimo, status) {
-  if (!status || status === "TODOS") {
-    return true;
-  }
-
-  if (status === "A_VENCER") {
-    if (emprestimo.status === "DEVOLVIDO" || emprestimo.status === "ATRASADO") {
-      return false;
-    }
-
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-
-    const limite = new Date(hoje);
-    limite.setDate(limite.getDate() + 7);
-
-    const prevista = new Date(`${emprestimo.dataDevolucaoPrevista}T00:00:00`);
-
-    return prevista >= hoje && prevista <= limite;
-  }
-
-  return emprestimo.status === status;
-}
-
-function estaDentroDoPeriodo(dataEmprestimo, dataDevolucao, inicio, fim) {
-  if (!dataEmprestimo || !dataDevolucao) {
-    return false;
-  }
-
-  if (inicio && dataEmprestimo < inicio) {
-    return false;
-  }
-
-  if (fim && dataDevolucao > fim) {
-    return false;
-  }
-
-  return true;
-}
-
-function obterEmprestimosFiltrados() {
-  // Todos os filtros são combinados sobre a lista original; renderizações
-  // sucessivas não filtram um resultado já reduzido.
-  const termo = normalizarBusca(buscaEmprestimos?.value);
-
-  const statusSelect = filtroStatus?.value || "TODOS";
-
-  const usuario = filtroUsuario?.value || "TODOS";
-
-  const dataInicial = filtroDataInicial?.value || "";
-
-  const dataFinal = filtroDataFinal?.value || "";
-
-  return emprestimos.filter((e) => {
-    const titulo = normalizarBusca(e.obra?.titulo);
-
-    if (termo && !titulo.includes(termo)) {
-      return false;
-    }
-
-    if (!correspondeStatus(e, statusSelect)) {
-      return false;
-    }
-
-    if (!correspondeStatus(e, statusAbaAtual)) {
-      return false;
-    }
-
-    if (usuario !== "TODOS" && String(e.usuario?.id) !== usuario) {
-      return false;
-    }
-
-    if (
-      !estaDentroDoPeriodo(
-        e.dataEmprestimo,
-        e.dataDevolucaoPrevista,
-        dataInicial,
-        dataFinal,
-      )
-    ) {
-      return false;
-    }
-
-    return true;
-  });
-}
-
-function sincronizarFiltrosDeData() {
-  const inicio = filtroDataInicial?.value || "";
-
-  const fim = filtroDataFinal?.value || "";
-
-  if (filtroDataFinal) {
-    if (inicio) {
-      filtroDataFinal.min = inicio;
-    } else {
-      filtroDataFinal.removeAttribute("min");
-    }
-  }
-
-  if (filtroDataInicial) {
-    if (fim) {
-      filtroDataInicial.max = fim;
-    } else {
-      filtroDataInicial.removeAttribute("max");
-    }
-  }
-}
-
-function classeStatus(status) {
-  if (status === "ATRASADO") {
-    return "overdue";
-  }
-
-  if (status === "DEVOLVIDO") {
-    return "returned";
-  }
-
-  return "borrowed";
-}
-
-function rotuloStatus(status) {
-  if (status === "ATRASADO") {
-    return "Atrasado";
-  }
-
-  if (status === "DEVOLVIDO") {
-    return "Devolvido";
-  }
-
-  return "Emprestado";
-}
-
-function renderizarEmprestimos() {
-  // Reconstrói somente o corpo da tabela e preserva controles/modais externos.
-  const lista = obterEmprestimosFiltrados();
-
-  if (!lista.length) {
-    if (tabelaBody) {
-      tabelaBody.innerHTML = `
-        <tr class="loans-empty-row">
-          <td
-            colspan="7"
-            class="loans-empty-cell"
-          >
-            <div class="loans-empty-state">
-              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-              <span>Nenhum empréstimo encontrado.</span>
-            </div>
-          </td>
-        </tr>
-      `;
-    }
-  } else {
-    tabelaBody.innerHTML = lista
-      .map((e) => {
-        const podeDevolver = e.status !== "DEVOLVIDO";
-
-        return `
-          <tr>
-
-            <td data-label="Obra">
-
-              <div class="book-cell">
-
-                <img
-                  class="mini-cover"
-                  src="${escaparHtml(obterUrlCapa(e.obra?.capa))}"
-                  alt="Capa de ${escaparHtml(e.obra?.titulo || "obra")}"
-                  loading="lazy"
-                  onerror="
-                    this.onerror=null;
-                    this.src='/img/vazio.gif';
-                  "
-                />
-
-                <div>
-
-                  <strong>
-                    ${escaparHtml(e.obra?.titulo || "Obra não informada")}
-                  </strong>
-
-                  <span>
-                    ${escaparHtml(e.obra?.autor || "Autor não informado")}
-                  </span>
-
-                </div>
-
-              </div>
-
-            </td>
-
-            <td data-label="Usuário">
-
-              <div class="user-cell">
-
-                <span class="user-initials">
-                  ${escaparHtml(iniciais(e.usuario?.nome))}
-                </span>
-
-                <div>
-
-                  <strong>
-                    ${escaparHtml(e.usuario?.nome || "Usuário não informado")}
-                  </strong>
-
-                  <small>
-                    ID: ${escaparHtml(e.usuario?.id)}
-                  </small>
-
-                </div>
-
-              </div>
-
-            </td>
-
-            <td data-label="Data do empréstimo">
-
-              <strong>
-                ${formatarDataBR(e.dataEmprestimo)}
-              </strong>
-
-            </td>
-
-            <td data-label="Data de devolução">
-
-              <strong>
-                ${formatarDataBR(e.dataDevolucaoPrevista)}
-              </strong>
-
-            </td>
-
-            <td data-label="Prazo">
-              ${escaparHtml(e.prazo)}
-            </td>
-
-            <td data-label="Status">
-
-              <span
-                class="status-badge ${classeStatus(e.status)}"
-              >
-                ${rotuloStatus(e.status)}
-              </span>
-
-            </td>
-
-            <td data-label="Ações">
-
-              <div class="actions">
-
-                <button
-                  type="button"
-                  title="Visualizar"
-                  data-acao="visualizar"
-                  data-id="${e.id}"
-                >
-                  <i
-                    class="fa-regular fa-eye"
-                  ></i>
-                </button>
-
-                ${
-                  podeDevolver
-                    ? `
-                      <button
-                        type="button"
-                        title="Registrar devolução"
-                        data-acao="devolver"
-                        data-id="${e.id}"
-                      >
-                        <i
-                          class="fa-solid fa-arrow-rotate-left"
-                        ></i>
-                      </button>
-                    `
-                    : ""
-                }
-
-                <button
-                  type="button"
-                  class="delete-action"
-                  title="Excluir empréstimo"
-                  aria-label="Excluir empréstimo"
-                  data-acao="excluir"
-                  data-id="${e.id}"
-                >
-                  <i
-                    class="fa-regular fa-trash-can"
-                  ></i>
-                </button>
-
-              </div>
-
-            </td>
-
-          </tr>
-        `;
-      })
-      .join("");
-  }
-
-  if (contadorEmprestimos) {
-    contadorEmprestimos.innerHTML =
-      `Exibindo <strong>${lista.length}</strong>` +
-      ` de <strong>${emprestimos.length}</strong>` +
-      ` empréstimos`;
-  }
+  emprestimos = await listarEmprestimos();
+  painelEmprestimos.atualizar(emprestimos);
 }
 
 async function abrirModalEmprestimo() {
@@ -508,7 +146,7 @@ async function abrirModalEmprestimo() {
       campoObra?.focus();
     }, 100);
   } catch (erro) {
-    window.toast.error(
+    toast.error(
       `Não foi possível carregar obras e usuários: ${erro.message}`,
       {
         title: "Erro ao carregar dados",
@@ -529,7 +167,7 @@ function abrirModalExclusao(id) {
   const emprestimo = emprestimos.find((item) => String(item.id) === String(id));
 
   if (!emprestimo) {
-    window.toast.warning("Não foi possível localizar o empréstimo.", {
+    toast.warning("Não foi possível localizar o empréstimo.", {
       title: "Empréstimo não encontrado",
     });
 
@@ -592,20 +230,7 @@ async function excluirEmprestimo() {
       `;
     }
 
-    const response = await csrfFetch(`${API_EMPRESTIMOS}/${id}`, {
-      method: "DELETE",
-
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    /*
-     * DELETE retorna 204 quando funciona.
-     */
-    if (!response.ok) {
-      await lerResposta(response);
-    }
+    await excluirEmprestimoNaApi(id);
 
     fecharModalExclusao();
 
@@ -619,11 +244,11 @@ async function excluirEmprestimo() {
      */
     await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
 
-    window.toast.success("Empréstimo excluído com sucesso.", {
+    toast.success("Empréstimo excluído com sucesso.", {
       title: "Exclusão concluída",
     });
   } catch (erro) {
-    window.toast.error(
+    toast.error(
       `Não foi possível excluir o empréstimo: ${erro.message}`,
       {
         title: "Erro ao excluir empréstimo",
@@ -663,19 +288,7 @@ async function registrarEmprestimo(event) {
   };
 
   try {
-    const response = await csrfFetch(API_EMPRESTIMOS, {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-
-        Accept: "application/json",
-      },
-
-      body: JSON.stringify(payload),
-    });
-
-    await lerResposta(response);
+    await criarEmprestimo(payload);
 
     fecharModalEmprestimo();
 
@@ -683,11 +296,11 @@ async function registrarEmprestimo(event) {
 
     await carregarEmprestimos();
 
-    window.toast.success("Empréstimo registrado com sucesso.", {
+    toast.success("Empréstimo registrado com sucesso.", {
       title: "Empréstimo cadastrado",
     });
   } catch (erro) {
-    window.toast.error(
+    toast.error(
       `Não foi possível registrar o empréstimo: ${erro.message}`,
       {
         title: "Erro ao registrar empréstimo",
@@ -703,26 +316,18 @@ async function registrarDevolucao(id) {
   }
 
   try {
-    const response = await csrfFetch(`${API_EMPRESTIMOS}/${id}/devolver`, {
-      method: "PATCH",
-
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    await lerResposta(response);
+    await devolverEmprestimo(id);
 
     await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
 
-    window.toast.success(
+    toast.success(
       "A devolução foi registrada e a obra está disponível novamente.",
       {
         title: "Devolução concluída",
       },
     );
   } catch (erro) {
-    window.toast.error(
+    toast.error(
       `Não foi possível registrar a devolução: ${erro.message}`,
       {
         title: "Erro ao registrar devolução",
@@ -825,68 +430,6 @@ campoDataEmprestimo?.addEventListener("change", () => {
   }
 });
 
-filtroDataInicial?.addEventListener("change", () => {
-  sincronizarFiltrosDeData();
-});
-
-filtroDataFinal?.addEventListener("change", () => {
-  sincronizarFiltrosDeData();
-});
-
-[
-  buscaEmprestimos,
-  filtroStatus,
-  filtroDataInicial,
-  filtroDataFinal,
-  filtroUsuario,
-]
-  .filter(Boolean)
-  .forEach((elemento) => {
-    elemento.addEventListener(
-      elemento.tagName === "INPUT" && elemento.type === "search"
-        ? "input"
-        : "change",
-
-      renderizarEmprestimos,
-    );
-  });
-
-abasStatus?.addEventListener("click", (event) => {
-  const botao = event.target.closest("button[data-status]");
-
-  if (!botao) {
-    return;
-  }
-
-  statusAbaAtual = botao.dataset.status || "TODOS";
-
-  abasStatus.querySelectorAll("button").forEach((item) => {
-    item.classList.toggle("active", item === botao);
-  });
-
-  renderizarEmprestimos();
-});
-
-tabelaBody?.addEventListener("click", (event) => {
-  const botao = event.target.closest("button[data-acao]");
-
-  if (!botao) {
-    return;
-  }
-
-  if (botao.dataset.acao === "devolver") {
-    registrarDevolucao(botao.dataset.id);
-  }
-
-  if (botao.dataset.acao === "visualizar") {
-    visualizarEmprestimo(botao.dataset.id);
-  }
-
-  if (botao.dataset.acao === "excluir") {
-    abrirModalExclusao(botao.dataset.id);
-  }
-});
-
 /* =====================================================
    INICIALIZAÇÃO
 ===================================================== */
@@ -895,30 +438,11 @@ tabelaBody?.addEventListener("click", (event) => {
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
-  } catch (erro) {
-    console.error(erro);
-
-    window.toast?.error("Não foi possível carregar os dados dos empréstimos.", {
+  } catch {
+    toast.error("Não foi possível carregar os dados dos empréstimos.", {
       title: "Erro ao carregar página",
       duration: 6000,
     });
-
-    if (tabelaBody) {
-      tabelaBody.innerHTML = `
-          <tr>
-            <td
-              colspan="7"
-              style="
-                text-align:center;
-                padding:32px;
-              "
-            >
-              Não foi possível carregar os empréstimos.
-              Verifique se a aplicação e o PostgreSQL
-              estão ativos.
-            </td>
-          </tr>
-        `;
-    }
+    painelEmprestimos.renderizarErro();
   }
 });

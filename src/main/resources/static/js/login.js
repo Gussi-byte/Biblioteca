@@ -1,5 +1,8 @@
 "use strict";
 
+import { configurarBotaoSenha } from "./components/campo-senha.js";
+import { notificar } from "./components/toast.js";
+
 /*
  * Comportamento da tela de login.
  * Controla a visibilidade da senha, traduz parâmetros de retorno em feedback
@@ -9,13 +12,13 @@
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.querySelector(".login-form");
 
-  const passwordInput = document.getElementById("password");
+  const campoSenha = document.getElementById("password");
 
-  const passwordToggle = document.getElementById("passwordToggle");
+  const botaoSenha = document.getElementById("passwordToggle");
 
   const botaoEntrar = formulario?.querySelector(".submit-button");
 
-  configurarVisualizacaoSenha(passwordInput, passwordToggle);
+  configurarBotaoSenha(botaoSenha, campoSenha);
 
   exibirFeedbackLogin();
 
@@ -23,37 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     alterarEstadoBotaoLogin(botaoEntrar, true);
   });
 });
-
-/* =====================================================
-   MOSTRAR / OCULTAR SENHA
-===================================================== */
-
-function configurarVisualizacaoSenha(passwordInput, passwordToggle) {
-  if (!passwordInput || !passwordToggle) {
-    return;
-  }
-
-  const passwordIcon = passwordToggle.querySelector("i");
-
-  if (!passwordIcon) {
-    return;
-  }
-
-  passwordToggle.addEventListener("click", () => {
-    const isHidden = passwordInput.type === "password";
-
-    passwordInput.type = isHidden ? "text" : "password";
-
-    passwordIcon.classList.toggle("fa-eye", !isHidden);
-
-    passwordIcon.classList.toggle("fa-eye-slash", isHidden);
-
-    passwordToggle.setAttribute(
-      "aria-label",
-      isHidden ? "Ocultar senha" : "Mostrar senha",
-    );
-  });
-}
 
 /* =====================================================
    FEEDBACK DO LOGIN
@@ -65,7 +37,7 @@ function exibirFeedbackLogin() {
   let urlFoiAlterada = false;
   
   if (parametros.get("erro") === "true") {
-    notificarLogin(
+    notificar(
       "error",
       "E-mail ou senha inválidos. Verifique os dados informados e tente novamente.",
       {
@@ -79,7 +51,7 @@ function exibirFeedbackLogin() {
   }
 
   if (parametros.get("cadastro") === "sucesso") {
-    notificarLogin(
+    notificar(
       "success",
       "Sua conta foi criada com sucesso. Agora você já pode entrar.",
       {
@@ -95,20 +67,6 @@ function exibirFeedbackLogin() {
   if (urlFoiAlterada) {
     limparParametrosDaUrl(parametros);
   }
-}
-
-/* =====================================================
-   TOAST
-===================================================== */
-
-function notificarLogin(tipo, mensagem, opcoes = {}) {
-  if (window.toast && typeof window.toast[tipo] === "function") {
-    window.toast[tipo](mensagem, opcoes);
-
-    return;
-  }
-
-  console.warn(`[login] Toast "${tipo}" não disponível:`, mensagem);
 }
 
 /* =====================================================

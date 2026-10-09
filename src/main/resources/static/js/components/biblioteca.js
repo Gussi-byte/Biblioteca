@@ -5,8 +5,7 @@
  * respostas HTTP. Regras específicas de uma tela devem permanecer no arquivo
  * da própria funcionalidade.
  */
-(function iniciarUtilitariosBiblioteca(global) {
-  "use strict";
+import { toast } from "./toast.js";
 
   function escaparHtml(valor) {
     return String(valor ?? "")
@@ -109,13 +108,13 @@
     }
 
     const redirecionadoParaLogin = resposta.redirected
-      && new URL(resposta.url, global.location.origin).pathname === "/login";
+      && new URL(resposta.url, window.location.origin).pathname === "/login";
 
     if (
       redirecionarParaLogin
       && (resposta.status === 401 || redirecionadoParaLogin)
     ) {
-      global.location.assign("/login");
+      window.location.assign("/login");
       throw new Error("Sessão expirada.");
     }
 
@@ -127,17 +126,11 @@
   }
 
   function notificar(tipo, mensagem, opcoes = {}) {
-    const componente = global.toast;
-
-    if (componente && typeof componente[tipo] === "function") {
-      return componente[tipo](mensagem, opcoes);
-    }
-
-    console.warn(`[biblioteca:${tipo}] ${mensagem}`);
-    return undefined;
+    const exibidor = toast[tipo] ?? toast.info;
+    return exibidor(mensagem, opcoes);
   }
 
-  global.Biblioteca = Object.freeze({
+  export {
     escaparHtml,
     formatarData,
     formatarDataHora,
@@ -147,5 +140,4 @@
     notificar,
     obterIniciais,
     obterUrlCapa,
-  });
-})(window);
+  };

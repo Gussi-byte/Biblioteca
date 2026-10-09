@@ -1,4 +1,7 @@
 /* Editor simples da foto de perfil: seleção local, recorte circular e upload. */
+import { requisicaoComCsrf } from "./components/csrf.js";
+import { notificar } from "./components/toast.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const avatar = document.getElementById("profileAvatar");
   const avatarImage = document.getElementById("profileAvatarImage");
@@ -40,9 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const notify = (type, message, title = "Foto de perfil") => {
-    if (window.toast && typeof window.toast[type] === "function") {
-      window.toast[type](message, { title });
-    }
+    notificar(type, message, { title });
   };
 
   const renderImage = (container, url, fallback) => {
@@ -146,14 +147,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const requestWithTimeout = async (url, options) => {
-    if (typeof window.csrfFetch !== "function") {
-      throw new Error("Componente de segurança indisponível. Recarregue a página.");
-    }
     const controller = new AbortController();
     operationController = controller;
     const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
-      return await window.csrfFetch(url, { ...options, signal: controller.signal });
+      return await requisicaoComCsrf(url, { ...options, signal: controller.signal });
     } catch (error) {
       if (error?.name === "AbortError") {
         throw new Error("A operação demorou demais. Tente novamente.");
@@ -389,5 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.key === "Escape" && !modal.hidden) closeEditor();
   });
 
-  window.profileAvatar = { render };
+  document.addEventListener("perfil:usuario-carregado", (evento) => {
+    render(evento.detail);
+  });
 });

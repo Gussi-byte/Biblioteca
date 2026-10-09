@@ -3,12 +3,13 @@
  * Fluxo: busca as obras na API, normaliza o contrato recebido, mantém a lista
  * em memória e deriva dela a busca, os filtros, a paginação e as reservas.
  */
-const {
+import {
   escaparHtml,
   lerRespostaHttp,
   notificar,
   obterUrlCapa,
-} = window.Biblioteca;
+} from "./components/biblioteca.js";
+import { requisicaoComCsrf } from "./components/csrf.js";
 
 let obras = [];
 
@@ -505,11 +506,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
 
     try {
-      if (typeof window.csrfFetch !== "function") {
-        throw new Error("O componente de segurança CSRF não está disponível.");
-      }
-
-      const resposta = await window.csrfFetch("/api/reservas", {
+      const resposta = await requisicaoComCsrf("/api/reservas", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,3 +1,17 @@
+import { toast } from "./toast.js";
+import {
+  contarNotificacoesNaoLidas,
+  excluirNotificacao,
+  listarNotificacoes,
+  marcarNotificacaoComoLida,
+  marcarTodasNotificacoesComoLidas,
+} from "../funcionalidades/notificacoes/api-notificacoes.js";
+import {
+  contarNaoLidas,
+  destinoSeguro,
+  marcarTodasComoLidas,
+} from "../funcionalidades/notificacoes/regras-notificacoes.js";
+
 (() => {
   "use strict";
 
@@ -7,13 +21,6 @@
    * leve somente do contador; a lista completa é renovada quando necessário.
    */
 
-  const ENDPOINTS = {
-    listar: "/api/notificacoes",
-    contarNaoLidas: "/api/notificacoes/nao-lidas/contagem",
-    marcarTodas: "/api/notificacoes/ler-todas",
-  };
-
-  const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
   const FULL_REFRESH_INTERVAL_MS = 30_000;
   const COUNT_POLL_INTERVAL_MS = 30_000;
 
@@ -338,63 +345,6 @@
       );
     }
 
-    async function request(url, options = {}) {
-      // Centraliza CSRF e o tratamento HTTP de todas as mutações do componente.
-      const method = (options.method || "GET").toUpperCase();
-      const headers = new Headers(options.headers || {});
-
-      headers.set("Accept", "application/json");
-
-      const requestOptions = {
-        ...options,
-        method,
-        headers,
-      };
-
-      if (SAFE_METHODS.has(method)) {
-        return fetch(url, requestOptions);
-      }
-
-      if (typeof window.csrfFetch === "function") {
-        return window.csrfFetch(url, requestOptions);
-      }
-
-      const token = center.dataset.csrfToken;
-      const headerName = center.dataset.csrfHeader;
-
-      if (!token || !headerName) {
-        throw new Error("Token CSRF não encontrado para a operação.");
-      }
-
-      headers.set(headerName, token);
-
-      return fetch(url, requestOptions);
-    }
-
-    async function readJson(response) {
-      if (response.ok) {
-        if (response.status === 204) {
-          return null;
-        }
-
-        return response.json();
-      }
-
-      let message = `Falha na requisição (${response.status}).`;
-
-      try {
-        const body = await response.json();
-
-        if (body?.mensagem) {
-          message = body.mensagem;
-        }
-      } catch {
-        // Mantém a mensagem padrão quando a resposta não é JSON.
-      }
-
-      throw new Error(message);
-    }
-
     async function loadNotifications({ showLoading = false } = {}) {
       // Uma trava impede respostas fora de ordem quando abertura e polling coincidem.
       if (loading) {
@@ -408,12 +358,12 @@
       }
 
       try {
-        const [listResponse, countResponse] = await Promise.all([
-          request(ENDPOINTS.listar),
-          request(ENDPOINTS.contarNaoLidas),
+        const [lista, quantidade] = await Promise.all([
+          listarNotificacoes(),
+          contarNotificacoesNaoLidas().catch(() => null),
         ]);
 
-        notifications = await readJson(listResponse);
+        notifications = lista;
 
         if (!Array.isArray(notifications)) {
           notifications = [];
@@ -421,14 +371,7 @@
 
         const previousCount = unreadCount;
 
-        if (countResponse.ok) {
-          const countBody = await countResponse.json();
-          unreadCount = Math.max(0, Number(countBody?.quantidade) || 0);
-        } else {
-          unreadCount = notifications.filter(
-            (notification) => !notification.lida,
-          ).length;
-        }
+        unreadCount = quantidade ?? contarNaoLidas(notifications);
 
         lastLoadAt = Date.now();
 
@@ -455,11 +398,8 @@
       countLoading = true;
 
       try {
-        const response = await request(ENDPOINTS.contarNaoLidas);
-        const body = await readJson(response);
-
         const previousCount = unreadCount;
-        const nextCount = Math.max(0, Number(body?.quantidade) || 0);
+        const nextCount = await contarNotificacoesNaoLidas();
 
         unreadCount = nextCount;
 
@@ -479,14 +419,6 @@
       }
     }
 
-    function safeNavigationTarget(link) {
-      if (typeof link !== "string" || !link.startsWith("/")) {
-        return "/perfil";
-      }
-
-      return link;
-    }
-
     async function openNotification(notification, button) {
       // Marca como lida antes de navegar, mantendo o badge coerente na próxima tela.
       if (!notification) {
@@ -499,14 +431,7 @@
 
       if (!notification.lida) {
         try {
-          const response = await request(
-            `/api/notificacoes/${notification.id}/ler`,
-            {
-              method: "PATCH",
-            },
-          );
-
-          const updated = await readJson(response);
+          const updated = await marcarNotificacaoComoLida(notification.id);
 
           notifications = notifications.map((current) =>
             current.id === updated.id ? updated : current,
@@ -525,7 +450,7 @@
         }
       }
 
-      window.location.assign(safeNavigationTarget(notification.link));
+      window.location.assign(destinoSeguro(notification.link));
     }
 
     async function deleteNotification(notification, button) {
@@ -537,14 +462,7 @@
       button.disabled = true;
 
       try {
-        const response = await request(
-          `/api/notificacoes/${notification.id}`,
-          {
-            method: "DELETE",
-          },
-        );
-
-        await readJson(response);
+        await excluirNotificacao(notification.id);
 
         notifications = notifications.filter(
           (current) => current.id !== notification.id,
@@ -567,9 +485,7 @@
           error,
         );
 
-        if (window.toast?.error) {
-          window.toast.error("Não foi possível excluir a notificação.");
-        }
+        toast.error("Não foi possível excluir a notificação.");
       }
     }
 
@@ -581,16 +497,9 @@
       readAllButton.disabled = true;
 
       try {
-        const response = await request(ENDPOINTS.marcarTodas, {
-          method: "PATCH",
-        });
+        await marcarTodasNotificacoesComoLidas();
 
-        await readJson(response);
-
-        notifications = notifications.map((notification) => ({
-          ...notification,
-          lida: true,
-        }));
+        notifications = marcarTodasComoLidas(notifications);
 
         const previousCount = unreadCount;
         unreadCount = 0;
@@ -606,11 +515,9 @@
 
         updateSummary();
 
-        if (window.toast?.error) {
-          window.toast.error(
-            "Não foi possível marcar todas as notificações como lidas.",
-          );
-        }
+        toast.error(
+          "Não foi possível marcar todas as notificações como lidas.",
+        );
       }
     }
 

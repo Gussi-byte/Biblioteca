@@ -1,16 +1,8 @@
 /*
- * Componente global de feedback temporário.
- * Cria mensagens acessíveis por tipo, limita a quantidade visível, controla
- * animação/tempo de vida e expõe a API window.toast para todas as telas.
+ * Componente de feedback temporário.
+ * A API é exportada como módulo e compartilhada pelo carregador nativo do
+ * navegador, sem registrar estado no objeto global window.
  */
-
-(() => {
-  "use strict";
-
-  // Evita reinicialização caso o arquivo seja carregado mais de uma vez.
-  if (window.toast?.__bibliotecaToast) {
-    return;
-  }
 
   const DEFAULT_DURATION = 4200;
   const MAX_VISIBLE_TOASTS = 4;
@@ -213,9 +205,7 @@
     });
   }
 
-  window.toast = {
-    __bibliotecaToast: true,
-
+  const toast = Object.freeze({
     show,
 
     success(message, options) {
@@ -235,5 +225,11 @@
     },
 
     clear,
-  };
-})();
+  });
+
+  function notificar(tipo, mensagem, opcoes = {}) {
+    const exibidor = toast[tipo] ?? toast.info;
+    return exibidor(mensagem, opcoes);
+  }
+
+  export { notificar, toast };
