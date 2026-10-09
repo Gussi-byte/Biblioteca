@@ -11,8 +11,8 @@ import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.RegrasUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
-import com.library.demo.shared.exception.ConflitoNegocioException;
-import com.library.demo.shared.exception.RecursoNaoEncontradoException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
  * Cadastra e atualiza contas locais: valida e normaliza os dados, verifica
@@ -22,13 +22,13 @@ import com.library.demo.shared.exception.RecursoNaoEncontradoException;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordEncoder codificadorSenha;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder codificadorSenha) {
         this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.codificadorSenha = codificadorSenha;
     }
 
     /** Cadastra uma conta local e devolve somente os campos seguros do perfil. */
@@ -44,7 +44,7 @@ public class UsuarioService {
         Usuario usuario = new Usuario();
         usuario.setNomeUsuario(nomeNormalizado);
         usuario.setEmail(emailNormalizado);
-        usuario.setSenha(passwordEncoder.encode(dados.getSenha()));
+        usuario.setSenha(codificadorSenha.encode(dados.getSenha()));
         usuario.setTelefone(RegrasUsuario.normalizarTelefone(dados.getTelefone()));
         usuario.setPerfil(PerfilUsuario.LEITOR);
         usuario.setAtivo(true);
@@ -70,19 +70,19 @@ public class UsuarioService {
         validarAtualizacao(dados);
 
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
                         "Usuário não encontrado."));
         String email = RegrasUsuario.normalizarEmail(dados.getEmail());
         String nome = RegrasUsuario.normalizarNome(dados.getNomeUsuario());
 
         if (usuarioRepository.existsByEmailIgnoreCaseAndIdNot(
                 email, usuarioId)) {
-            throw new ConflitoNegocioException(
+            throw new ExcecaoConflitoNegocio(
                     "Já existe uma conta cadastrada com este e-mail.");
         }
         if (usuarioRepository.existsByNomeUsuarioIgnoreCaseAndIdNot(
                 nome, usuarioId)) {
-            throw new ConflitoNegocioException(
+            throw new ExcecaoConflitoNegocio(
                     "Este nome de usuário já está em uso.");
         }
 
@@ -169,11 +169,11 @@ public class UsuarioService {
 
     private void validarDisponibilidade(String email, String nomeUsuario) {
         if (usuarioRepository.existsByEmailIgnoreCase(email)) {
-            throw new ConflitoNegocioException(
+            throw new ExcecaoConflitoNegocio(
                     "Já existe uma conta cadastrada com este e-mail.");
         }
         if (usuarioRepository.existsByNomeUsuarioIgnoreCase(nomeUsuario)) {
-            throw new ConflitoNegocioException(
+            throw new ExcecaoConflitoNegocio(
                     "Este nome de usuário já está em uso.");
         }
     }

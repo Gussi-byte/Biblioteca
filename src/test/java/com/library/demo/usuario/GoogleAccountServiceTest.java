@@ -33,7 +33,7 @@ class GoogleAccountServiceTest {
     private UsuarioRepository usuarios;
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private PasswordEncoder codificadorSenha;
 
     @InjectMocks
     private GoogleAccountService service;
@@ -46,7 +46,7 @@ class GoogleAccountServiceTest {
                 .thenReturn(Optional.empty());
         when(usuarios.existsByNomeUsuarioIgnoreCase("Leitor Exemplo"))
                 .thenReturn(false);
-        when(passwordEncoder.encode(any(String.class)))
+        when(codificadorSenha.encode(any(String.class)))
                 .thenReturn("senha-aleatoria-codificada");
         when(usuarios.save(any(Usuario.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
@@ -202,7 +202,7 @@ class GoogleAccountServiceTest {
                 .thenReturn(true);
         when(usuarios.existsByNomeUsuarioIgnoreCase("Nome Repetido (2)"))
                 .thenReturn(false);
-        when(passwordEncoder.encode(any(String.class)))
+        when(codificadorSenha.encode(any(String.class)))
                 .thenReturn("senha-aleatoria-codificada");
         when(usuarios.save(any(Usuario.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));

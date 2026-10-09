@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 import com.library.demo.emprestimo.service.EmprestimoService;
 
 /**
@@ -27,9 +27,9 @@ import com.library.demo.emprestimo.service.EmprestimoService;
 @RequestMapping("/api/emprestimos")
 public class EmprestimoRestController {
     private final EmprestimoService service;
-    private final UsuarioAutenticadoFacade autenticado;
+    private final FachadaUsuarioAutenticado autenticado;
 
-    public EmprestimoRestController(EmprestimoService service, UsuarioAutenticadoFacade autenticado) {
+    public EmprestimoRestController(EmprestimoService service, FachadaUsuarioAutenticado autenticado) {
         this.service = service;
         this.autenticado = autenticado;
     }

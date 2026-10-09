@@ -6,6 +6,14 @@
 document.addEventListener("DOMContentLoaded", () => {
   const API_RESERVAS = "/api/admin/reservas";
   const API_RENOVACOES = "/api/admin/renovacoes";
+  const {
+    formatarData,
+    formatarDataHora,
+    lerRespostaHttp: lerResposta,
+    notificar,
+    obterIniciais,
+    obterUrlCapa,
+  } = window.Biblioteca;
   const $ = (s) => document.querySelector(s);
   const abasStatus = $("#abasStatus");
   const abaSolicitacoes = abasStatus?.querySelector(
@@ -33,62 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!abasStatus || !abaSolicitacoes || !painelSolicitacoes || !tabela) return;
 
   // Utilitários de comunicação com os componentes globais e com a API.
-  function toast(tipo, mensagem, opcoes = {}) {
-    if (window.toast && typeof window.toast[tipo] === "function")
-      return window.toast[tipo](mensagem, opcoes);
-    console.log(`[${tipo}] ${mensagem}`);
-  }
-
-  async function lerResposta(response) {
-    const tipo = response.headers.get("content-type") || "";
-    const body = tipo.includes("application/json")
-      ? await response.json()
-      : await response.text();
-    if (!response.ok) {
-      const mensagem =
-        typeof body === "object"
-          ? body?.mensagem || body?.message || body?.error
-          : body;
-      throw new Error(
-        mensagem ||
-          `Não foi possível concluir a operação. HTTP ${response.status}`,
-      );
-    }
-    return body;
-  }
-
-  const fmtData = (v) =>
-    v
-      ? new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" }).format(
-          new Date(`${String(v).slice(0, 10)}T12:00:00Z`),
-        )
-      : "—";
-  const fmtDataHora = (v) => {
-    if (!v) return "—";
-    const d = new Date(v);
-    return Number.isNaN(d.getTime())
-      ? "—"
-      : new Intl.DateTimeFormat("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }).format(d);
-  };
-  const iniciais = (nome) =>
-    String(nome || "?")
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase())
-      .join("") || "?";
-  const capaUrl = (nome) =>
-    nome
-      ? String(nome).startsWith("/uploads/")
-        ? nome
-        : `/uploads/${encodeURIComponent(nome)}`
-      : "/img/vazio.gif";
   const reservasPendentes = () =>
     reservas.filter((r) => r.status === "PENDENTE");
   const renovacoesPendentes = () =>
@@ -136,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
     wrap.className = "requests-book";
     const img = document.createElement("img");
     img.className = "requests-book__cover";
-    img.src = capaUrl(r.obra?.capa);
+    img.src = obterUrlCapa(r.obra?.capa);
     img.alt = `Capa de ${r.obra?.titulo || "obra"}`;
     img.onerror = () => {
       img.onerror = null;
@@ -156,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     leitor.className = "requests-reader";
     const av = document.createElement("span");
     av.className = "requests-reader__avatar";
-    av.textContent = iniciais(r.usuario?.nome);
+    av.textContent = obterIniciais(r.usuario?.nome);
     const lt = document.createElement("div"),
       ln = document.createElement("strong"),
       le = document.createElement("small");
@@ -166,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
     leitor.append(av, lt);
     tdLeitor.append(leitor);
     const tdData = document.createElement("td");
-    tdData.textContent = fmtDataHora(r.criadoEm);
+    tdData.textContent = formatarDataHora(r.criadoEm);
     const tdStatus = document.createElement("td");
     tdStatus.innerHTML =
       '<span class="request-pending-badge"><i class="fa-solid fa-circle"></i><span>Pendente</span></span>';
@@ -193,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const strong = document.createElement("strong");
     strong.textContent = r.obra || "Obra não informada";
     const small = document.createElement("small");
-    small.textContent = `Empréstimo #${r.emprestimoId ?? "—"} • prazo ${fmtData(r.devolucaoAtual)}`;
+    small.textContent = `Empréstimo #${r.emprestimoId ?? "—"} • prazo ${formatarData(r.devolucaoAtual)}`;
     txt.append(strong, small);
     wrap.append(txt);
     tdObra.append(wrap);
@@ -202,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     leitor.className = "requests-reader";
     const av = document.createElement("span");
     av.className = "requests-reader__avatar";
-    av.textContent = iniciais(r.usuario);
+    av.textContent = obterIniciais(r.usuario);
     const lt = document.createElement("div"),
       ln = document.createElement("strong"),
       le = document.createElement("small");
@@ -212,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     leitor.append(av, lt);
     tdLeitor.append(leitor);
     const tdData = document.createElement("td");
-    tdData.textContent = fmtDataHora(r.solicitadoEm);
+    tdData.textContent = formatarDataHora(r.solicitadoEm);
     const tdStatus = document.createElement("td");
     tdStatus.innerHTML =
       '<span class="request-pending-badge"><i class="fa-solid fa-circle"></i><span>Pendente</span></span>';
@@ -279,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {
       console.error(e);
       estadoTabela("Não foi possível carregar as solicitações.");
-      toast("error", e.message, { title: "Falha ao carregar solicitações" });
+      notificar("error", e.message, { title: "Falha ao carregar solicitações" });
     } finally {
       carregando = false;
     }
@@ -312,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tipoSelecionado = "RESERVA";
     const capa = $("#solicitacaoCapa");
     if (capa) {
-      capa.src = capaUrl(r.obra?.capa);
+      capa.src = obterUrlCapa(r.obra?.capa);
       capa.onerror = () => {
         capa.onerror = null;
         capa.src = "/img/vazio.gif";
@@ -336,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .filter(Boolean)
           .join(" • ") || "—";
     if ($("#solicitacaoData"))
-      $("#solicitacaoData").textContent = fmtDataHora(r.criadoEm);
+      $("#solicitacaoData").textContent = formatarDataHora(r.criadoEm);
     modalReserva?.classList.add("active");
     modalReserva?.setAttribute("aria-hidden", "false");
   }
@@ -355,9 +307,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#renovacaoObra").textContent = r.obra || "Obra não informada";
     $("#renovacaoLeitor").textContent =
       `${r.usuario || "Usuário não informado"} • ID ${r.usuarioId ?? "—"}`;
-    $("#renovacaoDataAtual").textContent = fmtData(r.devolucaoAtual);
+    $("#renovacaoDataAtual").textContent = formatarData(r.devolucaoAtual);
     $("#renovacaoSolicitadaEm").textContent =
-      `Solicitada em ${fmtDataHora(r.solicitadoEm)}`;
+      `Solicitada em ${formatarDataHora(r.solicitadoEm)}`;
     const input = $("#renovacaoNovaData");
     if (input && r.devolucaoAtual) {
       input.min = r.dataMinimaPermitida || "";
@@ -404,13 +356,13 @@ document.addEventListener("DOMContentLoaded", () => {
       renderizar();
       modalRejeitarReserva?.classList.remove("active");
       fecharReserva();
-      toast(
+      notificar(
         "success",
         acao === "aprovar" ? "Reserva aprovada." : "Reserva rejeitada.",
         { title: "Solicitação analisada" },
       );
     } catch (e) {
-      toast("error", e.message, { title: "Falha ao analisar reserva" });
+      notificar("error", e.message, { title: "Falha ao analisar reserva" });
     } finally {
       if (botao) {
         botao.disabled = false;
@@ -455,15 +407,15 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       renderizar();
       fecharRenovacao();
-      toast(
+      notificar(
         "success",
         acao === "aprovar"
-          ? `Renovação aprovada até ${fmtData(atualizada.novaDataDevolucao)}.`
+          ? `Renovação aprovada até ${formatarData(atualizada.novaDataDevolucao)}.`
           : "Renovação rejeitada.",
         { title: "Renovação analisada" },
       );
     } catch (e) {
-      toast("error", e.message, { title: "Falha ao analisar renovação" });
+      notificar("error", e.message, { title: "Falha ao analisar renovação" });
     } finally {
       if (botao) {
         botao.disabled = false;
@@ -529,7 +481,7 @@ document.addEventListener("DOMContentLoaded", () => {
     botaoAtualizar.disabled = true;
     try {
       await carregarSolicitacoes({ silencioso: true });
-      toast("success", "Solicitações atualizadas.", {
+      notificar("success", "Solicitações atualizadas.", {
         title: "Atualização concluída",
       });
     } catch {

@@ -3,6 +3,16 @@
  * A lista recebida da API alimenta resumo, filtros e tabela; os modais cuidam
  * do registro, da devolução e da exclusão sem duplicar o estado do servidor.
  */
+const {
+  escaparHtml,
+  formatarData: formatarDataBR,
+  formatarDataParaInput,
+  lerRespostaHttp: lerResposta,
+  normalizarTexto: normalizarBusca,
+  obterIniciais: iniciais,
+  obterUrlCapa,
+} = window.Biblioteca;
+
 const API_EMPRESTIMOS = "/api/emprestimos";
 
 let emprestimos = [];
@@ -51,55 +61,6 @@ const resumoAVencer = document.getElementById("resumoAVencer");
 const resumoAtrasados = document.getElementById("resumoAtrasados");
 const resumoDevolvidosMes = document.getElementById("resumoDevolvidosMes");
 
-// Funções de apresentação e normalização usadas pelos filtros e pela tabela.
-function formatarDataParaInput(data) {
-  const ano = data.getFullYear();
-  const mes = String(data.getMonth() + 1).padStart(2, "0");
-  const dia = String(data.getDate()).padStart(2, "0");
-  return `${ano}-${mes}-${dia}`;
-}
-
-function formatarDataBR(valor) {
-  if (!valor) return "—";
-
-  const [ano, mes, dia] = valor.split("-");
-  return `${dia}/${mes}/${ano}`;
-}
-
-function escaparHtml(valor) {
-  return String(valor ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function iniciais(nome) {
-  return (
-    String(nome ?? "?")
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((parte) => parte.charAt(0).toUpperCase())
-      .join("") || "?"
-  );
-}
-
-function normalizarBusca(valor) {
-  return String(valor ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-function obterUrlCapa(nomeArquivoCapa) {
-  const nome = String(nomeArquivoCapa ?? "").trim();
-
-  return nome ? `/uploads/${encodeURIComponent(nome)}` : "/img/vazio.gif";
-}
-
 function preencherDatasPadrao() {
   const hoje = new Date();
   const devolucao = new Date(hoje);
@@ -111,25 +72,6 @@ function preencherDatasPadrao() {
 
   campoDataDevolucao.value = formatarDataParaInput(devolucao);
   campoDataDevolucao.min = formatarDataParaInput(hoje);
-}
-
-async function lerResposta(response) {
-  const tipo = response.headers.get("content-type") || "";
-
-  const body = tipo.includes("application/json")
-    ? await response.json()
-    : await response.text();
-
-  if (!response.ok) {
-    const mensagem =
-      typeof body === "object" && body?.mensagem
-        ? body.mensagem
-        : `Erro HTTP ${response.status}.`;
-
-    throw new Error(mensagem);
-  }
-
-  return body;
 }
 
 async function carregarOpcoes() {

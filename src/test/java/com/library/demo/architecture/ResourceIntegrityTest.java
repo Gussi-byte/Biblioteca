@@ -132,6 +132,43 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void javascriptDeveCentralizarUtilitariosCompartilhados() throws IOException {
+        Path utilitarios = STATIC.resolve("js/components/biblioteca.js");
+        String biblioteca = Files.readString(utilitarios, StandardCharsets.UTF_8);
+        String seguranca = Files.readString(
+                TEMPLATES.resolve("fragments/security.html"), StandardCharsets.UTF_8);
+
+        verificarExiste(utilitarios);
+        assertTrue(biblioteca.contains("global.Biblioteca = Object.freeze"));
+        assertTrue(biblioteca.contains("function escaparHtml"));
+        assertTrue(biblioteca.contains("async function lerRespostaHttp"));
+        assertTrue(
+                seguranca.indexOf("/js/components/biblioteca.js")
+                        < seguranca.indexOf("/js/components/csrf.js"),
+                "Os utilitários devem carregar antes dos scripts das páginas");
+
+        List<String> consumidores = List.of(
+                "acervo.js",
+                "emprestimos.js",
+                "emprestimos-reservas.js",
+                "perfil-dados.js",
+                "perfil-reservas.js",
+                "repositorio.js");
+
+        for (String consumidor : consumidores) {
+            String conteudo = Files.readString(
+                    STATIC.resolve("js").resolve(consumidor), StandardCharsets.UTF_8);
+
+            assertTrue(
+                    conteudo.contains("window.Biblioteca"),
+                    () -> consumidor + " não usa os utilitários compartilhados");
+            assertFalse(
+                    conteudo.contains("function escaparHtml"),
+                    () -> consumidor + " voltou a duplicar escaparHtml");
+        }
+    }
+
+    @Test
     void preferenciasDevemSerRenderizadasSomenteParaAdministradores() throws IOException {
         String sidebar = Files.readString(
                 TEMPLATES.resolve("fragments/sidebar.html"), StandardCharsets.UTF_8);
@@ -341,6 +378,9 @@ class ResourceIntegrityTest {
         assertTrue(javascript.contains("profile:tabchange"));
         assertTrue(javascript.contains("profilePhoneInput.setCustomValidity"));
         assertTrue(javascript.contains("user.atualizadoEm || user.criadoEm"));
+        assertTrue(javascript.contains("function fecharDetalhesEmprestimo"));
+        assertFalse(perfil.contains("@{/js/perfil.js}"),
+                "O controlador legado não deve voltar a disputar o modal do perfil");
         assertTrue(estilos.contains(".personal-data-card.is-locked .personal-data-input"));
         assertTrue(estilos.contains(".personal-data-card.is-editing"));
         assertTrue(estilos.contains("grid-template-rows: auto 46px minmax(34px, auto)"));
@@ -369,7 +409,8 @@ class ResourceIntegrityTest {
         String javascript = Files.readString(
                 STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);
 
-        assertTrue(javascript.contains("function escaparHtml"));
+        assertTrue(javascript.contains("escaparHtml,"));
+        assertTrue(javascript.contains("} = window.Biblioteca;"));
         assertFalse(javascript.contains("${obra.titulo}"));
         assertFalse(javascript.contains("${obra.autor}"));
         assertFalse(javascript.contains("${obra.descricao}"));

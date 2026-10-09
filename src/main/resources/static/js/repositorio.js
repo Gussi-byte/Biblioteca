@@ -1,5 +1,11 @@
 "use strict";
 
+const {
+  lerRespostaHttp,
+  normalizarTexto,
+  notificar,
+} = window.Biblioteca;
+
 /*
  * Administração do repositório de obras.
  * Centraliza estado do formulário, categorias e capa; o mesmo modal atende
@@ -95,14 +101,6 @@ function definirValor(elemento, valor, valorPadrao = "") {
   }
 }
 
-function normalizarTexto(texto) {
-  return String(texto ?? "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
-
 function extrairNomes(lista, propriedadeAlternativa) {
   if (Array.isArray(lista)) {
     return lista
@@ -141,39 +139,6 @@ function definirEstadoBotaoSalvar(texto, desabilitado = false) {
 
 function obterIdObraAtual() {
   return campoId?.value?.trim() || "";
-}
-
-/*
- * Helper para manter o uso do componente centralizado
- * dentro deste módulo.
- */
-function notificar(tipo, mensagem, opcoes = {}) {
-  if (window.toast && typeof window.toast[tipo] === "function") {
-    window.toast[tipo](mensagem, opcoes);
-    return;
-  }
-
-  console.warn(`[repositorio] Toast "${tipo}" não disponível:`, mensagem);
-}
-
-async function lerMensagemErro(response, mensagemPadrao) {
-  try {
-    const corpo = (await response.text()).trim();
-
-    if (!corpo) {
-      return mensagemPadrao;
-    }
-
-    try {
-      const dados = JSON.parse(corpo);
-
-      return dados.mensagem || dados.message || mensagemPadrao;
-    } catch {
-      return corpo;
-    }
-  } catch {
-    return mensagemPadrao;
-  }
 }
 
 // ======================================================
@@ -574,14 +539,9 @@ async function salvarEdicao(event) {
       body: formData,
     });
 
-    if (!response.ok) {
-      const mensagem = await lerMensagemErro(
-        response,
-        `Falha ao atualizar obra. Código: ${response.status}`,
-      );
-
-      throw new Error(mensagem);
-    }
+    await lerRespostaHttp(response, {
+      mensagemPadrao: `Falha ao atualizar obra. Código: ${response.status}`,
+    });
 
     fecharPopup();
 
@@ -693,14 +653,9 @@ async function excluirObra() {
       method: "DELETE",
     });
 
-    if (!response.ok) {
-      const mensagem = await lerMensagemErro(
-        response,
-        `Falha ao excluir obra. Código: ${response.status}`,
-      );
-
-      throw new Error(mensagem);
-    }
+    await lerRespostaHttp(response, {
+      mensagemPadrao: `Falha ao excluir obra. Código: ${response.status}`,
+    });
 
     exclusaoEmAndamento = false;
     dialogExcluirObra?.setAttribute("aria-busy", "false");

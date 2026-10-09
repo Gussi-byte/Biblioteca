@@ -23,7 +23,18 @@ class PackageArchitectureTest {
             "com.library.demo.repository",
             "com.library.demo.controller",
             "com.library.demo.dto",
-            "com.library.demo.security"
+            "com.library.demo.security",
+            "com.library.demo.config",
+            "com.library.demo.notificacao.config",
+            "com.library.demo.notificacao.scheduling",
+            "com.library.demo.notificacao.controller",
+            "com.library.demo.notificacao.model",
+            "com.library.demo.notificacao.repository",
+            "com.library.demo.notificacao.service",
+            "com.library.demo.reserva.config",
+            "com.library.demo.reserva.scheduling",
+            "com.library.demo.shared",
+            "com.library.demo.usuario.security"
     );
 
     @Test

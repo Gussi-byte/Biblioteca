@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.library.demo.preferencia.dto.AtualizacaoTemaDTO;
 import com.library.demo.preferencia.dto.ConfiguracaoVisualRespostaDTO;
 import com.library.demo.preferencia.service.ConfiguracaoVisualService;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 import jakarta.validation.Valid;
 
@@ -22,11 +22,11 @@ import jakarta.validation.Valid;
 public class ConfiguracaoVisualRestController {
 
     private final ConfiguracaoVisualService configuracaoVisual;
-    private final UsuarioAutenticadoFacade usuarioAutenticado;
+    private final FachadaUsuarioAutenticado usuarioAutenticado;
 
     public ConfiguracaoVisualRestController(
             ConfiguracaoVisualService configuracaoVisual,
-            UsuarioAutenticadoFacade usuarioAutenticado) {
+            FachadaUsuarioAutenticado usuarioAutenticado) {
         this.configuracaoVisual = configuracaoVisual;
         this.usuarioAutenticado = usuarioAutenticado;
     }

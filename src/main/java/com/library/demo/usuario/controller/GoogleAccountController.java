@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.security.GoogleOAuthSession;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
+import com.library.demo.usuario.seguranca.SessaoOAuthGoogle;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -18,28 +18,28 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("/conta/google")
 public class GoogleAccountController {
 
-    private final UsuarioAutenticadoFacade usuarioAutenticado;
+    private final FachadaUsuarioAutenticado usuarioAutenticado;
 
-    public GoogleAccountController(UsuarioAutenticadoFacade usuarioAutenticado) {
+    public GoogleAccountController(FachadaUsuarioAutenticado usuarioAutenticado) {
         this.usuarioAutenticado = usuarioAutenticado;
     }
 
     @PostMapping("/entrar")
-    public String iniciarLogin(HttpSession session) {
-        GoogleOAuthSession.iniciarLogin(session);
+    public String iniciarLogin(HttpSession sessao) {
+        SessaoOAuthGoogle.iniciarLogin(sessao);
         return "redirect:/oauth2/authorization/google";
     }
 
     @PostMapping("/cadastrar")
-    public String iniciarCadastro(HttpSession session) {
-        GoogleOAuthSession.iniciarCadastro(session);
+    public String iniciarCadastro(HttpSession sessao) {
+        SessaoOAuthGoogle.iniciarCadastro(sessao);
         return "redirect:/oauth2/authorization/google";
     }
 
     @PostMapping("/vincular")
-    public String iniciarVinculo(HttpSession session) {
+    public String iniciarVinculo(HttpSession sessao) {
         Usuario usuario = usuarioAutenticado.obter();
-        GoogleOAuthSession.iniciarVinculo(session, usuario.getId());
+        SessaoOAuthGoogle.iniciarVinculo(sessao, usuario.getId());
         return "redirect:/oauth2/authorization/google";
     }
 }

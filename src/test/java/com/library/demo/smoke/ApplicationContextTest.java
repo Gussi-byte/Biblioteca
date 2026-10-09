@@ -25,6 +25,10 @@ import org.springframework.test.web.servlet.MockMvc;
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.show-sql=false",
+        "debug=false",
+        "logging.level.root=WARN",
+        "logging.level.org.hibernate.SQL=OFF",
+        "spring.main.banner-mode=off",
         "spring.task.scheduling.enabled=false",
         "spring.security.oauth2.client.registration.google.client-id=test-client-id",
         "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"

@@ -4,6 +4,7 @@
  * habilitar ações e preencher o modal de detalhes com o estado mais recente.
  */
 document.addEventListener("DOMContentLoaded", () => {
+  const { formatarData, lerRespostaHttp, obterUrlCapa } = window.Biblioteca;
   const $ = (s) => document.querySelector(s);
   const set = (s, v) => {
     const el = $(s);
@@ -11,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   let renovacoes = [];
   let emprestimoModal = null;
+  let ultimoElementoFocado = null;
   let usuarioConfirmado = null;
   let editandoPerfil = false;
   let salvandoPerfil = false;
@@ -30,16 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const profileEmailHint = $("#profileEmailHint");
   const profileCreatedAt = $("#profileCreatedAt");
   const profileUpdatedAt = $("#profileUpdatedAt");
-
-  const formatDate = (value) =>
-    value
-      ? new Intl.DateTimeFormat("pt-BR", {
-          timeZone: "UTC",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }).format(new Date(`${String(value).slice(0, 10)}T12:00:00Z`))
-      : "—";
 
   const formatPhone = (value) => {
     const n = String(value || "").replace(/\D/g, "");
@@ -123,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
     set(
       "#profileSince",
       user.criadoEm
-        ? `Membro desde ${formatDate(user.criadoEm)}`
+        ? `Membro desde ${formatarData(user.criadoEm)}`
         : "Data de cadastro indisponível",
     );
     set(
@@ -131,10 +123,10 @@ document.addEventListener("DOMContentLoaded", () => {
       user.id != null ? `#${String(user.id).padStart(6, "0")}` : "—",
     );
     if (profileCreatedAt) {
-      profileCreatedAt.textContent = formatDate(user.criadoEm);
+      profileCreatedAt.textContent = formatarData(user.criadoEm);
     }
     if (profileUpdatedAt) {
-      profileUpdatedAt.textContent = formatDate(
+      profileUpdatedAt.textContent = formatarData(
         user.atualizadoEm || user.criadoEm,
       );
     }
@@ -180,44 +172,20 @@ document.addEventListener("DOMContentLoaded", () => {
     history.replaceState(null, "", urlLimpa);
   }
 
-  async function lerResposta(response) {
-    const tipo = response.headers.get("content-type") || "";
-    const body = tipo.includes("application/json")
-      ? await response.json()
-      : await response.text();
-    if (
-      response.status === 401 ||
-      (response.redirected && new URL(response.url).pathname === "/login")
-    ) {
-      window.location.assign("/login");
-      throw new Error("Sessão expirada.");
-    }
-    if (!response.ok) {
-      const mensagem =
-        typeof body === "object"
-          ? body?.mensagem || body?.message || body?.error
-          : body;
-      throw new Error(
-        mensagem ||
-          `Não foi possível concluir a operação. HTTP ${response.status}`,
-      );
-    }
-    return body;
-  }
-
-  async function getJSON(url) {
-    return lerResposta(
+  async function obterJson(url) {
+    return lerRespostaHttp(
       await fetch(url, {
         credentials: "same-origin",
         headers: { Accept: "application/json" },
       }),
+      { redirecionarParaLogin: true },
     );
   }
 
-  async function loadUser() {
+  async function carregarUsuario() {
     // Dados pessoais vêm de um endpoint autenticado e nunca dos atributos HTML.
     try {
-      const u = await getJSON("/api/usuarios/me");
+      const u = await obterJson("/api/usuarios/me");
       usuarioConfirmado = { ...u };
       renderUser(usuarioConfirmado);
       setProfileEditMode(false);
@@ -283,7 +251,9 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
-      const updated = await lerResposta(response);
+      const updated = await lerRespostaHttp(response, {
+        redirecionarParaLogin: true,
+      });
       usuarioConfirmado = { ...updated };
       setProfileEditMode(false);
       renderUser(usuarioConfirmado);
@@ -319,11 +289,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setProfileEditMode(false);
   }
 
-  const coverUrl = (name) => {
-    if (!name) return "/img/vazio.gif";
-    if (name.startsWith("/uploads/")) return name;
-    return `/uploads/${encodeURIComponent(name)}`;
-  };
   const make = (tag, cls, value) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -378,14 +343,16 @@ document.addEventListener("DOMContentLoaded", () => {
           headers: { Accept: "application/json" },
         },
       );
-      const pedido = await lerResposta(response);
+      const pedido = await lerRespostaHttp(response, {
+        redirecionarParaLogin: true,
+      });
       renovacoes.unshift(pedido);
       toast(
         "success",
         "Sua solicitação foi enviada para análise da biblioteca.",
         "Renovação solicitada",
       );
-      await loadLoans();
+      await carregarEmprestimos();
     } catch (err) {
       console.error("Solicitação de renovação", err);
       botao.disabled = false;
@@ -394,37 +361,55 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function showDetails(l, button) {
+  function fecharDetalhesEmprestimo() {
+    const modal = $("#loanModal");
+
+    if (!modal || modal.hidden) return;
+
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+
+    window.setTimeout(() => {
+      modal.hidden = true;
+      emprestimoModal = null;
+      ultimoElementoFocado?.focus?.();
+      ultimoElementoFocado = null;
+    }, 180);
+  }
+
+  function exibirDetalhes(emprestimo, botao) {
     // O modal recebe o empréstimo selecionado e guarda o disparador para devolver
     // o foco quando for fechado.
-    emprestimoModal = l;
+    emprestimoModal = emprestimo;
+    ultimoElementoFocado = botao || document.activeElement;
     const modal = $("#loanModal");
     if (!modal) return;
     const fields = {
-      "#modalCategory": l.categoria,
-      "#modalBookTitle": l.titulo,
-      "#modalAuthor": l.autor,
-      "#modalYear": l.ano,
-      "#modalEdition": l.edicao,
-      "#modalIsbn": l.isbn,
-      "#modalPages": l.paginas,
-      "#modalLanguage": l.idioma,
-      "#modalSummary": l.descricao,
-      "#modalLoanDate": formatDate(l.dataEmprestimo),
-      "#modalReturnDate": formatDate(l.dataDevolucaoPrevista),
+      "#modalCategory": emprestimo.categoria,
+      "#modalBookTitle": emprestimo.titulo,
+      "#modalAuthor": emprestimo.autor,
+      "#modalYear": emprestimo.ano,
+      "#modalEdition": emprestimo.edicao,
+      "#modalIsbn": emprestimo.isbn,
+      "#modalPages": emprestimo.paginas,
+      "#modalLanguage": emprestimo.idioma,
+      "#modalSummary": emprestimo.descricao,
+      "#modalLoanDate": formatarData(emprestimo.dataEmprestimo),
+      "#modalReturnDate": formatarData(emprestimo.dataDevolucaoPrevista),
       "#modalRemaining":
-        l.status === "DEVOLVIDO"
+        emprestimo.status === "DEVOLVIDO"
           ? "Devolvido"
-          : l.diasRestantes < 0
-            ? `${Math.abs(l.diasRestantes)} dia(s) em atraso`
-            : `${l.diasRestantes} dia(s) restantes`,
+          : emprestimo.diasRestantes < 0
+            ? `${Math.abs(emprestimo.diasRestantes)} dia(s) em atraso`
+            : `${emprestimo.diasRestantes} dia(s) restantes`,
     };
     Object.entries(fields).forEach(([selector, value]) =>
       set(selector, value || "—"),
     );
     const cover = $("#modalCover");
     if (cover) {
-      cover.src = coverUrl(l.capa);
+      cover.src = obterUrlCapa(emprestimo.capa);
       cover.onerror = () => {
         cover.onerror = null;
         cover.src = "/img/vazio.gif";
@@ -432,21 +417,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const status = $("#modalRenewalStatus");
-    const ultimo = ultimaDo(l.id);
+    const ultimo = ultimaDo(emprestimo.id);
     if (status) {
       status.hidden = !ultimo;
       status.className = `modal-renewal-status${ultimo?.status === "PENDENTE" ? " is-pending" : ""}`;
       if (ultimo?.status === "PENDENTE")
-        status.textContent = `Renovação solicitada em análise. Prazo atual: ${formatDate(l.dataDevolucaoPrevista)}.`;
+        status.textContent = `Renovação solicitada em análise. Prazo atual: ${formatarData(emprestimo.dataDevolucaoPrevista)}.`;
       else if (ultimo?.status === "APROVADA")
-        status.textContent = `Última renovação aprovada. Nova devolução: ${formatDate(ultimo.novaDataDevolucao || l.dataDevolucaoPrevista)}.`;
+        status.textContent = `Última renovação aprovada. Nova devolução: ${formatarData(ultimo.novaDataDevolucao || emprestimo.dataDevolucaoPrevista)}.`;
       else if (ultimo?.status === "REJEITADA")
         status.textContent = `Última solicitação de renovação foi rejeitada${ultimo.observacao ? `: ${ultimo.observacao}` : "."}`;
     }
 
     const renew = modal.querySelector(".modal-renew");
-    configurarBotaoRenovar(renew, l);
-    if (renew) renew.onclick = () => solicitarRenovacao(l, renew);
+    configurarBotaoRenovar(renew, emprestimo);
+    if (renew) renew.onclick = () => solicitarRenovacao(emprestimo, renew);
     const cancel = modal.querySelector(".modal-cancel-loan");
     if (cancel) {
       cancel.disabled = true;
@@ -459,14 +444,14 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.querySelector(".loan-modal")?.focus();
   }
 
-  function renderLoans(loans) {
+  function renderizarEmprestimos(emprestimosRecebidos) {
     // Cards são construídos com APIs do DOM para que texto vindo do servidor não
     // seja interpretado como HTML.
     const list = $("#profileLoansList"),
       empty = $("#profileLoansEmpty");
     if (!list || !empty) return;
     list.replaceChildren();
-    const ongoing = loans.filter(active);
+    const ongoing = emprestimosRecebidos.filter(active);
     empty.hidden = ongoing.length > 0;
     const title = $("#profileLoansEmptyTitle");
     if (title) title.textContent = "Nenhum empréstimo ativo";
@@ -476,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ongoing.forEach((l) => {
       const card = make("article", "loan-card");
       const img = make("img", "book-cover");
-      img.src = coverUrl(l.capa);
+      img.src = obterUrlCapa(l.capa);
       img.alt = `Capa de ${l.titulo || "obra"}`;
       img.onerror = () => {
         img.onerror = null;
@@ -504,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
         make(
           "div",
           "return-date",
-          `Devolução prevista: ${formatDate(l.dataDevolucaoPrevista)}`,
+          `Devolução prevista: ${formatarData(l.dataDevolucaoPrevista)}`,
         ),
         make(
           "div",
@@ -517,7 +502,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const actions = make("div", "loan-actions");
       const details = make("button", "details-button", "Ver detalhes");
       details.type = "button";
-      details.addEventListener("click", () => showDetails(l, details));
+      details.addEventListener("click", () => exibirDetalhes(l, details));
       const renew = make("button", "quick-renew-button");
       renew.type = "button";
       configurarBotaoRenovar(renew, l);
@@ -548,10 +533,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (usage) usage.hidden = true;
   }
 
-  async function loadRenovacoes() {
+  async function carregarRenovacoes() {
     // Pedidos são carregados antes dos empréstimos para configurar ações corretas.
     try {
-      const dados = await getJSON("/api/renovacoes/me");
+      const dados = await obterJson("/api/renovacoes/me");
       renovacoes = Array.isArray(dados) ? dados : [];
     } catch (err) {
       console.error("Perfil: renovações", err);
@@ -559,15 +544,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function loadLoans() {
+  async function carregarEmprestimos() {
     // O carregamento principal só renderiza depois de conhecer as renovações.
     try {
-      const loans = await getJSON("/api/emprestimos/me");
-      if (!Array.isArray(loans))
+      const emprestimosRecebidos = await obterJson("/api/emprestimos/me");
+      if (!Array.isArray(emprestimosRecebidos))
         throw new Error("Formato de resposta inesperado");
-      renderLoans(loans);
+      renderizarEmprestimos(emprestimosRecebidos);
       if (emprestimoModal) {
-        const atualizado = loans.find((l) => l.id === emprestimoModal.id);
+        const atualizado = emprestimosRecebidos.find(
+          (emprestimo) => emprestimo.id === emprestimoModal.id,
+        );
         if (atualizado) emprestimoModal = atualizado;
       }
     } catch (err) {
@@ -592,6 +579,18 @@ document.addEventListener("DOMContentLoaded", () => {
     profilePhoneInput.value = formatPhoneInput(profilePhoneInput.value);
     profilePhoneInput.setCustomValidity("");
   });
+  const modalEmprestimo = $("#loanModal");
+  modalEmprestimo
+    ?.querySelectorAll(".modal-close, .modal-secondary-close")
+    .forEach((botao) =>
+      botao.addEventListener("click", fecharDetalhesEmprestimo),
+    );
+  modalEmprestimo?.addEventListener("click", (evento) => {
+    if (evento.target === modalEmprestimo) fecharDetalhesEmprestimo();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape") fecharDetalhesEmprestimo();
+  });
   document.addEventListener("profile:tabchange", (event) => {
     if (event.detail?.tab !== "dados-pessoais" && editandoPerfil) {
       cancelProfileEditing();
@@ -606,7 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
   exibirRetornoDoGoogle();
 
   (async () => {
-    await Promise.all([loadUser(), loadRenovacoes()]);
-    await loadLoans();
+    await Promise.all([carregarUsuario(), carregarRenovacoes()]);
+    await carregarEmprestimos();
   })();
 });

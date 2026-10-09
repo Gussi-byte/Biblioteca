@@ -1,6 +1,6 @@
 /* ==========================================================
    PERFIL — NAVEGAÇÃO POR ABAS
-   Complementa perfil.js sem alterar a lógica dos empréstimos.
+   Coordena as seções do perfil sem conhecer as regras de cada painel.
    ========================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {

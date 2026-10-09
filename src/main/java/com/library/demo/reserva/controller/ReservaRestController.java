@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.library.demo.reserva.dto.NovaReservaDTO;
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
 import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 import com.library.demo.reserva.service.ReservaService;
 
 /**
@@ -27,11 +27,11 @@ import com.library.demo.reserva.service.ReservaService;
 public class ReservaRestController {
 
     private final ReservaService reservaService;
-    private final UsuarioAutenticadoFacade usuarioAutenticado;
+    private final FachadaUsuarioAutenticado usuarioAutenticado;
 
     public ReservaRestController(
             ReservaService reservaService,
-            UsuarioAutenticadoFacade usuarioAutenticado) {
+            FachadaUsuarioAutenticado usuarioAutenticado) {
         this.reservaService = reservaService;
         this.usuarioAutenticado = usuarioAutenticado;
     }

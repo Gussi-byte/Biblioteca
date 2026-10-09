@@ -9,6 +9,13 @@
    ========================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+  const {
+    formatarData,
+    formatarDataHora,
+    lerRespostaHttp,
+    notificar,
+    obterUrlCapa,
+  } = window.Biblioteca;
   const painel = document.querySelector('[data-profile-panel="reservas"]');
 
   if (!painel) {
@@ -89,13 +96,11 @@ document.addEventListener("DOMContentLoaded", () => {
         credentials: "same-origin",
       });
 
-      if (!response.ok) {
-        throw new Error(
+      const reservas = await lerRespostaHttp(response, {
+        mensagemPadrao:
           `Não foi possível carregar as reservas. HTTP ${response.status}`,
-        );
-      }
-
-      const reservas = await response.json();
+        redirecionarParaLogin: true,
+      });
 
       carregado = true;
       renderizarReservas(reservas);
@@ -433,11 +438,10 @@ document.addEventListener("DOMContentLoaded", () => {
         },
       );
 
-      if (!response.ok) {
-        throw new Error(await obterMensagemErro(response));
-      }
-
-      const reservaAtualizada = await response.json();
+      const reservaAtualizada = await lerRespostaHttp(response, {
+        mensagemPadrao: "Não foi possível cancelar a reserva.",
+        redirecionarParaLogin: true,
+      });
 
       fecharModalCancelamento({ devolverFoco: false });
       card.remove();
@@ -598,36 +602,6 @@ document.addEventListener("DOMContentLoaded", () => {
      FORMATAÇÃO
      ======================================================== */
 
-  function formatarData(value) {
-    const data = new Date(value);
-
-    if (Number.isNaN(data.getTime())) {
-      return "-";
-    }
-
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(data);
-  }
-
-  function formatarDataHora(value) {
-    const data = new Date(value);
-
-    if (Number.isNaN(data.getTime())) {
-      return "-";
-    }
-
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(data);
-  }
-
   function formatarDiasRestantes(dias) {
     const quantidade = Number(dias);
 
@@ -646,59 +620,11 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${quantidade} dias restantes para retirada.`;
   }
 
-  function obterUrlCapa(capa) {
-    if (!capa) {
-      return "/img/vazio.gif";
-    }
-
-    /*
-     * Se o backend já retornar um caminho absoluto da aplicação,
-     * preservamos.
-     */
-    if (capa.startsWith("/")) {
-      return capa;
-    }
-
-    /*
-     * Mantém o mesmo padrão usado pelo acervo.js:
-     * /uploads/{nomeArquivoCapa}
-     */
-    return `/uploads/${encodeURIComponent(capa)}`;
-  }
-
   /* ========================================================
      ERROS / TOAST
      ======================================================== */
 
-  async function obterMensagemErro(response) {
-    try {
-      const contentType = response.headers.get("content-type") || "";
-
-      if (contentType.includes("application/json")) {
-        const body = await response.json();
-
-        return (
-          body.message ||
-          body.mensagem ||
-          body.error ||
-          "Não foi possível concluir a operação."
-        );
-      }
-
-      const text = await response.text();
-
-      return text || "Não foi possível concluir a operação.";
-    } catch {
-      return "Não foi possível concluir a operação.";
-    }
-  }
-
-  function mostrarToast(message, type = "info", options = {}) {
-    if (window.toast && typeof window.toast[type] === "function") {
-      window.toast[type](message, options);
-      return;
-    }
-
-    console.log(`[${type}] ${message}`);
+  function mostrarToast(mensagem, tipo = "info", opcoes = {}) {
+    notificar(tipo, mensagem, opcoes);
   }
 });

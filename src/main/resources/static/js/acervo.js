@@ -3,16 +3,14 @@
  * Fluxo: busca as obras na API, normaliza o contrato recebido, mantém a lista
  * em memória e deriva dela a busca, os filtros, a paginação e as reservas.
  */
-let obras = [];
+const {
+  escaparHtml,
+  lerRespostaHttp,
+  notificar,
+  obterUrlCapa,
+} = window.Biblioteca;
 
-function escaparHtml(valor) {
-  return String(valor ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
+let obras = [];
 
 function converterObraDaApi(obra) {
   return {
@@ -36,9 +34,7 @@ function converterObraDaApi(obra) {
 
     status: obra.status,
 
-    capa: obra.nomeArquivoCapa
-      ? `/uploads/${encodeURIComponent(obra.nomeArquivoCapa)}`
-      : "/img/vazio.gif",
+    capa: obterUrlCapa(obra.nomeArquivoCapa),
   };
 }
 
@@ -54,7 +50,6 @@ async function carregarObras() {
 
     obras = dados.map(converterObraDaApi);
 
-    console.log("Obras carregadas do banco:", obras);
   } catch (erro) {
     console.error("Erro ao buscar as obras:", erro);
   }
@@ -485,39 +480,8 @@ document.addEventListener("DOMContentLoaded", async () => {
      RESERVA DE OBRAS
    ===================================================== */
 
-  async function obterMensagemErroReserva(resposta) {
-    try {
-      const contentType = resposta.headers.get("content-type") || "";
-
-      if (contentType.includes("application/json")) {
-        const dados = await resposta.json();
-
-        return (
-          dados.message ||
-          dados.mensagem ||
-          dados.error ||
-          "Não foi possível realizar a reserva."
-        );
-      }
-
-      const texto = await resposta.text();
-      return texto || "Não foi possível realizar a reserva.";
-    } catch {
-      return "Não foi possível realizar a reserva.";
-    }
-  }
-
   function mostrarToastReserva(mensagem, tipo = "success") {
-    /*
-     * O toast.js atual expõe window.toast.success(), error(),
-     * warning() e info(). Não precisamos duplicar o componente.
-     */
-    if (window.toast && typeof window.toast[tipo] === "function") {
-      window.toast[tipo](mensagem);
-      return;
-    }
-
-    console.log(`[${tipo}] ${mensagem}`);
+    notificar(tipo, mensagem);
   }
 
   async function reservarObra(obraId, botao) {
@@ -556,12 +520,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         }),
       });
 
-      if (!resposta.ok) {
-        const mensagem = await obterMensagemErroReserva(resposta);
-        throw new Error(mensagem);
-      }
-
-      const reserva = await resposta.json();
+      await lerRespostaHttp(resposta, {
+        mensagemPadrao: "Não foi possível realizar a reserva.",
+        redirecionarParaLogin: true,
+      });
 
       /*
        * O backend já persistiu a reserva. Aqui sincronizamos
@@ -586,7 +548,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         "success",
       );
 
-      console.log("Reserva criada:", reserva);
     } catch (erro) {
       console.error("Erro ao reservar obra:", erro);
 

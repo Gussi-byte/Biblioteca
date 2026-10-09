@@ -16,7 +16,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 /**
  * Pedido auditável de extensão do prazo de um empréstimo. Os métodos de
@@ -117,6 +117,6 @@ public class SolicitacaoRenovacao {
 
     private void exigirPendente() {
         if (status != StatusSolicitacaoRenovacao.PENDENTE)
-            throw new ConflitoNegocioException("Solicitação já analisada.");
+            throw new ExcecaoConflitoNegocio("Solicitação já analisada.");
     }
 }

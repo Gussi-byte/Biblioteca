@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
 import com.library.demo.emprestimo.dto.SolicitacaoRenovacaoDTO;
 import com.library.demo.emprestimo.service.RenovacaoService;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 /**
  * API do fluxo de renovação: o leitor solicita e acompanha seus pedidos,
@@ -25,9 +25,9 @@ import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
 @RequestMapping("/api")
 public class RenovacaoRestController {
     private final RenovacaoService service;
-    private final UsuarioAutenticadoFacade autenticado;
+    private final FachadaUsuarioAutenticado autenticado;
 
-    public RenovacaoRestController(RenovacaoService service, UsuarioAutenticadoFacade autenticado) {
+    public RenovacaoRestController(RenovacaoService service, FachadaUsuarioAutenticado autenticado) {
         this.service = service;
         this.autenticado = autenticado;
     }

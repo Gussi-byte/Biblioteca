@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
 import com.library.demo.usuario.dto.CadastroUsuarioDTO;
 import com.library.demo.usuario.dto.UsuarioRespostaDTO;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 import com.library.demo.usuario.service.FotoPerfilService;
 import com.library.demo.usuario.service.UsuarioService;
 
@@ -28,12 +28,12 @@ import jakarta.validation.Valid;
 public class UsuarioRestController {
 
     private final UsuarioService usuarioService;
-    private final UsuarioAutenticadoFacade autenticado;
+    private final FachadaUsuarioAutenticado autenticado;
     private final FotoPerfilService fotoPerfilService;
 
     public UsuarioRestController(
             UsuarioService usuarioService,
-            UsuarioAutenticadoFacade autenticado,
+            FachadaUsuarioAutenticado autenticado,
             FotoPerfilService fotoPerfilService) {
         this.usuarioService = usuarioService;
         this.autenticado = autenticado;
