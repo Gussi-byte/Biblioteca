@@ -64,7 +64,7 @@ O código de produção é organizado por domínio:
 - `emprestimo`: empréstimos e solicitações de renovação;
 - `reserva`: ciclo de vida das reservas;
 - `notificacao`: notificações e lembretes;
-- `shared`: contratos e tratamento de erros compartilhados;
+- `compartilhado`: contratos e tratamento de erros compartilhados;
 - `config`: configuração técnica da aplicação.
 
 Controllers cuidam do protocolo HTTP, services concentram casos de uso,
@@ -72,7 +72,7 @@ models preservam estado e invariantes, e repositories isolam persistência.
 Regras reutilizadas por mais de um fluxo devem ter uma única implementação.
 
 `RegrasUsuario` centraliza limites e normalização usados pelos cadastros local
-e Google. `UsuarioAutenticadoFacade` é o ponto único para resolver a conta da
+e Google. `FachadaUsuarioAutenticado` é o ponto único para resolver a conta da
 sessão, independentemente de a autenticação ter ocorrido por senha ou Google.
 
 ## Documentação técnica
@@ -102,11 +102,13 @@ o [`guia da documentação`](docs/README.md) para acessar os documentos.
 Execute toda a suíte antes de integrar uma alteração:
 
 ```powershell
-.\mvnw.cmd test
+.\mvnw.cmd clean verify
 ```
 
 Os testes cobrem serviços de domínio, autenticação Google, uploads, contratos
-HTTP, carregamento do contexto e integridade da estrutura de recursos.
+HTTP, carregamento do contexto e integridade da estrutura de recursos. O
+relatório de cobertura Java é gerado em `target/site/jacoco/index.html`; use-o
+para localizar riscos sem transformar a porcentagem em objetivo isolado.
 
 ## Fluxo de versionamento
 

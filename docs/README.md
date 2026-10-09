@@ -9,6 +9,10 @@ Markdown, sem ferramentas ou dependências adicionais.
   pacotes, domínios, fluxos e dependências internas
 - [Catálogo de classes](catalogo-de-classes.md): visão detalhada de cada classe,
   interface, record e enum, com responsabilidade e link para o código
+- [Diagnóstico de qualidade](diagnostico-de-qualidade.md): riscos encontrados,
+  convenções de linguagem e plano incremental de refatoração
+- [Padrão de nomenclatura](padrao-de-nomenclatura.md): vocabulário em português,
+  exceções técnicas e procedimento seguro de migração
 
 Use a arquitetura para entender como o sistema está organizado. Use o catálogo
 para localizar um tipo específico e consultar sua função.
