@@ -103,12 +103,15 @@ Execute toda a suíte antes de integrar uma alteração:
 
 ```powershell
 .\mvnw.cmd clean verify
+npm run test:js
 ```
 
 Os testes cobrem serviços de domínio, autenticação Google, uploads, contratos
 HTTP, carregamento do contexto e integridade da estrutura de recursos. O
 relatório de cobertura Java é gerado em `target/site/jacoco/index.html`; use-o
 para localizar riscos sem transformar a porcentagem em objetivo isolado.
+Os testes JavaScript usam o executor nativo do Node.js e não exigem instalação
+de pacotes adicionais.
 
 ## Fluxo de versionamento
 

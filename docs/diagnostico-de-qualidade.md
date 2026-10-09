@@ -121,12 +121,56 @@ lacunas prioritárias são os contratos HTTP administrativos, `ServicoNotificaca
 `ServicoUsuarioOidcGoogle` exigem testes próprios, mas sua baixa cobertura não deve
 receber prioridade maior que regras de circulação do acervo.
 
+## Checkpoint da modularização JavaScript
+
+Em 9 de outubro de 2026, as primeiras etapas de desacoplamento da interface
+foram aplicadas:
+
+- utilitários, CSRF e toast passaram a usar módulos ES nativos;
+- as APIs internas `window.Biblioteca`, `window.toast`, `window.csrfFetch`,
+  `window.profileAvatar`, `window.carregarEmprestimos` e
+  `window.prepararEdicao` foram removidas;
+- login e cadastro passaram a compartilhar um único componente de senha;
+- o handler inline do repositório foi substituído por delegação de evento;
+- API e filtros de obras foram extraídos para `funcionalidades/repositorio`;
+- acesso HTTP e regras puras de empréstimos foram extraídos para
+  `funcionalidades/emprestimos`, reduzindo o orquestrador de 924 para 798 linhas;
+- acesso HTTP e regras de notificações foram extraídos para
+  `funcionalidades/notificacoes`, reduzindo o componente de 665 para 572 linhas;
+- o resumo mensal passou a considerar somente devoluções efetivamente ocorridas
+  no mês de referência, e filtros sem período deixaram de descartar registros
+  sem data;
+- destinos recebidos pelas notificações são validados antes da navegação, com
+  rejeição de URLs externas, relativas a protocolo ou executáveis;
+- API, regras e editor de recorte das preferências foram extraídos para
+  `funcionalidades/preferencias`, reduzindo o componente de 1.138 para 660 linhas;
+- formulário, capa e modal de exclusão do repositório foram separados em módulos,
+  reduzindo o orquestrador de 810 para 124 linhas e removendo seu controle
+  duplicado da sidebar móvel;
+- tabela, filtros, abas e indicadores de empréstimos foram encapsulados em um
+  painel próprio, reduzindo `emprestimos.js` de 798 para 448 linhas e eliminando
+  o handler de erro embutido nas imagens geradas;
+- reservas do perfil foram separadas em API, painel e modal de cancelamento,
+  reduzindo `perfil-reservas.js` de 628 para 79 linhas;
+- a fila administrativa passou a ter API e apresentação próprias, reduzindo
+  `emprestimos-reservas.js` de 499 para 229 linhas e isolando reservas de
+  renovações no transporte;
+- imports relativos, globais internos e handlers inline passaram a ser
+  protegidos por testes de arquitetura;
+- vinte e três testes JavaScript executam com o test runner nativo do Node, sem novas
+  dependências de produção ou desenvolvimento.
+
+A suíte possui agora **123 testes Java e 23 testes JavaScript**. Os fluxos de
+perfil são os próximos candidatos prioritários para separar renderização,
+modais e estado da interface.
+
 ## Plano incremental
 
 ### Etapa 1 — estabilizar e retirar divergências
 
-- centralizar utilitários repetidos do frontend;
-- remover controladores legados e logs de depuração;
+- **concluído:** centralizar utilitários repetidos do frontend;
+- **concluído:** remover controladores legados;
+- **em andamento:** remover logs de depuração e definir logs operacionais;
 - eliminar dependências comprovadamente sem uso;
 - manter testes e documentação sincronizados.
 
@@ -135,8 +179,9 @@ receber prioridade maior que regras de circulação do acervo.
 - criar testes de serviço para reserva, notificação e expiração;
 - cobrir transições inválidas, concorrência e idempotência;
 - adicionar testes de contrato para endpoints administrativos;
-- testar JavaScript crítico, começando pelos utilitários compartilhados e pelo
-  fluxo de renovação do perfil;
+- **iniciado:** testar JavaScript crítico; utilitários e regras puras de
+  empréstimos, notificações, preferências e repositório possuem suíte nativa,
+  enquanto o fluxo de renovação do perfil permanece pendente;
 - produzir relatório de cobertura e revisar lacunas por risco, sem impor uma
   porcentagem arbitrária.
 

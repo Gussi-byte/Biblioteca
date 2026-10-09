@@ -63,6 +63,54 @@ H2 ou PostgreSQL
 | `mapper` | Converter entidades e contratos de entrada ou saída |
 | `compartilhado` | Reunir tratamento de erros e componentes transversais |
 
+## Módulos da interface JavaScript
+
+A interface usa módulos ES nativos, sem empacotador. Cada script de página
+declara suas dependências com `import`; utilitários internos não são publicados
+em `window`. A única fronteira global intencional é `window.Cropper`, fornecida
+pelo WebJar externo.
+
+```text
+template Thymeleaf (`type="module"`)
+              ↓
+script da página / orquestrador
+              ↓
+funcionalidades por fluxo
+              ↓
+componentes compartilhados (HTTP, CSRF, toast e utilitários)
+```
+
+- `js/components`: capacidades reutilizáveis e sem conhecimento de uma página;
+- `js/funcionalidades`: API, estado e apresentação de um fluxo específico;
+- scripts na raiz de `js`: pontos de entrada e orquestração das páginas atuais;
+- comunicação entre componentes ocorre por imports ou eventos semânticos;
+- handlers inline e APIs internas em `window` são bloqueados por teste;
+- imports relativos são validados para impedir referências a módulos ausentes.
+
+Os fluxos de repositório, empréstimos, notificações e preferências já possuem
+recortes modulares em `js/funcionalidades`. Acesso HTTP e regras puras de
+filtragem, resumo, navegação e identidade visual permanecem fora dos scripts de
+página. O editor de recorte também é um componente isolado, responsável por seu
+próprio ciclo de vida e por devolver somente o resultado à galeria. Essa
+separação permite testar regras sem DOM e trocar detalhes de transporte sem
+reescrever a apresentação.
+
+No repositório de obras, `repositorio.js` apenas coordena API e resultados. O
+formulário encapsula campos, categorias, capa e zoom; o modal de exclusão mantém
+seu próprio estado de processamento e foco. A sidebar móvel é controlada somente
+por `components/sidebar.js`, evitando dois listeners para o mesmo comportamento.
+
+Em empréstimos, `painel-emprestimos.js` concentra filtros, abas, indicadores e
+renderização da tabela. O orquestrador fornece a coleção e recebe ações
+semânticas de visualizar, devolver ou excluir, sem conhecer a estrutura das
+linhas da tabela.
+
+Reservas seguem a mesma fronteira nos contextos público e administrativo. APIs
+de consulta e decisão ficam em `funcionalidades/reservas`; o perfil usa um
+painel de cartões e um modal de cancelamento independentes, enquanto a área
+administrativa usa uma fila que unifica reservas e renovações pendentes. Os
+arquivos de entrada coordenam carregamento e decisões, sem montar a interface.
+
 ## Pacotes e domínios
 
 **98 tipos Java** distribuídos em **9 áreas**.
