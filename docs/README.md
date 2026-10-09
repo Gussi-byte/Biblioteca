@@ -13,6 +13,8 @@ Markdown, sem ferramentas ou dependências adicionais.
   convenções de linguagem e plano incremental de refatoração
 - [Padrão de nomenclatura](padrao-de-nomenclatura.md): vocabulário em português,
   exceções técnicas e procedimento seguro de migração
+- [Refatoração do frontend](refatoracao-frontend.md): mudanças realizadas,
+  módulos criados, compatibilidade, validações e próximos passos
 
 Use a arquitetura para entender como o sistema está organizado. Use o catálogo
 para localizar um tipo específico e consultar sua função.
