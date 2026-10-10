@@ -17,6 +17,8 @@ import com.library.demo.reserva.model.StatusReserva;
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
+        boolean existsByObraId(Long obraId);
+
         boolean existsByObraIdAndStatusIn(
                         Long obraId,
                         Collection<StatusReserva> status);

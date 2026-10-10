@@ -21,7 +21,7 @@ principal e apresentam:
 | Responsabilidade | Resumo extraído do JavaDoc |
 | Fonte | Link direto para o arquivo Java |
 
-O catálogo atual contém **86 tipos Java**. O JavaDoc de cada tipo é a fonte
+O catálogo atual contém **96 tipos Java**. O JavaDoc de cada tipo é a fonte
 oficial de sua descrição.
 
 ## Classes por pacote
@@ -63,8 +63,8 @@ Reúne configurações técnicas do Spring, segurança, agendamento, relógio da
 | SchedulingConfig | raiz | class | Habilita a execução dos jobs periódicos de reservas e notificações. | [abrir](../src/main/java/com/library/demo/config/SchedulingConfig.java) |
 | SecurityConfig | raiz | class | Define autenticação local e Google, autorização por perfil, login/logout e os endpoints públicos. Esta é a política de segurança HTTP da aplicação. | [abrir](../src/main/java/com/library/demo/config/SecurityConfig.java) |
 | TimeConfig | raiz | class | Fornece um relógio único, permitindo testar regras dependentes de data. | [abrir](../src/main/java/com/library/demo/config/TimeConfig.java) |
-| UploadProperties | raiz | class | Configuração tipada e normalizada do diretório externo de capas. | [abrir](../src/main/java/com/library/demo/config/UploadProperties.java) |
-| WebConfig | raiz | class | Publica as capas externas em {@code /uploads/**} e mantém os arquivos empacotados como fallback para instalações existentes. | [abrir](../src/main/java/com/library/demo/config/WebConfig.java) |
+| UploadProperties | raiz | class | Configuração tipada do diretório externo de capas e imagens da marca. | [abrir](../src/main/java/com/library/demo/config/UploadProperties.java) |
+| WebConfig | raiz | class | Publica capas e imagens da marca em {@code /uploads/**} e mantém os arquivos empacotados como fallback. | [abrir](../src/main/java/com/library/demo/config/WebConfig.java) |
 
 ### `com.library.demo.emprestimo`
 
@@ -109,19 +109,29 @@ Produz, consulta e agenda notificações relacionadas a empréstimos, renovaçõ
 
 ### `com.library.demo.preferencia`
 
-Mantém preferências visuais globais da biblioteca, incluindo o tema ativo e os contratos usados pela interface whitelabel.
+Mantém o tema, a galeria persistida e as imagens aplicadas pela interface whitelabel.
 
 #### Classes
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
 | ConfiguracaoVisualRestController | controller | class | Expõe a consulta pública do tema ativo e a atualização administrativa da configuração visual global da biblioteca. | [abrir](../src/main/java/com/library/demo/preferencia/controller/ConfiguracaoVisualRestController.java) |
+| IdentidadeVisualRestController | controller | class | Consulta a galeria e salva tema e imagens em uma única transação administrativa. | [abrir](../src/main/java/com/library/demo/preferencia/controller/IdentidadeVisualRestController.java) |
+| AtualizacaoIdentidadeVisualDTO | dto | record | Transporta o tema, a galeria e as atribuições enviadas pelo editor visual. | [abrir](../src/main/java/com/library/demo/preferencia/dto/AtualizacaoIdentidadeVisualDTO.java) |
+| AtualizacaoImagemMarcaDTO | dto | record | Transporta os dados editáveis de uma imagem da galeria. | [abrir](../src/main/java/com/library/demo/preferencia/dto/AtualizacaoImagemMarcaDTO.java) |
 | AtualizacaoTemaDTO | dto | record | Recebe o código do tema escolhido pelo administrador. | [abrir](../src/main/java/com/library/demo/preferencia/dto/AtualizacaoTemaDTO.java) |
 | ConfiguracaoVisualRespostaDTO | dto | record | Representa o tema visual ativo e os dados da última alteração realizada. | [abrir](../src/main/java/com/library/demo/preferencia/dto/ConfiguracaoVisualRespostaDTO.java) |
+| IdentidadeVisualRespostaDTO | dto | record | Reúne a galeria persistida e as imagens resolvidas por área. | [abrir](../src/main/java/com/library/demo/preferencia/dto/IdentidadeVisualRespostaDTO.java) |
+| ImagemAplicadaRespostaDTO | dto | record | Representa a imagem já resolvida para uma área específica. | [abrir](../src/main/java/com/library/demo/preferencia/dto/ImagemAplicadaRespostaDTO.java) |
+| ImagemMarcaRespostaDTO | dto | record | Expõe uma imagem da galeria com seus metadados e tamanhos. | [abrir](../src/main/java/com/library/demo/preferencia/dto/ImagemMarcaRespostaDTO.java) |
 | ConfiguracaoVisual | model | class | Configuração visual única compartilhada por toda a biblioteca. | [abrir](../src/main/java/com/library/demo/preferencia/model/ConfiguracaoVisual.java) |
+| DestinoImagemMarca | model | enum | Define as áreas que aceitam uma imagem da identidade visual. | [abrir](../src/main/java/com/library/demo/preferencia/model/DestinoImagemMarca.java) |
+| ImagemMarca | model | class | Mantém uma imagem da galeria e seus destinos ativos. | [abrir](../src/main/java/com/library/demo/preferencia/model/ImagemMarca.java) |
 | TemaBiblioteca | model | enum | Paletas visuais suportadas pela interface da biblioteca. | [abrir](../src/main/java/com/library/demo/preferencia/model/TemaBiblioteca.java) |
 | ConfiguracaoVisualRepository | repository | interface | Persiste a configuração visual global usada pelas páginas do sistema. | [abrir](../src/main/java/com/library/demo/preferencia/repository/ConfiguracaoVisualRepository.java) |
+| ImagemMarcaRepository | repository | interface | Persiste as imagens disponíveis na identidade visual. | [abrir](../src/main/java/com/library/demo/preferencia/repository/ImagemMarcaRepository.java) |
 | ConfiguracaoVisualService | service | class | Consulta e atualiza o tema global, validando o código informado e registrando o administrador responsável pela mudança. | [abrir](../src/main/java/com/library/demo/preferencia/service/ConfiguracaoVisualService.java) |
+| IdentidadeVisualService | service | class | Persiste a galeria e resolve a imagem aplicada em cada área. | [abrir](../src/main/java/com/library/demo/preferencia/service/IdentidadeVisualService.java) |
 
 ### `com.library.demo`
 
@@ -179,7 +189,8 @@ Gerencia usuários, perfis, cadastro, autenticação por senha, OpenID Connect c
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
 | GoogleAccountController | controller | class | Inicia os três contextos do OAuth Google — login, cadastro e vínculo — antes de redirecionar para o provedor. | [abrir](../src/main/java/com/library/demo/usuario/controller/GoogleAccountController.java) |
-| UsuarioRestController | controller | class | API de cadastro local e consulta do perfil do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/controller/UsuarioRestController.java) |
+| UsuarioRestController | controller | class | API de cadastro local, consulta e atualização do perfil do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/controller/UsuarioRestController.java) |
+| AtualizacaoPerfilDTO | dto | class | Campos editáveis e validações da atualização dos dados pessoais do usuário autenticado. | [abrir](../src/main/java/com/library/demo/usuario/dto/AtualizacaoPerfilDTO.java) |
 | CadastroUsuarioDTO | dto | class | Entrada do cadastro local. As anotações rejeitam dados básicos inválidos na borda; as regras complementares continuam no serviço. | [abrir](../src/main/java/com/library/demo/usuario/dto/CadastroUsuarioDTO.java) |
 | UsuarioRespostaDTO | dto | class | Dados seguros do perfil, sem senha nem identificadores internos do OAuth. | [abrir](../src/main/java/com/library/demo/usuario/dto/UsuarioRespostaDTO.java) |
 | PerfilUsuario | model | enum | Perfis usados pela autorização de rotas e ações administrativas. | [abrir](../src/main/java/com/library/demo/usuario/model/PerfilUsuario.java) |
@@ -192,8 +203,9 @@ Gerencia usuários, perfis, cadastro, autenticação por senha, OpenID Connect c
 | GoogleOAuthSuccessHandler | security | class | Escolhe o destino final após login/cadastro ou vínculo Google bem-sucedido. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOAuthSuccessHandler.java) |
 | GoogleOidcUserService | security | class | Converte a identidade OIDC do Google em uma conta local conforme o contexto salvo na sessão e devolve ao Spring as permissões dessa conta. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOidcUserService.java) |
 | UsuarioAutenticadoFacade | security | class | Ponto único para resolver a identidade do Spring Security em uma entidade local, evitando repetir essa lógica nos controllers. | [abrir](../src/main/java/com/library/demo/usuario/security/UsuarioAutenticadoFacade.java) |
+| FotoPerfilService | service | class | Valida, normaliza e armazena a foto personalizada de cada usuário, preservando a imagem do Google como fallback. | [abrir](../src/main/java/com/library/demo/usuario/service/FotoPerfilService.java) |
 | GoogleAccountService | service | class | Implementa login, cadastro e vínculo por Google. Valida a identidade OIDC, preserva a unicidade de e-mail/subject e nunca vincula contas implicitamente. | [abrir](../src/main/java/com/library/demo/usuario/service/GoogleAccountService.java) |
-| UsuarioService | service | class | Executa o cadastro local: valida e normaliza os dados, verifica unicidade, aplica BCrypt e define o perfil inicial do leitor. | [abrir](../src/main/java/com/library/demo/usuario/service/UsuarioService.java) |
+| UsuarioService | service | class | Cadastra e atualiza contas locais, validando, normalizando e preservando a unicidade dos dados pessoais. | [abrir](../src/main/java/com/library/demo/usuario/service/UsuarioService.java) |
 
 ## Manutenção
 

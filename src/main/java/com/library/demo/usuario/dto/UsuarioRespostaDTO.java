@@ -12,6 +12,10 @@ public class UsuarioRespostaDTO {
     private String perfil;
     private Boolean ativo;
     private LocalDateTime criadoEm;
+    private LocalDateTime atualizadoEm;
+    private String fotoPerfilUrl;
+    private Boolean fotoPersonalizada;
+    private Boolean googleVinculado;
 
     public UsuarioRespostaDTO() {
     }
@@ -23,7 +27,11 @@ public class UsuarioRespostaDTO {
             String telefone,
             String perfil,
             Boolean ativo,
-            LocalDateTime criadoEm
+            LocalDateTime criadoEm,
+            LocalDateTime atualizadoEm,
+            String fotoPerfilUrl,
+            Boolean fotoPersonalizada,
+            Boolean googleVinculado
     ) {
         this.id = id;
         this.nomeUsuario = nomeUsuario;
@@ -32,6 +40,10 @@ public class UsuarioRespostaDTO {
         this.perfil = perfil;
         this.ativo = ativo;
         this.criadoEm = criadoEm;
+        this.atualizadoEm = atualizadoEm;
+        this.fotoPerfilUrl = fotoPerfilUrl;
+        this.fotoPersonalizada = fotoPersonalizada;
+        this.googleVinculado = googleVinculado;
     }
 
     public Long getId() {
@@ -60,5 +72,21 @@ public class UsuarioRespostaDTO {
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;
+    }
+
+    public LocalDateTime getAtualizadoEm() {
+        return atualizadoEm;
+    }
+
+    public String getFotoPerfilUrl() {
+        return fotoPerfilUrl;
+    }
+
+    public Boolean getFotoPersonalizada() {
+        return fotoPersonalizada;
+    }
+
+    public Boolean getGoogleVinculado() {
+        return googleVinculado;
     }
 }

@@ -34,17 +34,20 @@ public class GoogleOidcUserService {
             case LOGIN -> googleAccountService.autenticar(
                     usuarioGoogle.getSubject(),
                     usuarioGoogle.getEmail(),
-                    usuarioGoogle.getEmailVerified());
+                    usuarioGoogle.getEmailVerified(),
+                    usuarioGoogle.getPicture());
             case CADASTRO -> googleAccountService.cadastrar(
                     usuarioGoogle.getSubject(),
                     usuarioGoogle.getEmail(),
                     usuarioGoogle.getEmailVerified(),
-                    usuarioGoogle.getFullName());
+                    usuarioGoogle.getFullName(),
+                    usuarioGoogle.getPicture());
             case VINCULO -> googleAccountService.vincular(
                     contexto.usuarioId(),
                     usuarioGoogle.getSubject(),
                     usuarioGoogle.getEmail(),
-                    usuarioGoogle.getEmailVerified());
+                    usuarioGoogle.getEmailVerified(),
+                    usuarioGoogle.getPicture());
         };
 
         List<SimpleGrantedAuthority> autoridades = List.of(

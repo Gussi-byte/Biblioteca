@@ -67,6 +67,26 @@ class GoogleAccountServiceTest {
     }
 
     @Test
+    void deveImportarFotoDoGoogleSemSobreporFotoPersonalizada() {
+        Usuario existente = usuarioExistente(true);
+        existente.setGoogleSubject("google-foto");
+        existente.setFotoPerfilUrl("/uploads/perfis/1/pessoal.png");
+        when(usuarios.findByGoogleSubject("google-foto"))
+                .thenReturn(Optional.of(existente));
+
+        Usuario resultado = service.autenticar(
+                "google-foto",
+                "admin@example.com",
+                true,
+                "https://lh3.googleusercontent.com/avatar");
+
+        assertEquals("https://lh3.googleusercontent.com/avatar",
+                resultado.getFotoGoogleUrl());
+        assertEquals("/uploads/perfis/1/pessoal.png",
+                resultado.getFotoPerfilUrlResolvida());
+    }
+
+    @Test
     void deveExigirLoginLocalAntesDeVincularContaExistente() {
         Usuario existente = usuarioExistente(true);
         existente.setPerfil(PerfilUsuario.ADMINISTRADOR);

@@ -15,7 +15,13 @@
           class="logo-area"
           aria-label="Biblioteca Municipal - Início"
         >
-          <img th:src="@{/img/logo.png}" alt="Logo da Biblioteca Municipal" />
+          <img
+            class="brand-image"
+            th:classappend="| brand-image--${identidadeVisual.cabecalhoPublico.tamanho}|"
+            th:src="${identidadeVisual.cabecalhoPublico.url}"
+            th:alt="${identidadeVisual.cabecalhoPublico.textoAlternativo}"
+            th:attr="data-brand-effect=${identidadeVisual.cabecalhoPublico.efeito}"
+          />
           <span class="brand-title">BIBLIOTECA MUNICIPAL</span>
         </a>
 
@@ -24,7 +30,13 @@
           <!-- CABEÇALHO DO DRAWER: SOMENTE MOBILE -->
           <li class="mobile-drawer-header" aria-hidden="true">
             <span class="mobile-drawer-brand">
-              <img th:src="@{/img/logo.png}" alt="" />
+              <img
+                class="brand-image"
+                th:classappend="| brand-image--${identidadeVisual.cabecalhoPublico.tamanho}|"
+                th:src="${identidadeVisual.cabecalhoPublico.url}"
+                alt=""
+                th:attr="data-brand-effect=${identidadeVisual.cabecalhoPublico.efeito}"
+              />
               <span>
                 <strong>Biblioteca Municipal</strong>
                 <small>Pires do Rio - GO</small>
@@ -96,14 +108,28 @@
             <a th:href="@{/perfil}" class="mobile-profile-card">
               <span
                 class="profile-avatar"
-                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
-              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
-              : 'U'}"
-                >U</span
+                data-profile-avatar
               >
+                <img
+                  alt=""
+                  data-avatar-image
+                  referrerpolicy="no-referrer"
+                  th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                  th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+                />
+                <span
+                  data-avatar-initials
+                  th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                  th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+                ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+                : 'U'}"
+                  >U</span
+                >
+              </span>
 
               <span class="profile-copy">
                 <strong
+                  data-profile-name
                   th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
                 ? usuarioLogado.nomeUsuario
                 : #authentication.name}"
@@ -259,14 +285,28 @@
           <a th:href="@{/perfil}" class="profile-card">
             <span
               class="profile-avatar"
-              th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
-            ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
-            : 'U'}"
-              >U</span
+              data-profile-avatar
             >
+              <img
+                alt=""
+                data-avatar-image
+                referrerpolicy="no-referrer"
+                th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+              />
+              <span
+                data-avatar-initials
+                th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
+              ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1))
+              : 'U'}"
+                >U</span
+              >
+            </span>
 
             <span class="profile-copy">
               <strong
+                data-profile-name
                 th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null
               ? usuarioLogado.nomeUsuario
               : #authentication.name}"

@@ -50,7 +50,13 @@
         </button>
 
         <div class="brand">
-          <img th:src="@{/img/logo_digital.png}" alt="Biblioteca Digital" />
+          <img
+            class="brand-image"
+            th:classappend="| brand-image--${identidadeVisual.menuAdministrativo.tamanho}|"
+            th:src="${identidadeVisual.menuAdministrativo.url}"
+            th:alt="${identidadeVisual.menuAdministrativo.textoAlternativo}"
+            th:attr="data-brand-effect=${identidadeVisual.menuAdministrativo.efeito}"
+          />
         </div>
 
         <div class="profile-card">

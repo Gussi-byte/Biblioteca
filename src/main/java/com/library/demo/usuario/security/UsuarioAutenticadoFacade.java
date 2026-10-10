@@ -3,6 +3,7 @@ package com.library.demo.usuario.security;
 import java.util.Optional;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -42,5 +43,30 @@ public class UsuarioAutenticadoFacade {
         }
 
         return usuarioRepository.findByIdentidade(authentication.getName());
+    }
+
+    /** Mantém a sessão local válida quando o próprio usuário troca o e-mail. */
+    public void atualizarIdentidadeLocal(
+            String emailAnterior,
+            String novoEmail) {
+        Authentication atual = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (!(atual instanceof UsernamePasswordAuthenticationToken)
+                || emailAnterior == null
+                || novoEmail == null
+                || !atual.getName().equalsIgnoreCase(emailAnterior)
+                || emailAnterior.equalsIgnoreCase(novoEmail)) {
+            return;
+        }
+
+        UsernamePasswordAuthenticationToken atualizado =
+                new UsernamePasswordAuthenticationToken(
+                        novoEmail,
+                        atual.getCredentials(),
+                        atual.getAuthorities());
+        atualizado.setDetails(atual.getDetails());
+        SecurityContextHolder.getContext().setAuthentication(atualizado);
     }
 }

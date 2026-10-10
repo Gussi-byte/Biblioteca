@@ -749,6 +749,185 @@ input {
   display: flex;
 }
 
+/* =====================================================
+ MODAL DE CONFIRMAÇÃO DE EXCLUSÃO
+===================================================== */
+.delete-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+  background: rgb(var(--theme-shadow-color) / 58%);
+  backdrop-filter: blur(6px);
+}
+
+.delete-dialog-overlay.active {
+  display: flex;
+}
+
+.delete-dialog {
+  width: min(470px, 100%);
+  padding: 30px;
+
+  border: 1px solid #f0cfcc;
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: 0 28px 72px rgb(var(--theme-shadow-color) / 30%);
+
+  text-align: center;
+  transform: translateY(10px) scale(0.985);
+  animation: delete-dialog-in 0.2s ease forwards;
+}
+
+@keyframes delete-dialog-in {
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.delete-dialog-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+
+  margin: 0 auto 18px;
+  border-radius: 50%;
+
+  color: #b42318;
+  background: #fff1f0;
+  font-size: 1.45rem;
+}
+
+.delete-dialog-eyebrow {
+  margin-bottom: 6px;
+  color: #b42318;
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.delete-dialog-content h2 {
+  margin-bottom: 10px;
+  color: var(--gray-900);
+  font-size: 1.45rem;
+}
+
+.delete-dialog-content > p:not(.delete-dialog-eyebrow) {
+  max-width: 390px;
+  margin: 0 auto;
+  color: var(--gray-600);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.delete-dialog-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin-top: 22px;
+  padding: 14px;
+
+  border: 1px solid #f3c9c6;
+  border-radius: 12px;
+  background: #fff7f6;
+  color: #91332c;
+
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.delete-dialog-warning i {
+  margin-top: 2px;
+  color: #b42318;
+}
+
+.delete-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.delete-dialog-cancel,
+.delete-dialog-confirm {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.delete-dialog-cancel {
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.delete-dialog-cancel:hover {
+  background: var(--green-100);
+}
+
+.delete-dialog-confirm {
+  background: #b42318;
+  color: var(--white);
+}
+
+.delete-dialog-confirm:hover {
+  background: #912018;
+}
+
+.delete-dialog-cancel:focus-visible,
+.delete-dialog-confirm:focus-visible {
+  outline: 3px solid rgb(var(--theme-shadow-color) / 24%);
+  outline-offset: 3px;
+}
+
+.delete-dialog-cancel:disabled,
+.delete-dialog-confirm:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+@media (max-width: 520px) {
+  .delete-dialog {
+    padding: 24px 20px;
+  }
+
+  .delete-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-dialog-cancel,
+  .delete-dialog-confirm {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delete-dialog {
+    animation: none;
+    transform: none;
+  }
+}
+
 .modal-box {
   width: min(760px, 100%);
   max-height: 90vh;

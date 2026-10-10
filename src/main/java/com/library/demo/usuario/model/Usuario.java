@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
@@ -66,6 +67,18 @@ public class Usuario {
         length = 255
     )
     private String googleSubject;
+
+    @Column(
+        name = "foto_perfil_url",
+        length = 500
+    )
+    private String fotoPerfilUrl;
+
+    @Column(
+        name = "foto_google_url",
+        length = 2048
+    )
+    private String fotoGoogleUrl;
 
     @Column(
         length = RegrasUsuario.TELEFONE_MAXIMO
@@ -159,6 +172,33 @@ public class Usuario {
 
     public void setGoogleSubject(String googleSubject) {
         this.googleSubject = googleSubject;
+    }
+
+    public String getFotoPerfilUrl() {
+        return fotoPerfilUrl;
+    }
+
+    public void setFotoPerfilUrl(String fotoPerfilUrl) {
+        this.fotoPerfilUrl = fotoPerfilUrl;
+    }
+
+    public String getFotoGoogleUrl() {
+        return fotoGoogleUrl;
+    }
+
+    public void setFotoGoogleUrl(String fotoGoogleUrl) {
+        this.fotoGoogleUrl = fotoGoogleUrl;
+    }
+
+    /** Prioriza o recorte escolhido pelo usuário e usa o Google como fallback. */
+    @Transient
+    public String getFotoPerfilUrlResolvida() {
+        if (fotoPerfilUrl != null && !fotoPerfilUrl.isBlank()) {
+            return fotoPerfilUrl;
+        }
+        return fotoGoogleUrl != null && !fotoGoogleUrl.isBlank()
+                ? fotoGoogleUrl
+                : null;
     }
 
     public String getTelefone() {

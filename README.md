@@ -25,7 +25,7 @@ Variáveis utilizadas:
 | `DB_USERNAME` | Não | Usuário do banco; padrão `postgres` |
 | `GOOGLE_CLIENT_ID` | Sim para OAuth | Identificador do cliente Google |
 | `GOOGLE_CLIENT_SECRET` | Sim para OAuth | Segredo do cliente Google |
-| `UPLOAD_DIR` | Não | Diretório externo para capas; padrão `uploads` |
+| `UPLOAD_DIR` | Não | Diretório externo para capas e imagens da marca; padrão `uploads` |
 | `JPA_DDL_AUTO` | Não | Estratégia do schema; padrão local `update` |
 | `JPA_SHOW_SQL` | Não | Exibe SQL para diagnóstico; padrão `false` |
 

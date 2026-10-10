@@ -269,6 +269,29 @@ body {
   color: var(--theme-sidebar-text);
 }
 
+/* Ajustes compartilhados pelas imagens configuradas na identidade visual. */
+.brand-image {
+  --brand-image-scale: 1;
+  transform: scale(var(--brand-image-scale));
+  transform-origin: center;
+}
+
+.brand-image--compact {
+  --brand-image-scale: 0.82;
+}
+
+.brand-image--large {
+  --brand-image-scale: 1.12;
+}
+
+.brand-image[data-brand-effect="soft-shadow"] {
+  filter: drop-shadow(0 8px 12px rgb(var(--theme-shadow-color) / 24%));
+}
+
+.brand-image[data-brand-effect="monochrome"] {
+  filter: grayscale(1);
+}
+
 /* A identidade das telas de acesso acompanha a paleta escolhida. */
 .login-page .brand-panel {
   background:

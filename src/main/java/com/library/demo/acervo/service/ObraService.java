@@ -27,6 +27,9 @@ import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.config.UploadProperties;
+import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.shared.exception.ConflitoNegocioException;
 import com.library.demo.shared.exception.RecursoNaoEncontradoException;
 
 /**
@@ -44,15 +47,21 @@ public class ObraService {
     private final ObraRepository obraRepository;
     private final AutorRepository autorRepository;
     private final CategoriaRepository categoriaRepository;
+    private final EmprestimoRepository emprestimoRepository;
+    private final ReservaRepository reservaRepository;
     private final Path diretorioCapas;
 
     public ObraService(ObraRepository obraRepository,
             AutorRepository autorRepository,
             CategoriaRepository categoriaRepository,
+            EmprestimoRepository emprestimoRepository,
+            ReservaRepository reservaRepository,
             UploadProperties uploadProperties) {
         this.obraRepository = obraRepository;
         this.autorRepository = autorRepository;
         this.categoriaRepository = categoriaRepository;
+        this.emprestimoRepository = emprestimoRepository;
+        this.reservaRepository = reservaRepository;
         this.diretorioCapas = uploadProperties.getDiretorio();
     }
 
@@ -100,10 +109,37 @@ public class ObraService {
      */
     @Transactional
     public void deletar(Long id) {
-        Obra obra = obraRepository.findById(id)
+        Obra obra = obraRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Obra não encontrada para exclusão."));
+
+        boolean possuiEmprestimos = emprestimoRepository.existsByObraId(id);
+        boolean possuiReservas = reservaRepository.existsByObraId(id);
+
+        if (possuiEmprestimos || possuiReservas) {
+            throw new ConflitoNegocioException(mensagemObraComHistorico(
+                    possuiEmprestimos,
+                    possuiReservas));
+        }
+
+        // Força a operação ainda dentro do serviço para que eventuais conflitos
+        // sejam traduzidos pelo handler da API antes da resposta HTTP 204.
         obraRepository.delete(obra);
+        obraRepository.flush();
         removerDepoisDoCommit(obra.getNomeArquivoCapa());
+    }
+
+    private String mensagemObraComHistorico(
+            boolean possuiEmprestimos,
+            boolean possuiReservas) {
+        if (possuiEmprestimos && possuiReservas) {
+            return "Esta obra possui histórico de empréstimos e reservas e não pode ser excluída.";
+        }
+
+        if (possuiEmprestimos) {
+            return "Esta obra possui histórico de empréstimos e não pode ser excluída.";
+        }
+
+        return "Esta obra possui histórico de reservas e não pode ser excluída.";
     }
 
     /**

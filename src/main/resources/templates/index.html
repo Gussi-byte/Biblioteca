@@ -377,7 +377,13 @@
     <footer class="main-footer">
       <div class="footer-container">
         <div class="footer-brand">
-          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Municipal" />
+          <img
+            class="brand-image"
+            th:classappend="| brand-image--${identidadeVisual.rodapePublico.tamanho}|"
+            th:src="${identidadeVisual.rodapePublico.url}"
+            th:alt="${identidadeVisual.rodapePublico.textoAlternativo}"
+            th:attr="data-brand-effect=${identidadeVisual.rodapePublico.efeito}"
+          />
           <div>
             <strong>Biblioteca Municipal</strong><span>Pires do Rio - GO</span>
           </div>

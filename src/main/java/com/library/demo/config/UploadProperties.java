@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-/** Configuração tipada e normalizada do diretório externo de capas. */
+/** Configuração tipada do diretório externo de capas e imagens da marca. */
 @Component
 @ConfigurationProperties(prefix = "biblioteca.upload")
 public class UploadProperties {

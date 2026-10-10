@@ -20,8 +20,15 @@ public interface UsuarioRepository
 
     boolean existsByEmailIgnoreCase(String email);
 
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+
     boolean existsByNomeUsuarioIgnoreCase(
             String nomeUsuario
+    );
+
+    boolean existsByNomeUsuarioIgnoreCaseAndIdNot(
+            String nomeUsuario,
+            Long id
     );
 
     default Optional<Usuario> findByIdentidade(String identidade) {

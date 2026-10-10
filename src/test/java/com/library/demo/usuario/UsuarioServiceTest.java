@@ -3,6 +3,7 @@ package com.library.demo.usuario;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Optional;
+
+import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
 import com.library.demo.usuario.dto.CadastroUsuarioDTO;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
@@ -140,6 +144,59 @@ class UsuarioServiceTest {
         verify(usuarios, never()).save(any());
     }
 
+    @Test
+    void deveAtualizarENormalizarOsDadosDoPerfil() {
+        Usuario usuario = usuarioExistente();
+        usuario.setGoogleSubject("google-123");
+        AtualizacaoPerfilDTO dados = atualizacaoValida();
+
+        when(usuarios.findById(15L)).thenReturn(Optional.of(usuario));
+        when(usuarios.saveAndFlush(usuario)).thenReturn(usuario);
+
+        var resposta = service.atualizarPerfil(15L, dados);
+
+        assertEquals("Maria da Silva", usuario.getNomeUsuario());
+        assertEquals("novo@example.com", usuario.getEmail());
+        assertEquals("64912345678", usuario.getTelefone());
+        assertTrue(resposta.getGoogleVinculado());
+        verify(usuarios).existsByEmailIgnoreCaseAndIdNot(
+                "novo@example.com", 15L);
+        verify(usuarios).existsByNomeUsuarioIgnoreCaseAndIdNot(
+                "Maria da Silva", 15L);
+        verify(usuarios).saveAndFlush(usuario);
+    }
+
+    @Test
+    void deveRecusarEmailDeOutroUsuarioAoAtualizarPerfil() {
+        AtualizacaoPerfilDTO dados = atualizacaoValida();
+        when(usuarios.findById(15L))
+                .thenReturn(Optional.of(usuarioExistente()));
+        when(usuarios.existsByEmailIgnoreCaseAndIdNot(
+                "novo@example.com", 15L)).thenReturn(true);
+
+        ConflitoNegocioException erro = assertThrows(
+                ConflitoNegocioException.class,
+                () -> service.atualizarPerfil(15L, dados));
+
+        assertEquals(
+                "Já existe uma conta cadastrada com este e-mail.",
+                erro.getMessage());
+        verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarTelefoneInvalidoAoAtualizarPerfil() {
+        AtualizacaoPerfilDTO dados = atualizacaoValida();
+        dados.setTelefone("1234");
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.atualizarPerfil(15L, dados));
+
+        assertEquals("Informe um telefone válido com DDD.", erro.getMessage());
+        verify(usuarios, never()).findById(any());
+    }
+
     private CadastroUsuarioDTO dadosValidos() {
         CadastroUsuarioDTO dados = new CadastroUsuarioDTO();
         dados.setNomeUsuario("Leitor Exemplo");
@@ -147,5 +204,24 @@ class UsuarioServiceTest {
         dados.setTelefone(null);
         dados.setSenha("senha-segura");
         return dados;
+    }
+
+    private AtualizacaoPerfilDTO atualizacaoValida() {
+        AtualizacaoPerfilDTO dados = new AtualizacaoPerfilDTO();
+        dados.setNomeUsuario("  Maria   da Silva  ");
+        dados.setEmail(" NOVO@EXAMPLE.COM ");
+        dados.setTelefone("(64) 91234-5678");
+        return dados;
+    }
+
+    private Usuario usuarioExistente() {
+        Usuario usuario = new Usuario();
+        usuario.setId(15L);
+        usuario.setNomeUsuario("Maria Antiga");
+        usuario.setEmail("antigo@example.com");
+        usuario.setTelefone(null);
+        usuario.setPerfil(com.library.demo.usuario.model.PerfilUsuario.LEITOR);
+        usuario.setAtivo(true);
+        return usuario;
     }
 }

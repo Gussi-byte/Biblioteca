@@ -5,7 +5,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Publica as capas externas em {@code /uploads/**} e mantém os arquivos
+ * Publica capas e imagens da marca em {@code /uploads/**} e mantém os arquivos
  * empacotados como fallback para instalações existentes.
  */
 @Configuration

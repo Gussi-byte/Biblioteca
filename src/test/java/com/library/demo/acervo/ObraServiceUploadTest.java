@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
@@ -30,6 +32,9 @@ import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.ObraService;
 import com.library.demo.config.UploadProperties;
+import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.shared.exception.ConflitoNegocioException;
 
 @ExtendWith(MockitoExtension.class)
 class ObraServiceUploadTest {
@@ -37,6 +42,8 @@ class ObraServiceUploadTest {
     @Mock ObraRepository obras;
     @Mock AutorRepository autores;
     @Mock CategoriaRepository categorias;
+    @Mock EmprestimoRepository emprestimos;
+    @Mock ReservaRepository reservas;
     @TempDir Path temporario;
 
     @AfterEach
@@ -129,9 +136,52 @@ class ObraServiceUploadTest {
         assertSame(categoria, resultado.getCategorias().getFirst());
     }
 
+    @Test
+    void deveExcluirObraSemHistorico() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setId(1L);
+        obra.setTitulo("Obra sem histórico");
+
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+
+        service.deletar(1L);
+
+        verify(obras).delete(obra);
+        verify(obras).flush();
+    }
+
+    @Test
+    void deveExplicarQuandoHistoricoImpedeExclusao() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setId(1L);
+        obra.setTitulo("Obra com histórico");
+
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(emprestimos.existsByObraId(1L)).thenReturn(true);
+        when(reservas.existsByObraId(1L)).thenReturn(true);
+
+        ConflitoNegocioException erro = assertThrows(
+                ConflitoNegocioException.class,
+                () -> service.deletar(1L));
+
+        assertEquals(
+                "Esta obra possui histórico de empréstimos e reservas e não pode ser excluída.",
+                erro.getMessage());
+        verify(obras, never()).delete(any(Obra.class));
+        verify(obras, never()).flush();
+    }
+
     private ObraService service() {
         UploadProperties propriedades = new UploadProperties();
         propriedades.setDiretorio(temporario);
-        return new ObraService(obras, autores, categorias, propriedades);
+        return new ObraService(
+                obras,
+                autores,
+                categorias,
+                emprestimos,
+                reservas,
+                propriedades);
     }
 }

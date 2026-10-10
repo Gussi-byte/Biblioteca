@@ -1,8 +1,8 @@
 (() => {
   /*
    * Editor de preferências visuais disponível ao administrador.
-   * Mantém uma prévia local das preferências. A paleta geral já possui
-   * persistência; as demais seções continuam como protótipo nesta etapa.
+   * Mantém uma prévia local e persiste tema e identidade visual juntos.
+   * As demais seções continuam como protótipo nesta etapa.
    */
   const modal = document.getElementById("modalPreferencias");
   const openButton = document.getElementById("abrirPreferencias");
@@ -138,31 +138,51 @@
       ]),
     );
 
-  const assets = Array.from(gallery?.querySelectorAll("[data-brand-asset]") || []).map(
+  const cloneAsset = (asset) => ({
+    ...asset,
+    originalObjectUrl: null,
+    croppedObjectUrl: null,
+    assignments: Object.fromEntries(
+      Object.entries(asset.assignments).map(([slot, assignment]) => [
+        slot,
+        { ...assignment },
+      ]),
+    ),
+  });
+
+  let assets = Array.from(gallery?.querySelectorAll("[data-brand-asset]") || []).map(
     (card) => {
       const assignments = emptyAssignments();
       const activeSlots = (card.dataset.slots || "").split(",").filter(Boolean);
       activeSlots.forEach((slot) => {
-        if (assignments[slot]) assignments[slot].enabled = true;
+        if (!assignments[slot]) return;
+        assignments[slot].enabled = true;
+        assignments[slot].size =
+          card.dataset[`${slot}Size`] || "standard";
       });
+
+      const source = card.querySelector("img")?.src || "";
 
       return {
         id: card.dataset.brandAsset,
         name: card.dataset.name || "Imagem da marca",
-        src: card.querySelector("img")?.src || "",
-        alt: card.dataset.name || "",
-        effect: "none",
-        cropShape: "free",
-        originalSrc: card.querySelector("img")?.src || "",
-        metadata: "Imagem padrão do sistema",
-        baseMetadata: "Imagem padrão do sistema",
-        removable: false,
+        src: source,
+        alt: card.dataset.alt || "",
+        effect: card.dataset.effect || "none",
+        cropShape: card.dataset.cropShape || "free",
+        originalSrc: source,
+        metadata: card.dataset.metadata || "Imagem da identidade visual",
+        baseMetadata: card.dataset.metadata || "Imagem da identidade visual",
+        defaultResource: card.dataset.defaultResource || null,
+        removable: card.dataset.removable === "true",
         assignments,
       };
     },
   );
   let selectedAssetId =
     gallery?.querySelector(".is-selected")?.dataset.brandAsset || assets[0]?.id;
+  let persistedAssets = assets.map(cloneAsset);
+  let persistedSelectedAssetId = selectedAssetId;
 
   const focusableSelector = [
     "button:not([disabled])",
@@ -238,8 +258,30 @@
     window.requestAnimationFrame(() => dialog?.focus());
   };
 
-  const close = ({ restoreTheme = true } = {}) => {
+  const releasePendingObjectUrls = () => {
+    const urls = new Set();
+    assets.forEach((asset) => {
+      if (asset.originalObjectUrl) urls.add(asset.originalObjectUrl);
+      if (asset.croppedObjectUrl) urls.add(asset.croppedObjectUrl);
+    });
+    urls.forEach((url) => URL.revokeObjectURL(url));
+  };
+
+  const restorePersistedAssets = () => {
+    releasePendingObjectUrls();
+    assets = persistedAssets.map(cloneAsset);
+    selectedAssetId = assets.some(
+      (asset) => asset.id === persistedSelectedAssetId,
+    )
+      ? persistedSelectedAssetId
+      : assets[0]?.id;
+    renderGallery();
+    renderEditor();
+  };
+
+  const close = ({ restoreTheme = true, restoreAssets = true } = {}) => {
     if (restoreTheme) applyTheme(themeAtOpen);
+    if (restoreAssets) restorePersistedAssets();
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("preferences-modal-open");
@@ -320,7 +362,7 @@
       removeImageButton.disabled = !asset.removable;
       removeImageButton.title = asset.removable
         ? "Remover imagem da galeria"
-        : "Imagens padrão não podem ser removidas no protótipo";
+        : "Imagens padrão não podem ser removidas";
     }
 
     slotToggles.forEach((toggle) => {
@@ -648,11 +690,12 @@
         if (asset.croppedObjectUrl) URL.revokeObjectURL(asset.croppedObjectUrl);
         asset.src = croppedObjectUrl;
         asset.croppedObjectUrl = croppedObjectUrl;
+        asset.defaultResource = null;
         asset.cropShape = formatKey;
         asset.metadata = `${canvas.width} × ${canvas.height} px · ${context.baseMetadata}`;
       } else {
         asset = {
-          id: `upload-${Date.now()}`,
+          id: window.crypto?.randomUUID?.() || `upload-${Date.now()}`,
           name: context.name,
           src: croppedObjectUrl,
           originalSrc: context.source,
@@ -662,6 +705,7 @@
           metadata: `${canvas.width} × ${canvas.height} px · ${context.baseMetadata}`,
           baseMetadata: context.baseMetadata,
           removable: true,
+          defaultResource: null,
           originalObjectUrl: context.originalObjectUrl,
           croppedObjectUrl,
           assignments: emptyAssignments(),
@@ -674,7 +718,7 @@
       renderEditor();
       if (uploadStatus) {
         uploadStatus.textContent =
-          "Recorte aplicado apenas nesta sessão";
+          "Recorte pronto para ser salvo";
         uploadStatus.classList.remove("has-error");
       }
       closeCropEditor({ discardPending: false });
@@ -961,6 +1005,77 @@
     .filter(Boolean)
     .forEach((control) => control.addEventListener("input", updateRangeOutputs));
 
+  const assignedSize = (asset, slot) => {
+    const assignment = asset.assignments[slot];
+    return assignment?.enabled ? assignment.size || "standard" : null;
+  };
+
+  const saveVisualIdentity = async (theme) => {
+    const formData = new FormData();
+    const payload = {
+      tema: theme,
+      imagens: assets.map((asset) => ({
+        id: asset.id,
+        nome: asset.name,
+        textoAlternativo: asset.alt || null,
+        efeito: asset.effect,
+        formatoRecorte: asset.cropShape || "free",
+        metadados: asset.metadata || null,
+        recursoPadrao: asset.defaultResource,
+        cabecalhoPublicoTamanho: assignedSize(asset, "publicHeader"),
+        menuAdministrativoTamanho: assignedSize(asset, "adminSidebar"),
+        paginasAcessoTamanho: assignedSize(asset, "authPages"),
+        rodapePublicoTamanho: assignedSize(asset, "footer"),
+      })),
+    };
+
+    formData.append(
+      "configuracao",
+      new Blob([JSON.stringify(payload)], { type: "application/json" }),
+    );
+
+    for (const asset of assets) {
+      if (!asset.croppedObjectUrl) continue;
+      const response = await fetch(asset.src);
+      if (!response.ok) throw new Error("Não foi possível preparar uma imagem");
+      const blob = await response.blob();
+      formData.append(`arquivo_${asset.id}`, blob, `${asset.id}.png`);
+    }
+
+    const response = await window.csrfFetch("/api/preferencias/identidade", {
+      method: "PUT",
+      body: formData,
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(
+        body.mensagem || "Não foi possível salvar a identidade visual",
+      );
+    }
+    for (const saved of body.imagens || []) {
+      const asset = assets.find((candidate) => candidate.id === saved.id);
+      if (!asset) continue;
+      if (asset.originalObjectUrl) URL.revokeObjectURL(asset.originalObjectUrl);
+      if (asset.croppedObjectUrl) URL.revokeObjectURL(asset.croppedObjectUrl);
+      asset.src = saved.url;
+      asset.originalSrc = saved.url;
+      asset.alt = saved.textoAlternativo || "";
+      asset.effect = saved.efeito;
+      asset.cropShape = saved.formatoRecorte;
+      asset.metadata = saved.metadados || "Imagem da identidade visual";
+      asset.baseMetadata = asset.metadata;
+      asset.defaultResource = saved.recursoPadrao || null;
+      asset.removable = saved.removivel;
+      asset.originalObjectUrl = null;
+      asset.croppedObjectUrl = null;
+    }
+    persistedAssets = assets.map(cloneAsset);
+    persistedSelectedAssetId = selectedAssetId;
+    renderGallery();
+    renderEditor();
+    return body;
+  };
+
   validateButton?.addEventListener("click", async () => {
     const selectedTheme = themeRadios.find((radio) => radio.checked)?.value;
 
@@ -982,24 +1097,14 @@
         throw new Error("Não foi possível validar a requisição");
       }
 
-      const response = await window.csrfFetch("/api/preferencias/tema", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tema: selectedTheme }),
-      });
-      const body = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(body.mensagem || "Não foi possível salvar o tema");
-      }
-
-      const savedTheme = normalizeTheme(body.tema);
+      await saveVisualIdentity(selectedTheme);
+      const savedTheme = normalizeTheme(selectedTheme);
       applyTheme(savedTheme);
       themeAtOpen = savedTheme;
 
       if (footerStatus) {
         footerStatus.textContent =
-          "Tema salvo em todo o sistema";
+          "Preferências salvas em todo o sistema";
       }
       validateButton.innerHTML =
         '<i class="fa-solid fa-check" aria-hidden="true"></i> Alterações salvas';
@@ -1025,10 +1130,7 @@
   });
 
   window.addEventListener("beforeunload", () => {
-    assets.forEach((asset) => {
-      if (asset.originalObjectUrl) URL.revokeObjectURL(asset.originalObjectUrl);
-      if (asset.croppedObjectUrl) URL.revokeObjectURL(asset.croppedObjectUrl);
-    });
+    releasePendingObjectUrls();
   });
 
   renderGallery();

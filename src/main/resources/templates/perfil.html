@@ -39,15 +39,28 @@
         <div class="primary-column">
           <section aria-labelledby="profileName" class="user-profile-card">
             <div class="avatar-column">
-              <div aria-hidden="true" class="user-profile-avatar">GH</div>
               <button
-                aria-label="Alterar foto"
-                class="camera-button"
+                aria-label="Editar foto de perfil"
+                aria-controls="avatarCropModal"
+                aria-haspopup="dialog"
+                class="profile-avatar-trigger"
+                id="profileAvatarButton"
                 type="button"
               >
-                <i class="fa-solid fa-camera"> </i>
+                <span aria-hidden="true" class="user-profile-avatar" id="profileAvatar">
+                  <img alt="" id="profileAvatarImage" hidden />
+                  <span id="profileAvatarInitials">GH</span>
+                </span>
+                <span aria-hidden="true" class="profile-avatar-edit-overlay">
+                  Editar
+                </span>
               </button>
-              <span class="camera-tooltip"> Alterar foto </span>
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                id="profileAvatarInput"
+                type="file"
+                hidden
+              />
             </div>
             <div class="identity-column">
               <h2 id="profileName">Carregando perfil...</h2>
@@ -82,10 +95,6 @@
               ></div>
               <span class="library-name"> Biblioteca Municipal </span>
               <small> LEITURA &middot; CULTURA &middot; COMUNIDADE </small>
-              <button class="card-link" type="button">
-                <i class="fa-solid fa-pen"> </i>
-                Editar meus dados
-              </button>
             </div>
           </section>
           <nav
@@ -291,34 +300,137 @@
                 &agrave; sua conta.
               </p>
             </div>
-            <div class="profile-empty-state">
-              <div class="profile-empty-state__content">
-                <div aria-hidden="true" class="profile-empty-state__icon">
-                  <i class="fa-regular fa-user"> </i>
+            <div class="personal-data-card is-locked" id="personalDataCard">
+              <header class="personal-data-card__header">
+                <div class="personal-data-card__heading">
+                  <div aria-hidden="true" class="personal-data-card__icon">
+                    <i class="fa-regular fa-user"></i>
+                  </div>
+                  <div>
+                    <h3>Informa&ccedil;&otilde;es da conta</h3>
+                  </div>
                 </div>
-                <h2>Dados Pessoais</h2>
-                <p>
-                  <span id="profilePersonalData"
-                    >Carregando dados da conta...</span
+                <div class="personal-data-card__controls">
+                  <span class="personal-data-mode" id="profileDataMode">
+                    <i aria-hidden="true" class="fa-solid fa-lock"></i>
+                    Somente leitura
+                  </span>
+                </div>
+              </header>
+              <form id="profileDataForm" novalidate>
+                <fieldset id="profileDataFields" disabled>
+                  <legend>Dados pessoais edit&aacute;veis</legend>
+                  <div class="personal-data-fields">
+                    <label class="personal-data-field" for="profileNameInput">
+                      <span>Nome de usu&aacute;rio</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-user"></i>
+                        <input
+                          autocomplete="name"
+                          id="profileNameInput"
+                          maxlength="80"
+                          minlength="2"
+                          name="nomeUsuario"
+                          required
+                          type="text"
+                        />
+                      </span>
+                      <small>Nome exibido no perfil e no cabe&ccedil;alho da conta.</small>
+                    </label>
+                    <label class="personal-data-field" for="profileEmailInput">
+                      <span>E-mail</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-envelope"></i>
+                        <input
+                          autocomplete="email"
+                          id="profileEmailInput"
+                          maxlength="150"
+                          name="email"
+                          required
+                          type="email"
+                        />
+                      </span>
+                      <small id="profileEmailHint">
+                        Usado para acessar sua conta e receber comunica&ccedil;&otilde;es.
+                      </small>
+                    </label>
+                    <label class="personal-data-field" for="profilePhoneInput">
+                      <span>Telefone <small>(opcional)</small></span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-solid fa-phone"></i>
+                        <input
+                          autocomplete="tel"
+                          id="profilePhoneInput"
+                          inputmode="numeric"
+                          maxlength="15"
+                          name="telefone"
+                          pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
+                          placeholder="(00) 00000-0000"
+                          title="Use o formato (00) 00000-0000"
+                          type="tel"
+                        />
+                      </span>
+                      <small>Informe um telefone com DDD para contato.</small>
+                    </label>
+                    <div class="personal-data-field personal-data-field--dates">
+                      <span>Hist&oacute;rico da conta</span>
+                      <div class="personal-data-dates">
+                        <i aria-hidden="true" class="fa-regular fa-calendar"></i>
+                        <span>
+                          <small>Cria&ccedil;&atilde;o</small>
+                          <strong id="profileCreatedAt">&mdash;</strong>
+                        </span>
+                        <span>
+                          <small>&Uacute;ltima atualiza&ccedil;&atilde;o</small>
+                          <strong id="profileUpdatedAt">&mdash;</strong>
+                        </span>
+                      </div>
+                      <small>Datas registradas automaticamente pelo sistema.</small>
+                    </div>
+                  </div>
+                </fieldset>
+                <p
+                  aria-live="polite"
+                  class="personal-data-status"
+                  id="profileDataStatus"
+                ></p>
+                <footer class="personal-data-actions">
+                  <button
+                    class="personal-data-edit-button"
+                    id="profileEditButton"
+                    type="button"
+                    disabled
                   >
-                </p>
-              </div>
+                    <i aria-hidden="true" class="fa-solid fa-pen"></i>
+                    Editar dados
+                  </button>
+                  <div class="personal-data-editing-actions" id="profileDataActions" hidden>
+                    <button class="personal-data-cancel" id="profileCancelButton" type="button">
+                      Cancelar
+                    </button>
+                    <button class="personal-data-save" id="profileSaveButton" type="submit">
+                      <i aria-hidden="true" class="fa-solid fa-check"></i>
+                      Salvar altera&ccedil;&otilde;es
+                    </button>
+                  </div>
+                </footer>
+              </form>
             </div>
             <div class="google-link-card">
               <div>
                 <strong>Login com Google</strong>
-                <p th:if="${usuarioLogado.googleSubject == null}">
+                <p th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}">
                   Vincule a conta com o mesmo e-mail para habilitar uma forma
                   adicional e segura de acesso.
                 </p>
-                <p th:if="${usuarioLogado.googleSubject != null}">
+                <p th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}">
                   Sua conta da biblioteca já está vinculada ao Google.
                 </p>
               </div>
               <form
                 method="post"
                 th:action="@{/conta/google/vincular}"
-                th:if="${usuarioLogado.googleSubject == null}"
+                th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}"
               >
                 <button class="google-link-button" type="submit">
                   <i class="fa-brands fa-google"></i>
@@ -327,7 +439,7 @@
               </form>
               <span
                 class="google-link-status"
-                th:if="${usuarioLogado.googleSubject != null}"
+                th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}"
               >
                 <i class="fa-solid fa-circle-check"></i>
                 Vinculado
@@ -413,7 +525,7 @@
             <div class="library-promo-content">
               <span class="promo-kicker"> Biblioteca Municipal </span>
               <h2>Descubra o que est&aacute; acontecendo por aqui.</h2>
-              <a class="promo-button" href="#">
+              <a class="promo-button" href="/" th:href="@{/}">
                 Ver novidades
                 <i class="fa-solid fa-arrow-right"> </i>
               </a>
@@ -422,6 +534,68 @@
         </aside>
       </div>
     </main>
+    <div
+      aria-hidden="true"
+      class="avatar-crop-backdrop"
+      hidden
+      id="avatarCropModal"
+    >
+      <section
+        aria-labelledby="avatarCropTitle"
+        aria-modal="true"
+        class="avatar-crop-dialog"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="avatar-crop-header">
+          <div>
+            <span>Foto de perfil</span>
+            <h2 id="avatarCropTitle">Ajuste sua foto</h2>
+          </div>
+          <button
+            aria-label="Fechar editor de foto"
+            class="avatar-crop-close"
+            id="avatarCropClose"
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <aside
+          class="avatar-fallback-notice"
+          id="avatarFallbackNotice"
+          role="note"
+          hidden
+        >
+          <span aria-hidden="true" class="avatar-fallback-notice__icon">
+            <i class="fa-brands fa-google"></i>
+          </span>
+          <div>
+            <span class="avatar-fallback-notice__eyebrow">Imagem</span>
+            <strong>Foto vinculada ao Google</strong>
+            <p>Ao salvar uma nova foto, ela substituir&aacute; a imagem atual no perfil</p>
+          </div>
+        </aside>
+        <div class="avatar-crop-stage" id="avatarCropStage">
+          <img alt="Imagem selecionada para recorte" id="avatarCropSource" />
+        </div>
+        <p class="avatar-crop-instructions">
+          <strong>Posicione o recorte</strong>
+          <span>Escolha e arraste somente o c&iacute;rculo sobre a parte da imagem que deseja manter</span>
+        </p>
+        <p aria-live="polite" class="avatar-crop-status" id="avatarCropStatus"></p>
+        <footer class="avatar-crop-actions">
+          <button class="avatar-action avatar-action--danger" id="avatarRemoveButton" type="button" hidden>
+            <i aria-hidden="true" class="fa-regular fa-trash-can"></i>
+            Remover foto
+          </button>
+          <button class="avatar-action avatar-action--primary" id="avatarCropSave" type="button">
+            <i aria-hidden="true" class="fa-solid fa-check"></i>
+            Salvar foto
+          </button>
+        </footer>
+      </section>
+    </div>
     <div class="modal-backdrop" hidden="" id="loanModal">
       <section
         aria-labelledby="loanModalTitle"
@@ -573,6 +747,11 @@
     <script defer="" th:src="@{/js/perfil.js}"></script>
     <script defer="" th:src="@{/js/perfil-abas.js}"></script>
     <script defer="" th:src="@{/js/perfil-reservas.js}"></script>
+    <script
+      defer=""
+      th:src="@{/webjars/cropperjs/2.1.0/dist/cropper.min.js}"
+    ></script>
+    <script defer="" th:src="@{/js/perfil-avatar.js}"></script>
     <script defer="" th:src="@{/js/perfil-dados.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"> </th:block>
   </body>

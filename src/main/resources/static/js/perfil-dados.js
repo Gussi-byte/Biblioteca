@@ -11,6 +11,25 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   let renovacoes = [];
   let emprestimoModal = null;
+  let usuarioConfirmado = null;
+  let editandoPerfil = false;
+  let salvandoPerfil = false;
+
+  const profileDataCard = $("#personalDataCard");
+  const profileDataForm = $("#profileDataForm");
+  const profileDataFields = $("#profileDataFields");
+  const profileEditButton = $("#profileEditButton");
+  const profileCancelButton = $("#profileCancelButton");
+  const profileSaveButton = $("#profileSaveButton");
+  const profileDataActions = $("#profileDataActions");
+  const profileDataMode = $("#profileDataMode");
+  const profileDataStatus = $("#profileDataStatus");
+  const profileNameInput = $("#profileNameInput");
+  const profileEmailInput = $("#profileEmailInput");
+  const profilePhoneInput = $("#profilePhoneInput");
+  const profileEmailHint = $("#profileEmailHint");
+  const profileCreatedAt = $("#profileCreatedAt");
+  const profileUpdatedAt = $("#profileUpdatedAt");
 
   const formatDate = (value) =>
     value
@@ -30,6 +49,98 @@ document.addEventListener("DOMContentLoaded", () => {
       return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
     return value || "Não informado";
   };
+
+  const formatPhoneInput = (value) => {
+    const numbers = String(value || "").replace(/\D/g, "").slice(0, 11);
+    if (numbers.length <= 2) return numbers;
+    const ddd = numbers.slice(0, 2);
+    const local = numbers.slice(2);
+    if (local.length <= 4) return `(${ddd}) ${local}`;
+    const split = local.length > 8 ? 5 : 4;
+    return `(${ddd}) ${local.slice(0, split)}-${local.slice(split)}`;
+  };
+
+  function setProfileStatus(message = "", error = false) {
+    if (!profileDataStatus) return;
+    profileDataStatus.textContent = message;
+    profileDataStatus.classList.toggle("has-error", error);
+  }
+
+  function fillProfileForm(user) {
+    if (!user) return;
+    if (profileNameInput) profileNameInput.value = user.nomeUsuario || "";
+    if (profileEmailInput) profileEmailInput.value = user.email || "";
+    if (profilePhoneInput) {
+      profilePhoneInput.value = formatPhoneInput(user.telefone);
+      profilePhoneInput.setCustomValidity("");
+    }
+    if (profileEmailHint) {
+      profileEmailHint.textContent = user.googleVinculado
+        ? "Sua conta está vinculada ao Google. Alterar o e-mail não remove esse vínculo."
+        : "Usado para acessar sua conta e receber comunicações.";
+    }
+  }
+
+  function setProfileEditMode(editing) {
+    editandoPerfil = Boolean(editing);
+    profileDataCard?.classList.toggle("is-editing", editandoPerfil);
+    profileDataCard?.classList.toggle("is-locked", !editandoPerfil);
+    if (profileDataFields) profileDataFields.disabled = !editandoPerfil;
+    if (profileDataActions) profileDataActions.hidden = !editandoPerfil;
+    if (profileEditButton) profileEditButton.hidden = editandoPerfil;
+    if (profileDataMode) {
+      profileDataMode.innerHTML = editandoPerfil
+        ? '<i aria-hidden="true" class="fa-solid fa-lock-open"></i> Em edição'
+        : '<i aria-hidden="true" class="fa-solid fa-lock"></i> Somente leitura';
+    }
+  }
+
+  function setProfileSaving(saving) {
+    salvandoPerfil = Boolean(saving);
+    if (profileDataFields) {
+      profileDataFields.disabled = salvandoPerfil || !editandoPerfil;
+    }
+    if (profileEditButton) {
+      profileEditButton.disabled = salvandoPerfil || !usuarioConfirmado;
+    }
+    if (profileCancelButton) profileCancelButton.disabled = salvandoPerfil;
+    if (profileSaveButton) {
+      profileSaveButton.disabled = salvandoPerfil;
+      profileSaveButton.innerHTML = salvandoPerfil
+        ? '<i aria-hidden="true" class="fa-solid fa-spinner fa-spin"></i> Salvando...'
+        : '<i aria-hidden="true" class="fa-solid fa-check"></i> Salvar alterações';
+    }
+  }
+
+  function renderUser(user) {
+    set("#profileName", user.nomeUsuario);
+    document.querySelectorAll("[data-profile-name]").forEach((element) => {
+      element.textContent = user.nomeUsuario || "Usuário";
+    });
+    set("#profileRole", (user.perfil || "LEITOR").replaceAll("_", " "));
+    set("#profileEmail", user.email);
+    set("#profilePhone", formatPhone(user.telefone));
+    set(
+      "#profileSince",
+      user.criadoEm
+        ? `Membro desde ${formatDate(user.criadoEm)}`
+        : "Data de cadastro indisponível",
+    );
+    set(
+      "#profileMemberId",
+      user.id != null ? `#${String(user.id).padStart(6, "0")}` : "—",
+    );
+    if (profileCreatedAt) {
+      profileCreatedAt.textContent = formatDate(user.criadoEm);
+    }
+    if (profileUpdatedAt) {
+      profileUpdatedAt.textContent = formatDate(
+        user.atualizadoEm || user.criadoEm,
+      );
+    }
+    fillProfileForm(user);
+    window.profileAvatar?.render(user);
+  }
 
   function toast(tipo, mensagem, titulo) {
     if (window.toast && typeof window.toast[tipo] === "function") {
@@ -107,32 +218,105 @@ document.addEventListener("DOMContentLoaded", () => {
     // Dados pessoais vêm de um endpoint autenticado e nunca dos atributos HTML.
     try {
       const u = await getJSON("/api/usuarios/me");
-      set("#profileName", u.nomeUsuario);
-      set("#profileRole", (u.perfil || "LEITOR").replaceAll("_", " "));
-      set("#profileEmail", u.email);
-      set("#profilePhone", formatPhone(u.telefone));
-      set(
-        "#profileSince",
-        u.criadoEm
-          ? `Membro desde ${formatDate(u.criadoEm)}`
-          : "Data de cadastro indisponível",
-      );
-      set(
-        "#profileMemberId",
-        u.id != null ? `#${String(u.id).padStart(6, "0")}` : "—",
-      );
-      set(
-        "#profilePersonalData",
-        `Usuário: ${u.nomeUsuario || "—"} | E-mail: ${u.email || "—"} | Telefone: ${formatPhone(u.telefone)} | Perfil: ${u.perfil || "—"}`,
-      );
-      const avatar = $(".user-profile-avatar");
-      if (avatar && !avatar.querySelector("img"))
-        avatar.textContent = (u.nomeUsuario || "U").slice(0, 1).toUpperCase();
+      usuarioConfirmado = { ...u };
+      renderUser(usuarioConfirmado);
+      setProfileEditMode(false);
+      setProfileSaving(false);
     } catch (err) {
       console.error("Perfil: dados pessoais", err);
       set("#profileName", "Não foi possível carregar seu perfil");
+      if (profileEditButton) profileEditButton.disabled = true;
+      setProfileStatus("Não foi possível carregar os dados do formulário.", true);
       toast("error", "Erro ao carregar seus dados pessoais.", "Perfil");
     }
+  }
+
+  function validateProfileForm() {
+    if (!profileDataForm || !editandoPerfil || salvandoPerfil) return null;
+
+    const nomeUsuario = profileNameInput?.value.trim() || "";
+    const email = profileEmailInput?.value.trim() || "";
+    const telefone = profilePhoneInput?.value.trim() || "";
+    const phoneDigits = telefone.replace(/\D/g, "");
+
+    if (profilePhoneInput) {
+      profilePhoneInput.setCustomValidity(
+        phoneDigits.length === 0 || phoneDigits.length === 10 || phoneDigits.length === 11
+          ? ""
+          : "Informe um telefone válido com DDD.",
+      );
+    }
+
+    if (!profileDataForm.checkValidity()) {
+      profileDataForm.reportValidity();
+      return null;
+    }
+
+    return {
+      nomeUsuario,
+      email,
+      telefone: telefone || null,
+    };
+  }
+
+  async function updateProfile(event) {
+    event.preventDefault();
+    const payload = validateProfileForm();
+    if (!payload) return;
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    setProfileSaving(true);
+    setProfileStatus("Salvando alterações...");
+
+    try {
+      if (typeof window.csrfFetch !== "function") {
+        throw new Error("Componente de segurança indisponível. Recarregue a página.");
+      }
+      const response = await window.csrfFetch("/api/usuarios/me", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const updated = await lerResposta(response);
+      usuarioConfirmado = { ...updated };
+      setProfileEditMode(false);
+      renderUser(usuarioConfirmado);
+      setProfileStatus("Alterações salvas com sucesso.");
+      toast("success", "Seus dados foram atualizados.", "Dados pessoais");
+    } catch (error) {
+      const errorMessage = error?.message || "Não foi possível concluir a atualização.";
+      const message = error?.name === "AbortError"
+        ? "O serviço demorou para responder. Os últimos dados salvos foram restaurados."
+        : `${errorMessage} Os últimos dados salvos foram restaurados.`;
+      fillProfileForm(usuarioConfirmado);
+      setProfileEditMode(false);
+      setProfileStatus(message, true);
+      toast("error", message, "Não foi possível salvar");
+    } finally {
+      window.clearTimeout(timeout);
+      setProfileSaving(false);
+    }
+  }
+
+  function startProfileEditing() {
+    if (!usuarioConfirmado || salvandoPerfil) return;
+    fillProfileForm(usuarioConfirmado);
+    setProfileStatus();
+    setProfileEditMode(true);
+    profileNameInput?.focus();
+  }
+
+  function cancelProfileEditing() {
+    if (salvandoPerfil) return;
+    fillProfileForm(usuarioConfirmado);
+    setProfileStatus();
+    setProfileEditMode(false);
   }
 
   const coverUrl = (name) => {
@@ -400,6 +584,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   }
+
+  profileEditButton?.addEventListener("click", startProfileEditing);
+  profileCancelButton?.addEventListener("click", cancelProfileEditing);
+  profileDataForm?.addEventListener("submit", updateProfile);
+  profilePhoneInput?.addEventListener("input", () => {
+    profilePhoneInput.value = formatPhoneInput(profilePhoneInput.value);
+    profilePhoneInput.setCustomValidity("");
+  });
+  document.addEventListener("profile:tabchange", (event) => {
+    if (event.detail?.tab !== "dados-pessoais" && editandoPerfil) {
+      cancelProfileEditing();
+    }
+  });
 
   const reservations = $(".summary-item.blue strong");
   if (reservations) reservations.textContent = "—";

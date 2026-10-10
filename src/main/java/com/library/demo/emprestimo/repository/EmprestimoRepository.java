@@ -20,6 +20,8 @@ import jakarta.persistence.LockModeType;
  * mudança de estado usam lock pessimista para evitar decisões concorrentes.
  */
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
+        boolean existsByObraId(Long obraId);
+
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("select e from Emprestimo e where e.id=:id")
         Optional<Emprestimo> bloquearPorId(@Param("id") Long id);
