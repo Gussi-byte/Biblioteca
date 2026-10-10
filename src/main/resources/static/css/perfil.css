@@ -1,5 +1,395 @@
 @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap");
 
+.personal-data-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.personal-data-card.is-editing {
+  border-color: color-mix(in srgb, var(--color-primary) 42%, #fff);
+  box-shadow: 0 8px 24px rgba(35, 101, 39, 0.09);
+}
+
+.personal-data-card__header {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.personal-data-card__heading,
+.personal-data-card__controls {
+  display: flex;
+  align-items: center;
+}
+
+.personal-data-card__heading {
+  min-width: 0;
+  gap: 12px;
+}
+
+.personal-data-card__icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+}
+
+.personal-data-card__heading h3 {
+  color: #10223b;
+  font-size: 1.05rem;
+}
+
+.personal-data-card__heading p {
+  margin-top: 3px;
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+}
+
+.personal-data-card__controls {
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.personal-data-mode {
+  min-height: 34px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: var(--radius-pill);
+  color: #66736c;
+  background: #f0f3f1;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.personal-data-card.is-editing .personal-data-mode {
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+}
+
+.personal-data-edit-button,
+.personal-data-cancel,
+.personal-data-save {
+  min-height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.personal-data-edit-button,
+.personal-data-save {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.personal-data-edit-button:hover,
+.personal-data-save:hover {
+  background: var(--color-primary-strong);
+}
+
+.personal-data-edit-button[hidden],
+.personal-data-editing-actions[hidden] {
+  display: none;
+}
+
+#profileDataForm {
+  padding: 20px;
+}
+
+#profileDataFields {
+  min-width: 0;
+  border: 0;
+}
+
+#profileDataFields > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.personal-data-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.personal-data-field {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 46px minmax(34px, auto);
+  gap: 7px;
+  color: #34473d;
+  font-size: 0.8rem;
+  font-weight: 720;
+}
+
+.personal-data-field > span:first-child small {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.personal-data-field > small {
+  min-height: 34px;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 450;
+  line-height: 1.4;
+}
+
+.personal-data-dates {
+  position: relative;
+  min-height: 46px;
+  padding: 6px 13px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  border: 1px solid #e0e5e2;
+  border-radius: var(--radius-sm);
+  color: #67736d;
+  background: #f4f6f5;
+}
+
+.personal-data-dates > i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 16px;
+  transform: translateY(-50%);
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.personal-data-dates > span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.personal-data-dates > span:first-of-type {
+  padding-left: 26px;
+}
+
+.personal-data-dates > span + span {
+  padding-left: 10px;
+  border-left: 1px solid #dce3df;
+}
+
+.personal-data-dates small {
+  color: var(--color-text-muted);
+  font-size: 0.61rem;
+  font-weight: 550;
+}
+
+.personal-data-dates strong {
+  overflow: hidden;
+  color: #4d5f55;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personal-data-input {
+  min-height: 46px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #ced9d1;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.personal-data-input i {
+  width: 16px;
+  flex: 0 0 16px;
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.personal-data-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #263b30;
+  background: transparent;
+  font-size: 0.9rem;
+}
+
+.personal-data-card.is-editing .personal-data-input:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);
+}
+
+.personal-data-card.is-locked .personal-data-input {
+  border-color: #e0e5e2;
+  background: #f4f6f5;
+}
+
+.personal-data-card.is-locked .personal-data-input input {
+  color: #67736d;
+  cursor: default;
+  opacity: 1;
+}
+
+.personal-data-status {
+  min-height: 20px;
+  margin-top: 12px;
+  color: var(--color-primary-strong);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.personal-data-status.has-error {
+  color: #b42318;
+}
+
+.personal-data-actions {
+  min-height: 34px;
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.personal-data-editing-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.personal-data-cancel {
+  color: #3d4d44;
+  border: 1px solid #ced9d1;
+  background: #fff;
+}
+
+.personal-data-cancel:hover {
+  background: #f3f6f4;
+}
+
+.personal-data-edit-button:disabled,
+.personal-data-cancel:disabled,
+.personal-data-save:disabled {
+  cursor: wait;
+  opacity: 0.66;
+}
+
+.google-link-card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.google-link-card strong {
+  color: #10223b;
+}
+
+.google-link-card p {
+  margin-top: 5px;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.google-link-button,
+.google-link-status {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.google-link-button {
+  color: #fff;
+  background: var(--color-primary);
+  cursor: pointer;
+}
+
+.google-link-button:hover {
+  background: var(--color-primary-strong);
+}
+
+.google-link-status {
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+}
+
+@media (max-width: 640px) {
+  .personal-data-card__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .personal-data-card__controls {
+    justify-content: space-between;
+  }
+
+  .personal-data-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .personal-data-edit-button {
+    flex: 1;
+  }
+
+  .personal-data-actions > button {
+    flex: 1;
+  }
+
+  .personal-data-editing-actions {
+    width: 100%;
+  }
+
+  .personal-data-editing-actions > button {
+    flex: 1;
+  }
+
+  .google-link-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .google-link-button {
+    width: 100%;
+  }
+}
+
 :root {
   --color-primary: #2e7d32;
   --color-primary-strong: #236527;
@@ -142,9 +532,21 @@ button {
   place-items: center;
   align-self: stretch;
 }
-.user-profile-avatar {
+.profile-avatar-trigger {
+  position: relative;
   width: 192px;
   height: 192px;
+  padding: 0;
+  display: block;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.user-profile-avatar {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -161,33 +563,41 @@ button {
   box-shadow:
     inset 0 0 0 1px rgba(35, 101, 39, 0.1),
     0 4px 18px rgba(34, 72, 42, 0.08);
+  overflow: hidden;
 }
-.camera-button {
+.user-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.profile-avatar-edit-overlay {
   position: absolute;
-  right: 28px;
-  bottom: 31px;
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
+  inset: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   border-radius: 50%;
-  background: var(--color-primary);
   color: #fff;
-  border: 4px solid #fff;
-  cursor: pointer;
-  font-size: 1rem;
-  z-index: 2;
+  background: rgba(16, 24, 20, 0.68);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transition: opacity 160ms ease;
 }
-.camera-tooltip {
-  position: absolute;
-  right: 12px;
-  bottom: 4px;
-  padding: 5px 9px;
-  border-radius: 4px;
-  background: #263238;
-  color: #fff;
-  font-size: 0.7rem;
-  white-space: nowrap;
+.profile-avatar-trigger:hover .profile-avatar-edit-overlay,
+.profile-avatar-trigger:focus-visible .profile-avatar-edit-overlay {
+  opacity: 1;
+}
+.profile-avatar-trigger:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, #fff);
+  outline-offset: 4px;
+}
+.profile-avatar-trigger:active .profile-avatar-edit-overlay {
+  background: rgba(16, 24, 20, 0.78);
 }
 .identity-column {
   height: 100%;
@@ -295,25 +705,10 @@ button {
   font-size: 0.73rem;
 }
 .library-card small {
-  margin: 1px 0 9px;
+  margin: 3px 0 0;
   color: #768a82;
   font-size: 0.52rem;
   letter-spacing: 0.04em;
-}
-.card-link {
-  width: 100%;
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid #61ba87;
-  border-radius: 6px;
-  color: var(--color-primary-strong);
-  background: #fff;
-  font-size: 0.73rem;
-  font-weight: 650;
-  cursor: pointer;
 }
 .profile-tabs {
   min-height: 58px;
@@ -816,16 +1211,9 @@ button {
   .user-profile-card {
     grid-template-columns: 190px minmax(0, 1fr) 245px;
   }
-  .user-profile-avatar {
+  .profile-avatar-trigger {
     width: 165px;
     height: 165px;
-  }
-  .camera-button {
-    right: 21px;
-    bottom: 36px;
-  }
-  .camera-tooltip {
-    right: 5px;
   }
   .loan-card {
     grid-template-columns: 78px minmax(0, 1fr) 190px 210px;
@@ -946,19 +1334,12 @@ button {
   .page-title-row h1 {
     font-size: 1.55rem;
   }
-  .user-profile-avatar {
+  .profile-avatar-trigger {
     width: 150px;
     height: 150px;
   }
   .avatar-column {
     min-height: 170px;
-  }
-  .camera-button {
-    right: calc(50% - 82px);
-    bottom: 20px;
-  }
-  .camera-tooltip {
-    display: none;
   }
   .loans-heading h2 {
     font-size: 1.45rem;
@@ -1158,22 +1539,13 @@ button {
 .avatar-column {
   min-height: 124px;
 }
-.user-profile-avatar {
+.profile-avatar-trigger {
   width: 104px;
   height: 104px;
+}
+.user-profile-avatar {
   font-size: 1.55rem;
   border-width: 3px;
-}
-.camera-button {
-  right: 10px;
-  bottom: 12px;
-  width: 31px;
-  height: 31px;
-  border-width: 3px;
-  font-size: 0.72rem;
-}
-.camera-tooltip {
-  display: none;
 }
 .identity-column {
   padding: 6px 24px;
@@ -1243,9 +1615,9 @@ button {
   color: #10223b;
 }
 .barcode {
-  width: 118px;
-  height: 28px;
-  margin: 5px 0 3px;
+  width: 145px;
+  height: 34px;
+  margin: 7px 0 4px;
   background: repeating-linear-gradient(
     90deg,
     #111 0 2px,
@@ -1262,23 +1634,9 @@ button {
 }
 .library-card small {
   font-size: 0.42rem;
-  margin: 0 0 7px;
+  margin: 1px 0 0;
   letter-spacing: 0.03em;
 }
-.card-link {
-  width: 100%;
-  min-height: 28px;
-  border: 0;
-  border-radius: 5px;
-  background: var(--color-primary);
-  color: #fff;
-  font-size: 0.62rem;
-  gap: 6px;
-}
-.card-link:hover {
-  background: var(--color-primary-strong);
-}
-
 @media (max-width: 980px) {
   .user-profile-card {
     grid-template-columns: 110px minmax(0, 1fr) 220px;
@@ -1408,7 +1766,7 @@ button {
   background: var(--metric-color);
 }
 .summary-card .summary-item.green {
-  --metric-color: #2e7d32;
+  --metric-color: var(--color-primary);
 }
 .summary-card .summary-item.blue {
   --metric-color: #527b9d;
@@ -1779,5 +2137,835 @@ body.modal-open {
   }
   .modal-secondary-close {
     order: 3;
+  }
+}
+
+/* Editor circular da foto de perfil */
+.avatar-crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1700;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 22, 17, 0.72);
+  backdrop-filter: blur(4px);
+}
+.avatar-crop-backdrop[hidden] {
+  display: none;
+}
+.avatar-crop-dialog {
+  width: min(94vw, 620px);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 18px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+}
+.avatar-crop-header {
+  padding: 20px 22px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border, #dde4df);
+}
+.avatar-crop-header span {
+  color: var(--color-primary, #236527);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.avatar-crop-header h2 {
+  margin-top: 3px;
+  font-size: 1.35rem;
+}
+.avatar-crop-close {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #334139;
+  background: #edf2ee;
+  cursor: pointer;
+}
+.avatar-crop-close:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+.avatar-crop-stage {
+  position: relative;
+  height: min(52vh, 390px);
+  min-height: 300px;
+  margin: 20px 22px 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    linear-gradient(45deg, #dce3de 25%, transparent 25%),
+    linear-gradient(-45deg, #dce3de 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #dce3de 75%),
+    linear-gradient(-45deg, transparent 75%, #dce3de 75%), #eef2ef;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  background-size: 16px 16px;
+}
+.avatar-crop-stage cropper-canvas {
+  width: 100%;
+  height: 100%;
+}
+.avatar-crop-stage cropper-selection[data-shape="circle"] {
+  border-radius: 50%;
+  overflow: hidden;
+}
+.avatar-crop-stage cropper-selection cropper-handle[action$="-resize"] {
+  display: none;
+}
+.avatar-circle-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+}
+.avatar-crop-instructions,
+.avatar-crop-status {
+  margin: 12px 22px 0;
+  color: #637169;
+  font-size: 0.82rem;
+}
+.avatar-fallback-notice {
+  margin: 16px 22px 0;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #d7e4ff;
+  border-left: 4px solid #4285f4;
+  border-radius: 10px;
+  color: #394840;
+  background: #f5f8ff;
+}
+.avatar-fallback-notice__icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #4285f4;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(32, 70, 135, 0.12);
+}
+.avatar-fallback-notice__eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  color: #586a60;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.avatar-fallback-notice strong {
+  display: block;
+  color: #23372c;
+  font-size: 0.88rem;
+}
+.avatar-fallback-notice p {
+  margin-top: 2px;
+  color: #5f6f66;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.avatar-fallback-notice[hidden],
+.avatar-action[hidden] {
+  display: none;
+}
+.avatar-crop-instructions {
+  display: grid;
+  gap: 3px;
+}
+.avatar-crop-instructions strong {
+  color: #2d4938;
+  font-size: 0.88rem;
+}
+.avatar-crop-instructions span {
+  line-height: 1.45;
+}
+.avatar-crop-status {
+  min-height: 20px;
+  color: #276a3b;
+  font-weight: 650;
+}
+.avatar-crop-status.has-error {
+  color: #b42318;
+}
+.avatar-crop-actions {
+  padding: 16px 22px 22px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.avatar-action {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.avatar-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.avatar-crop-dialog.is-busy .avatar-action:disabled,
+.avatar-crop-backdrop.is-busy .avatar-action:disabled {
+  cursor: wait;
+}
+.avatar-action--primary {
+  color: #fff;
+  background: var(--color-primary, #236527);
+}
+.avatar-action--danger {
+  margin-right: auto;
+  color: #a4261d;
+  background: #fff1f0;
+}
+body.avatar-editor-open {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-avatar-edit-overlay {
+    transition: none;
+  }
+}
+@media (max-width: 560px) {
+  .avatar-crop-backdrop {
+    padding: 10px;
+  }
+  .avatar-crop-dialog {
+    width: 100%;
+    max-height: calc(100vh - 20px);
+  }
+  .avatar-crop-stage {
+    min-height: 260px;
+    margin-inline: 14px;
+  }
+  .avatar-fallback-notice,
+  .avatar-crop-instructions,
+  .avatar-crop-status {
+    margin-inline: 14px;
+  }
+  .avatar-crop-actions {
+    padding-inline: 14px;
+  }
+  .avatar-action {
+    flex: 1 1 135px;
+  }
+  .avatar-action--danger {
+    margin-right: 0;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — ESTADO VAZIO DE EMPRÉSTIMOS
+   Os empréstimos mockados foram removidos. Este bloco permanece até a
+   integração da aba com os empréstimos reais do usuário autenticado.
+   ========================================================================== */
+
+.loans-toolbar--empty {
+  margin-bottom: 14px;
+}
+
+.profile-loans-empty {
+  min-height: 260px;
+  padding: 34px 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+
+  text-align: center;
+}
+
+.profile-loans-empty__icon {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 16px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+  background: #eef7f1;
+  color: var(--color-primary);
+  font-size: 1.35rem;
+}
+
+.profile-loans-empty h3 {
+  margin: 0;
+  color: #10223b;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.profile-loans-empty p {
+  max-width: 430px;
+  margin: 7px 0 0;
+  color: #6d7c8e;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.profile-loans-empty__action {
+  min-height: 40px;
+  margin-top: 20px;
+  padding: 0 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid #cfe3d5;
+  border-radius: 8px;
+  background: #fff;
+
+  color: var(--color-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.profile-loans-empty__action:hover {
+  border-color: #b8d7c1;
+  background: #f3f9f5;
+}
+
+.profile-loans-empty__action:focus-visible {
+  outline: 3px solid rgba(31, 155, 101, 0.16);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .profile-loans-empty {
+    min-height: 230px;
+    padding: 28px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .loans-toolbar--empty {
+    margin-bottom: 10px;
+  }
+
+  .profile-loans-empty {
+    min-height: 210px;
+    padding: 24px 16px;
+    border-radius: 10px;
+  }
+
+  .profile-loans-empty__icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 13px;
+    font-size: 1.2rem;
+  }
+
+  .profile-loans-empty h3 {
+    font-size: 1rem;
+  }
+
+  .profile-loans-empty p {
+    font-size: 0.84rem;
+  }
+
+  .profile-loans-empty__action {
+    width: 100%;
+    max-width: 260px;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-loans-empty__action {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — PADRONIZAÇÃO TIPOGRÁFICA
+   Hierarquia única para títulos, textos, metadados e ações.
+   ========================================================================== */
+
+.profile-content {
+  --profile-font-title: 1.35rem; /* ~22px */
+  --profile-font-section: 1.05rem; /* ~17px */
+  --profile-font-body: 0.875rem; /* 14px */
+  --profile-font-secondary: 0.8125rem; /* 13px */
+  --profile-font-meta: 0.75rem; /* 12px */
+  --profile-line-body: 1.5;
+}
+
+/* Títulos principais das abas/seções */
+.profile-content .loans-heading h2,
+.profile-content .reservations-heading h2,
+.profile-content .profile-panel > h2 {
+  font-size: var(--profile-font-title);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+/* Descrições introdutórias */
+.profile-content .loans-heading p,
+.profile-content .reservations-heading p,
+.profile-content .profile-panel > p {
+  font-size: var(--profile-font-body);
+  line-height: var(--profile-line-body);
+}
+
+/* Títulos internos: cards e estados vazios */
+.profile-content .loan-card h3,
+.profile-content .reservation-card h3,
+.profile-content .profile-loans-empty h3,
+.profile-content .profile-empty-state h3 {
+  font-size: var(--profile-font-section);
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* Corpo de texto */
+.profile-content .loan-card p,
+.profile-content .reservation-card p,
+.profile-content .profile-loans-empty p,
+.profile-content .profile-empty-state p {
+  font-size: var(--profile-font-body);
+  line-height: var(--profile-line-body);
+}
+
+/* Metadados e informações auxiliares */
+.profile-content small,
+.profile-content .loan-meta,
+.profile-content .reservation-meta,
+.profile-content .reservation-card__meta {
+  font-size: var(--profile-font-secondary);
+  line-height: 1.4;
+}
+
+/* Badges/status */
+.profile-content .status-badge,
+.profile-content .reservation-status,
+.profile-content [class*="badge"] {
+  font-size: var(--profile-font-meta);
+  line-height: 1.2;
+}
+
+/* Botões e links de ação */
+.profile-content button,
+.profile-content .profile-loans-empty__action {
+  font-size: var(--profile-font-body);
+  line-height: 1.2;
+}
+
+/* Mantém a navegação das abas consistente */
+.profile-tabs a,
+.profile-tabs button {
+  font-size: var(--profile-font-body);
+  line-height: 1.25;
+}
+
+/* Mobile: reduz somente os títulos; corpo permanece legível. */
+@media (max-width: 520px) {
+  .profile-content {
+    --profile-font-title: 1.2rem;
+    --profile-font-section: 1rem;
+    --profile-font-body: 0.875rem;
+    --profile-font-secondary: 0.8125rem;
+    --profile-font-meta: 0.75rem;
+  }
+
+  .profile-tabs a,
+  .profile-tabs button {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — TÍTULOS DE SEÇÃO UNIFICADOS
+   Uma classe comum evita diferenças de tamanho causadas pela estrutura
+   específica de cada painel.
+   ========================================================================== */
+
+.profile-content .profile-section-title {
+  margin-top: 0;
+  font-size: 1.35rem !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.profile-content .profile-section-description {
+  margin-top: 5px;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .profile-content .profile-section-title {
+    font-size: 1.2rem !important;
+  }
+
+  .profile-content .profile-section-description {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* ==========================================================================
+   PERFIL — CORREÇÃO DEFINITIVA DOS TÍTULOS DE SEÇÃO
+   O HTML atual não possui um ancestral .profile-content. As regras anteriores
+   dependiam dessa classe e, por isso, não eram aplicadas. A padronização agora
+   parte diretamente de .profile-tab-panel, que existe em todas as cinco abas.
+   ========================================================================== */
+
+.profile-tab-panel .profile-section-title {
+  margin: 0 0 4px !important;
+  color: #10223b !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+}
+
+.profile-tab-panel .profile-section-description {
+  margin: 0 !important;
+  color: #6d7c8e !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Neutraliza especificamente os estilos antigos do cabeçalho de empréstimos. */
+#painel-emprestimos .loans-heading h2.profile-section-title {
+  font-size: 1.35rem !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+}
+
+#painel-emprestimos .loans-heading p.profile-section-description {
+  margin-top: 0 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+}
+
+/* Mantém o mesmo respiro abaixo do cabeçalho em todas as abas. */
+.profile-tab-panel .profile-panel-heading,
+#painel-emprestimos .loans-toolbar--empty {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 520px) {
+  .profile-tab-panel .profile-section-title,
+  #painel-emprestimos .loans-heading h2.profile-section-title {
+    font-size: 1.2rem !important;
+  }
+
+  .profile-tab-panel .profile-section-description,
+  #painel-emprestimos .loans-heading p.profile-section-description {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* ===== Renovação de empréstimos — etapa 2B ===== */
+.quick-renew-button:disabled,
+.modal-renew:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.quick-renew-button.is-pending {
+  opacity: 1;
+  cursor: default;
+}
+.modal-renewal-status {
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #f5f5f5;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.modal-renewal-status.is-pending {
+  font-weight: 600;
+}
+.loan-renewal-note {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/* BDMP — 22/09/2026: correção do estado vazio e ações responsivas.
+   [hidden] precisa vencer o display:flex do estilo legado. */
+#profileLoansEmpty[hidden],
+#modalRenewalStatus[hidden] {
+  display: none !important;
+}
+
+/* Ações de empréstimo: tamanho clicável, contraste e quebra controlada. */
+#painel-emprestimos .loan-card {
+  min-width: 0;
+}
+#painel-emprestimos .loan-actions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#painel-emprestimos .loan-actions button {
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+#painel-emprestimos .details-button {
+  border: 1px solid #bbd8c8;
+  background: #fff;
+  color: #12613d;
+}
+#painel-emprestimos .quick-renew-button {
+  border: 1px solid #116a49;
+  background: #116a49;
+  color: #fff;
+}
+#painel-emprestimos .quick-renew-button.is-pending,
+#painel-emprestimos .quick-renew-button:disabled {
+  background: #eaf3ed;
+  color: #536a5b;
+  border-color: #d5e4db;
+  cursor: not-allowed;
+}
+#painel-emprestimos .loan-actions button:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+#painel-emprestimos .loan-actions button:focus-visible,
+#loanModal button:focus-visible {
+  outline: 3px solid #79b69a;
+  outline-offset: 2px;
+}
+#loanModal .loan-modal__footer {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#loanModal .loan-modal__footer button {
+  min-height: 44px;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  padding: 10px 12px;
+}
+#loanModal .modal-renewal-status {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#loanModal .modal-renew {
+  grid-column: 1;
+  grid-row: 1;
+}
+#loanModal .modal-cancel-loan {
+  grid-column: 1;
+  grid-row: 2;
+}
+#loanModal .modal-secondary-close {
+  grid-column: 2;
+  grid-row: 2;
+}
+#loanModal .modal-renew:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+@media (max-width: 680px) {
+  #loanModal .loan-modal {
+    max-height: min(94dvh, 900px);
+    width: 100%;
+    overscroll-behavior: contain;
+  }
+  #loanModal .loan-modal__footer {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  #loanModal .loan-modal__footer > * {
+    grid-column: 1;
+    grid-row: auto;
+    min-width: 0;
+  }
+  #loanModal .modal-renew {
+    order: 1;
+  }
+  #loanModal .modal-renewal-status {
+    order: 2;
+  }
+  #loanModal .modal-cancel-loan {
+    order: 3;
+  }
+  #loanModal .modal-secondary-close {
+    order: 4;
+  }
+  #painel-emprestimos .loan-actions {
+    width: 100%;
+  }
+  #painel-emprestimos .loan-actions button {
+    flex: 1 1 140px;
+  }
+}
+
+/* BDMP — correção desktop/mobile (22/09/2026).
+   Não utilizar flex-basis: 100% nos botões de uma coluna flex vertical:
+   isso pode transformar a porcentagem em ALTURA e esticar os botões. */
+#painel-emprestimos .loan-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 44px 44px;
+  align-content: center;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 8px;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+#painel-emprestimos .loan-actions .status {
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  width: max-content;
+}
+#painel-emprestimos .loan-actions .details-button,
+#painel-emprestimos .loan-actions .quick-renew-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: none;
+  padding: 0 10px;
+  flex: none;
+  justify-content: center;
+  white-space: normal;
+}
+
+/* Desktop intermediário: respeita a coluna de conteúdo ao lado da sidebar. */
+@media (min-width: 981px) and (max-width: 1350px) {
+  #painel-emprestimos .loan-card {
+    grid-template-columns: 78px minmax(0, 1fr) minmax(160px, 190px);
+    grid-template-rows: auto auto;
+    gap: 12px;
+  }
+  #painel-emprestimos .loan-card > .book-cover {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  #painel-emprestimos .loan-card > .book-info {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #painel-emprestimos .loan-card > .return-block {
+    grid-column: 2;
+    grid-row: 2;
+    border-left: 0;
+    padding: 0;
+    gap: 6px;
+  }
+  #painel-emprestimos .loan-card > .loan-actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Tablet: manter os botões lado a lado quando houver espaço. */
+@media (min-width: 681px) and (max-width: 980px) {
+  #painel-emprestimos .loan-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 44px;
+  }
+  #painel-emprestimos .loan-actions .status {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Celular: largura e altura iguais, sem esticamento vertical. */
+@media (max-width: 680px) {
+  #painel-emprestimos .loan-card {
+    align-items: start;
+  }
+  #painel-emprestimos .loan-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 48px 48px;
+    gap: 10px;
+    width: 100%;
+  }
+  #painel-emprestimos .loan-actions .status {
+    justify-self: center;
+  }
+  #painel-emprestimos .loan-actions .details-button,
+  #painel-emprestimos .loan-actions .quick-renew-button {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+}
+
+/* Modal de detalhes: sem ação "Fechar" duplicada no rodapé.
+   A saída permanece disponível pelo X acessível no cabeçalho,
+   pela tecla Esc e pelo clique no backdrop. */
+#loanModal .loan-modal__footer .modal-cancel-loan {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+/* Sem aviso de renovação: ocupar toda a primeira linha disponível. */
+#loanModal .loan-modal__footer:has(#modalRenewalStatus[hidden]) .modal-renew {
+  grid-column: 1 / -1;
+}
+@media (max-width: 680px) {
+  #loanModal .loan-modal__footer .modal-renew,
+  #loanModal .loan-modal__footer .modal-cancel-loan {
+    grid-column: 1;
+    grid-row: auto;
   }
 }

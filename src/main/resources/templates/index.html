@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -372,7 +377,13 @@
     <footer class="main-footer">
       <div class="footer-container">
         <div class="footer-brand">
-          <img th:src="@{/img/logo.png}" alt="Logo Biblioteca Municipal" />
+          <img
+            class="brand-image"
+            th:classappend="| brand-image--${identidadeVisual.rodapePublico.tamanho}|"
+            th:src="${identidadeVisual.rodapePublico.url}"
+            th:alt="${identidadeVisual.rodapePublico.textoAlternativo}"
+            th:attr="data-brand-effect=${identidadeVisual.rodapePublico.efeito}"
+          />
           <div>
             <strong>Biblioteca Municipal</strong><span>Pires do Rio - GO</span>
           </div>
@@ -402,8 +413,8 @@
     >
       <i class="fa-solid fa-arrow-up"></i>
     </button>
-    <script th:src="@{/js/components/header.js}" defer></script>
-    <script th:src="@{/js/script.js}" defer></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
+    <script type="module" th:src="@{/js/configuracao/inicializacao.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

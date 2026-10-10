@@ -1,0 +1,258 @@
+package com.library.demo.reserva;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.notificacao.servico.ServicoNotificacao;
+import com.library.demo.reserva.configuracao.PropriedadesReserva;
+import com.library.demo.reserva.mapper.ReservaMapper;
+import com.library.demo.reserva.model.Reserva;
+import com.library.demo.reserva.model.StatusReserva;
+import com.library.demo.reserva.repository.ReservaObraRepository;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.reserva.service.ReservaService;
+import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.repository.UsuarioRepository;
+
+@ExtendWith(MockitoExtension.class)
+class ReservaServiceTest {
+
+    private static final Instant INSTANTE_ATUAL =
+            Instant.parse("2026-10-08T15:00:00Z");
+    private static final LocalDateTime AGORA =
+            LocalDateTime.ofInstant(INSTANTE_ATUAL, ZoneOffset.UTC);
+
+    @Mock private ReservaRepository reservas;
+    @Mock private ReservaObraRepository obras;
+    @Mock private UsuarioRepository usuarios;
+    @Mock private ReservaMapper mapper;
+    @Mock private ServicoNotificacao notificacoes;
+
+    private ReservaService service;
+
+    @BeforeEach
+    void configurar() {
+        PropriedadesReserva propriedades = new PropriedadesReserva();
+        propriedades.setPrazoDias(3);
+        Clock relogio = Clock.fixed(INSTANTE_ATUAL, ZoneOffset.UTC);
+
+        service = new ReservaService(
+                reservas,
+                obras,
+                usuarios,
+                mapper,
+                propriedades,
+                notificacoes,
+                relogio);
+    }
+
+    @Test
+    void deveCriarReservaEBloquearObraDisponivel() {
+        Usuario usuario = usuario(2L, true);
+        Obra obra = obra(1L, StatusObra.DISPONIVEL);
+        prepararCriacao(usuario, obra);
+
+        service.criarParaUsuario(usuario.getId(), obra.getId());
+
+        ArgumentCaptor<Reserva> captor = ArgumentCaptor.forClass(Reserva.class);
+        verify(reservas).save(captor.capture());
+        Reserva criada = captor.getValue();
+
+        assertEquals(StatusReserva.PENDENTE, criada.getStatus());
+        assertEquals(AGORA, criada.getCriadoEm());
+        assertEquals(StatusObra.RESERVADO, obra.getStatus());
+        verify(obras).findByIdForUpdate(obra.getId());
+        verify(obras).save(obra);
+    }
+
+    @Test
+    void deveRecusarUsuarioInativoAntesDeBloquearObra() {
+        Usuario usuario = usuario(2L, false);
+        when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.criarParaUsuario(usuario.getId(), 1L));
+
+        assertEquals("O usuário está inativo.", erro.getMessage());
+        verify(obras, never()).findByIdForUpdate(any());
+        verify(reservas, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarReservaDuplicadaDoMesmoUsuario() {
+        Usuario usuario = usuario(2L, true);
+        Obra obra = obra(1L, StatusObra.DISPONIVEL);
+        when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+                .thenReturn(Optional.empty());
+        when(reservas.existsByUsuarioIdAndObraIdAndStatusIn(
+                any(), any(), any())).thenReturn(true);
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.criarParaUsuario(usuario.getId(), obra.getId()));
+
+        assertEquals(
+                "Você já possui uma reserva pendente ou aprovada para esta obra.",
+                erro.getMessage());
+        verify(reservas, never()).save(any());
+        verify(obras, never()).save(any());
+    }
+
+    @Test
+    void deveExpirarBloqueioVencidoAntesDeCriarNovaReserva() {
+        Usuario usuarioAnterior = usuario(2L, true);
+        Usuario novoUsuario = usuario(3L, true);
+        Obra obra = obra(1L, StatusObra.RESERVADO);
+        Reserva vencida = reservaPendente(10L, obra, usuarioAnterior);
+        vencida.aprovar(AGORA.minusDays(4), AGORA.minusMinutes(1));
+
+        when(usuarios.findById(novoUsuario.getId()))
+                .thenReturn(Optional.of(novoUsuario));
+        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+                .thenReturn(Optional.of(vencida));
+        when(reservas.save(any(Reserva.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        service.criarParaUsuario(novoUsuario.getId(), obra.getId());
+
+        assertEquals(StatusReserva.EXPIRADA, vencida.getStatus());
+        assertEquals(StatusObra.RESERVADO, obra.getStatus());
+        verify(reservas, times(2)).save(any(Reserva.class));
+        verify(obras, times(2)).save(obra);
+    }
+
+    @Test
+    void deveAprovarComPrazoConfiguradoENotificar() {
+        Obra obra = obra(1L, StatusObra.RESERVADO);
+        Reserva reserva = reservaPendente(10L, obra, usuario(2L, true));
+        when(reservas.findById(10L)).thenReturn(Optional.of(reserva));
+        when(reservas.save(reserva)).thenReturn(reserva);
+
+        service.aprovarAdministrativa(10L);
+
+        assertEquals(StatusReserva.APROVADA, reserva.getStatus());
+        assertEquals(AGORA, reserva.getAprovadoEm());
+        assertEquals(AGORA.plusDays(3), reserva.getExpiraEm());
+        verify(notificacoes).notificarReservaAprovada(reserva);
+    }
+
+    @Test
+    void deveRejeitarLiberarObraENotificar() {
+        Obra obra = obra(1L, StatusObra.RESERVADO);
+        Reserva reserva = reservaPendente(10L, obra, usuario(2L, true));
+        when(reservas.findById(10L)).thenReturn(Optional.of(reserva));
+        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(reservas.save(reserva)).thenReturn(reserva);
+
+        service.rejeitarAdministrativa(10L);
+
+        assertEquals(StatusReserva.REJEITADA, reserva.getStatus());
+        assertEquals(AGORA, reserva.getRejeitadoEm());
+        assertEquals(StatusObra.DISPONIVEL, obra.getStatus());
+        verify(notificacoes).notificarReservaRejeitada(reserva);
+    }
+
+    @Test
+    void deveExpirarReservasVencidasELiberarObras() {
+        Obra primeiraObra = obra(1L, StatusObra.RESERVADO);
+        Obra segundaObra = obra(2L, StatusObra.RESERVADO);
+        Reserva primeira = reservaPendente(10L, primeiraObra, usuario(3L, true));
+        Reserva segunda = reservaPendente(11L, segundaObra, usuario(4L, true));
+        primeira.aprovar(AGORA.minusDays(4), AGORA.minusHours(2));
+        segunda.aprovar(AGORA.minusDays(4), AGORA);
+
+        when(reservas.findByStatusAndExpiraEmLessThanEqual(
+                StatusReserva.APROVADA, AGORA))
+                .thenReturn(List.of(primeira, segunda));
+        when(obras.findByIdForUpdate(primeiraObra.getId()))
+                .thenReturn(Optional.of(primeiraObra));
+        when(obras.findByIdForUpdate(segundaObra.getId()))
+                .thenReturn(Optional.of(segundaObra));
+
+        int quantidade = service.expirarVencidas();
+
+        assertEquals(2, quantidade);
+        assertEquals(StatusReserva.EXPIRADA, primeira.getStatus());
+        assertEquals(StatusReserva.EXPIRADA, segunda.getStatus());
+        assertEquals(StatusObra.DISPONIVEL, primeiraObra.getStatus());
+        assertEquals(StatusObra.DISPONIVEL, segundaObra.getStatus());
+        verify(reservas, times(2)).save(any(Reserva.class));
+    }
+
+    @Test
+    void deveImpedirCancelamentoDeReservaDeOutroUsuario() {
+        when(reservas.findByIdAndUsuarioId(10L, 2L))
+                .thenReturn(Optional.empty());
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.cancelarDoUsuario(10L, 2L));
+
+        assertEquals(
+                "Reserva não encontrada para o usuário autenticado.",
+                erro.getMessage());
+        verify(obras, never()).findByIdForUpdate(any());
+    }
+
+    private void prepararCriacao(Usuario usuario, Obra obra) {
+        when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
+        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+                .thenReturn(Optional.empty());
+        when(reservas.save(any(Reserva.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+    }
+
+    private Reserva reservaPendente(Long id, Obra obra, Usuario usuario) {
+        Reserva reserva = Reserva.builder()
+                .obra(obra)
+                .usuario(usuario)
+                .criadoEm(AGORA.minusDays(5))
+                .build();
+        ReflectionTestUtils.setField(reserva, "id", id);
+        return reserva;
+    }
+
+    private Obra obra(Long id, StatusObra status) {
+        Obra obra = new Obra();
+        obra.setId(id);
+        obra.setTitulo("Dom Casmurro");
+        obra.setStatus(status);
+        return obra;
+    }
+
+    private Usuario usuario(Long id, boolean ativo) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario.setNomeUsuario("Leitor " + id);
+        usuario.setEmail("leitor" + id + "@example.com");
+        usuario.setAtivo(ativo);
+        return usuario;
+    }
+}

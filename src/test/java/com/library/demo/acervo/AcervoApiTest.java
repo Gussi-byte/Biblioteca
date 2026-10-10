@@ -1,0 +1,80 @@
+package com.library.demo.acervo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+
+import com.library.demo.acervo.controller.AcervoRestController;
+import com.library.demo.acervo.dto.ObraAcervoDTO;
+import com.library.demo.acervo.service.AcervoService;
+
+@ExtendWith(MockitoExtension.class)
+class AcervoApiTest {
+
+    @Mock
+    private AcervoService acervoService;
+
+    @InjectMocks
+    private AcervoRestController controller;
+
+    @Test
+    void deveRetornarObraIndividualPeloContratoAtual() {
+        Long obraId = 7L;
+
+        ObraAcervoDTO obra = new ObraAcervoDTO(
+                obraId,
+                "Dom Casmurro",
+                null,
+                "Descrição de teste",
+                "DISPONIVEL",
+                1899,
+                "9780000000000",
+                "1ª",
+                "1",
+                "Português",
+                256,
+                "dom-casmurro.jpg",
+                List.of("Machado de Assis"),
+                List.of("Literatura"));
+
+        when(acervoService.buscarPorId(obraId)).thenReturn(obra);
+
+        var resposta = controller.buscarPorId(obraId);
+
+        assertEquals(HttpStatus.OK, resposta.getStatusCode());
+        assertSame(obra, resposta.getBody());
+        assertEquals(obraId, resposta.getBody().getId());
+        assertEquals("Dom Casmurro", resposta.getBody().getTitulo());
+        assertEquals(List.of("Machado de Assis"), resposta.getBody().getAutores());
+        assertEquals("DISPONIVEL", resposta.getBody().getStatus());
+
+        verify(acervoService).buscarPorId(obraId);
+    }
+
+    @Test
+    void deveListarObrasDoAcervo() {
+        ObraAcervoDTO obra = new ObraAcervoDTO();
+        obra.setId(1L);
+        obra.setTitulo("Obra de teste");
+
+        when(acervoService.listarObras()).thenReturn(List.of(obra));
+
+        var resposta = controller.listarObras();
+
+        assertEquals(HttpStatus.OK, resposta.getStatusCode());
+        assertEquals(1, resposta.getBody().size());
+        assertEquals("Obra de teste", resposta.getBody().getFirst().getTitulo());
+
+        verify(acervoService).listarObras();
+    }
+}

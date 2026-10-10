@@ -1,0 +1,1061 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+    <th:block th:fragment="preferencesModal">
+      <div
+        sec:authorize="hasRole('ADMINISTRADOR')"
+        class="preferences-modal-overlay"
+        id="modalPreferencias"
+        aria-hidden="true"
+      >
+        <section
+          class="preferences-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tituloPreferencias"
+          aria-describedby="descricaoPreferencias"
+          tabindex="-1"
+        >
+          <header class="preferences-modal__header">
+            <div class="preferences-heading">
+              <span class="preferences-heading__icon" aria-hidden="true">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </span>
+              <div>
+                <div class="preferences-heading__title-line">
+                  <h2 id="tituloPreferencias">
+                    Prefer&ecirc;ncias da biblioteca
+                  </h2>
+                </div>
+                <p id="descricaoPreferencias">
+                  Personalize a apar&ecirc;ncia e a identidade do sistema
+                </p>
+              </div>
+            </div>
+            <button
+              class="preferences-close"
+              id="fecharPreferencias"
+              type="button"
+              aria-label="Fechar prefer&ecirc;ncias"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </header>
+
+          <div class="preferences-modal__body">
+            <nav
+              class="preferences-tabs"
+              role="tablist"
+              aria-label="Categorias de prefer&ecirc;ncias"
+            >
+              <p class="preferences-tabs__label">Configura&ccedil;&otilde;es</p>
+              <button
+                class="preferences-tab is-active"
+                id="abaIdentidade"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="painelIdentidade"
+                tabindex="0"
+                data-preferences-tab="identidade"
+              >
+                <span class="preferences-tab__icon">
+                  <i class="fa-regular fa-image" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <strong>Identidade visual</strong>
+                  <small>Logo e nome da marca</small>
+                </span>
+              </button>
+              <button
+                class="preferences-tab"
+                id="abaTema"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="painelTema"
+                tabindex="-1"
+                data-preferences-tab="tema"
+              >
+                <span class="preferences-tab__icon">
+                  <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <strong>Tema geral</strong>
+                  <small>Cores e apar&ecirc;ncia</small>
+                </span>
+              </button>
+              <button
+                class="preferences-tab"
+                id="abaAcessibilidade"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="painelAcessibilidade"
+                tabindex="-1"
+                data-preferences-tab="acessibilidade"
+              >
+                <span class="preferences-tab__icon">
+                  <i
+                    class="fa-solid fa-universal-access"
+                    aria-hidden="true"
+                  ></i>
+                </span>
+                <span>
+                  <strong>Acessibilidade</strong>
+                  <small>Leitura e contraste</small>
+                </span>
+              </button>
+              <button
+                class="preferences-tab"
+                id="abaPersonalizacao"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="painelPersonalizacao"
+                tabindex="-1"
+                data-preferences-tab="personalizacao"
+              >
+                <span class="preferences-tab__icon">
+                  <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <strong>Personaliza&ccedil;&atilde;o</strong>
+                  <small>Textos e componentes</small>
+                </span>
+              </button>
+
+              <aside class="preferences-tabs__tip">
+                <i class="fa-regular fa-lightbulb" aria-hidden="true"></i>
+                <p>
+                  <strong>Identidade consistente</strong>
+                  Mantenha a mesma identidade em todas as &aacute;reas
+                </p>
+              </aside>
+            </nav>
+
+            <div class="preferences-content">
+              <div
+                class="preferences-panel is-active"
+                id="painelIdentidade"
+                role="tabpanel"
+                aria-labelledby="abaIdentidade"
+                data-preferences-panel="identidade"
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">
+                    Marca da institui&ccedil;&atilde;o
+                  </p>
+                  <h3>Identidade visual</h3>
+                  <p>
+                    Configure como a biblioteca aparece no sistema
+                  </p>
+                </div>
+
+                <div class="preferences-grid preferences-grid--identity">
+                  <div class="preferences-setting-card preferences-logo-card">
+                    <div class="preferences-setting-card__heading">
+                      <span class="preferences-card-icon">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
+                      </span>
+                      <div>
+                        <h4>Logo principal</h4>
+                        <p>PNG, JPG ou WebP com at&eacute; 2 MB</p>
+                      </div>
+                    </div>
+
+                    <div class="preferences-upload-zone">
+                      <i class="fa-regular fa-images" aria-hidden="true"></i>
+                      <div>
+                        <strong>Adicione uma imagem &agrave; galeria</strong>
+                        <small
+                          >Dispon&iacute;vel para uso nas &aacute;reas abaixo</small
+                        >
+                      </div>
+                      <label
+                        class="preferences-upload-button"
+                        for="logoPreferencias"
+                      >
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        Adicionar
+                      </label>
+                      <input
+                        class="sr-only"
+                        id="logoPreferencias"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                      />
+                    </div>
+                    <small
+                      class="preferences-upload-status"
+                      id="statusLogoPreferencias"
+                      role="status"
+                    >
+                      As imagens ser&atilde;o salvas ao confirmar as altera&ccedil;&otilde;es
+                    </small>
+                  </div>
+
+                  <div class="preferences-setting-card">
+                    <div class="preferences-setting-card__heading">
+                      <span class="preferences-card-icon">
+                        <i class="fa-solid fa-signature" aria-hidden="true"></i>
+                      </span>
+                      <div>
+                        <h4>Nome da biblioteca</h4>
+                        <p>Usado em cabe&ccedil;alhos e mensagens</p>
+                      </div>
+                    </div>
+                    <div class="preferences-field-group">
+                      <label for="nomeBibliotecaPreferencias"
+                        >Nome principal</label
+                      >
+                      <input
+                        id="nomeBibliotecaPreferencias"
+                        type="text"
+                        value="Biblioteca Digital"
+                        maxlength="60"
+                      />
+                    </div>
+                    <div class="preferences-field-group">
+                      <label for="sloganBibliotecaPreferencias">Slogan</label>
+                      <input
+                        id="sloganBibliotecaPreferencias"
+                        type="text"
+                        value="Conhecimento ao alcance de todos"
+                        maxlength="100"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="branding-library">
+                  <div class="branding-library__heading">
+                    <div>
+                      <p class="preferences-eyebrow">Galeria de imagens</p>
+                      <h4>Escolha uma imagem para configurar</h4>
+                    </div>
+                    <span
+                      id="contadorImagensMarca"
+                      th:text="|${#lists.size(identidadeVisual.imagens)} imagens|"
+                      >2 imagens</span
+                    >
+                  </div>
+
+                  <div class="branding-library__layout">
+                    <div
+                      class="branding-gallery"
+                      id="galeriaImagensMarca"
+                      aria-label="Imagens dispon&iacute;veis"
+                    >
+                      <button
+                        th:each="imagem, iteracao : ${identidadeVisual.imagens}"
+                        class="branding-asset"
+                        th:classappend="${iteracao.first} ? ' is-selected'"
+                        type="button"
+                        th:attr="data-brand-asset=${imagem.id},
+                          data-name=${imagem.nome},
+                          data-slots=${imagem.destinosCsv()},
+                          data-alt=${imagem.textoAlternativo},
+                          data-effect=${imagem.efeito},
+                          data-crop-shape=${imagem.formatoRecorte},
+                          data-metadata=${imagem.metadados},
+                          data-default-resource=${imagem.recursoPadrao},
+                          data-removable=${imagem.removivel},
+                          data-public-header-size=${imagem.cabecalhoPublicoTamanho},
+                          data-admin-sidebar-size=${imagem.menuAdministrativoTamanho},
+                          data-auth-pages-size=${imagem.paginasAcessoTamanho},
+                          data-footer-size=${imagem.rodapePublicoTamanho}"
+                      >
+                        <span
+                          class="branding-asset__thumbnail"
+                          th:attr="data-shape=${imagem.formatoRecorte}"
+                        >
+                          <img
+                            th:src="${imagem.url}"
+                            alt=""
+                            th:attr="data-effect=${imagem.efeito}"
+                          />
+                        </span>
+                        <span class="branding-asset__info">
+                          <strong th:text="${imagem.nome}">Imagem da marca</strong>
+                          <small>Destino configurado</small>
+                        </span>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                      </button>
+                    </div>
+
+                    <section
+                      class="branding-asset-editor"
+                      aria-labelledby="tituloEditorImagem"
+                    >
+                      <header class="branding-asset-editor__header">
+                        <span class="branding-asset-editor__thumbnail">
+                          <img
+                            id="imagemSelecionadaMarca"
+                            th:src="@{/img/logo_generica.png}"
+                            alt="Minha Biblioteca"
+                          />
+                        </span>
+                        <div>
+                          <small>Imagem selecionada</small>
+                          <h4 id="tituloEditorImagem">Logo gen&eacute;rica</h4>
+                          <span id="metadadosImagemMarca"
+                            >Imagem padr&atilde;o do sistema</span
+                          >
+                        </div>
+                        <button
+                          class="branding-edit-crop-button"
+                          id="editarRecorteMarca"
+                          type="button"
+                          aria-label="Editar recorte da imagem"
+                          title="Editar recorte"
+                        >
+                          <i class="fa-solid fa-crop-simple" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          class="branding-remove-button"
+                          id="removerImagemMarca"
+                          type="button"
+                          aria-label="Remover imagem selecionada"
+                        >
+                          <i
+                            class="fa-regular fa-trash-can"
+                            aria-hidden="true"
+                          ></i>
+                        </button>
+                      </header>
+
+                      <div class="branding-asset-fields">
+                        <div class="preferences-field-group">
+                          <label for="nomeImagemMarca">Nome da imagem</label>
+                          <input
+                            id="nomeImagemMarca"
+                            type="text"
+                            maxlength="60"
+                          />
+                        </div>
+                        <div class="preferences-field-group">
+                          <label for="altImagemMarca">Texto alternativo</label>
+                          <input
+                            id="altImagemMarca"
+                            type="text"
+                            maxlength="120"
+                            placeholder="Descreva a marca para leitores de tela"
+                          />
+                        </div>
+                        <div class="preferences-field-group">
+                          <label for="efeitoImagemMarca"
+                            >Efeito visual</label
+                          >
+                          <select id="efeitoImagemMarca">
+                            <option value="none" selected>Nenhum</option>
+                            <option value="soft-shadow">Sombra suave</option>
+                            <option value="monochrome">
+                              Monocrom&aacute;tico
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <fieldset class="branding-slots">
+                        <legend>Onde aplicar esta imagem</legend>
+                        <div
+                          class="branding-slot"
+                          data-brand-slot="publicHeader"
+                        >
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="publicHeader"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Cabe&ccedil;alho p&uacute;blico</strong>
+                              <small>Topo do site e menu m&oacute;vel</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="publicHeader"
+                            aria-label="Tamanho no cabe&ccedil;alho p&uacute;blico"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div
+                          class="branding-slot"
+                          data-brand-slot="adminSidebar"
+                        >
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="adminSidebar"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Menu administrativo</strong>
+                              <small>Painel da equipe</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="adminSidebar"
+                            aria-label="Tamanho no menu administrativo"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div class="branding-slot" data-brand-slot="authPages">
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="authPages"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Login e cadastro</strong>
+                              <small>Telas de entrada no sistema</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="authPages"
+                            aria-label="Tamanho nas telas de acesso"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div class="branding-slot" data-brand-slot="footer">
+                          <label>
+                            <input type="checkbox" data-slot-toggle="footer" />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Rodap&eacute; p&uacute;blico</strong>
+                              <small>Final das p&aacute;ginas p&uacute;blicas</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="footer"
+                            aria-label="Tamanho no rodap&eacute;"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                      </fieldset>
+                      <div class="branding-slot-note">
+                        <i
+                          class="fa-solid fa-circle-info"
+                          aria-hidden="true"
+                        ></i>
+                        O tamanho &eacute; definido para cada &aacute;rea
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="preferences-panel"
+                id="painelTema"
+                role="tabpanel"
+                aria-labelledby="abaTema"
+                data-preferences-panel="tema"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">Apar&ecirc;ncia do sistema</p>
+                  <h3>Tema geral</h3>
+                  <p>Escolha um tema para o sistema</p>
+                </div>
+
+                <fieldset class="theme-fieldset">
+                  <legend>Temas sugeridos</legend>
+                  <div class="theme-options">
+                    <label
+                      class="theme-option is-selected"
+                      data-theme-card="verde"
+                    >
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="verde"
+                        checked
+                      />
+                      <span class="theme-option__preview theme-preview--green">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Verde institucional</strong
+                          ><small>Atual</small></span
+                        >
+                        <em>Natural, acolhedor e familiar</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="azul">
+                      <input type="radio" name="temaBiblioteca" value="azul" />
+                      <span class="theme-option__preview theme-preview--blue">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Azul sereno</strong
+                          ><small>Claro</small></span
+                        >
+                        <em>Confi&aacute;vel, leve e contempor&acirc;neo</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="monocromatico">
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="monocromatico"
+                      />
+                      <span class="theme-option__preview theme-preview--mono">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Preto e branco</strong
+                          ><small>Editorial</small></span
+                        >
+                        <em>S&oacute;brio, direto e atemporal</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="amarelo">
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="amarelo"
+                      />
+                      <span class="theme-option__preview theme-preview--yellow">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Grafite e amarelo</strong
+                          ><small>Vibrante</small></span
+                        >
+                        <em>Expressivo, urbano e marcante</em>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="preferences-setting-card custom-colors-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-eye-dropper" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Cores por &aacute;rea</h4>
+                      <p>Ajuste as cores principais da interface</p>
+                    </div>
+                  </div>
+                  <div class="color-inputs">
+                    <label>
+                      <span>Cabe&ccedil;alho p&uacute;blico</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corPrincipal"
+                          type="color"
+                          value="#2e7d32"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corPrincipal">#2E7D32</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Destaques e detalhes</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corDestaque"
+                          type="color"
+                          value="#78b83c"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corDestaque">#78B83C</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Fundo do site</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corFundo"
+                          type="color"
+                          value="#f7faf7"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corFundo">#F7FAF7</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Texto do site</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corTexto"
+                          type="color"
+                          value="#263238"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corTexto">#263238</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Menu administrativo</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corSidebarAdmin"
+                          type="color"
+                          value="#fafcfb"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corSidebarAdmin">#FAFCFB</output>
+                      </span>
+                    </label>
+                  </div>
+                  <div
+                    class="theme-scope-note"
+                    id="escopoCoresPersonalizadas"
+                  >
+                    <i class="fa-solid fa-fill"></i>
+                    As cores personalizadas ainda n&atilde;o est&atilde;o
+                    dispon&iacute;veis. Use um tema predefinido.
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="preferences-panel"
+                id="painelAcessibilidade"
+                role="tabpanel"
+                aria-labelledby="abaAcessibilidade"
+                data-preferences-panel="acessibilidade"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">Experi&ecirc;ncia inclusiva</p>
+                  <h3>Acessibilidade</h3>
+                  <p>Ajuste a leitura e o movimento da interface</p>
+                </div>
+
+                <div class="accessibility-list">
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i
+                        class="fa-solid fa-circle-half-stroke"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Alto contraste</strong>
+                      <small
+                        >Aumenta a diferen&ccedil;a entre textos, fundos e
+                        controles</small
+                      >
+                    </span>
+                    <input id="altoContrastePreferencias" type="checkbox" />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i
+                        class="fa-solid fa-person-walking-arrow-right"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Reduzir anima&ccedil;&otilde;es</strong>
+                      <small>Reduz transi&ccedil;&otilde;es e movimentos</small>
+                    </span>
+                    <input id="reduzirAnimacoesPreferencias" type="checkbox" />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-link" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Sublinhar links</strong>
+                      <small
+                        >Destaca links sem depender apenas da cor</small
+                      >
+                    </span>
+                    <input
+                      id="sublinharLinksPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+
+                <div class="preferences-setting-card font-scale-card">
+                  <div>
+                    <h4>Tamanho base do texto</h4>
+                    <p>Ajuste o tamanho padr&atilde;o dos textos</p>
+                  </div>
+                  <div class="font-scale-control">
+                    <span aria-hidden="true">A</span>
+                    <input
+                      id="escalaFontePreferencias"
+                      type="range"
+                      min="90"
+                      max="120"
+                      step="5"
+                      value="100"
+                      aria-label="Tamanho base do texto"
+                    />
+                    <span class="font-scale-control__large" aria-hidden="true"
+                      >A</span
+                    >
+                    <output id="valorEscalaFonte" for="escalaFontePreferencias"
+                      >100%</output
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="preferences-panel"
+                id="painelPersonalizacao"
+                role="tabpanel"
+                aria-labelledby="abaPersonalizacao"
+                data-preferences-panel="personalizacao"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">
+                    Detalhes da experi&ecirc;ncia
+                  </p>
+                  <h3>Personaliza&ccedil;&atilde;o</h3>
+                  <p>Personalize textos e elementos da interface</p>
+                </div>
+
+                <div class="preferences-setting-card welcome-message-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-regular fa-message" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Mensagem de boas-vindas</h4>
+                      <p>Exibida na p&aacute;gina inicial</p>
+                    </div>
+                  </div>
+                  <div class="preferences-field-group">
+                    <label for="mensagemBoasVindas">Mensagem principal</label>
+                    <textarea id="mensagemBoasVindas" rows="3" maxlength="180">
+Descubra novos mundos, encontre suas pr&oacute;ximas leituras e aproveite todos os servi&ccedil;os da nossa biblioteca.</textarea
+                    >
+                    <small>M&aacute;ximo de 180 caracteres</small>
+                  </div>
+                </div>
+
+                <div class="preferences-setting-card interface-options-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-font" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Fonte do sistema</h4>
+                      <p>Escolha a fonte do sistema</p>
+                    </div>
+                  </div>
+                  <div
+                    class="font-options"
+                    role="radiogroup"
+                    aria-label="Fonte do sistema"
+                  >
+                    <label class="font-option font-option--google">
+                      <input
+                        type="radio"
+                        name="fonteSistema"
+                        value="google"
+                        checked
+                      />
+                      <span>
+                        <strong>Google Sans Flex</strong>
+                        <small
+                          >Atual &middot; flex&iacute;vel e
+                          contempor&acirc;nea</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--system">
+                      <input type="radio" name="fonteSistema" value="system" />
+                      <span>
+                        <strong>Fonte do sistema</strong>
+                        <small>Nativa &middot; r&aacute;pida e familiar</small>
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--arial">
+                      <input type="radio" name="fonteSistema" value="arial" />
+                      <span>
+                        <strong>Arial</strong>
+                        <small
+                          >Cl&aacute;ssica &middot; ampla compatibilidade</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--verdana">
+                      <input type="radio" name="fonteSistema" value="verdana" />
+                      <span>
+                        <strong>Verdana</strong>
+                        <small
+                          >Leg&iacute;vel &middot; espa&ccedil;amento
+                          generoso</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--georgia">
+                      <input type="radio" name="fonteSistema" value="georgia" />
+                      <span>
+                        <strong>Georgia</strong>
+                        <small>Editorial &middot; tradicional e cultural</small>
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div
+                    class="interface-options-grid interface-options-grid--behavior"
+                  >
+                    <div class="preferences-field-group">
+                      <label for="densidadePreferencias">Densidade</label>
+                      <select id="densidadePreferencias">
+                        <option value="comfortable" selected>
+                          Confort&aacute;vel
+                        </option>
+                        <option value="compact">Compacta</option>
+                      </select>
+                    </div>
+                    <div class="preferences-inline-range">
+                      <label for="arredondamentoPreferencias"
+                        >Arredondamento</label
+                      >
+                      <input
+                        id="arredondamentoPreferencias"
+                        type="range"
+                        min="4"
+                        max="24"
+                        step="2"
+                        value="14"
+                      />
+                      <output
+                        id="valorArredondamento"
+                        for="arredondamentoPreferencias"
+                        >14 px</output
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <div class="accessibility-list">
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-border-all" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Cart&otilde;es arredondados</strong>
+                      <small
+                        >Suaviza os cantos dos cart&otilde;es e pain&eacute;is</small
+                      >
+                    </span>
+                    <input
+                      id="cardsArredondadosPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-icons" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Exibir &iacute;cones de apoio</strong>
+                      <small>Exibe &iacute;cones nas a&ccedil;&otilde;es principais</small>
+                    </span>
+                    <input
+                      id="iconesApoioPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="preferences-modal__footer">
+            <p>
+              <i class="fa-solid fa-palette" aria-hidden="true"></i>
+              <span id="statusPreferencias" role="status"
+                >Escolha um tema e salve as altera&ccedil;&otilde;es</span
+              >
+            </p>
+            <div>
+              <button
+                class="preferences-secondary-button"
+                id="cancelarPreferencias"
+                type="button"
+              >
+                Cancelar
+              </button>
+              <button
+                class="preferences-primary-button"
+                id="validarPreferencias"
+                type="button"
+              >
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                Salvar altera&ccedil;&otilde;es
+              </button>
+            </div>
+          </footer>
+        </section>
+      </div>
+      <div
+        sec:authorize="hasRole('ADMINISTRADOR')"
+        class="image-crop-modal-overlay"
+        id="modalRecorteMarca"
+        aria-hidden="true"
+      >
+        <section
+          class="image-crop-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tituloRecorteMarca"
+          aria-describedby="descricaoRecorteMarca"
+          tabindex="-1"
+        >
+          <header class="image-crop-modal__header">
+            <div>
+              <p class="preferences-eyebrow">Editor de imagem</p>
+              <h2 id="tituloRecorteMarca">Ajustar recorte</h2>
+              <p id="descricaoRecorteMarca">
+                Arraste e redimensione a &aacute;rea da imagem
+              </p>
+            </div>
+            <button
+              class="preferences-close"
+              id="fecharRecorteMarca"
+              type="button"
+              aria-label="Fechar editor de recorte"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </header>
+
+          <div class="image-crop-modal__body">
+            <div class="image-crop-workspace">
+              <div class="image-crop-stage" id="areaRecorteMarca">
+                <img id="imagemOriginalRecorteMarca" src="" alt="" />
+              </div>
+              <div class="image-crop-toolbar" aria-label="Controles de recorte">
+                <button type="button" data-crop-action="zoom-out" aria-label="Reduzir imagem">
+                  <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-crop-action="zoom-in" aria-label="Ampliar imagem">
+                  <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-crop-action="reset">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                  Recome&ccedil;ar
+                </button>
+              </div>
+            </div>
+
+            <aside class="image-crop-options">
+              <fieldset class="crop-format-options">
+                <legend>Formato do recorte</legend>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="free" />
+                  <span><i class="fa-regular fa-square" aria-hidden="true"></i><strong>Livre</strong><small>Arraste qualquer borda ou canto</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="horizontal" checked />
+                  <span><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><strong>Horizontal</strong><small>Cabe&ccedil;alho e rodap&eacute; &middot; 3:1</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="square" />
+                  <span><i class="fa-regular fa-square-full" aria-hidden="true"></i><strong>Quadrado</strong><small>Menu e &iacute;cones &middot; 1:1</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="circle" />
+                  <span><i class="fa-regular fa-circle" aria-hidden="true"></i><strong>Circular</strong><small>&Aacute;rea externa transparente &middot; 1:1</small></span>
+                </label>
+              </fieldset>
+
+              <div class="crop-live-preview">
+                <div class="crop-live-preview__heading">
+                  <strong>Pr&eacute;via do resultado</strong>
+                  <small id="descricaoFormatoRecorte">Cabe&ccedil;alho e rodap&eacute;</small>
+                </div>
+                <div class="crop-live-preview__surface">
+                  <div class="crop-live-preview__frame" id="previewRecorteMarca"></div>
+                  <span>Original preservado para novos ajustes</span>
+                </div>
+              </div>
+
+              <p class="crop-editor-status" id="statusRecorteMarca" role="status"></p>
+            </aside>
+          </div>
+
+          <footer class="image-crop-modal__footer">
+            <button class="preferences-secondary-button" id="cancelarRecorteMarca" type="button">
+              Cancelar
+            </button>
+            <button class="preferences-primary-button" id="aplicarRecorteMarca" type="button">
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+              Aplicar recorte
+            </button>
+          </footer>
+        </section>
+      </div>
+      <script
+        defer
+        th:src="@{/webjars/cropperjs/2.1.0/dist/cropper.min.js}"
+      ></script>
+      <script type="module" th:src="@{/js/preferencia/preferencias.js}"></script>
+    </th:block>
+  </body>
+</html>

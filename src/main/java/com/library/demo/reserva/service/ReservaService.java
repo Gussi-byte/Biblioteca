@@ -1,0 +1,324 @@
+package com.library.demo.reserva.service;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.library.demo.reserva.configuracao.PropriedadesReserva;
+import com.library.demo.reserva.dto.ReservaRespostaDTO;
+import com.library.demo.reserva.mapper.ReservaMapper;
+import com.library.demo.acervo.model.Obra;
+import com.library.demo.reserva.model.Reserva;
+import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.reserva.model.StatusReserva;
+import com.library.demo.usuario.model.Usuario;
+import com.library.demo.reserva.repository.ReservaObraRepository;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.usuario.repository.UsuarioRepository;
+
+import com.library.demo.notificacao.servico.ServicoNotificacao;
+
+/**
+ * Coordena o ciclo completo de reservas e sincroniza o status da obra. Os
+ * locks do repositório evitam que reserva e empréstimo consumam a mesma obra.
+ */
+@Service
+public class ReservaService {
+
+    private static final List<StatusReserva> STATUS_BLOQUEANTES = List.of(
+            StatusReserva.PENDENTE,
+            StatusReserva.APROVADA);
+
+    private final ReservaRepository reservaRepository;
+    private final ReservaObraRepository obraRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final ReservaMapper reservaMapper;
+    private final PropriedadesReserva propriedades;
+    private final ServicoNotificacao servicoNotificacao;
+    private final Clock clock;
+
+    public ReservaService(
+            ReservaRepository reservaRepository,
+            ReservaObraRepository obraRepository,
+            UsuarioRepository usuarioRepository,
+            ReservaMapper reservaMapper,
+            PropriedadesReserva propriedades,
+            ServicoNotificacao servicoNotificacao,
+            Clock clock) {
+        this.reservaRepository = reservaRepository;
+        this.obraRepository = obraRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.reservaMapper = reservaMapper;
+        this.propriedades = propriedades;
+        this.servicoNotificacao = servicoNotificacao;
+        this.clock = clock;
+    }
+
+    /** Cria uma reserva para o leitor autenticado. */
+    @Transactional
+    public ReservaRespostaDTO criarParaUsuario(Long usuarioId, Long obraId) {
+        Usuario usuario = obterUsuarioAtivo(usuarioId);
+        return criar(usuario, obraId);
+    }
+
+    /** Cria uma reserva em nome de um leitor escolhido pela administração. */
+    @Transactional
+    public ReservaRespostaDTO criarAdministrativa(Long usuarioId, Long obraId) {
+        Usuario usuario = obterUsuarioAtivo(usuarioId);
+        return criar(usuario, obraId);
+    }
+
+    @Transactional
+    public List<ReservaRespostaDTO> listarDoUsuario(Long usuarioId) {
+        validarId(usuarioId, "Usuário inválido.");
+        expirarVencidas();
+
+        return reservaRepository
+                .findByUsuarioIdOrderByCriadoEmDesc(usuarioId)
+                .stream()
+                .map(reservaMapper::paraResposta)
+                .toList();
+    }
+
+    @Transactional
+    public List<ReservaRespostaDTO> listarTodas() {
+        expirarVencidas();
+
+        return reservaRepository
+                .findAllByOrderByCriadoEmDesc()
+                .stream()
+                .map(reservaMapper::paraResposta)
+                .toList();
+    }
+
+    /** Aprova a solicitação e inicia a janela configurada para retirada. */
+    @Transactional
+    public ReservaRespostaDTO aprovarAdministrativa(Long reservaId) {
+        validarId(reservaId, "Reserva inválida.");
+
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
+
+        if (!reserva.getStatus().permiteAprovacao()) {
+            throw new IllegalArgumentException(
+                    "Somente reservas pendentes podem ser aprovadas.");
+        }
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+        LocalDateTime expiraEm = agora.plusDays(propriedades.getPrazoDias());
+
+        reserva.aprovar(agora, expiraEm);
+
+        Reserva reservaSalva = reservaRepository.save(reserva);
+
+        servicoNotificacao.notificarReservaAprovada(reservaSalva);
+
+        return reservaMapper.paraResposta(reservaSalva);
+    }
+
+    /** Rejeita a solicitação, libera a obra e notifica o leitor. */
+    @Transactional
+    public ReservaRespostaDTO rejeitarAdministrativa(Long reservaId) {
+        validarId(reservaId, "Reserva inválida.");
+
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
+
+        if (!reserva.getStatus().permiteRejeicao()) {
+            throw new IllegalArgumentException(
+                    "Somente reservas pendentes podem ser rejeitadas.");
+        }
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+
+        reserva.rejeitar(agora);
+        liberarObraSeReservada(reserva.getObra().getId());
+
+        Reserva reservaSalva = reservaRepository.save(reserva);
+
+        servicoNotificacao.notificarReservaRejeitada(reservaSalva);
+
+        return reservaMapper.paraResposta(reservaSalva);
+    }
+
+    /** Cancela uma reserva somente quando ela pertence ao leitor informado. */
+    @Transactional
+    public ReservaRespostaDTO cancelarDoUsuario(Long reservaId, Long usuarioId) {
+        validarId(reservaId, "Reserva inválida.");
+        validarId(usuarioId, "Usuário inválido.");
+
+        Reserva reserva = reservaRepository
+                .findByIdAndUsuarioId(reservaId, usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Reserva não encontrada para o usuário autenticado."));
+
+        return cancelarOuExpirar(reserva);
+    }
+
+    @Transactional
+    public ReservaRespostaDTO cancelarAdministrativa(Long reservaId) {
+        validarId(reservaId, "Reserva inválida.");
+
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
+
+        return cancelarOuExpirar(reserva);
+    }
+
+    /**
+     * Expira apenas reservas aprovadas cujo prazo de retirada terminou.
+     * Reservas pendentes não possuem prazo de expiração.
+     */
+    @Transactional
+    public int expirarVencidas() {
+        LocalDateTime agora = LocalDateTime.now(clock);
+
+        List<Reserva> vencidas = reservaRepository
+                .findByStatusAndExpiraEmLessThanEqual(StatusReserva.APROVADA, agora);
+
+        vencidas.forEach(reserva -> expirar(reserva, agora));
+        return vencidas.size();
+    }
+
+    private ReservaRespostaDTO criar(Usuario usuario, Long obraId) {
+        // O lock mantém atômicas a validação e a troca de disponibilidade.
+        validarId(obraId, "A obra da reserva é obrigatória.");
+
+        Obra obra = obraRepository.findByIdForUpdate(obraId)
+                .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+
+        sincronizarReservaBloqueanteDaObra(obra, agora);
+
+        /*
+         * Primeiro verificamos as reservas bloqueantes para produzir mensagens
+         * específicas e também proteger contra eventual inconsistência entre
+         * o status da obra e a tabela de reservas.
+         */
+        if (reservaRepository.existsByUsuarioIdAndObraIdAndStatusIn(
+                usuario.getId(),
+                obraId,
+                STATUS_BLOQUEANTES)) {
+
+            throw new IllegalArgumentException(
+                    "Você já possui uma reserva pendente ou aprovada para esta obra.");
+        }
+
+        if (reservaRepository.existsByObraIdAndStatusIn(
+                obraId,
+                STATUS_BLOQUEANTES)) {
+
+            throw new IllegalArgumentException(
+                    "Esta obra já possui uma reserva pendente ou aprovada.");
+        }
+
+        if (obra.getStatus() != StatusObra.DISPONIVEL) {
+            throw new IllegalArgumentException(
+                    "Esta obra não está disponível para reserva.");
+        }
+
+        Reserva reserva = Reserva.builder()
+                .obra(obra)
+                .usuario(usuario)
+                .criadoEm(agora)
+                .build();
+
+        obra.setStatus(StatusObra.RESERVADO);
+        obraRepository.save(obra);
+
+        return reservaMapper.paraResposta(reservaRepository.save(reserva));
+    }
+
+    /**
+     * Corrige uma reserva aprovada que já venceu antes de uma nova tentativa
+     * de reserva da mesma obra. Uma reserva pendente continua bloqueando a obra
+     * porque ainda aguarda decisão administrativa.
+     */
+    private void sincronizarReservaBloqueanteDaObra(
+            Obra obra,
+            LocalDateTime agora) {
+
+        reservaRepository
+                .findFirstByObraIdAndStatusIn(
+                        obra.getId(),
+                        STATUS_BLOQUEANTES)
+                .filter(reserva -> reserva.estaExpiradaEm(agora))
+                .ifPresent(reserva -> {
+                    reserva.expirar(agora);
+                    reservaRepository.save(reserva);
+
+                    if (obra.getStatus() == StatusObra.RESERVADO) {
+                        obra.setStatus(StatusObra.DISPONIVEL);
+                        obraRepository.save(obra);
+                    }
+                });
+    }
+
+    private ReservaRespostaDTO cancelarOuExpirar(Reserva reserva) {
+        LocalDateTime agora = LocalDateTime.now(clock);
+
+        if (reserva.estaExpiradaEm(agora)) {
+            expirar(reserva, agora);
+            return reservaMapper.paraResposta(reserva);
+        }
+
+        if (!reserva.getStatus().permiteCancelamento()) {
+            throw new IllegalArgumentException(
+                    "Esta reserva não pode ser cancelada no estado atual.");
+        }
+
+        reserva.cancelar(agora);
+        liberarObraSeReservada(reserva.getObra().getId());
+
+        return reservaMapper.paraResposta(reservaRepository.save(reserva));
+    }
+
+    private void expirar(Reserva reserva, LocalDateTime agora) {
+        if (!reserva.getStatus().sujeitaExpiracao()) {
+            return;
+        }
+
+        if (!reserva.estaExpiradaEm(agora)) {
+            return;
+        }
+
+        reserva.expirar(agora);
+        liberarObraSeReservada(reserva.getObra().getId());
+        reservaRepository.save(reserva);
+    }
+
+    private void liberarObraSeReservada(Long obraId) {
+        Obra obra = obraRepository.findByIdForUpdate(obraId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "A obra vinculada à reserva não foi encontrada."));
+
+        if (obra.getStatus() == StatusObra.RESERVADO) {
+            obra.setStatus(StatusObra.DISPONIVEL);
+            obraRepository.save(obra);
+        }
+    }
+
+    private Usuario obterUsuarioAtivo(Long usuarioId) {
+        validarId(usuarioId, "O usuário da reserva é obrigatório.");
+
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Usuário não encontrado."));
+
+        if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+            throw new IllegalArgumentException("O usuário está inativo.");
+        }
+
+        return usuario;
+    }
+
+    private void validarId(Long id, String mensagem) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException(mensagem);
+        }
+    }
+}

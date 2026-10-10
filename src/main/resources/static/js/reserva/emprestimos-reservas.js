@@ -1,0 +1,229 @@
+import {
+  formatarData,
+  formatarDataHora,
+} from "../compartilhado/utilitarios/datas.js";
+import { notificar } from "../compartilhado/componentes/toast.js";
+import { obterUrlCapa } from "../compartilhado/utilitarios/recursos.js";
+import {
+  decidirRenovacao as decidirRenovacaoNaApi,
+  decidirReserva as decidirReservaNaApi,
+  listarSolicitacoesPendentes,
+} from "./api/api-solicitacoes.js";
+import { criarFilaSolicitacoes } from "./componentes/fila-solicitacoes.js";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const obter = (seletor) => document.querySelector(seletor);
+  const modalReserva = obter("#modalSolicitacaoReserva");
+  const modalRejeicao = obter("#modalRejeitarSolicitacao");
+  const modalRenovacao = obter("#modalSolicitacaoRenovacao");
+  let selecionada = null;
+  let tipoSelecionado = null;
+  let carregando = false;
+  let carregado = false;
+
+  const fila = criarFilaSolicitacoes({
+    aoAbrirReserva: abrirReserva,
+    aoAbrirRenovacao: abrirRenovacao,
+    aoAtualizar: carregarSolicitacoes,
+  });
+  if (!fila.disponivel) return;
+
+  async function carregarSolicitacoes({
+    silencioso = false,
+    notificarSucesso = false,
+    forcar = false,
+  } = {}) {
+    if (carregando || (carregado && !forcar && !notificarSucesso)) return;
+    carregando = true;
+    if (!silencioso) fila.estadoTabela("Carregando solicitações...");
+    try {
+      const dados = await listarSolicitacoesPendentes();
+      fila.renderizar(dados);
+      carregado = true;
+      if (notificarSucesso) {
+        notificar("success", "Solicitações atualizadas.", {
+          title: "Atualização concluída",
+        });
+      }
+    } catch (erro) {
+      fila.estadoTabela("Não foi possível carregar as solicitações.");
+      const mensagem = erro instanceof Error
+        ? erro.message
+        : "Não foi possível carregar as solicitações.";
+      notificar("error", mensagem, { title: "Falha ao carregar solicitações" });
+    } finally {
+      carregando = false;
+    }
+  }
+
+  function abrirReserva(reserva) {
+    selecionada = reserva;
+    tipoSelecionado = "RESERVA";
+    const capa = obter("#solicitacaoCapa");
+    if (capa) {
+      capa.src = obterUrlCapa(reserva.obra?.capa);
+      capa.addEventListener("error", () => { capa.src = "/img/vazio.gif"; }, {
+        once: true,
+      });
+    }
+    const campos = {
+      "#solicitacaoTitulo": reserva.obra?.titulo || "Título não informado",
+      "#solicitacaoAutor": reserva.obra?.autor || "Autor não informado",
+      "#solicitacaoIsbn": `ISBN: ${reserva.obra?.isbn || "não informado"}`,
+      "#solicitacaoUsuario": reserva.usuario?.nome || "Usuário não informado",
+      "#solicitacaoUsuarioInfo": [
+        reserva.usuario?.id ? `ID: ${reserva.usuario.id}` : null,
+        reserva.usuario?.email,
+      ].filter(Boolean).join(" • ") || "—",
+      "#solicitacaoData": formatarDataHora(reserva.criadoEm),
+    };
+    Object.entries(campos).forEach(([seletor, valor]) => {
+      const elemento = obter(seletor);
+      if (elemento) elemento.textContent = valor;
+    });
+    modalReserva?.classList.add("active");
+    modalReserva?.setAttribute("aria-hidden", "false");
+  }
+
+  function fecharReserva() {
+    modalReserva?.classList.remove("active");
+    modalReserva?.setAttribute("aria-hidden", "true");
+    if (tipoSelecionado === "RESERVA") {
+      selecionada = null;
+      tipoSelecionado = null;
+    }
+  }
+
+  function abrirRenovacao(renovacao) {
+    selecionada = renovacao;
+    tipoSelecionado = "RENOVACAO";
+    obter("#renovacaoObra").textContent = renovacao.obra || "Obra não informada";
+    obter("#renovacaoLeitor").textContent =
+      `${renovacao.usuario || "Usuário não informado"} • ID ${renovacao.usuarioId ?? "—"}`;
+    obter("#renovacaoDataAtual").textContent = formatarData(renovacao.devolucaoAtual);
+    obter("#renovacaoSolicitadaEm").textContent =
+      `Solicitada em ${formatarDataHora(renovacao.solicitadoEm)}`;
+    const novaData = obter("#renovacaoNovaData");
+    if (novaData) {
+      novaData.min = renovacao.dataMinimaPermitida || "";
+      novaData.max = renovacao.dataMaximaPermitida || "";
+      novaData.value = renovacao.dataMaximaPermitida || "";
+    }
+    const observacao = obter("#renovacaoObservacao");
+    if (observacao) observacao.value = "";
+    modalRenovacao?.classList.add("active");
+    modalRenovacao?.setAttribute("aria-hidden", "false");
+  }
+
+  function fecharRenovacao() {
+    modalRenovacao?.classList.remove("active");
+    modalRenovacao?.setAttribute("aria-hidden", "true");
+    if (tipoSelecionado === "RENOVACAO") {
+      selecionada = null;
+      tipoSelecionado = null;
+    }
+  }
+
+  async function executarDecisao(botao, operacao) {
+    if (!botao) return operacao();
+    const conteudo = botao.innerHTML;
+    botao.disabled = true;
+    botao.textContent = "Processando...";
+    try {
+      return await operacao();
+    } finally {
+      botao.disabled = false;
+      botao.innerHTML = conteudo;
+    }
+  }
+
+  async function decidirReserva(acao) {
+    if (tipoSelecionado !== "RESERVA" || !selecionada) return;
+    const reserva = selecionada;
+    const botao = acao === "aprovar"
+      ? obter("#aprovarSolicitacao")
+      : obter("#confirmarRejeicaoSolicitacao");
+    try {
+      await executarDecisao(botao, () => decidirReservaNaApi(reserva.id, acao));
+      modalRejeicao?.classList.remove("active");
+      fecharReserva();
+      await carregarSolicitacoes({ silencioso: true, forcar: true });
+      notificar(
+        "success",
+        acao === "aprovar" ? "Reserva aprovada." : "Reserva rejeitada.",
+        { title: "Solicitação analisada" },
+      );
+    } catch (erro) {
+      const mensagem = erro instanceof Error
+        ? erro.message
+        : "Não foi possível analisar a reserva.";
+      notificar("error", mensagem, {
+        title: "Falha ao analisar reserva",
+      });
+    }
+  }
+
+  async function decidirRenovacao(acao) {
+    if (tipoSelecionado !== "RENOVACAO" || !selecionada) return;
+    const renovacao = selecionada;
+    const botao = acao === "aprovar"
+      ? obter("#aprovarRenovacao")
+      : obter("#rejeitarRenovacao");
+    const dados = { observacao: obter("#renovacaoObservacao")?.value?.trim() || null };
+    if (acao === "aprovar") {
+      dados.novaDataDevolucao = obter("#renovacaoNovaData")?.value || null;
+    }
+    try {
+      const atualizada = await executarDecisao(botao, () =>
+        decidirRenovacaoNaApi(renovacao.id, acao, dados),
+      );
+      fecharRenovacao();
+      await carregarSolicitacoes({ silencioso: true, forcar: true });
+      const mensagem = acao === "aprovar"
+        ? `Renovação aprovada até ${formatarData(atualizada.novaDataDevolucao)}.`
+        : "Renovação rejeitada.";
+      notificar("success", mensagem, { title: "Renovação analisada" });
+    } catch (erro) {
+      const mensagemErro = erro instanceof Error
+        ? erro.message
+        : "Não foi possível analisar a renovação.";
+      notificar("error", mensagemErro, {
+        title: "Falha ao analisar renovação",
+      });
+    }
+  }
+
+  obter("#fecharModalSolicitacao")?.addEventListener("click", fecharReserva);
+  obter("#voltarSolicitacao")?.addEventListener("click", fecharReserva);
+  obter("#aprovarSolicitacao")?.addEventListener("click", () => void decidirReserva("aprovar"));
+  obter("#rejeitarSolicitacao")?.addEventListener("click", () => {
+    if (!selecionada) return;
+    obter("#textoRejeitarSolicitacao").textContent =
+      `Deseja rejeitar a reserva de "${selecionada.obra?.titulo || "esta obra"}"?`;
+    modalRejeicao?.classList.add("active");
+  });
+  obter("#cancelarRejeicaoSolicitacao")?.addEventListener("click", () =>
+    modalRejeicao?.classList.remove("active"),
+  );
+  obter("#confirmarRejeicaoSolicitacao")?.addEventListener("click", () =>
+    void decidirReserva("rejeitar"),
+  );
+  obter("#fecharModalRenovacao")?.addEventListener("click", fecharRenovacao);
+  obter("#voltarRenovacao")?.addEventListener("click", fecharRenovacao);
+  obter("#aprovarRenovacao")?.addEventListener("click", () => void decidirRenovacao("aprovar"));
+  obter("#rejeitarRenovacao")?.addEventListener("click", () => void decidirRenovacao("rejeitar"));
+  modalReserva?.addEventListener("click", (evento) => {
+    if (evento.target === modalReserva) fecharReserva();
+  });
+  modalRenovacao?.addEventListener("click", (evento) => {
+    if (evento.target === modalRenovacao) fecharRenovacao();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key !== "Escape") return;
+    if (modalRenovacao?.classList.contains("active")) fecharRenovacao();
+    else if (modalRejeicao?.classList.contains("active")) modalRejeicao.classList.remove("active");
+    else if (modalReserva?.classList.contains("active")) fecharReserva();
+  });
+
+  void carregarSolicitacoes({ silencioso: true });
+});

@@ -1,0 +1,85 @@
+.google-auth-form {
+  margin: 0;
+}
+
+.google-auth-button {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #27332c;
+  background: #ffffff;
+  border: 1px solid rgba(38, 50, 56, 0.2);
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(18, 60, 42, 0.06);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.google-auth-button:hover {
+  border-color: rgba(46, 125, 50, 0.48);
+  box-shadow: 0 8px 20px rgba(18, 60, 42, 0.11);
+  transform: translateY(-1px);
+}
+
+.google-auth-button:focus-visible {
+  outline: 3px solid rgba(46, 125, 50, 0.2);
+  outline-offset: 3px;
+}
+
+.google-auth-button svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.auth-divider {
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #849087;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: rgba(46, 125, 50, 0.14);
+}
+
+.auth-message {
+  margin: -12px 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.auth-message--error {
+  color: #8f1d1d;
+  background: #fdeaea;
+  border: 1px solid #efb7b7;
+}
+
+@media (max-width: 520px) {
+  .google-auth-button {
+    min-height: 54px;
+  }
+
+  .auth-divider {
+    margin: 18px 0;
+  }
+}

@@ -1,0 +1,204 @@
+package com.library.demo.acervo.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
+/**
+ * Entidade central do acervo. Reúne os metadados bibliográficos, a capa e os
+ * relacionamentos com autores e categorias; seu status controla se pode ser
+ * reservada ou emprestada.
+ */
+@Entity
+@Table(name = "obras")
+public class Obra {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String titulo;
+
+    private String subtitulo;
+
+    @Column(columnDefinition = "TEXT")
+    private String descricao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusObra status = StatusObra.DISPONIVEL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'LIVRO'")
+    private TipoObra tipo = TipoObra.LIVRO;
+
+    private Integer anoPublicacao;
+
+    private String isbn;
+
+    private String edicao;
+
+    private String volume;
+
+    private String idioma;
+
+    private Integer quantidadePaginas;
+
+    private String nomeArquivoCapa;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "obra_autor", joinColumns = @JoinColumn(name = "obra_id"), inverseJoinColumns = @JoinColumn(name = "autor_id"))
+    private List<Autor> autores = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "obra_categoria", joinColumns = @JoinColumn(name = "obra_id"), inverseJoinColumns = @JoinColumn(name = "categoria_id"))
+    private List<Categoria> categorias = new ArrayList<>();
+
+    public Obra() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getSubtitulo() {
+        return subtitulo;
+    }
+
+    public void setSubtitulo(String subtitulo) {
+        this.subtitulo = subtitulo;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public StatusObra getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusObra status) {
+        this.status = status;
+    }
+
+    public TipoObra getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoObra tipo) {
+        this.tipo = tipo;
+    }
+
+    public Integer getAnoPublicacao() {
+        return anoPublicacao;
+    }
+
+    public void setAnoPublicacao(Integer anoPublicacao) {
+        this.anoPublicacao = anoPublicacao;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public String getEdicao() {
+        return edicao;
+    }
+
+    public void setEdicao(String edicao) {
+        this.edicao = edicao;
+    }
+
+    public String getVolume() {
+        return volume;
+    }
+
+    public void setVolume(String volume) {
+        this.volume = volume;
+    }
+
+    public String getIdioma() {
+        return idioma;
+    }
+
+    public void setIdioma(String idioma) {
+        this.idioma = idioma;
+    }
+
+    public Integer getQuantidadePaginas() {
+        return quantidadePaginas;
+    }
+
+    public void setQuantidadePaginas(Integer quantidadePaginas) {
+        this.quantidadePaginas = quantidadePaginas;
+    }
+
+    public String getNomeArquivoCapa() {
+        return nomeArquivoCapa;
+    }
+
+    public void setNomeArquivoCapa(String nomeArquivoCapa) {
+        this.nomeArquivoCapa = nomeArquivoCapa;
+    }
+
+    public List<Autor> getAutores() {
+        return autores;
+    }
+
+    public void setAutores(List<Autor> autores) {
+        this.autores = autores;
+    }
+
+    public List<Categoria> getCategorias() {
+        return categorias;
+    }
+
+    public void setCategorias(List<Categoria> categorias) {
+        this.categorias = categorias;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (status == null) {
+            status = StatusObra.DISPONIVEL;
+        }
+
+        if (tipo == null) {
+            tipo = TipoObra.LIVRO;
+        }
+    }
+}

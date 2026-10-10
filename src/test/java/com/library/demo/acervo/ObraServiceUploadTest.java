@@ -1,0 +1,187 @@
+package com.library.demo.acervo;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.Autor;
+import com.library.demo.acervo.model.Categoria;
+import com.library.demo.acervo.repository.AutorRepository;
+import com.library.demo.acervo.repository.CategoriaRepository;
+import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.acervo.service.ObraService;
+import com.library.demo.configuracao.PropriedadesUpload;
+import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+
+@ExtendWith(MockitoExtension.class)
+class ObraServiceUploadTest {
+
+    @Mock ObraRepository obras;
+    @Mock AutorRepository autores;
+    @Mock CategoriaRepository categorias;
+    @Mock EmprestimoRepository emprestimos;
+    @Mock ReservaRepository reservas;
+    @TempDir Path temporario;
+
+    @AfterEach
+    void limparSincronizacao() {
+        if (TransactionSynchronizationManager.isSynchronizationActive())
+            TransactionSynchronizationManager.clearSynchronization();
+    }
+
+    @Test
+    void deveUsarNomeSeguroERemoverArquivoSeTransacaoFalhar() throws Exception {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setTitulo("Obra");
+        MockMultipartFile capa = new MockMultipartFile(
+                "arquivoCapa", "../../capa.png", "image/png", new byte[] { 1, 2, 3 });
+        when(obras.save(any(Obra.class))).thenAnswer(chamada -> chamada.getArgument(0));
+        TransactionSynchronizationManager.initSynchronization();
+
+        service.salvarComRelacionamentos(obra, null, null, capa);
+
+        assertFalse(obra.getNomeArquivoCapa().contains("capa"));
+        Path armazenada = temporario.resolve(obra.getNomeArquivoCapa());
+        assertTrue(Files.isRegularFile(armazenada));
+        for (TransactionSynchronization sincronizacao : TransactionSynchronizationManager.getSynchronizations())
+            sincronizacao.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK);
+        assertFalse(Files.exists(armazenada));
+    }
+
+    @Test
+    void deveRecusarArquivoQueNaoSejaImagemPermitida() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setTitulo("Obra");
+        MockMultipartFile arquivo = new MockMultipartFile(
+                "arquivoCapa", "pagina.html", "text/html", "<script></script>".getBytes());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.salvarComRelacionamentos(obra, null, null, arquivo));
+    }
+
+    @Test
+    void deveReutilizarRelacionamentosExistentesAoSalvar() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        Autor autor = new Autor("Machado de Assis");
+        Categoria categoria = new Categoria();
+        categoria.setNome("Romance");
+
+        when(autores.findByNomeIgnoreCase("Machado de Assis"))
+                .thenReturn(Optional.of(autor));
+        when(categorias.findByNomeIgnoreCase("Romance"))
+                .thenReturn(Optional.of(categoria));
+        when(obras.save(obra)).thenReturn(obra);
+
+        service.salvarComRelacionamentos(
+                obra,
+                " Machado de Assis, Machado de Assis ",
+                " Romance, Romance ",
+                null);
+
+        assertEquals(1, obra.getAutores().size());
+        assertEquals(1, obra.getCategorias().size());
+        assertSame(autor, obra.getAutores().getFirst());
+        assertSame(categoria, obra.getCategorias().getFirst());
+    }
+
+    @Test
+    void deveAplicarMesmaResolucaoDeRelacionamentosAoAtualizar() {
+        ObraService service = service();
+        Obra existente = new Obra();
+        Obra novosDados = new Obra();
+        novosDados.setTitulo("Título atualizado");
+        Autor autor = new Autor("Clarice Lispector");
+        Categoria categoria = new Categoria();
+        categoria.setNome("Literatura");
+
+        when(obras.findById(1L)).thenReturn(Optional.of(existente));
+        when(autores.findByNomeIgnoreCase("Clarice Lispector"))
+                .thenReturn(Optional.of(autor));
+        when(categorias.findByNomeIgnoreCase("Literatura"))
+                .thenReturn(Optional.of(categoria));
+        when(obras.save(existente)).thenReturn(existente);
+
+        Obra resultado = service.atualizarComRelacionamentos(
+                1L, novosDados, "Clarice Lispector", "Literatura", null);
+
+        assertSame(existente, resultado);
+        assertEquals("Título atualizado", resultado.getTitulo());
+        assertSame(autor, resultado.getAutores().getFirst());
+        assertSame(categoria, resultado.getCategorias().getFirst());
+    }
+
+    @Test
+    void deveExcluirObraSemHistorico() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setId(1L);
+        obra.setTitulo("Obra sem histórico");
+
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+
+        service.deletar(1L);
+
+        verify(obras).delete(obra);
+        verify(obras).flush();
+    }
+
+    @Test
+    void deveExplicarQuandoHistoricoImpedeExclusao() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setId(1L);
+        obra.setTitulo("Obra com histórico");
+
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(emprestimos.existsByObraId(1L)).thenReturn(true);
+        when(reservas.existsByObraId(1L)).thenReturn(true);
+
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
+                () -> service.deletar(1L));
+
+        assertEquals(
+                "Esta obra possui histórico de empréstimos e reservas e não pode ser excluída.",
+                erro.getMessage());
+        verify(obras, never()).delete(any(Obra.class));
+        verify(obras, never()).flush();
+    }
+
+    private ObraService service() {
+        PropriedadesUpload propriedades = new PropriedadesUpload();
+        propriedades.setDiretorio(temporario);
+        return new ObraService(
+                obras,
+                autores,
+                categorias,
+                emprestimos,
+                reservas,
+                propriedades);
+    }
+}

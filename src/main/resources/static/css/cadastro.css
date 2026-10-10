@@ -195,13 +195,17 @@ a {
 
   border-radius: 30px;
 
-  background: linear-gradient(135deg, #8cbe57, #6c7c4b);
+  background: linear-gradient(
+    135deg,
+    var(--theme-accent, var(--green-muted)),
+    var(--theme-accent-strong, var(--green-dark))
+  );
 
   border: 1px solid rgba(255, 255, 255, 0.18);
 
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
 
-  color: #ffffff;
+  color: var(--theme-on-accent, #ffffff);
 
   font-size: 23px;
   font-weight: 700;
@@ -210,7 +214,8 @@ a {
 .brand-badge i {
   font-size: 27px;
 
-  color: #e1f3c1;
+  color: var(--theme-on-accent, #ffffff);
+  opacity: 0.88;
 }
 
 /* =====================================================
@@ -385,6 +390,13 @@ a {
   color: #34463b;
   font-size: 14px;
   font-weight: 700;
+}
+
+.optional-label {
+  margin-left: 5px;
+  color: #829087;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .label-row {

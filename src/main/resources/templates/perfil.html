@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Meu Perfil | Biblioteca Municipal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <th:block th:replace="~{fragments/security :: csrf}"> </th:block>
     <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap"
       rel="stylesheet"
     />
     <link
-      rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+      rel="stylesheet"
     />
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/perfil.css}" />
-    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/perfil-abas.css}" />
+    <link rel="stylesheet" th:href="@{/css/perfil-reservas.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
   <body>
     <div th:replace="~{fragments/header :: header}"></div>
-
     <main class="page-shell">
       <section class="page-title-row">
         <div>
@@ -28,417 +35,606 @@
           <p>Gerencie seus dados e acompanhe suas atividades na biblioteca.</p>
         </div>
       </section>
-
       <div class="content-grid">
         <div class="primary-column">
-          <section class="user-profile-card" aria-labelledby="profileName">
+          <section aria-labelledby="profileName" class="user-profile-card">
             <div class="avatar-column">
-              <div class="user-profile-avatar" aria-hidden="true">GH</div>
               <button
-                class="camera-button"
+                aria-label="Editar foto de perfil"
+                aria-controls="avatarCropModal"
+                aria-haspopup="dialog"
+                class="profile-avatar-trigger"
+                id="profileAvatarButton"
                 type="button"
-                aria-label="Alterar foto"
               >
-                <i class="fa-solid fa-camera"></i>
+                <span aria-hidden="true" class="user-profile-avatar" id="profileAvatar">
+                  <img alt="" id="profileAvatarImage" hidden />
+                  <span id="profileAvatarInitials">GH</span>
+                </span>
+                <span aria-hidden="true" class="profile-avatar-edit-overlay">
+                  Editar
+                </span>
               </button>
-              <span class="camera-tooltip">Alterar foto</span>
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                id="profileAvatarInput"
+                type="file"
+                hidden
+              />
             </div>
             <div class="identity-column">
-              <h2 id="profileName">Gustavo Henrique</h2>
-              <span class="role-pill"
-                ><i class="fa-solid fa-user"></i>Leitor</span
-              >
+              <h2 id="profileName">Carregando perfil...</h2>
+              <span class="role-pill" id="profileRole">
+                <i class="fa-solid fa-user"> </i>
+                Leitor
+              </span>
               <ul class="identity-list">
                 <li>
-                  <i class="fa-regular fa-envelope"></i
-                  ><span>gustavo@email.com</span>
+                  <i class="fa-regular fa-envelope"> </i>
+                  <span id="profileEmail"> Carregando e-mail... </span>
                 </li>
                 <li>
-                  <i class="fa-solid fa-phone"></i><span>(11) 91234-5678</span>
+                  <i class="fa-solid fa-phone"> </i>
+                  <span id="profilePhone"> Telefone não informado </span>
                 </li>
                 <li class="member-since">
-                  <i class="fa-regular fa-calendar"></i
-                  ><span>Membro desde 12 de mar. de 2024</span>
+                  <i class="fa-regular fa-calendar"> </i>
+                  <span id="profileSince"> Membro desde — </span>
                 </li>
               </ul>
             </div>
             <div class="library-card">
               <div class="library-card-header">
-                <span>Carteirinha</span
-                ><i class="fa-solid fa-ellipsis-vertical"></i>
+                <span> Carteirinha </span>
+                <i class="fa-solid fa-ellipsis-vertical"> </i>
               </div>
-              <strong class="member-id">#000142</strong>
+              <strong class="member-id" id="profileMemberId"> #------ </strong>
               <div
+                aria-label="C&oacute;digo de barras ilustrativo"
                 class="barcode"
-                aria-label="Código de barras ilustrativo"
               ></div>
-              <span class="library-name">Biblioteca Municipal</span>
-              <small>LEITURA · CULTURA · COMUNIDADE</small>
-              <button class="card-link" type="button">
-                <i class="fa-solid fa-pen"></i> Editar meus dados
-              </button>
+              <span class="library-name"> Biblioteca Municipal </span>
+              <small> LEITURA &middot; CULTURA &middot; COMUNIDADE </small>
             </div>
           </section>
-
-          <nav class="profile-tabs" aria-label="Seções do perfil">
-            <a href="#emprestimos" class="active"
-              ><i class="fa-solid fa-book-open"></i
-              ><span>Meus Empréstimos</span></a
+          <nav
+            aria-label="Se&ccedil;&otilde;es do perfil"
+            class="profile-tabs"
+            role="tablist"
+          >
+            <a
+              aria-controls="painel-emprestimos"
+              aria-selected="true"
+              class="active"
+              data-profile-tab="emprestimos"
+              href="#emprestimos"
+              id="aba-emprestimos"
+              role="tab"
+              tabindex="0"
             >
-            <a href="#"
-              ><i class="fa-regular fa-clock"></i
-              ><span>Minhas Reservas</span></a
+              <i class="fa-solid fa-book-open"> </i>
+              <span> Meus Empr&eacute;stimos </span>
+            </a>
+            <a
+              aria-controls="painel-reservas"
+              aria-selected="false"
+              data-profile-tab="reservas"
+              href="#reservas"
+              id="aba-reservas"
+              role="tab"
+              tabindex="-1"
             >
-            <a href="#"
-              ><i class="fa-solid fa-clock-rotate-left"></i
-              ><span>Histórico</span></a
+              <i class="fa-regular fa-clock"> </i>
+              <span> Minhas Reservas </span>
+            </a>
+            <a
+              aria-controls="painel-historico"
+              aria-selected="false"
+              data-profile-tab="historico"
+              href="#historico"
+              id="aba-historico"
+              role="tab"
+              tabindex="-1"
             >
-            <a href="#"
-              ><i class="fa-regular fa-calendar-days"></i
-              ><span>Eventos Inscritos</span></a
+              <i class="fa-solid fa-clock-rotate-left"> </i>
+              <span> Hist&oacute;rico </span>
+            </a>
+            <a
+              aria-controls="painel-eventos"
+              aria-selected="false"
+              data-profile-tab="eventos"
+              href="#eventos"
+              id="aba-eventos"
+              role="tab"
+              tabindex="-1"
             >
-            <a href="#"
-              ><i class="fa-regular fa-user"></i><span>Dados Pessoais</span></a
+              <i class="fa-regular fa-calendar-days"> </i>
+              <span> Eventos Inscritos </span>
+            </a>
+            <a
+              aria-controls="painel-dados-pessoais"
+              aria-selected="false"
+              data-profile-tab="dados-pessoais"
+              href="#dados-pessoais"
+              id="aba-dados-pessoais"
+              role="tab"
+              tabindex="-1"
             >
+              <i class="fa-regular fa-user"> </i>
+              <span> Dados Pessoais </span>
+            </a>
           </nav>
-
-          <section class="loans-section" id="emprestimos">
-            <div class="loans-toolbar">
+          <section
+            aria-labelledby="aba-emprestimos"
+            class="loans-section profile-tab-panel"
+            data-profile-panel="emprestimos"
+            id="painel-emprestimos"
+            role="tabpanel"
+          >
+            <div class="loans-toolbar loans-toolbar--empty">
               <div class="loans-heading">
                 <div>
-                  <h2>Meus Empréstimos</h2>
-                  <p>
-                    Acompanhe os livros que você está utilizando no momento.
+                  <h2 class="profile-section-title">Seus Empr&eacute;stimos</h2>
+                  <p class="profile-section-description">
+                    Acompanhe as obras que est&atilde;o emprestadas em seu nome.
                   </p>
                 </div>
               </div>
-              <div class="toolbar-controls">
-                <label class="search-control"
-                  ><i class="fa-solid fa-magnifying-glass"></i
-                  ><input
-                    type="search"
-                    placeholder="Buscar por título, autor ou ISBN..."
-                    aria-label="Buscar empréstimo"
-                /></label>
-                <select aria-label="Filtrar por status">
-                  <option>Todos os status</option>
-                  <option>Em dia</option>
-                  <option>Vence em breve</option>
-                  <option>Atrasado</option>
-                </select>
-                <label class="sort-select"
-                  ><span>Ordenar por</span
-                  ><select aria-label="Ordenar empréstimos">
-                    <option>Data de devolução</option>
-                    <option>Título</option>
-                    <option>Autor</option>
-                  </select></label
-                >
+            </div>
+            <div
+              id="profileLoansList"
+              class="loan-list"
+              aria-live="polite"
+            ></div>
+            <div
+              aria-live="polite"
+              class="profile-loans-empty"
+              role="status"
+              id="profileLoansEmpty"
+              hidden
+            >
+              <div aria-hidden="true" class="profile-loans-empty__icon">
+                <i class="fa-solid fa-book-open"> </i>
+              </div>
+              <h3 id="profileLoansEmptyTitle">
+                Nenhum empr&eacute;stimo ativo
+              </h3>
+              <p>Carregando seus empr&eacute;stimos...</p>
+              <a
+                class="profile-loans-empty__action"
+                href="/acervo"
+                th:href="@{/acervo}"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass"> </i>
+                Explorar acervo
+              </a>
+            </div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-reservas"
+            class="profile-tab-panel"
+            data-profile-panel="reservas"
+            hidden=""
+            id="painel-reservas"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Suas Reservas</h2>
+              <p class="profile-section-description">
+                Acompanhe suas solicita&ccedil;&otilde;es pendentes e reservas
+                j&aacute; aprovadas pela biblioteca.
+              </p>
+            </div>
+            <div data-reservas-container=""></div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-historico"
+            class="profile-tab-panel"
+            data-profile-panel="historico"
+            hidden=""
+            id="painel-historico"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seu Hist&oacute;rico</h2>
+              <p class="profile-section-description">
+                Consulte suas atividades j&aacute; encerradas na biblioteca.
+              </p>
+            </div>
+            <div class="profile-empty-state">
+              <div class="profile-empty-state__content">
+                <div aria-hidden="true" class="profile-empty-state__icon">
+                  <i class="fa-solid fa-clock-rotate-left"> </i>
+                </div>
+                <h2>Hist&oacute;rico</h2>
+                <p>
+                  Suas reservas encerradas e empr&eacute;stimos devolvidos
+                  aparecer&atilde;o aqui.
+                </p>
               </div>
             </div>
-
-            <div class="loan-list">
-              <article
-                class="loan-card"
-                data-loan-id="1"
-                data-title="1984"
-                data-author="George Orwell"
-                data-cover="../img/1984.jpg"
-                data-year="1949"
-                data-edition="1ª Edição"
-                data-isbn="978-85-359-0277-1"
-                data-pages="328"
-                data-language="Português"
-                data-category="Ficção Científica"
-                data-summary="Um clássico distópico sobre vigilância, poder e controle da informação, acompanhando Winston Smith em uma sociedade dominada pelo Estado."
-                data-loan-date="01 de set. de 2026"
-                data-return-date="30 de set. de 2026"
-                data-status="Em dia"
-                data-remaining="16 dias restantes"
-              >
-                <img
-                  class="book-cover"
-                  src="../img/1984.jpg"
-                  alt="Capa do livro 1984"
-                />
-                <div class="book-info">
-                  <h3>1984</h3>
-                  <p class="author">George Orwell</p>
-                </div>
-                <div class="return-block">
-                  <div class="return-date">
-                    <div>
-                      <span>Devolução prevista</span
-                      ><strong>30 de set. de 2026</strong>
-                    </div>
-                  </div>
-                  <div class="remaining success">
-                    <strong>16 dias restantes</strong>
-                  </div>
-                </div>
-                <div class="loan-actions">
-                  <span class="status status-success">Em dia</span>
-                  <div class="action-buttons">
-                    <button
-                      class="secondary-button details-button"
-                      type="button"
-                    >
-                      Ver detalhes</button
-                    ><button
-                      class="primary-button quick-renew-button"
-                      type="button"
-                    >
-                      <i class="fa-solid fa-rotate"></i> Renovar
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <article
-                class="loan-card"
-                data-loan-id="2"
-                data-title="O Pequeno Príncipe"
-                data-author="Antoine de Saint-Exupéry"
-                data-cover="../img/pequeno-principe.avif"
-                data-year="1943"
-                data-edition="Edição brasileira"
-                data-isbn="978-85-359-0277-2"
-                data-pages="96"
-                data-language="Português"
-                data-category="Fábula"
-                data-summary="Uma narrativa poética sobre amizade, afeto, responsabilidade e o modo como enxergamos aquilo que realmente importa."
-                data-loan-date="08 de set. de 2026"
-                data-return-date="05 de out. de 2026"
-                data-status="Vence em breve"
-                data-remaining="8 dias restantes"
-              >
-                <img
-                  class="book-cover"
-                  src="../img/pequeno-principe.avif"
-                  alt="Capa do livro O Pequeno Príncipe"
-                />
-                <div class="book-info">
-                  <h3>O Pequeno Príncipe</h3>
-                  <p class="author">Antoine de Saint-Exupéry</p>
-                </div>
-                <div class="return-block">
-                  <div class="return-date">
-                    <div>
-                      <span>Devolução prevista</span
-                      ><strong>05 de out. de 2026</strong>
-                    </div>
-                  </div>
-                  <div class="remaining warning">
-                    <strong>8 dias restantes</strong>
-                  </div>
-                </div>
-                <div class="loan-actions">
-                  <span class="status status-warning">Vence em breve</span>
-                  <div class="action-buttons">
-                    <button
-                      class="secondary-button details-button"
-                      type="button"
-                    >
-                      Ver detalhes</button
-                    ><button
-                      class="primary-button quick-renew-button"
-                      type="button"
-                    >
-                      <i class="fa-solid fa-rotate"></i> Renovar
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <article
-                class="loan-card"
-                data-loan-id="3"
-                data-title="Memórias Póstumas de Brás Cubas"
-                data-author="Machado de Assis"
-                data-cover="../img/memorias-postumas.png"
-                data-year="1881"
-                data-edition="Edição revisada"
-                data-isbn="978-85-359-0277-3"
-                data-pages="256"
-                data-language="Português"
-                data-category="Romance"
-                data-summary="Narrado por Brás Cubas depois de sua morte, o romance combina ironia, crítica social e memória para retratar a sociedade brasileira do século XIX."
-                data-loan-date="18 de ago. de 2026"
-                data-return-date="22 de set. de 2026"
-                data-status="Atrasado"
-                data-remaining="3 dias de atraso"
-              >
-                <img
-                  class="book-cover"
-                  src="../img/memorias-postumas.png"
-                  alt="Capa do livro Memórias Póstumas de Brás Cubas"
-                />
-                <div class="book-info">
-                  <h3>Memórias Póstumas de Brás Cubas</h3>
-                  <p class="author">Machado de Assis</p>
-                </div>
-                <div class="return-block">
-                  <div class="return-date">
-                    <div>
-                      <span>Devolução prevista</span
-                      ><strong>22 de set. de 2026</strong>
-                    </div>
-                  </div>
-                  <div class="remaining danger">
-                    <strong>3 dias de atraso</strong>
-                  </div>
-                </div>
-                <div class="loan-actions">
-                  <span class="status status-danger">Atrasado</span>
-                  <div class="action-buttons">
-                    <button
-                      class="secondary-button details-button"
-                      type="button"
-                    >
-                      Ver detalhes</button
-                    ><button
-                      class="primary-button quick-renew-button"
-                      type="button"
-                    >
-                      <i class="fa-solid fa-rotate"></i> Renovar
-                    </button>
-                  </div>
-                </div>
-              </article>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-eventos"
+            class="profile-tab-panel"
+            data-profile-panel="eventos"
+            hidden=""
+            id="painel-eventos"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seus Eventos</h2>
+              <p class="profile-section-description">
+                Acompanhe os eventos em que voc&ecirc; estiver inscrito.
+              </p>
             </div>
-
-            <footer class="loans-footer">
-              <span>Exibindo 3 de 3 empréstimos</span>
-              <nav class="pagination" aria-label="Paginação dos empréstimos">
-                <button type="button" disabled>
-                  <i class="fa-solid fa-chevron-left"></i></button
-                ><button type="button" class="current">1</button
-                ><button type="button">
-                  <i class="fa-solid fa-chevron-right"></i>
+            <div class="profile-empty-state">
+              <div class="profile-empty-state__content">
+                <div aria-hidden="true" class="profile-empty-state__icon">
+                  <i class="fa-regular fa-calendar-days"> </i>
+                </div>
+                <h2>Eventos Inscritos</h2>
+                <p>
+                  Quando voc&ecirc; se inscrever em um evento, ele
+                  aparecer&aacute; aqui.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-dados-pessoais"
+            class="profile-tab-panel"
+            data-profile-panel="dados-pessoais"
+            hidden=""
+            id="painel-dados-pessoais"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seus Dados</h2>
+              <p class="profile-section-description">
+                Consulte e gerencie as informa&ccedil;&otilde;es vinculadas
+                &agrave; sua conta.
+              </p>
+            </div>
+            <div class="personal-data-card is-locked" id="personalDataCard">
+              <header class="personal-data-card__header">
+                <div class="personal-data-card__heading">
+                  <div aria-hidden="true" class="personal-data-card__icon">
+                    <i class="fa-regular fa-user"></i>
+                  </div>
+                  <div>
+                    <h3>Informa&ccedil;&otilde;es da conta</h3>
+                  </div>
+                </div>
+                <div class="personal-data-card__controls">
+                  <span class="personal-data-mode" id="profileDataMode">
+                    <i aria-hidden="true" class="fa-solid fa-lock"></i>
+                    Somente leitura
+                  </span>
+                </div>
+              </header>
+              <form id="profileDataForm" novalidate>
+                <fieldset id="profileDataFields" disabled>
+                  <legend>Dados pessoais edit&aacute;veis</legend>
+                  <div class="personal-data-fields">
+                    <label class="personal-data-field" for="profileNameInput">
+                      <span>Nome de usu&aacute;rio</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-user"></i>
+                        <input
+                          autocomplete="name"
+                          id="profileNameInput"
+                          maxlength="80"
+                          minlength="2"
+                          name="nomeUsuario"
+                          required
+                          type="text"
+                        />
+                      </span>
+                      <small>Nome exibido no perfil e no cabe&ccedil;alho da conta.</small>
+                    </label>
+                    <label class="personal-data-field" for="profileEmailInput">
+                      <span>E-mail</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-envelope"></i>
+                        <input
+                          autocomplete="email"
+                          id="profileEmailInput"
+                          maxlength="150"
+                          name="email"
+                          required
+                          type="email"
+                        />
+                      </span>
+                      <small id="profileEmailHint">
+                        Usado para acessar sua conta e receber comunica&ccedil;&otilde;es.
+                      </small>
+                    </label>
+                    <label class="personal-data-field" for="profilePhoneInput">
+                      <span>Telefone <small>(opcional)</small></span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-solid fa-phone"></i>
+                        <input
+                          autocomplete="tel"
+                          id="profilePhoneInput"
+                          inputmode="numeric"
+                          maxlength="15"
+                          name="telefone"
+                          pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
+                          placeholder="(00) 00000-0000"
+                          title="Use o formato (00) 00000-0000"
+                          type="tel"
+                        />
+                      </span>
+                      <small>Informe um telefone com DDD para contato.</small>
+                    </label>
+                    <div class="personal-data-field personal-data-field--dates">
+                      <span>Hist&oacute;rico da conta</span>
+                      <div class="personal-data-dates">
+                        <i aria-hidden="true" class="fa-regular fa-calendar"></i>
+                        <span>
+                          <small>Cria&ccedil;&atilde;o</small>
+                          <strong id="profileCreatedAt">&mdash;</strong>
+                        </span>
+                        <span>
+                          <small>&Uacute;ltima atualiza&ccedil;&atilde;o</small>
+                          <strong id="profileUpdatedAt">&mdash;</strong>
+                        </span>
+                      </div>
+                      <small>Datas registradas automaticamente pelo sistema.</small>
+                    </div>
+                  </div>
+                </fieldset>
+                <p
+                  aria-live="polite"
+                  class="personal-data-status"
+                  id="profileDataStatus"
+                ></p>
+                <footer class="personal-data-actions">
+                  <button
+                    class="personal-data-edit-button"
+                    id="profileEditButton"
+                    type="button"
+                    disabled
+                  >
+                    <i aria-hidden="true" class="fa-solid fa-pen"></i>
+                    Editar dados
+                  </button>
+                  <div class="personal-data-editing-actions" id="profileDataActions" hidden>
+                    <button class="personal-data-cancel" id="profileCancelButton" type="button">
+                      Cancelar
+                    </button>
+                    <button class="personal-data-save" id="profileSaveButton" type="submit">
+                      <i aria-hidden="true" class="fa-solid fa-check"></i>
+                      Salvar altera&ccedil;&otilde;es
+                    </button>
+                  </div>
+                </footer>
+              </form>
+            </div>
+            <div class="google-link-card">
+              <div>
+                <strong>Login com Google</strong>
+                <p th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}">
+                  Vincule a conta com o mesmo e-mail para habilitar uma forma
+                  adicional e segura de acesso.
+                </p>
+                <p th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}">
+                  Sua conta da biblioteca já está vinculada ao Google.
+                </p>
+              </div>
+              <form
+                method="post"
+                th:action="@{/conta/google/vincular}"
+                th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}"
+              >
+                <button class="google-link-button" type="submit">
+                  <i class="fa-brands fa-google"></i>
+                  Vincular Google
                 </button>
-              </nav>
-            </footer>
+              </form>
+              <span
+                class="google-link-status"
+                th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}"
+              >
+                <i class="fa-solid fa-circle-check"></i>
+                Vinculado
+              </span>
+            </div>
           </section>
         </div>
-
         <aside class="sidebar">
           <section class="side-card summary-card">
             <h2>Resumo da conta</h2>
             <div class="usage-box">
               <div class="usage-heading">
-                <span>Limite de empréstimos</span><strong><b>3</b> / 5</strong>
+                <span> Limite de empr&eacute;stimos </span>
+                <strong>
+                  <b> — </b>
+                  / 5
+                </strong>
               </div>
               <div
+                aria-label="3 de 5 empr&eacute;stimos utilizados"
                 class="progress-track"
-                aria-label="3 de 5 empréstimos utilizados"
               >
-                <span style="width: 60%"></span>
+                <span style="width: 60%"> </span>
               </div>
-              <small>Você ainda pode retirar 2 obras.</small>
+              <small> Voc&ecirc; ainda pode retirar 2 obras. </small>
             </div>
             <div class="summary-grid">
               <article class="summary-item green">
-                <span>Empréstimos</span><strong>3</strong><small>ativos</small>
+                <span> Empr&eacute;stimos </span>
+                <strong> 3 </strong>
+                <small> ativos </small>
               </article>
               <article class="summary-item blue">
-                <span>Reservas</span><strong>1</strong><small>ativa</small>
+                <span> Reservas </span>
+                <strong> 1 </strong>
+                <small> ativa </small>
               </article>
               <article class="summary-item red">
-                <span>Atrasos</span><strong>0</strong><small>pendentes</small>
+                <span> Atrasos </span>
+                <strong> 0 </strong>
+                <small> pendentes </small>
               </article>
             </div>
           </section>
           <section class="side-card quick-card">
-            <h2>Mais para você</h2>
-            <a href="#"
-              ><span
-                ><strong>Explorar o acervo</strong
-                ><small
-                  >Descubra novas leituras no acervo da biblioteca</small
-                ></span
-              ><i class="fa-solid fa-chevron-right"></i
-            ></a>
-            <a href="#"
-              ><span
-                ><strong>Ajuda e suporte</strong
-                ><small
-                  >Tire dúvidas ou fale com a equipe da biblioteca</small
-                ></span
-              ><i class="fa-solid fa-chevron-right"></i
-            ></a>
-            <a href="#"
-              ><span
-                ><strong>Configurações</strong
-                ><small
-                  >Ajuste sua experiência de leitura e navegação</small
-                ></span
-              ><i class="fa-solid fa-chevron-right"></i
-            ></a>
+            <h2>Mais para voc&ecirc;</h2>
+            <a href="#">
+              <span>
+                <strong> Explorar o acervo </strong>
+                <small> Descubra novas leituras no acervo da biblioteca </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
+            <a href="#">
+              <span>
+                <strong> Ajuda e suporte </strong>
+                <small>
+                  Tire d&uacute;vidas ou fale com a equipe da biblioteca
+                </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
+            <a href="#">
+              <span>
+                <strong> Configura&ccedil;&otilde;es </strong>
+                <small>
+                  Ajuste sua experi&ecirc;ncia de leitura e
+                  navega&ccedil;&atilde;o
+                </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
           </section>
-
           <section
-            class="library-promo library-promo--compact"
             aria-label="Destaque da Biblioteca Municipal"
+            class="library-promo library-promo--compact"
           >
             <img
-              src="../img/biblioteca.png"
               alt="Fachada da Biblioteca Municipal de Pires do Rio"
+              src="../img/biblioteca.png"
             />
             <div class="library-promo-overlay"></div>
             <div class="library-promo-content">
-              <span class="promo-kicker">Biblioteca Municipal</span>
-              <h2>Descubra o que está acontecendo por aqui.</h2>
-              <a href="#" class="promo-button"
-                >Ver novidades <i class="fa-solid fa-arrow-right"></i
-              ></a>
+              <span class="promo-kicker"> Biblioteca Municipal </span>
+              <h2>Descubra o que est&aacute; acontecendo por aqui.</h2>
+              <a class="promo-button" href="/" th:href="@{/}">
+                Ver novidades
+                <i class="fa-solid fa-arrow-right"> </i>
+              </a>
             </div>
           </section>
         </aside>
       </div>
     </main>
-
-    <div class="modal-backdrop" id="loanModal" hidden>
+    <div
+      aria-hidden="true"
+      class="avatar-crop-backdrop"
+      hidden
+      id="avatarCropModal"
+    >
       <section
+        aria-labelledby="avatarCropTitle"
+        aria-modal="true"
+        class="avatar-crop-dialog"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="avatar-crop-header">
+          <div>
+            <span>Foto de perfil</span>
+            <h2 id="avatarCropTitle">Ajuste sua foto</h2>
+          </div>
+          <button
+            aria-label="Fechar editor de foto"
+            class="avatar-crop-close"
+            id="avatarCropClose"
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <aside
+          class="avatar-fallback-notice"
+          id="avatarFallbackNotice"
+          role="note"
+          hidden
+        >
+          <span aria-hidden="true" class="avatar-fallback-notice__icon">
+            <i class="fa-brands fa-google"></i>
+          </span>
+          <div>
+            <span class="avatar-fallback-notice__eyebrow">Imagem</span>
+            <strong>Foto vinculada ao Google</strong>
+            <p>Ao salvar uma nova foto, ela substituir&aacute; a imagem atual no perfil</p>
+          </div>
+        </aside>
+        <div class="avatar-crop-stage" id="avatarCropStage">
+          <img alt="Imagem selecionada para recorte" id="avatarCropSource" />
+        </div>
+        <p class="avatar-crop-instructions">
+          <strong>Posicione o recorte</strong>
+          <span>Escolha e arraste somente o c&iacute;rculo sobre a parte da imagem que deseja manter</span>
+        </p>
+        <p aria-live="polite" class="avatar-crop-status" id="avatarCropStatus"></p>
+        <footer class="avatar-crop-actions">
+          <button class="avatar-action avatar-action--danger" id="avatarRemoveButton" type="button" hidden>
+            <i aria-hidden="true" class="fa-regular fa-trash-can"></i>
+            Remover foto
+          </button>
+          <button class="avatar-action avatar-action--primary" id="avatarCropSave" type="button">
+            <i aria-hidden="true" class="fa-solid fa-check"></i>
+            Salvar foto
+          </button>
+        </footer>
+      </section>
+    </div>
+    <div class="modal-backdrop" hidden="" id="loanModal">
+      <section
+        aria-labelledby="loanModalTitle"
+        aria-modal="true"
         class="loan-modal"
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="loanModalTitle"
         tabindex="-1"
       >
         <header class="loan-modal__header">
           <div>
-            <span class="modal-eyebrow">Empréstimo atual</span>
+            <span class="modal-eyebrow"> Empr&eacute;stimo atual </span>
             <h2 id="loanModalTitle">Detalhes da obra</h2>
           </div>
           <button
+            aria-label="Fechar detalhes"
             class="modal-close"
             type="button"
-            aria-label="Fechar detalhes"
           >
-            <i class="fa-solid fa-xmark"></i>
+            <i class="fa-solid fa-xmark"> </i>
           </button>
         </header>
-
         <div class="loan-modal__body">
           <div class="modal-book">
-            <img id="modalCover" src="" alt="" />
+            <img alt="" id="modalCover" src="" />
             <div class="modal-book__intro">
               <h3 id="modalBookTitle"></h3>
               <p id="modalAuthor"></p>
-
-              <div class="modal-tags" id="modalTags" aria-label="Tags da obra">
-                <span class="modal-category" id="modalCategory"></span>
+              <div aria-label="Tags da obra" class="modal-tags" id="modalTags">
+                <span class="modal-category" id="modalCategory"> </span>
               </div>
             </div>
           </div>
-
           <dl class="book-meta">
             <div>
               <dt>Ano</dt>
               <dd id="modalYear"></dd>
             </div>
             <div>
-              <dt>Edição</dt>
+              <dt>Edi&ccedil;&atilde;o</dt>
               <dd id="modalEdition"></dd>
             </div>
             <div>
@@ -446,7 +642,7 @@
               <dd id="modalIsbn"></dd>
             </div>
             <div>
-              <dt>Páginas</dt>
+              <dt>P&aacute;ginas</dt>
               <dd id="modalPages"></dd>
             </div>
             <div>
@@ -454,43 +650,108 @@
               <dd id="modalLanguage"></dd>
             </div>
           </dl>
-
           <div class="modal-summary">
             <h4>Sobre a obra</h4>
             <p id="modalSummary"></p>
           </div>
-
           <div class="loan-data-box">
             <div>
-              <span>Data do empréstimo</span>
-              <strong id="modalLoanDate"></strong>
+              <span> Data do empr&eacute;stimo </span>
+              <strong id="modalLoanDate"> </strong>
             </div>
             <div>
-              <span>Devolução prevista</span>
-              <strong id="modalReturnDate"></strong>
+              <span> Devolu&ccedil;&atilde;o prevista </span>
+              <strong id="modalReturnDate"> </strong>
             </div>
             <div class="loan-data-status">
-              <span>Status</span>
-              <strong id="modalRemaining"></strong>
+              <span> Status </span>
+              <strong id="modalRemaining"> </strong>
             </div>
           </div>
         </div>
-
         <footer class="loan-modal__footer">
           <button class="modal-renew" type="button">
-            <i class="fa-solid fa-rotate"></i> Renovar empréstimo
+            <i class="fa-solid fa-rotate"> </i>
+            Renovar empr&eacute;stimo
           </button>
+          <p class="modal-renewal-status" id="modalRenewalStatus" hidden></p>
           <button class="modal-cancel-loan" type="button">
-            <i class="fa-regular fa-circle-xmark"></i> Cancelar empréstimo
+            <i class="fa-regular fa-circle-xmark"> </i>
+            Cancelar empr&eacute;stimo
           </button>
-          <button class="modal-secondary-close" type="button">Fechar</button>
         </footer>
       </section>
     </div>
-
-    <div class="toast" id="profileToast" role="status" aria-live="polite"></div>
-    <script th:src="@{/js/components/header.js}" defer></script>
-    <script th:src="@{/js/perfil.js}" defer></script>
-    <th:block th:replace="~{fragments/toast :: component}"></th:block>
+    <div aria-live="polite" class="toast" id="profileToast" role="status"></div>
+    <div
+      class="reservation-confirm-backdrop"
+      hidden=""
+      id="reservationCancelModal"
+    >
+      <section
+        aria-describedby="reservationCancelDescription"
+        aria-labelledby="reservationCancelTitle"
+        aria-modal="true"
+        class="reservation-confirm-modal"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="reservation-confirm-modal__header">
+          <div aria-hidden="true" class="reservation-confirm-modal__icon">
+            <i class="fa-solid fa-triangle-exclamation"> </i>
+          </div>
+          <div>
+            <span class="reservation-confirm-modal__eyebrow">
+              Confirma&ccedil;&atilde;o
+            </span>
+            <h2 id="reservationCancelTitle">Cancelar reserva</h2>
+          </div>
+          <button
+            aria-label="Fechar confirma&ccedil;&atilde;o"
+            class="reservation-confirm-modal__close"
+            data-reservation-cancel-close=""
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-xmark"> </i>
+          </button>
+        </header>
+        <div class="reservation-confirm-modal__body">
+          <p id="reservationCancelDescription">
+            Deseja realmente cancelar esta reserva?
+          </p>
+          <p class="reservation-confirm-modal__note">
+            A obra ficar&aacute; dispon&iacute;vel novamente para outros
+            leitores.
+          </p>
+        </div>
+        <footer class="reservation-confirm-modal__footer">
+          <button
+            class="reservation-confirm-modal__back"
+            data-reservation-cancel-close=""
+            type="button"
+          >
+            Voltar
+          </button>
+          <button
+            class="reservation-confirm-modal__confirm"
+            data-reservation-cancel-confirm=""
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-regular fa-circle-xmark"> </i>
+            <span> Cancelar reserva </span>
+          </button>
+        </footer>
+      </section>
+    </div>
+    <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
+    <script type="module" th:src="@{/js/usuario/componentes/abas-perfil.js}"></script>
+    <script type="module" th:src="@{/js/reserva/perfil-reservas.js}"></script>
+    <script
+      defer=""
+      th:src="@{/webjars/cropperjs/2.1.0/dist/cropper.min.js}"
+    ></script>
+    <script type="module" th:src="@{/js/usuario/perfil-avatar.js}"></script>
+    <script type="module" th:src="@{/js/usuario/perfil-dados.js}"></script>
+    <th:block th:replace="~{fragments/toast :: component}"> </th:block>
   </body>
 </html>

@@ -50,7 +50,13 @@
         </button>
 
         <div class="brand">
-          <img th:src="@{/img/logo_digital.png}" alt="Biblioteca Digital" />
+          <img
+            class="brand-image"
+            th:classappend="| brand-image--${identidadeVisual.menuAdministrativo.tamanho}|"
+            th:src="${identidadeVisual.menuAdministrativo.url}"
+            th:alt="${identidadeVisual.menuAdministrativo.textoAlternativo}"
+            th:attr="data-brand-effect=${identidadeVisual.menuAdministrativo.efeito}"
+          />
         </div>
 
         <div class="profile-card">
@@ -103,9 +109,17 @@
         </nav>
 
         <div class="sidebar-footer">
-          <a href="#"
-            ><i class="fa-solid fa-sliders"></i><span>Preferências</span></a
+          <button
+            sec:authorize="hasRole('ADMINISTRADOR')"
+            class="preferences-trigger"
+            id="abrirPreferencias"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="modalPreferencias"
           >
+            <i class="fa-solid fa-sliders"></i>
+            <span>Preferências</span>
+          </button>
           <a href="#"
             ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
           >
@@ -117,6 +131,11 @@
           </form>
         </div>
       </aside>
+
+      <th:block
+        sec:authorize="hasRole('ADMINISTRADOR')"
+        th:replace="~{fragments/preferences :: preferencesModal}"
+      ></th:block>
     </th:block>
   </body>
 </html>

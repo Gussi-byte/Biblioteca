@@ -1,0 +1,130 @@
+/* ==========================================================
+   PERFIL — ABAS E PAINÉIS COMPLEMENTARES
+   Arquivo complementar ao perfil.css existente.
+   ========================================================== */
+
+.profile-tab-panel[hidden] {
+  display: none !important;
+}
+
+.profile-tab-panel {
+  animation: profilePanelIn 160ms ease-out;
+}
+
+@keyframes profilePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-tabs a {
+  cursor: pointer;
+}
+
+.profile-tabs a:focus-visible {
+  outline: 3px solid rgba(24, 111, 50, 0.22);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.profile-empty-state {
+  min-height: 250px;
+  padding: 44px 24px;
+  border: 1px solid #e4e8e5;
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.profile-empty-state__content {
+  width: min(100%, 520px);
+}
+
+.profile-empty-state__icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f1f7f2;
+  color: #176b34;
+  font-size: 1.25rem;
+}
+
+.profile-empty-state h2 {
+  margin: 0 0 8px;
+  color: #1f2d25;
+  font-size: 1.25rem;
+}
+
+.profile-empty-state p {
+  margin: 0;
+  color: #66736b;
+  line-height: 1.55;
+}
+
+.profile-panel-heading {
+  margin-bottom: 18px;
+}
+
+.profile-panel-heading h2 {
+  margin: 0 0 6px;
+  color: #1f2d25;
+}
+
+.profile-panel-heading p {
+  margin: 0;
+  color: #66736b;
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .profile-tabs {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-tabs a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .profile-empty-state {
+    min-height: 220px;
+    padding: 34px 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-tabs {
+    gap: 4px;
+  }
+
+  .profile-tabs a {
+    min-height: 46px;
+    padding-inline: 10px;
+  }
+
+  .profile-empty-state {
+    min-height: 200px;
+    padding: 28px 16px;
+    border-radius: 12px;
+  }
+
+  .profile-empty-state h2 {
+    font-size: 1.1rem;
+  }
+}

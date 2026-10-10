@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,6 +23,11 @@
     />
 
     <link rel="stylesheet" th:href="@{/css/login.css}" />
+    <link
+      rel="stylesheet"
+      th:href="@{/css/components/oauth-login.css}"
+    />
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
 
   <body>
@@ -26,7 +35,13 @@
       <section class="brand-panel">
         <div class="brand-content">
           <div class="library-logo">
-            <img src="../img/logo_digital.png" alt="Logo da Biblioteca" />
+            <img
+              class="brand-image"
+              th:classappend="| brand-image--${identidadeVisual.paginasAcesso.tamanho}|"
+              th:src="${identidadeVisual.paginasAcesso.url}"
+              th:alt="${identidadeVisual.paginasAcesso.textoAlternativo}"
+              th:attr="data-brand-effect=${identidadeVisual.paginasAcesso.efeito}"
+            />
           </div>
 
           <h1>
@@ -77,6 +92,62 @@
             <p>Entre com seus dados para acessar o sistema da biblioteca.</p>
           </header>
 
+          <div
+            class="auth-message auth-message--error"
+            role="alert"
+            th:if="${param.erro != null}"
+          >
+            E-mail ou senha inválidos, ou a conta está desativada.
+          </div>
+
+          <div
+            class="auth-message auth-message--error"
+            role="alert"
+            th:if="${param.oauth2Erro != null and param.oauth2Erro[0] == 'cadastroNecessario'}"
+          >
+            Esta conta Google ainda não foi cadastrada. Use a opção
+            <strong>Criar conta</strong> para continuar.
+          </div>
+
+          <div
+            class="auth-message auth-message--error"
+            role="alert"
+            th:if="${param.oauth2Erro != null and param.oauth2Erro[0] != 'cadastroNecessario'}"
+          >
+            Não foi possível entrar com o Google. Se você já possui uma
+            conta local, entre com sua senha e vincule o Google em seu perfil.
+          </div>
+
+          <form
+            class="google-auth-form"
+            method="post"
+            th:action="@{/conta/google/entrar}"
+          >
+            <button class="google-auth-button" type="submit">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  fill="#4285f4"
+                  d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41Z"
+                />
+                <path
+                  fill="#34a853"
+                  d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z"
+                />
+                <path
+                  fill="#fbbc05"
+                  d="M6.39 13.86A6.01 6.01 0 0 1 6.07 12c0-.65.11-1.27.32-1.86V7.52H3.04A10 10 0 0 0 2 12c0 1.61.39 3.14 1.04 4.48l3.35-2.62Z"
+                />
+                <path
+                  fill="#ea4335"
+                  d="M12 6.01c1.47 0 2.78.5 3.82 1.49l2.87-2.87A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.96 5.52l3.35 2.62C7.18 7.77 9.39 6.01 12 6.01Z"
+                />
+              </svg>
+              <span>Continuar com o Google</span>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>ou entre com e-mail</span></div>
+
           <form class="login-form" th:action="@{/login}" method="post">
             <div class="form-group">
               <label for="email">E-mail</label>
@@ -89,6 +160,8 @@
                   id="email"
                   name="username"
                   placeholder="seuemail@exemplo.com"
+                  autocomplete="username"
+                  maxlength="150"
                   required
                 />
               </div>
@@ -109,6 +182,9 @@
                   id="password"
                   name="password"
                   placeholder="Digite sua senha"
+                  autocomplete="current-password"
+                  minlength="8"
+                  maxlength="72"
                   required
                 />
 
@@ -147,7 +223,7 @@
         </div>
       </section>
     </main>
-    <script th:src="@{/js/login.js}"></script>
+    <script type="module" th:src="@{/js/usuario/login.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

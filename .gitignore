@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Arquivos enviados em tempo de execução
+/uploads/
+
+# Arquivos de configuração de ambiente
+.env
+.env.*
+!.env.example
+/Auth.env
+!/Auth.env.example

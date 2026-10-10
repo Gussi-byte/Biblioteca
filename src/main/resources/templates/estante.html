@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html
+  lang="pt-BR"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +11,13 @@
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/estante.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <script th:src="@{/js/components/header.js}" defer></script>
-    <script th:src="@{/js/estante.js}" defer></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
+    <script type="module" th:src="@{/js/acervo/estante.js}"></script>
   </head>
 
   <body>

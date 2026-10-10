@@ -227,13 +227,14 @@ summary {
   gap: 9px;
   padding: 12px 20px;
   border-radius: var(--radius-pill);
-  background: #1cc053;
-  color: var(--color-white);
+  background: var(--header-action-bg, var(--theme-accent));
+  color: var(--header-action-text, var(--theme-on-accent));
   font-weight: 720;
   transition: 0.2s ease;
 }
 .login-btn:hover {
-  background: var(--color-accent-strong);
+  background: var(--header-action-hover-bg, var(--theme-accent-strong));
+  color: var(--header-action-text, var(--theme-on-accent));
   transform: translateY(-1px);
 }
 
@@ -265,7 +266,7 @@ summary {
   line-height: 1.08;
   letter-spacing: -0.032em;
   font-weight: 590;
-  color: #123c2a;
+  color: var(--color-primary-strong);
 }
 
 .hero-content > p {
@@ -984,12 +985,13 @@ body.mobile-menu-open {
 }
 
 .mobile-login-btn {
-  background: #1cc053;
-  color: var(--color-white);
+  background: var(--header-action-bg, var(--theme-accent));
+  color: var(--header-action-text, var(--theme-on-accent));
 }
 
 .mobile-login-btn:hover {
-  background: var(--color-accent-strong);
+  background: var(--header-action-hover-bg, var(--theme-accent-strong));
+  color: var(--header-action-text, var(--theme-on-accent));
 }
 
 /* =====================================================
