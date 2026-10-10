@@ -32,6 +32,9 @@ class ResourceIntegrityTest {
     private static final Pattern RECURSO_THYMELEAF = Pattern.compile(
             "@\\{/(css|js|img|images|assets)/([^}'\"?#]+)");
 
+    private static final Pattern IMPORT_JAVASCRIPT = Pattern.compile(
+            "(?s)import\\s+(?:[^;]*?\\s+from\\s+)?[\"'](\\.{1,2}/[^\"']+)[\"']");
+
     @Test
     void templatesNaoDevemReferenciarPacotesLegados() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -124,11 +127,134 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void importsJavascriptRelativosDevemExistir() throws IOException {
+        Path raizJavascript = STATIC.resolve("js").toAbsolutePath().normalize();
+        List<String> ausentes = new ArrayList<>();
+
+        for (Path arquivo : arquivosComExtensao(STATIC.resolve("js"), ".js")) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            Matcher matcher = IMPORT_JAVASCRIPT.matcher(conteudo);
+
+            while (matcher.find()) {
+                String referencia = matcher.group(1);
+                Path importado = arquivo.getParent()
+                        .resolve(referencia)
+                        .toAbsolutePath()
+                        .normalize();
+
+                if (!importado.startsWith(raizJavascript) || !Files.isRegularFile(importado)) {
+                    ausentes.add(relativo(arquivo) + " -> " + referencia);
+                }
+            }
+        }
+
+        assertTrue(
+                ausentes.isEmpty(),
+                () -> "Módulos JavaScript importados mas não encontrados:\n"
+                        + String.join("\n", ausentes));
+    }
+
+    @Test
     void recursosEssenciaisDaEstanteDevemExistir() {
-        verificarExiste(STATIC.resolve("js/estante.js"));
+        verificarExiste(STATIC.resolve("js/acervo/estante.js"));
         verificarExiste(STATIC.resolve("css/estante.css"));
         verificarExiste(STATIC.resolve("img/vazio.gif"));
         verificarExiste(TEMPLATES.resolve("estante.html"));
+    }
+
+    @Test
+    void javascriptDeveCentralizarUtilitariosCompartilhados() throws IOException {
+        Path textos = STATIC.resolve("js/compartilhado/utilitarios/textos.js");
+        Path datas = STATIC.resolve("js/compartilhado/utilitarios/datas.js");
+        Path recursos = STATIC.resolve("js/compartilhado/utilitarios/recursos.js");
+        Path http = STATIC.resolve("js/compartilhado/api/http.js");
+
+        verificarExiste(textos);
+        verificarExiste(datas);
+        verificarExiste(recursos);
+        verificarExiste(http);
+
+        assertTrue(Files.readString(textos, StandardCharsets.UTF_8)
+                .contains("function escaparHtml"));
+        assertTrue(Files.readString(datas, StandardCharsets.UTF_8)
+                .contains("function formatarData"));
+        assertTrue(Files.readString(recursos, StandardCharsets.UTF_8)
+                .contains("function obterUrlCapa"));
+        assertTrue(Files.readString(http, StandardCharsets.UTF_8)
+                .contains("async function lerRespostaHttp"));
+
+        List<String> consumidores = List.of(
+                "acervo/acervo.js",
+                "emprestimo/emprestimos.js",
+                "reserva/emprestimos-reservas.js",
+                "usuario/perfil-dados.js",
+                "reserva/perfil-reservas.js",
+                "acervo/repositorio.js");
+
+        for (String consumidor : consumidores) {
+            String conteudo = Files.readString(
+                    STATIC.resolve("js").resolve(consumidor), StandardCharsets.UTF_8);
+
+            assertTrue(
+                    conteudo.contains("compartilhado/"),
+                    () -> consumidor + " não importa capacidades compartilhadas");
+            assertFalse(
+                    conteudo.contains("components/biblioteca.js"),
+                    () -> consumidor + " voltou a depender do módulo curinga antigo");
+            assertFalse(
+                    conteudo.contains("function escaparHtml"),
+                    () -> consumidor + " voltou a duplicar escaparHtml");
+            assertFalse(
+                    conteudo.contains("window.Biblioteca"),
+                    () -> consumidor + " voltou a depender de uma API global");
+        }
+    }
+
+    @Test
+    void javascriptModularNaoDevePublicarApisInternasNoWindow() throws IOException {
+        List<String> violacoes = new ArrayList<>();
+        List<String> globaisInternos = List.of(
+                "window.Biblioteca",
+                "window.toast",
+                "window.csrfFetch",
+                "window.profileAvatar",
+                "window.carregarEmprestimos",
+                "window.prepararEdicao");
+
+        for (Path arquivo : arquivosComExtensao(STATIC.resolve("js"), ".js")) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+
+            for (String global : globaisInternos) {
+                if (conteudo.contains(global)) {
+                    violacoes.add(relativo(arquivo) + " -> " + global);
+                }
+            }
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "APIs internas publicadas no escopo global:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void templatesNaoDevemUsarHandlersJavascriptInline() throws IOException {
+        Pattern handlerInline = Pattern.compile(
+                "(?i)\\son(?:click|change|input|submit|keydown|keyup|load)\\s*=");
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path template : arquivosComExtensao(TEMPLATES, ".html")) {
+            String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+
+            if (handlerInline.matcher(conteudo).find()) {
+                violacoes.add(relativo(template));
+            }
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "Templates com handlers JavaScript inline:\n"
+                        + String.join("\n", violacoes));
     }
 
     @Test
@@ -171,19 +297,26 @@ class ResourceIntegrityTest {
 
     @Test
     void modalDePreferenciasDeveSalvarTemaEIdentidadePelaApi() throws IOException {
-        String javascript = Files.readString(
-                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+        String interfacePreferencias = Files.readString(
+                STATIC.resolve("js/preferencia/preferencias.js"), StandardCharsets.UTF_8);
+        String api = Files.readString(
+                STATIC.resolve("js/preferencia/api/api-identidade-visual.js"),
+                StandardCharsets.UTF_8);
+        String regras = Files.readString(
+                STATIC.resolve("js/preferencia/regras/regras-identidade-visual.js"),
+                StandardCharsets.UTF_8);
 
-        assertTrue(javascript.contains("/api/preferencias/identidade"));
-        assertTrue(javascript.contains("tema: theme"));
-        assertTrue(javascript.contains("window.csrfFetch"));
-        assertTrue(javascript.contains("document.documentElement.dataset.theme"));
+        assertTrue(api.contains("/api/preferencias/identidade"));
+        assertTrue(regras.contains("tema: normalizarTema(tema)"));
+        assertTrue(api.contains("requisicaoComCsrf"));
+        assertTrue(interfacePreferencias.contains("document.documentElement.dataset.theme"));
     }
 
     @Test
     void identidadeVisualDeveSerPersistidaEAplicadaNosDestinos() throws IOException {
-        String javascript = Files.readString(
-                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+        String api = Files.readString(
+                STATIC.resolve("js/preferencia/api/api-identidade-visual.js"),
+                StandardCharsets.UTF_8);
         String preferencias = Files.readString(
                 TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
         String cabecalho = Files.readString(
@@ -197,8 +330,8 @@ class ResourceIntegrityTest {
         String index = Files.readString(
                 TEMPLATES.resolve("index.html"), StandardCharsets.UTF_8);
 
-        assertTrue(javascript.contains("/api/preferencias/identidade"));
-        assertTrue(javascript.contains("new FormData()"));
+        assertTrue(api.contains("/api/preferencias/identidade"));
+        assertTrue(api.contains("new FormData()"));
         assertTrue(preferencias.contains("${identidadeVisual.imagens}"));
         assertTrue(cabecalho.contains("identidadeVisual.cabecalhoPublico.url"));
         assertTrue(sidebar.contains("identidadeVisual.menuAdministrativo.url"));
@@ -237,7 +370,10 @@ class ResourceIntegrityTest {
         String modal = Files.readString(
                 TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
         String javascript = Files.readString(
-                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+                STATIC.resolve("js/preferencia/componentes/editor-recorte.js"),
+                StandardCharsets.UTF_8);
+        String preferencias = Files.readString(
+                STATIC.resolve("js/preferencia/preferencias.js"), StandardCharsets.UTF_8);
         String estilos = Files.readString(
                 STATIC.resolve("css/components/preferences-modal.css"), StandardCharsets.UTF_8);
         String pom = Files.readString(Path.of("pom.xml"), StandardCharsets.UTF_8);
@@ -248,16 +384,16 @@ class ResourceIntegrityTest {
         assertTrue(modal.contains("id=\"modalRecorteMarca\""));
         assertTrue(modal.contains("name=\"formatoRecorteMarca\""));
         assertTrue(modal.contains("/webjars/cropperjs/2.1.0/dist/cropper.min.js"));
-        assertTrue(javascript.contains("originalSrc"));
-        assertTrue(javascript.contains("selection.$toCanvas"));
-        assertTrue(javascript.contains("canvasForCropFormat"));
-        assertTrue(javascript.contains("context.arc("),
+        assertTrue(preferencias.contains("originalSrc"));
+        assertTrue(javascript.contains("selecao.$toCanvas"));
+        assertTrue(javascript.contains("criarCanvasNoFormato"));
+        assertTrue(javascript.contains("contexto.arc("),
                 "O formato circular deve gerar um PNG com recorte circular real");
-        assertTrue(javascript.contains("cropPreview.replaceChildren(previewCanvas)"),
+        assertTrue(javascript.contains("previa.replaceChildren(canvasPrevia)"),
                 "A prévia deve usar um canvas estável e limitado pelo painel");
         assertFalse(javascript.contains("document.createElement(\"cropper-viewer\")"),
                 "A troca de formatos não deve recriar viewers reativos");
-        assertFalse(javascript.contains("selection.initialAspectRatio = format.ratio"),
+        assertFalse(javascript.contains("selecao.initialAspectRatio = formato.ratio"),
                 "A troca de formatos não deve acumular reinicializações da seleção");
         assertTrue(javascript.contains("URL.revokeObjectURL"));
         assertTrue(modal.contains("Arraste qualquer borda ou canto"));
@@ -266,9 +402,9 @@ class ResourceIntegrityTest {
                 "O painel de preferências deve usar uma identidade neutra");
         assertFalse(estilos.contains("--preferences-primary: var(--theme-primary"),
                 "Os controles do painel não devem herdar a cor do tema configurado");
-        int resetTransform = javascript.indexOf("image.$resetTransform()");
+        int resetTransform = javascript.indexOf("imagem.$resetTransform()");
         int recentralizacao = javascript.indexOf(
-                "image.$center(\"contain\")", resetTransform);
+                "imagem.$center(\"contain\")", resetTransform);
         assertTrue(resetTransform >= 0 && recentralizacao > resetTransform,
                 "O reset deve recentralizar e conter a imagem depois de zerar a transformação");
     }
@@ -278,7 +414,7 @@ class ResourceIntegrityTest {
         String perfil = Files.readString(
                 TEMPLATES.resolve("perfil.html"), StandardCharsets.UTF_8);
         String javascript = Files.readString(
-                STATIC.resolve("js/perfil-avatar.js"), StandardCharsets.UTF_8);
+                STATIC.resolve("js/usuario/perfil-avatar.js"), StandardCharsets.UTF_8);
         String estilos = Files.readString(
                 STATIC.resolve("css/perfil.css"), StandardCharsets.UTF_8);
 
@@ -321,7 +457,7 @@ class ResourceIntegrityTest {
         String perfil = Files.readString(
                 TEMPLATES.resolve("perfil.html"), StandardCharsets.UTF_8);
         String javascript = Files.readString(
-                STATIC.resolve("js/perfil-dados.js"), StandardCharsets.UTF_8);
+                STATIC.resolve("js/usuario/perfil-dados.js"), StandardCharsets.UTF_8);
         String estilos = Files.readString(
                 STATIC.resolve("css/perfil.css"), StandardCharsets.UTF_8);
 
@@ -341,6 +477,9 @@ class ResourceIntegrityTest {
         assertTrue(javascript.contains("profile:tabchange"));
         assertTrue(javascript.contains("profilePhoneInput.setCustomValidity"));
         assertTrue(javascript.contains("user.atualizadoEm || user.criadoEm"));
+        assertTrue(javascript.contains("function fecharDetalhesEmprestimo"));
+        assertFalse(perfil.contains("@{/js/perfil.js}"),
+                "O controlador legado não deve voltar a disputar o modal do perfil");
         assertTrue(estilos.contains(".personal-data-card.is-locked .personal-data-input"));
         assertTrue(estilos.contains(".personal-data-card.is-editing"));
         assertTrue(estilos.contains("grid-template-rows: auto 46px minmax(34px, auto)"));
@@ -351,7 +490,7 @@ class ResourceIntegrityTest {
         String modal = Files.readString(
                 TEMPLATES.resolve("fragments/preferences.html"), StandardCharsets.UTF_8);
         String javascript = Files.readString(
-                STATIC.resolve("js/components/preferences.js"), StandardCharsets.UTF_8);
+                STATIC.resolve("js/preferencia/preferencias.js"), StandardCharsets.UTF_8);
         Pattern rotuloComPontoFinal = Pattern.compile(
                 "(?is)[\\p{L};]\\.\\s*</(?:small|strong|span|button|legend|label)\\s*>");
 
@@ -367,9 +506,11 @@ class ResourceIntegrityTest {
     @Test
     void acervoNaoDeveInserirDadosDoBancoSemEscapeNoHtml() throws IOException {
         String javascript = Files.readString(
-                STATIC.resolve("js/acervo.js"), StandardCharsets.UTF_8);
+                STATIC.resolve("js/acervo/acervo.js"), StandardCharsets.UTF_8);
 
-        assertTrue(javascript.contains("function escaparHtml"));
+        assertTrue(javascript.contains("import { escaparHtml }"));
+        assertTrue(javascript.contains(
+                "from \"../compartilhado/utilitarios/textos.js\""));
         assertFalse(javascript.contains("${obra.titulo}"));
         assertFalse(javascript.contains("${obra.autor}"));
         assertFalse(javascript.contains("${obra.descricao}"));

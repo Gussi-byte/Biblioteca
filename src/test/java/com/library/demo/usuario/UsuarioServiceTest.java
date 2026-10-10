@@ -24,7 +24,7 @@ import com.library.demo.usuario.dto.CadastroUsuarioDTO;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 import com.library.demo.usuario.service.UsuarioService;
-import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
@@ -33,7 +33,7 @@ class UsuarioServiceTest {
     private UsuarioRepository usuarios;
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private PasswordEncoder codificadorSenha;
 
     @InjectMocks
     private UsuarioService service;
@@ -43,7 +43,7 @@ class UsuarioServiceTest {
         CadastroUsuarioDTO dados = dadosValidos();
         dados.setTelefone("");
 
-        when(passwordEncoder.encode("senha-segura"))
+        when(codificadorSenha.encode("senha-segura"))
                 .thenReturn("senha-codificada");
         when(usuarios.save(any(Usuario.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
@@ -60,7 +60,7 @@ class UsuarioServiceTest {
         CadastroUsuarioDTO dados = dadosValidos();
         dados.setTelefone("(64) 91234-5678");
 
-        when(passwordEncoder.encode("senha-segura"))
+        when(codificadorSenha.encode("senha-segura"))
                 .thenReturn("senha-codificada");
         when(usuarios.save(any(Usuario.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
@@ -104,8 +104,8 @@ class UsuarioServiceTest {
         when(usuarios.existsByEmailIgnoreCase("leitor@example.com"))
                 .thenReturn(true);
 
-        ConflitoNegocioException erro = assertThrows(
-                ConflitoNegocioException.class,
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
                 () -> service.cadastrar(dados));
 
         assertEquals(
@@ -121,8 +121,8 @@ class UsuarioServiceTest {
         when(usuarios.existsByNomeUsuarioIgnoreCase("Maria Silva"))
                 .thenReturn(true);
 
-        ConflitoNegocioException erro = assertThrows(
-                ConflitoNegocioException.class,
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
                 () -> service.cadastrar(dados));
 
         assertEquals("Este nome de usuário já está em uso.", erro.getMessage());
@@ -174,8 +174,8 @@ class UsuarioServiceTest {
         when(usuarios.existsByEmailIgnoreCaseAndIdNot(
                 "novo@example.com", 15L)).thenReturn(true);
 
-        ConflitoNegocioException erro = assertThrows(
-                ConflitoNegocioException.class,
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
                 () -> service.atualizarPerfil(15L, dados));
 
         assertEquals(

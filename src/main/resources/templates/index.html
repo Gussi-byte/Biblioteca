@@ -413,8 +413,8 @@
     >
       <i class="fa-solid fa-arrow-up"></i>
     </button>
-    <script th:src="@{/js/components/header.js}" defer></script>
-    <script th:src="@{/js/script.js}" defer></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
+    <script type="module" th:src="@{/js/configuracao/inicializacao.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

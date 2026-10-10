@@ -17,12 +17,12 @@ import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
-import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.StatusEmprestimo;
 import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.notificacao.service.NotificacaoService;
+import com.library.demo.notificacao.servico.ServicoNotificacao;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
@@ -35,7 +35,7 @@ public class EmprestimoService {
     private final EmprestimoRepository emprestimoRepository;
     private final ObraRepository obraRepository;
     private final UsuarioRepository usuarioRepository;
-    private final NotificacaoService notificacaoService;
+    private final ServicoNotificacao servicoNotificacao;
     private final SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository;
     private final Clock clock;
 
@@ -43,13 +43,13 @@ public class EmprestimoService {
             EmprestimoRepository emprestimoRepository,
             ObraRepository obraRepository,
             UsuarioRepository usuarioRepository,
-            NotificacaoService notificacaoService,
+            ServicoNotificacao servicoNotificacao,
             SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
             Clock clock) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
-        this.notificacaoService = notificacaoService;
+        this.servicoNotificacao = servicoNotificacao;
         this.solicitacaoRenovacaoRepository = solicitacaoRenovacaoRepository;
         this.clock = clock;
     }
@@ -143,7 +143,7 @@ public class EmprestimoService {
 
         Emprestimo emprestimoSalvo = emprestimoRepository.save(e);
 
-        notificacaoService.notificarEmprestimoRealizado(emprestimoSalvo);
+        servicoNotificacao.notificarEmprestimoRealizado(emprestimoSalvo);
 
         return paraResposta(emprestimoSalvo);
     }
@@ -164,7 +164,7 @@ public class EmprestimoService {
                 .findByEmprestimoIdAndStatus(id, StatusSolicitacaoRenovacao.PENDENTE)
                 .forEach(pedido -> {
                     pedido.rejeitar("Empréstimo devolvido antes da análise da renovação.", agora);
-                    notificacaoService.notificarRenovacaoRejeitada(e);
+                    servicoNotificacao.notificarRenovacaoRejeitada(e);
                 });
         e.getObra().setStatus(StatusObra.DISPONIVEL);
         obraRepository.save(e.getObra());
@@ -183,7 +183,7 @@ public class EmprestimoService {
 
         // Histórico de renovações é auditável e não deve ser excluído em cascata.
         if (solicitacaoRenovacaoRepository.existsByEmprestimoId(id)) {
-            throw new ConflitoNegocioException(
+            throw new ExcecaoConflitoNegocio(
                     "Este empréstimo possui histórico de renovação e não pode ser excluído.");
         }
 

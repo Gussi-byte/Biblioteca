@@ -26,11 +26,11 @@ import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.config.UploadProperties;
+import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.shared.exception.ConflitoNegocioException;
-import com.library.demo.shared.exception.RecursoNaoEncontradoException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
  * Coordena o cadastro administrativo de obras, seus relacionamentos e capas.
@@ -56,13 +56,13 @@ public class ObraService {
             CategoriaRepository categoriaRepository,
             EmprestimoRepository emprestimoRepository,
             ReservaRepository reservaRepository,
-            UploadProperties uploadProperties) {
+            PropriedadesUpload propriedadesUpload) {
         this.obraRepository = obraRepository;
         this.autorRepository = autorRepository;
         this.categoriaRepository = categoriaRepository;
         this.emprestimoRepository = emprestimoRepository;
         this.reservaRepository = reservaRepository;
-        this.diretorioCapas = uploadProperties.getDiretorio();
+        this.diretorioCapas = propriedadesUpload.getDiretorio();
     }
 
     /** Resolve autores/categorias, armazena a capa opcional e persiste a obra. */
@@ -89,7 +89,7 @@ public class ObraService {
 
         // Validação de existência da obra
         Obra obraExistente = obraRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Obra não encontrada com ID: " + id));
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
         copiarDadosEditaveis(dadosAtualizados, obraExistente);
         aplicarRelacionamentos(obraExistente, autorNomes, categoriasNomes);
@@ -110,13 +110,13 @@ public class ObraService {
     @Transactional
     public void deletar(Long id) {
         Obra obra = obraRepository.findByIdForUpdate(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Obra não encontrada para exclusão."));
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada para exclusão."));
 
         boolean possuiEmprestimos = emprestimoRepository.existsByObraId(id);
         boolean possuiReservas = reservaRepository.existsByObraId(id);
 
         if (possuiEmprestimos || possuiReservas) {
-            throw new ConflitoNegocioException(mensagemObraComHistorico(
+            throw new ExcecaoConflitoNegocio(mensagemObraComHistorico(
                     possuiEmprestimos,
                     possuiReservas));
         }

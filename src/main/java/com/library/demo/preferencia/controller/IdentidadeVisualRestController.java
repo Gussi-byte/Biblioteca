@@ -16,7 +16,7 @@ import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
 import com.library.demo.preferencia.dto.IdentidadeVisualRespostaDTO;
 import com.library.demo.preferencia.service.ConfiguracaoVisualService;
 import com.library.demo.preferencia.service.IdentidadeVisualService;
-import com.library.demo.usuario.security.UsuarioAutenticadoFacade;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -33,12 +33,12 @@ public class IdentidadeVisualRestController {
 
     private final IdentidadeVisualService identidadeVisual;
     private final ConfiguracaoVisualService configuracaoVisual;
-    private final UsuarioAutenticadoFacade usuarioAutenticado;
+    private final FachadaUsuarioAutenticado usuarioAutenticado;
 
     public IdentidadeVisualRestController(
             IdentidadeVisualService identidadeVisual,
             ConfiguracaoVisualService configuracaoVisual,
-            UsuarioAutenticadoFacade usuarioAutenticado) {
+            FachadaUsuarioAutenticado usuarioAutenticado) {
         this.identidadeVisual = identidadeVisual;
         this.configuracaoVisual = configuracaoVisual;
         this.usuarioAutenticado = usuarioAutenticado;

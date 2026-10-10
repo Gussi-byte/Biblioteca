@@ -1,9 +1,13 @@
 package com.library.demo.emprestimo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -12,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -21,6 +26,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.library.demo.acervo.model.Autor;
+import com.library.demo.acervo.model.Categoria;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
@@ -32,7 +39,8 @@ import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
 import com.library.demo.emprestimo.service.EmprestimoService;
-import com.library.demo.notificacao.service.NotificacaoService;
+import com.library.demo.notificacao.servico.ServicoNotificacao;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
@@ -42,7 +50,7 @@ class EmprestimoServiceTest {
     @Mock EmprestimoRepository emprestimos;
     @Mock ObraRepository obras;
     @Mock UsuarioRepository usuarios;
-    @Mock NotificacaoService notificacoes;
+    @Mock ServicoNotificacao notificacoes;
     @Mock SolicitacaoRenovacaoRepository renovacoes;
 
     @Spy
@@ -70,6 +78,62 @@ class EmprestimoServiceTest {
 
         verify(obras).findByIdForUpdate(obra.getId());
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
+        verify(notificacoes).notificarEmprestimoRealizado(any(Emprestimo.class));
+    }
+
+    @Test
+    void deveExigirDadosObrigatoriosAoCriar() {
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class, () -> service.criar(null));
+
+        assertEquals("Obra, usuário e datas são obrigatórios.", erro.getMessage());
+        verifyNoInteractions(obras, usuarios, emprestimos, notificacoes);
+    }
+
+    @Test
+    void deveRecusarPrevisaoAnteriorAoEmprestimo() {
+        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+                LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 21));
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class, () -> service.criar(dto));
+
+        assertTrue(erro.getMessage().contains("não pode ser anterior"));
+        verifyNoInteractions(obras, usuarios, emprestimos, notificacoes);
+    }
+
+    @Test
+    void deveRecusarUsuarioInativo() {
+        Obra obra = obra(1L);
+        Usuario usuario = usuario(2L);
+        usuario.setAtivo(false);
+        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+                LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class, () -> service.criar(dto));
+
+        assertTrue(erro.getMessage().contains("inativo"));
+        verify(emprestimos, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarObraComEmprestimoAtivoMesmoSeStatusEstiverDisponivel() {
+        Obra obra = obra(1L);
+        Usuario usuario = usuario(2L);
+        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+                LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
+        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
+        when(emprestimos.existsByObraIdAndStatus(1L, StatusEmprestimo.ATIVO)).thenReturn(true);
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class, () -> service.criar(dto));
+
+        assertTrue(erro.getMessage().contains("não está disponível"));
+        verify(emprestimos, never()).save(any());
     }
 
     @Test
@@ -93,6 +157,103 @@ class EmprestimoServiceTest {
     }
 
     @Test
+    void deveTratarSegundaDevolucaoComoOperacaoIdempotente() {
+        Emprestimo emprestimo = emprestimoAtivo(10L);
+        emprestimo.setStatus(StatusEmprestimo.DEVOLVIDO);
+        emprestimo.setDataDevolucaoReal(LocalDate.of(2026, 9, 20));
+        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+
+        Map<String, Object> resposta = service.devolver(10L);
+
+        assertEquals("DEVOLVIDO", resposta.get("status"));
+        verify(emprestimos, never()).save(any());
+        verifyNoInteractions(renovacoes, notificacoes);
+    }
+
+    @Test
+    void deveImpedirExclusaoQuandoExisteHistoricoDeRenovacao() {
+        Emprestimo emprestimo = emprestimoAtivo(10L);
+        emprestimo.getObra().setStatus(StatusObra.EMPRESTADO);
+        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(renovacoes.existsByEmprestimoId(10L)).thenReturn(true);
+
+        assertThrows(ExcecaoConflitoNegocio.class, () -> service.excluir(10L));
+
+        verify(emprestimos, never()).delete(any());
+        assertEquals(StatusObra.EMPRESTADO, emprestimo.getObra().getStatus());
+    }
+
+    @Test
+    void deveLiberarObraAoExcluirEmprestimoAtivo() {
+        Emprestimo emprestimo = emprestimoAtivo(10L);
+        emprestimo.getObra().setStatus(StatusObra.EMPRESTADO);
+        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+
+        service.excluir(10L);
+
+        assertEquals(StatusObra.DISPONIVEL, emprestimo.getObra().getStatus());
+        verify(obras).save(emprestimo.getObra());
+        verify(emprestimos).delete(emprestimo);
+    }
+
+    @Test
+    void deveDescreverTodosOsLimitesDePrazoNaFilaAdministrativa() {
+        List<Emprestimo> fila = List.of(
+                emprestimoComPrazo(1L, LocalDate.of(2026, 9, 24)),
+                emprestimoComPrazo(2L, LocalDate.of(2026, 9, 23)),
+                emprestimoComPrazo(3L, LocalDate.of(2026, 9, 22)),
+                emprestimoComPrazo(4L, LocalDate.of(2026, 9, 21)),
+                emprestimoComPrazo(5L, LocalDate.of(2026, 9, 20)));
+        when(emprestimos.findAllByOrderByDataEmprestimoDescIdDesc()).thenReturn(fila);
+
+        List<Map<String, Object>> resposta = service.listar();
+
+        assertEquals(List.of("2 dias restantes", "1 dia restante", "Vence hoje",
+                        "1 dia em atraso", "2 dias em atraso"),
+                resposta.stream().map(item -> item.get("prazo")).toList());
+        assertEquals("ATRASADO", resposta.get(4).get("status"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void deveOferecerSomenteObrasDisponiveisEUsuariosAtivos() {
+        Obra disponivel = obra(1L);
+        Obra indisponivel = obra(2L);
+        indisponivel.setStatus(StatusObra.EMPRESTADO);
+        Usuario ativo = usuario(3L);
+        Usuario inativo = usuario(4L);
+        inativo.setAtivo(false);
+        when(obras.findAll()).thenReturn(List.of(disponivel, indisponivel));
+        when(usuarios.findAll()).thenReturn(List.of(ativo, inativo));
+
+        Map<String, Object> opcoes = service.opcoes();
+
+        List<Map<String, Object>> obrasDisponiveis = (List<Map<String, Object>>) opcoes.get("obras");
+        List<Map<String, Object>> usuariosAtivos = (List<Map<String, Object>>) opcoes.get("usuarios");
+        assertEquals(1, obrasDisponiveis.size());
+        assertEquals("Autor não informado", obrasDisponiveis.get(0).get("autor"));
+        assertEquals(List.of(3L), usuariosAtivos.stream().map(item -> item.get("id")).toList());
+    }
+
+    @Test
+    void deveProjetarMetadadosDoEmprestimoNoPerfil() {
+        Emprestimo emprestimo = emprestimoAtivo(10L);
+        Autor autor = new Autor("Machado de Assis");
+        Categoria categoria = new Categoria();
+        categoria.setNome("Romance");
+        emprestimo.getObra().setAutores(List.of(autor));
+        emprestimo.getObra().setCategorias(List.of(categoria));
+        when(emprestimos.findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(2L))
+                .thenReturn(List.of(emprestimo));
+
+        var resposta = service.listarDoUsuario(2L).get(0);
+
+        assertEquals("Machado de Assis", resposta.autor());
+        assertEquals("Romance", resposta.categoria());
+        assertEquals(8, resposta.diasRestantes());
+    }
+
+    @Test
     void deveRearmarAvisoQuandoPrazoMudar() {
         Emprestimo emprestimo = emprestimoAtivo(10L);
         emprestimo.registrarAvisoDevolucao(LocalDateTime.of(2026, 9, 22, 10, 0));
@@ -110,6 +271,22 @@ class EmprestimoServiceTest {
         emprestimo.setDataEmprestimo(LocalDate.of(2026, 9, 1));
         emprestimo.setDataDevolucaoPrevista(LocalDate.of(2026, 9, 30));
         return emprestimo;
+    }
+
+    private Emprestimo emprestimoComPrazo(Long id, LocalDate prazo) {
+        Emprestimo emprestimo = emprestimoAtivo(id);
+        emprestimo.setDataDevolucaoPrevista(prazo);
+        return emprestimo;
+    }
+
+    private NovoEmprestimoDTO novoEmprestimo(Long obraId, Long usuarioId,
+            LocalDate retirada, LocalDate devolucao) {
+        NovoEmprestimoDTO dto = new NovoEmprestimoDTO();
+        dto.setObraId(obraId);
+        dto.setUsuarioId(usuarioId);
+        dto.setDataEmprestimo(retirada);
+        dto.setDataDevolucaoPrevista(devolucao);
+        return dto;
     }
 
     private Obra obra(Long id) {

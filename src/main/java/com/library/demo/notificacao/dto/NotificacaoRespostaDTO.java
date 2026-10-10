@@ -2,7 +2,7 @@ package com.library.demo.notificacao.dto;
 
 import java.time.LocalDateTime;
 
-import com.library.demo.notificacao.model.TipoNotificacao;
+import com.library.demo.notificacao.modelo.TipoNotificacao;
 
 /** Contrato de saída exibido pelo sino e pelo painel de notificações. */
 public record NotificacaoRespostaDTO(

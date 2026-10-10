@@ -21,7 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
-import com.library.demo.config.UploadProperties;
+import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
 import com.library.demo.preferencia.dto.AtualizacaoImagemMarcaDTO;
 import com.library.demo.preferencia.model.ImagemMarca;
@@ -41,7 +41,7 @@ class IdentidadeVisualServiceTest {
 
     @BeforeEach
     void configurarService() {
-        UploadProperties propriedades = new UploadProperties();
+        PropriedadesUpload propriedades = new PropriedadesUpload();
         propriedades.setDiretorio(diretorioTemporario);
         service = new IdentidadeVisualService(imagens, propriedades);
     }

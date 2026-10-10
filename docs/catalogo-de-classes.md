@@ -21,7 +21,7 @@ principal e apresentam:
 | Responsabilidade | Resumo extraído do JavaDoc |
 | Fonte | Link direto para o arquivo Java |
 
-O catálogo atual contém **96 tipos Java**. O JavaDoc de cada tipo é a fonte
+O catálogo atual contém **98 tipos Java**. O JavaDoc de cada tipo é a fonte
 oficial de sua descrição.
 
 ## Classes por pacote
@@ -51,7 +51,7 @@ Gerencia o acervo bibliográfico, incluindo obras, autores, categorias, disponib
 | AcervoService | service | class | Serviço de consulta do catálogo. Carrega entidades e as converte para o DTO enxuto consumido pelas páginas públicas. | [abrir](../src/main/java/com/library/demo/acervo/service/AcervoService.java) |
 | ObraService | service | class | Coordena o cadastro administrativo de obras, seus relacionamentos e capas. Também sincroniza arquivos com o resultado da transação: capas novas são removidas em rollback e capas substituídas somente depois do commit. | [abrir](../src/main/java/com/library/demo/acervo/service/ObraService.java) |
 
-### `com.library.demo.config`
+### `com.library.demo.configuracao`
 
 Reúne configurações técnicas do Spring, segurança, agendamento, relógio da aplicação, recursos web e armazenamento local de arquivos.
 
@@ -59,12 +59,12 @@ Reúne configurações técnicas do Spring, segurança, agendamento, relógio da
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
-| PasswordConfig | raiz | class | Centraliza o codificador de senhas usado no cadastro e na autenticação. | [abrir](../src/main/java/com/library/demo/config/PasswordConfig.java) |
-| SchedulingConfig | raiz | class | Habilita a execução dos jobs periódicos de reservas e notificações. | [abrir](../src/main/java/com/library/demo/config/SchedulingConfig.java) |
-| SecurityConfig | raiz | class | Define autenticação local e Google, autorização por perfil, login/logout e os endpoints públicos. Esta é a política de segurança HTTP da aplicação. | [abrir](../src/main/java/com/library/demo/config/SecurityConfig.java) |
-| TimeConfig | raiz | class | Fornece um relógio único, permitindo testar regras dependentes de data. | [abrir](../src/main/java/com/library/demo/config/TimeConfig.java) |
-| UploadProperties | raiz | class | Configuração tipada do diretório externo de capas e imagens da marca. | [abrir](../src/main/java/com/library/demo/config/UploadProperties.java) |
-| WebConfig | raiz | class | Publica capas e imagens da marca em {@code /uploads/**} e mantém os arquivos empacotados como fallback. | [abrir](../src/main/java/com/library/demo/config/WebConfig.java) |
+| ConfiguracaoAgendamento | raiz | class | Habilita a execução das tarefas periódicas de reservas e notificações. | [abrir](../src/main/java/com/library/demo/configuracao/ConfiguracaoAgendamento.java) |
+| ConfiguracaoSeguranca | raiz | class | Define autenticação local e Google, autorização por perfil, login/logout e os endpoints públicos. Esta é a política de segurança HTTP da aplicação. | [abrir](../src/main/java/com/library/demo/configuracao/ConfiguracaoSeguranca.java) |
+| ConfiguracaoSenha | raiz | class | Centraliza o codificador de senhas usado no cadastro e na autenticação. | [abrir](../src/main/java/com/library/demo/configuracao/ConfiguracaoSenha.java) |
+| ConfiguracaoTempo | raiz | class | Fornece um relógio único, permitindo testar regras dependentes de data. | [abrir](../src/main/java/com/library/demo/configuracao/ConfiguracaoTempo.java) |
+| ConfiguracaoWeb | raiz | class | Publica capas e imagens da marca em {@code /uploads/**} e mantém os arquivos empacotados como fallback. | [abrir](../src/main/java/com/library/demo/configuracao/ConfiguracaoWeb.java) |
+| PropriedadesUpload | raiz | class | Configuração tipada do diretório externo de capas e imagens da marca. | [abrir](../src/main/java/com/library/demo/configuracao/PropriedadesUpload.java) |
 
 ### `com.library.demo.emprestimo`
 
@@ -97,15 +97,15 @@ Produz, consulta e agenda notificações relacionadas a empréstimos, renovaçõ
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
-| NotificacaoProperties | config | class | Define com quanta antecedência os lembretes automáticos são enviados. | [abrir](../src/main/java/com/library/demo/notificacao/config/NotificacaoProperties.java) |
-| NotificacaoRestController | controller | class | API da central de notificações do usuário autenticado. Todas as alterações são filtradas pelo dono para impedir leitura ou exclusão de registros alheios. | [abrir](../src/main/java/com/library/demo/notificacao/controller/NotificacaoRestController.java) |
+| PropriedadesNotificacao | configuracao | class | Define com quanta antecedência os lembretes automáticos são enviados. | [abrir](../src/main/java/com/library/demo/notificacao/configuracao/PropriedadesNotificacao.java) |
+| ControladorRestNotificacao | controlador | class | API da central de notificações do usuário autenticado. Todas as alterações são filtradas pelo dono para impedir leitura ou exclusão de registros alheios. | [abrir](../src/main/java/com/library/demo/notificacao/controlador/ControladorRestNotificacao.java) |
 | NotificacaoRespostaDTO | dto | record | Contrato de saída exibido pelo sino e pelo painel de notificações. | [abrir](../src/main/java/com/library/demo/notificacao/dto/NotificacaoRespostaDTO.java) |
-| Notificacao | model | class | Mensagem persistida para um usuário. O builder garante os campos obrigatórios e {@link #marcarComoLida(LocalDateTime)} torna a leitura idempotente. | [abrir](../src/main/java/com/library/demo/notificacao/model/Notificacao.java) |
-| TipoNotificacao | model | enum | Eventos de negócio apresentados na central de notificações. | [abrir](../src/main/java/com/library/demo/notificacao/model/TipoNotificacao.java) |
-| NotificacaoRepository | repository | interface | Consultas da caixa de notificações sempre segmentadas por usuário. | [abrir](../src/main/java/com/library/demo/notificacao/repository/NotificacaoRepository.java) |
-| NotificacaoReminderJob | scheduling | class | Dispara periodicamente a busca de reservas e empréstimos próximos do prazo. | [abrir](../src/main/java/com/library/demo/notificacao/scheduling/NotificacaoReminderJob.java) |
-| NotificacaoReminderService | service | class | Seleciona itens dentro das janelas configuradas e envia cada lembrete uma única vez, registrando o instante do aviso na própria entidade. | [abrir](../src/main/java/com/library/demo/notificacao/service/NotificacaoReminderService.java) |
-| NotificacaoService | service | class | Constrói as mensagens originadas pelos eventos de reserva, empréstimo e renovação e oferece as operações da caixa pessoal de notificações. | [abrir](../src/main/java/com/library/demo/notificacao/service/NotificacaoService.java) |
+| Notificacao | modelo | class | Mensagem persistida para um usuário. O construtor por etapas garante os campos obrigatórios e `marcarComoLida` torna a leitura idempotente. | [abrir](../src/main/java/com/library/demo/notificacao/modelo/Notificacao.java) |
+| TipoNotificacao | modelo | enum | Eventos de negócio apresentados na central de notificações. | [abrir](../src/main/java/com/library/demo/notificacao/modelo/TipoNotificacao.java) |
+| RepositorioNotificacao | repositorio | interface | Consultas da caixa de notificações sempre segmentadas por usuário. | [abrir](../src/main/java/com/library/demo/notificacao/repositorio/RepositorioNotificacao.java) |
+| TarefaLembreteNotificacao | agendamento | class | Dispara periodicamente a busca de reservas e empréstimos próximos do prazo. | [abrir](../src/main/java/com/library/demo/notificacao/agendamento/TarefaLembreteNotificacao.java) |
+| ServicoLembreteNotificacao | servico | class | Seleciona itens dentro das janelas configuradas e envia cada lembrete uma única vez, registrando o instante do aviso na própria entidade. | [abrir](../src/main/java/com/library/demo/notificacao/servico/ServicoLembreteNotificacao.java) |
+| ServicoNotificacao | servico | class | Constrói as mensagens originadas pelos eventos de reserva, empréstimo e renovação e oferece as operações da caixa pessoal de notificações. | [abrir](../src/main/java/com/library/demo/notificacao/servico/ServicoNotificacao.java) |
 
 ### `com.library.demo.preferencia`
 
@@ -141,7 +141,7 @@ Ponto de entrada da aplicação Biblioteca Municipal e raiz dos módulos de dom�
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
-| LibraryDemoApplication | raiz | class | Ponto de entrada da aplicação e raiz da configuração automática do Spring. | [abrir](../src/main/java/com/library/demo/LibraryDemoApplication.java) |
+| AplicacaoBiblioteca | raiz | class | Ponto de entrada da aplicação e raiz da configuração automática do Spring. | [abrir](../src/main/java/com/library/demo/AplicacaoBiblioteca.java) |
 
 ### `com.library.demo.reserva`
 
@@ -151,7 +151,7 @@ Controla criação, análise, atendimento, cancelamento e expiração de reserva
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
-| ReservaProperties | config | class | Configuração do prazo concedido após a aprovação de uma reserva. | [abrir](../src/main/java/com/library/demo/reserva/config/ReservaProperties.java) |
+| PropriedadesReserva | configuracao | class | Configuração do prazo concedido após a aprovação de uma reserva. | [abrir](../src/main/java/com/library/demo/reserva/configuracao/PropriedadesReserva.java) |
 | ReservaAdminRestController | controller | class | Endpoints administrativos para consultar, criar e decidir reservas em nome dos leitores. | [abrir](../src/main/java/com/library/demo/reserva/controller/ReservaAdminRestController.java) |
 | ReservaRestController | controller | class | Endpoints da área do leitor para criar, listar e cancelar as próprias reservas, sempre usando a identidade da sessão autenticada. | [abrir](../src/main/java/com/library/demo/reserva/controller/ReservaRestController.java) |
 | NovaReservaAdminDTO | dto | record | Entrada administrativa que identifica explicitamente obra e leitor. | [abrir](../src/main/java/com/library/demo/reserva/dto/NovaReservaAdminDTO.java) |
@@ -162,10 +162,10 @@ Controla criação, análise, atendimento, cancelamento e expiração de reserva
 | StatusReserva | model | enum | Estados da reserva e regras de transição consultadas pelo domínio. | [abrir](../src/main/java/com/library/demo/reserva/model/StatusReserva.java) |
 | ReservaObraRepository | repository | interface | Repositório de apoio exclusivo ao fluxo de reserva. O lock pessimista evita que duas requisições concorrentes reservem a mesma obra antes que a alteração de status seja persistida. | [abrir](../src/main/java/com/library/demo/reserva/repository/ReservaObraRepository.java) |
 | ReservaRepository | repository | interface | Consultas das filas de reserva, histórico do leitor e reservas que precisam expirar ou receber lembrete. | [abrir](../src/main/java/com/library/demo/reserva/repository/ReservaRepository.java) |
-| ReservaExpirationJob | scheduling | class | Mantém o estado das reservas consistente mesmo quando ninguém acessa a tela de perfil ou o painel administrativo. | [abrir](../src/main/java/com/library/demo/reserva/scheduling/ReservaExpirationJob.java) |
+| TarefaExpiracaoReserva | agendamento | class | Mantém o estado das reservas consistente mesmo quando ninguém acessa a tela de perfil ou o painel administrativo. | [abrir](../src/main/java/com/library/demo/reserva/agendamento/TarefaExpiracaoReserva.java) |
 | ReservaService | service | class | Coordena o ciclo completo de reservas e sincroniza o status da obra. Os locks do repositório evitam que reserva e empréstimo consumam a mesma obra. | [abrir](../src/main/java/com/library/demo/reserva/service/ReservaService.java) |
 
-### `com.library.demo.shared`
+### `com.library.demo.compartilhado`
 
 Contém componentes compartilhados entre domínios, como tratamento de erros, dados comuns das páginas e integração transversal com a camada web.
 
@@ -173,12 +173,12 @@ Contém componentes compartilhados entre domínios, como tratamento de erros, da
 
 | Tipo | Subpacote | Categoria | Responsabilidade | Fonte |
 | --- | --- | --- | --- | --- |
-| ApiExceptionHandler | exception | class | Padroniza exceções de validação, conflito e recurso ausente em respostas JSON com status HTTP coerente para todos os endpoints. | [abrir](../src/main/java/com/library/demo/shared/exception/ApiExceptionHandler.java) |
-| ConflitoNegocioException | exception | class | Conflito com o estado atual do recurso; traduzido para HTTP 409. | [abrir](../src/main/java/com/library/demo/shared/exception/ConflitoNegocioException.java) |
-| RecursoNaoEncontradoException | exception | class | Recurso solicitado não existe; traduzido para HTTP 404. | [abrir](../src/main/java/com/library/demo/shared/exception/RecursoNaoEncontradoException.java) |
-| ConfiguracaoVisualControllerAdvice | web | class | Disponibiliza o tema somente aos controllers que renderizam páginas. | [abrir](../src/main/java/com/library/demo/shared/web/ConfiguracaoVisualControllerAdvice.java) |
-| GlobalControllerAdvice | web | class | Disponibiliza o usuário logado para todos os templates renderizados. | [abrir](../src/main/java/com/library/demo/shared/web/GlobalControllerAdvice.java) |
-| WebController | web | class | Mapeia as rotas de navegação para seus templates Thymeleaf. | [abrir](../src/main/java/com/library/demo/shared/web/WebController.java) |
+| ManipuladorExcecoesApi | excecao | class | Padroniza exceções de validação, conflito e recurso ausente em respostas JSON com status HTTP coerente para todos os endpoints. | [abrir](../src/main/java/com/library/demo/compartilhado/excecao/ManipuladorExcecoesApi.java) |
+| ExcecaoConflitoNegocio | excecao | class | Conflito com o estado atual do recurso; traduzido para HTTP 409. | [abrir](../src/main/java/com/library/demo/compartilhado/excecao/ExcecaoConflitoNegocio.java) |
+| ExcecaoRecursoNaoEncontrado | excecao | class | Recurso solicitado não existe; traduzido para HTTP 404. | [abrir](../src/main/java/com/library/demo/compartilhado/excecao/ExcecaoRecursoNaoEncontrado.java) |
+| AtributosVisuaisGlobais | web | class | Disponibiliza o tema somente aos controladores que renderizam páginas. | [abrir](../src/main/java/com/library/demo/compartilhado/web/AtributosVisuaisGlobais.java) |
+| AtributosGlobaisUsuario | web | class | Disponibiliza o usuário logado para todos os templates renderizados. | [abrir](../src/main/java/com/library/demo/compartilhado/web/AtributosGlobaisUsuario.java) |
+| ControladorWeb | web | class | Mapeia as rotas de navegação para seus templates Thymeleaf. | [abrir](../src/main/java/com/library/demo/compartilhado/web/ControladorWeb.java) |
 
 ### `com.library.demo.usuario`
 
@@ -197,12 +197,12 @@ Gerencia usuários, perfis, cadastro, autenticação por senha, OpenID Connect c
 | RegrasUsuario | model | class | Centraliza limites, validações simples e normalizações dos dados de usuário. Manter essas regras em um único lugar evita divergências entre cadastro local, cadastro pelo Google, validação HTTP e persistência. | [abrir](../src/main/java/com/library/demo/usuario/model/RegrasUsuario.java) |
 | Usuario | model | class | Conta local da biblioteca. Pode autenticar por senha, por identidade Google vinculada, ou por ambas, mantendo perfil e estado ativo em um único registro. | [abrir](../src/main/java/com/library/demo/usuario/model/Usuario.java) |
 | UsuarioRepository | repository | interface | Busca contas pelas identidades local e Google e verifica unicidade. | [abrir](../src/main/java/com/library/demo/usuario/repository/UsuarioRepository.java) |
-| CustomUserDetailsService | security | class | Adapta a conta local ao Spring Security para o login com e-mail e senha. | [abrir](../src/main/java/com/library/demo/usuario/security/CustomUserDetailsService.java) |
-| GoogleOAuthFailureHandler | security | class | Traduz falhas internas do OAuth em parâmetros de tela adequados ao contexto que iniciou a autenticação. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOAuthFailureHandler.java) |
-| GoogleOAuthSession | security | class | Guarda temporariamente na sessão qual operação iniciou o OAuth. O contexto é consumido no sucesso ou na falha para evitar seu reaproveitamento acidental. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOAuthSession.java) |
-| GoogleOAuthSuccessHandler | security | class | Escolhe o destino final após login/cadastro ou vínculo Google bem-sucedido. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOAuthSuccessHandler.java) |
-| GoogleOidcUserService | security | class | Converte a identidade OIDC do Google em uma conta local conforme o contexto salvo na sessão e devolve ao Spring as permissões dessa conta. | [abrir](../src/main/java/com/library/demo/usuario/security/GoogleOidcUserService.java) |
-| UsuarioAutenticadoFacade | security | class | Ponto único para resolver a identidade do Spring Security em uma entidade local, evitando repetir essa lógica nos controllers. | [abrir](../src/main/java/com/library/demo/usuario/security/UsuarioAutenticadoFacade.java) |
+| ServicoDetalhesUsuario | seguranca | class | Adapta a conta local ao Spring Security para o login com e-mail e senha. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/ServicoDetalhesUsuario.java) |
+| ManipuladorFalhaOAuthGoogle | seguranca | class | Traduz falhas internas do OAuth em parâmetros de tela adequados ao contexto que iniciou a autenticação. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/ManipuladorFalhaOAuthGoogle.java) |
+| SessaoOAuthGoogle | seguranca | class | Guarda temporariamente na sessão qual operação iniciou o OAuth. O contexto é consumido no sucesso ou na falha para evitar seu reaproveitamento acidental. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/SessaoOAuthGoogle.java) |
+| ManipuladorSucessoOAuthGoogle | seguranca | class | Escolhe o destino final após login/cadastro ou vínculo Google bem-sucedido. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/ManipuladorSucessoOAuthGoogle.java) |
+| ServicoUsuarioOidcGoogle | seguranca | class | Converte a identidade OIDC do Google em uma conta local conforme o contexto salvo na sessão e devolve ao Spring as permissões dessa conta. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/ServicoUsuarioOidcGoogle.java) |
+| FachadaUsuarioAutenticado | seguranca | class | Ponto único para resolver a identidade do Spring Security em uma entidade local, evitando repetir essa lógica nos controladores. | [abrir](../src/main/java/com/library/demo/usuario/seguranca/FachadaUsuarioAutenticado.java) |
 | FotoPerfilService | service | class | Valida, normaliza e armazena a foto personalizada de cada usuário, preservando a imagem do Google como fallback. | [abrir](../src/main/java/com/library/demo/usuario/service/FotoPerfilService.java) |
 | GoogleAccountService | service | class | Implementa login, cadastro e vínculo por Google. Valida a identidade OIDC, preserva a unicidade de e-mail/subject e nunca vincula contas implicitamente. | [abrir](../src/main/java/com/library/demo/usuario/service/GoogleAccountService.java) |
 | UsuarioService | service | class | Cadastra e atualiza contas locais, validando, normalizando e preservando a unicidade dos dados pessoais. | [abrir](../src/main/java/com/library/demo/usuario/service/UsuarioService.java) |

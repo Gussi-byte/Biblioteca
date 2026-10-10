@@ -1,0 +1,8 @@
+{
+  "name": "biblioteca-interface",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:js": "node --test src/test/js/biblioteca.test.js src/test/js/preferencias.test.js src/test/js/regras-emprestimos.test.js src/test/js/regras-notificacoes.test.js src/test/js/repositorio.test.js"
+  }
+}

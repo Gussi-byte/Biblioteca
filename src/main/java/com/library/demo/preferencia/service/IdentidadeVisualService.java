@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.library.demo.config.UploadProperties;
+import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
 import com.library.demo.preferencia.dto.AtualizacaoImagemMarcaDTO;
 import com.library.demo.preferencia.dto.IdentidadeVisualRespostaDTO;
@@ -47,9 +47,9 @@ public class IdentidadeVisualService {
 
     public IdentidadeVisualService(
             ImagemMarcaRepository imagens,
-            UploadProperties uploadProperties) {
+            PropriedadesUpload propriedadesUpload) {
         this.imagens = imagens;
-        this.diretorio = uploadProperties.getDiretorio()
+        this.diretorio = propriedadesUpload.getDiretorio()
                 .resolve("branding")
                 .toAbsolutePath()
                 .normalize();

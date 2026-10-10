@@ -21,13 +21,13 @@ import com.library.demo.usuario.repository.UsuarioRepository;
 public class GoogleAccountService {
 
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordEncoder codificadorSenha;
 
     public GoogleAccountService(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder codificadorSenha) {
         this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.codificadorSenha = codificadorSenha;
     }
 
     /** Autentica apenas contas já vinculadas; e-mail igual exige vínculo explícito. */
@@ -118,7 +118,7 @@ public class GoogleAccountService {
         Usuario novoUsuario = new Usuario();
         novoUsuario.setNomeUsuario(gerarNomeUnico(nome, identidade.email()));
         novoUsuario.setEmail(identidade.email());
-        novoUsuario.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
+        novoUsuario.setSenha(codificadorSenha.encode(UUID.randomUUID().toString()));
         novoUsuario.setTelefone(null);
         novoUsuario.setGoogleSubject(identidade.subject());
         novoUsuario.setFotoGoogleUrl(normalizarFotoGoogle(fotoGoogleUrl));

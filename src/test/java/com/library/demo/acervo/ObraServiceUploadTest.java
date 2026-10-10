@@ -31,10 +31,10 @@ import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.ObraService;
-import com.library.demo.config.UploadProperties;
+import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.shared.exception.ConflitoNegocioException;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)
 class ObraServiceUploadTest {
@@ -162,8 +162,8 @@ class ObraServiceUploadTest {
         when(emprestimos.existsByObraId(1L)).thenReturn(true);
         when(reservas.existsByObraId(1L)).thenReturn(true);
 
-        ConflitoNegocioException erro = assertThrows(
-                ConflitoNegocioException.class,
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
                 () -> service.deletar(1L));
 
         assertEquals(
@@ -174,7 +174,7 @@ class ObraServiceUploadTest {
     }
 
     private ObraService service() {
-        UploadProperties propriedades = new UploadProperties();
+        PropriedadesUpload propriedades = new PropriedadesUpload();
         propriedades.setDiretorio(temporario);
         return new ObraService(
                 obras,

@@ -25,8 +25,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.library.demo.config.UploadProperties;
-import com.library.demo.shared.exception.RecursoNaoEncontradoException;
+import com.library.demo.configuracao.PropriedadesUpload;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
@@ -47,9 +47,9 @@ public class FotoPerfilService {
 
     public FotoPerfilService(
             UsuarioRepository usuarios,
-            UploadProperties uploadProperties) {
+            PropriedadesUpload propriedadesUpload) {
         this.usuarios = usuarios;
-        this.diretorioPerfis = uploadProperties.getDiretorio()
+        this.diretorioPerfis = propriedadesUpload.getDiretorio()
                 .resolve("perfis")
                 .toAbsolutePath()
                 .normalize();
@@ -112,7 +112,7 @@ public class FotoPerfilService {
             throw new IllegalArgumentException("Usuário autenticado inválido.");
         }
         return usuarios.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
                         "O usuário autenticado não foi encontrado."));
     }
 

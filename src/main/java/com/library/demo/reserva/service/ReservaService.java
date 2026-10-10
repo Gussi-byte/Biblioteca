@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.reserva.config.ReservaProperties;
+import com.library.demo.reserva.configuracao.PropriedadesReserva;
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
 import com.library.demo.reserva.mapper.ReservaMapper;
 import com.library.demo.acervo.model.Obra;
@@ -19,7 +19,7 @@ import com.library.demo.reserva.repository.ReservaObraRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
-import com.library.demo.notificacao.service.NotificacaoService;
+import com.library.demo.notificacao.servico.ServicoNotificacao;
 
 /**
  * Coordena o ciclo completo de reservas e sincroniza o status da obra. Os
@@ -36,8 +36,8 @@ public class ReservaService {
     private final ReservaObraRepository obraRepository;
     private final UsuarioRepository usuarioRepository;
     private final ReservaMapper reservaMapper;
-    private final ReservaProperties properties;
-    private final NotificacaoService notificacaoService;
+    private final PropriedadesReserva propriedades;
+    private final ServicoNotificacao servicoNotificacao;
     private final Clock clock;
 
     public ReservaService(
@@ -45,15 +45,15 @@ public class ReservaService {
             ReservaObraRepository obraRepository,
             UsuarioRepository usuarioRepository,
             ReservaMapper reservaMapper,
-            ReservaProperties properties,
-            NotificacaoService notificacaoService,
+            PropriedadesReserva propriedades,
+            ServicoNotificacao servicoNotificacao,
             Clock clock) {
         this.reservaRepository = reservaRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
         this.reservaMapper = reservaMapper;
-        this.properties = properties;
-        this.notificacaoService = notificacaoService;
+        this.propriedades = propriedades;
+        this.servicoNotificacao = servicoNotificacao;
         this.clock = clock;
     }
 
@@ -108,13 +108,13 @@ public class ReservaService {
         }
 
         LocalDateTime agora = LocalDateTime.now(clock);
-        LocalDateTime expiraEm = agora.plusDays(properties.getPrazoDias());
+        LocalDateTime expiraEm = agora.plusDays(propriedades.getPrazoDias());
 
         reserva.aprovar(agora, expiraEm);
 
         Reserva reservaSalva = reservaRepository.save(reserva);
 
-        notificacaoService.notificarReservaAprovada(reservaSalva);
+        servicoNotificacao.notificarReservaAprovada(reservaSalva);
 
         return reservaMapper.paraResposta(reservaSalva);
     }
@@ -139,7 +139,7 @@ public class ReservaService {
 
         Reserva reservaSalva = reservaRepository.save(reserva);
 
-        notificacaoService.notificarReservaRejeitada(reservaSalva);
+        servicoNotificacao.notificarReservaRejeitada(reservaSalva);
 
         return reservaMapper.paraResposta(reservaSalva);
     }

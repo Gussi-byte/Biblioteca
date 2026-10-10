@@ -181,7 +181,7 @@
           <div
             class="cover green"
             th:data-id="${obraItem.id}"
-            onclick="prepararEdicao(this)"
+            data-action="editar-obra"
           >
             <img
               th:if="${obraItem.nomeArquivoCapa != null}"
@@ -571,8 +571,8 @@
       </section>
     </div>
 
-    <script th:src="@{/js/repositorio.js}" defer></script>
-    <script defer th:src="@{/js/components/sidebar.js}"></script>
+    <script type="module" th:src="@{/js/acervo/repositorio.js}"></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/sidebar.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

@@ -1,0 +1,25 @@
+package com.library.demo.reserva.agendamento;
+
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import com.library.demo.reserva.service.ReservaService;
+
+/**
+ * Mantém o estado das reservas consistente mesmo quando ninguém
+ * acessa a tela de perfil ou o painel administrativo.
+ */
+@Component
+public class TarefaExpiracaoReserva {
+
+    private final ReservaService servicoReserva;
+
+    public TarefaExpiracaoReserva(ReservaService servicoReserva) {
+        this.servicoReserva = servicoReserva;
+    }
+
+    @Scheduled(fixedDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}", initialDelayString = "${biblioteca.reserva.verificacao-expiracao-ms:60000}")
+    public void expirarReservasVencidas() {
+        servicoReserva.expirarVencidas();
+    }
+}

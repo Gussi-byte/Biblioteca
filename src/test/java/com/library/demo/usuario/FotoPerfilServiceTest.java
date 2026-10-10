@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
-import com.library.demo.config.UploadProperties;
+import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 import com.library.demo.usuario.service.FotoPerfilService;
@@ -89,7 +89,7 @@ class FotoPerfilServiceTest {
     }
 
     private FotoPerfilService service(UsuarioRepository usuarios) {
-        UploadProperties propriedades = new UploadProperties();
+        PropriedadesUpload propriedades = new PropriedadesUpload();
         propriedades.setDiretorio(temporario);
         return new FotoPerfilService(usuarios, propriedades);
     }

@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.acervo.dto.ObraAcervoDTO;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.shared.exception.RecursoNaoEncontradoException;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
  * Serviço de consulta do catálogo. Carrega entidades e as converte para o DTO
@@ -39,7 +39,7 @@ public class AcervoService {
     public ObraAcervoDTO buscarPorId(Long id) {
 
         Obra obra = obraRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Obra não encontrada com ID: " + id));
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
         return converterParaDTO(obra);
     }

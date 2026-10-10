@@ -12,7 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.AcervoService;
-import com.library.demo.shared.exception.RecursoNaoEncontradoException;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 @ExtendWith(MockitoExtension.class)
 class AcervoServiceTest {
@@ -23,7 +23,7 @@ class AcervoServiceTest {
     void obraAusenteDeveGerarErroDeRecursoNaoEncontrado() {
         when(obras.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(RecursoNaoEncontradoException.class,
+        assertThrows(ExcecaoRecursoNaoEncontrado.class,
                 () -> new AcervoService(obras).buscarPorId(99L));
     }
 }
