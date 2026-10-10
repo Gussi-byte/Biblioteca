@@ -14,7 +14,7 @@ As descrições vêm dos JavaDocs e dos arquivos `package-info.java`.
 | Java | 26 | Linguagem e plataforma |
 | Spring Boot | 4.1.1 | Framework principal |
 | Maven Wrapper | 3.9.16 | Build e dependências |
-| library-demo | 0.0.1-SNAPSHOT | Versão atual da aplicação |
+| library-demo | 0.0.1 | Versão atual da aplicação |
 
 | Tecnologia | Artefato | Versão | Escopo | Uso |
 | --- | --- | --- | --- | --- |
