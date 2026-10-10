@@ -35,7 +35,7 @@ podem ser exercitadas pelo mesmo cenário. A lacuna real é outra: `reserva` e
 | Prioridade | Evidência | Risco | Direção recomendada |
 | --- | --- | --- | --- |
 | Crítica | `perfil.js` e `perfil-dados.js` controlavam o mesmo modal; o primeiro ainda continha ações simuladas | Dois handlers podiam responder à mesma ação e divergir | Remover o controlador legado e manter um único dono por componente |
-| Alta | Utilitários de HTML, datas, capas, busca, HTTP e toast estavam repetidos | Correções parciais e comportamento inconsistente | Centralizar somente regras realmente genéricas em `components/biblioteca.js` |
+| Alta | Utilitários de HTML, datas, capas, busca, HTTP e toast estavam repetidos | Correções parciais e comportamento inconsistente | Manter capacidades genéricas coesas em `js/compartilhado` |
 | Alta | Há dependências bidirecionais entre domínios e `compartilhado` importa domínios concretos | Mudanças locais propagam e dificultam testes isolados | Introduzir portas/eventos de aplicação ou serviços de orquestração; impedir novos ciclos por teste de arquitetura |
 | Alta | `ddl-auto=update` é o padrão e não há migrações versionadas | Alterações de schema não são reproduzíveis nem auditáveis em produção | Adotar Flyway ou Liquibase antes da primeira implantação comercial |
 | Alta | O frontend ainda não possui testes; no Java, a cobertura atual é 73,6% de linhas e 52,5% de desvios | Regressões de interface e ramificações pouco exercitadas podem passar apesar da suíte verde | Testar utilitários e fluxos críticos; usar cobertura como diagnóstico, não como meta cega |
@@ -132,18 +132,19 @@ foram aplicadas:
   `window.prepararEdicao` foram removidas;
 - login e cadastro passaram a compartilhar um único componente de senha;
 - o handler inline do repositório foi substituído por delegação de evento;
-- API e filtros de obras foram extraídos para `funcionalidades/repositorio`;
+- API e filtros de obras foram extraídos e hoje pertencem ao contexto
+  `js/acervo`;
 - acesso HTTP e regras puras de empréstimos foram extraídos para
-  `funcionalidades/emprestimos`, reduzindo o orquestrador de 924 para 798 linhas;
+  `js/emprestimo`, reduzindo o orquestrador de 924 para 798 linhas;
 - acesso HTTP e regras de notificações foram extraídos para
-  `funcionalidades/notificacoes`, reduzindo o componente de 665 para 572 linhas;
+  `js/notificacao`, reduzindo o componente de 665 para 572 linhas;
 - o resumo mensal passou a considerar somente devoluções efetivamente ocorridas
   no mês de referência, e filtros sem período deixaram de descartar registros
   sem data;
 - destinos recebidos pelas notificações são validados antes da navegação, com
   rejeição de URLs externas, relativas a protocolo ou executáveis;
 - API, regras e editor de recorte das preferências foram extraídos para
-  `funcionalidades/preferencias`, reduzindo o componente de 1.138 para 660 linhas;
+  `js/preferencia`, reduzindo o componente de 1.138 para 660 linhas;
 - formulário, capa e modal de exclusão do repositório foram separados em módulos,
   reduzindo o orquestrador de 810 para 124 linhas e removendo seu controle
   duplicado da sidebar móvel;
@@ -159,6 +160,25 @@ foram aplicadas:
   protegidos por testes de arquitetura;
 - vinte e três testes JavaScript executam com o test runner nativo do Node, sem novas
   dependências de produção ou desenvolvimento.
+
+Em 10 de outubro de 2026, os módulos já desacoplados de acervo, empréstimos,
+reservas, notificações e preferências foram migrados das pastas técnicas
+`js/funcionalidades` e `js/components` para contextos de domínio próprios. Cada
+contexto passou a reunir seus pontos de entrada e as camadas internas `api`,
+`regras` e `componentes`, mantendo ES Modules nativos e sem alterar os contratos
+HTTP. Notificações também passaram a ter um ponto de entrada mínimo, separado do
+componente responsável pelo painel e pelo polling.
+
+Na mesma etapa, capacidades transversais foram movidas para `js/compartilhado`.
+O agregador `components/biblioteca.js` foi removido e suas responsabilidades
+foram separadas em módulos de HTTP, datas, textos e recursos. CSRF, toast, campo
+de senha, cabeçalho e sidebar também passaram a compor explicitamente essa
+fronteira compartilhada.
+
+Por fim, as entradas de acervo e usuário foram movidas para seus respectivos
+contextos e o antigo `script.js` passou a ser
+`js/configuracao/inicializacao.js`. Com isso, a raiz de `js` deixou de misturar
+pontos de entrada de domínios diferentes.
 
 A suíte possui agora **123 testes Java e 23 testes JavaScript**. Os fluxos de
 perfil são os próximos candidatos prioritários para separar renderização,

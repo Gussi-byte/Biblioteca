@@ -3,12 +3,12 @@ import test from "node:test";
 
 import {
   escaparHtml,
-  formatarData,
-  lerRespostaHttp,
   normalizarTexto,
   obterIniciais,
-  obterUrlCapa,
-} from "../../main/resources/static/js/components/biblioteca.js";
+} from "../../main/resources/static/js/compartilhado/utilitarios/textos.js";
+import { formatarData } from "../../main/resources/static/js/compartilhado/utilitarios/datas.js";
+import { obterUrlCapa } from "../../main/resources/static/js/compartilhado/utilitarios/recursos.js";
+import { lerRespostaHttp } from "../../main/resources/static/js/compartilhado/api/http.js";
 
 test("normaliza texto para buscas sem acentos", () => {
   assert.equal(normalizarTexto("  Memórias PÓSTUMAS  "), "memorias postumas");

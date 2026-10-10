@@ -4,14 +4,14 @@ import test from "node:test";
 import {
   calcularTamanhoPrevia,
   calcularTamanhoSaida,
-} from "../../main/resources/static/js/funcionalidades/preferencias/editor-recorte.js";
+} from "../../main/resources/static/js/preferencia/componentes/editor-recorte.js";
 import {
   clonarImagem,
   criarAtribuicoesVazias,
   criarConfiguracaoIdentidade,
   formatarDestinos,
   normalizarTema,
-} from "../../main/resources/static/js/funcionalidades/preferencias/regras-identidade-visual.js";
+} from "../../main/resources/static/js/preferencia/regras/regras-identidade-visual.js";
 
 test("normaliza temas desconhecidos para o tema padrão", () => {
   assert.equal(normalizarTema("azul"), "azul");

@@ -85,8 +85,8 @@ de cada classe, interface, record e enum.
 As descrições dos domínios ficam nos arquivos `package-info.java`, enquanto o
 papel de cada tipo deve ser registrado no JavaDoc da própria classe. Consulte
 o [`guia da documentação`](docs/README.md) para acessar os documentos.
-O histórico da reorganização JavaScript está em
-[`refatoração do frontend`](docs/refatoracao-frontend.md).
+O histórico da reorganização JavaScript está consolidado na arquitetura e no
+diagnóstico de qualidade.
 
 ## Segurança
 

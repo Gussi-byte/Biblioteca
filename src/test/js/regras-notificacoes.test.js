@@ -5,7 +5,7 @@ import {
   contarNaoLidas,
   destinoSeguro,
   marcarTodasComoLidas,
-} from "../../main/resources/static/js/funcionalidades/notificacoes/regras-notificacoes.js";
+} from "../../main/resources/static/js/notificacao/regras/regras-notificacoes.js";
 
 test("conta somente notificações ainda não lidas", () => {
   assert.equal(

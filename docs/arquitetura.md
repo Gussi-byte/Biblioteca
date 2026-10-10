@@ -73,43 +73,75 @@ pelo WebJar externo.
 ```text
 template Thymeleaf (`type="module"`)
               ↓
-script da página / orquestrador
+contexto de domínio / ponto de entrada
               ↓
-funcionalidades por fluxo
+api + regras + componentes
               ↓
 componentes compartilhados (HTTP, CSRF, toast e utilitários)
 ```
 
-- `js/components`: capacidades reutilizáveis e sem conhecimento de uma página;
-- `js/funcionalidades`: API, estado e apresentação de um fluxo específico;
-- scripts na raiz de `js`: pontos de entrada e orquestração das páginas atuais;
+- `js/acervo`, `js/emprestimo`, `js/reserva`, `js/notificacao` e
+  `js/preferencia`: contextos já migrados para a organização orientada a
+  domínio;
+- `api`: adapta o domínio aos endpoints HTTP do backend;
+- `regras`: mantém transformações e decisões puras, sem dependência do DOM;
+- `componentes`: controla uma parte visual coesa, como painel, formulário ou
+  modal;
+- o arquivo de entrada do contexto apenas compõe módulos e coordena casos de
+  uso da página;
+- `js/compartilhado`: reúne capacidades transversais divididas entre `api`,
+  `componentes` e `utilitarios`, sem conhecimento de um domínio específico;
+- as antigas pastas técnicas `js/components` e `js/funcionalidades` foram
+  esvaziadas e não existem mais pontos de entrada soltos na raiz de `js`;
+- `js/usuario` reúne autenticação, cadastro e perfil, enquanto
+  `js/configuracao/inicializacao.js` inicia os comportamentos gerais da página
+  pública;
 - comunicação entre componentes ocorre por imports ou eventos semânticos;
 - handlers inline e APIs internas em `window` são bloqueados por teste;
 - imports relativos são validados para impedir referências a módulos ausentes.
 
-Os fluxos de repositório, empréstimos, notificações e preferências já possuem
-recortes modulares em `js/funcionalidades`. Acesso HTTP e regras puras de
-filtragem, resumo, navegação e identidade visual permanecem fora dos scripts de
-página. O editor de recorte também é um componente isolado, responsável por seu
-próprio ciclo de vida e por devolver somente o resultado à galeria. Essa
-separação permite testar regras sem DOM e trocar detalhes de transporte sem
-reescrever a apresentação.
+Essa aplicação de DDD no frontend delimita capacidades do negócio, em vez de
+reproduzir classes ou entidades do backend. Cada contexto reúne tudo que precisa
+para entregar seu comportamento e expõe somente imports ES explícitos. Acesso
+HTTP e regras puras permanecem fora dos scripts de página, permitindo testar
+decisões sem DOM e trocar detalhes de transporte sem reescrever a apresentação.
 
-No repositório de obras, `repositorio.js` apenas coordena API e resultados. O
+No contexto `acervo`, `repositorio.js` apenas coordena API e resultados. O
 formulário encapsula campos, categorias, capa e zoom; o modal de exclusão mantém
 seu próprio estado de processamento e foco. A sidebar móvel é controlada somente
-por `components/sidebar.js`, evitando dois listeners para o mesmo comportamento.
+por `compartilhado/componentes/sidebar.js`, evitando dois listeners para o mesmo
+comportamento.
 
-Em empréstimos, `painel-emprestimos.js` concentra filtros, abas, indicadores e
+No contexto `emprestimo`, `painel-emprestimos.js` concentra filtros, abas,
+indicadores e
 renderização da tabela. O orquestrador fornece a coleção e recebe ações
 semânticas de visualizar, devolver ou excluir, sem conhecer a estrutura das
 linhas da tabela.
 
-Reservas seguem a mesma fronteira nos contextos público e administrativo. APIs
-de consulta e decisão ficam em `funcionalidades/reservas`; o perfil usa um
-painel de cartões e um modal de cancelamento independentes, enquanto a área
-administrativa usa uma fila que unifica reservas e renovações pendentes. Os
-arquivos de entrada coordenam carregamento e decisões, sem montar a interface.
+O contexto `reserva` atende os fluxos pessoal e administrativo. Suas APIs de
+consulta e decisão ficam no próprio domínio; o perfil usa um painel de cartões e
+um modal de cancelamento independentes, enquanto a área administrativa usa uma
+fila que unifica reservas e renovações pendentes. Os arquivos de entrada
+coordenam carregamento e decisões, sem montar a interface.
+
+Em `notificacao`, o ponto de entrada apenas inicializa o painel. Consulta,
+contagem e atualização ficam na API, enquanto decisões puras como contagem local
+e validação de destinos ficam em `regras`. Em `preferencia`, persistência,
+identidade visual e edição de recorte também permanecem dentro da fronteira do
+próprio contexto.
+
+O contexto `compartilhado` não funciona como uma pasta genérica para qualquer
+código. `api/http.js` interpreta respostas HTTP, `api/csrf.js` protege comandos,
+`utilitarios` contém funções puras de datas, textos e recursos, e `componentes`
+mantém comportamentos visuais reutilizados por mais de um domínio. O antigo
+agregador `biblioteca.js` foi removido para que cada consumidor importe somente
+a capacidade necessária.
+
+As entradas públicas `acervo.js` e `estante.js` pertencem agora ao contexto
+`acervo`. Login, cadastro, dados do perfil, avatar e navegação por abas ficam em
+`usuario`. Essa localização define propriedade explícita sem afirmar que todos
+os arquivos já estão internamente decompostos; `perfil-dados.js`, por exemplo,
+continua como candidato prioritário para separar API, regras e componentes.
 
 ## Pacotes e domínios
 

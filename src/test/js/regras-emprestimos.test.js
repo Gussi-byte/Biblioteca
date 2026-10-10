@@ -8,7 +8,7 @@ import {
   filtrarEmprestimos,
   rotuloStatus,
   resumirEmprestimos,
-} from "../../main/resources/static/js/funcionalidades/emprestimos/regras-emprestimos.js";
+} from "../../main/resources/static/js/emprestimo/regras/regras-emprestimos.js";
 
 const hoje = new Date(2026, 9, 9);
 const emprestimos = [

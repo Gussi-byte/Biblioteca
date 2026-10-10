@@ -5,7 +5,7 @@ import {
   extrairNomes,
   normalizarCategorias,
   validarArquivoCapa,
-} from "../../main/resources/static/js/funcionalidades/repositorio/regras-formulario-obra.js";
+} from "../../main/resources/static/js/acervo/regras/regras-obras.js";
 
 test("extrai nomes de objetos, textos e valores alternativos", () => {
   assert.deepEqual(
