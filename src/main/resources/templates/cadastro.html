@@ -10,6 +10,7 @@
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
 
     <title>Cadastro | Biblioteca Municipal</title>
+    <th:block th:replace="~{fragments/head :: favicon}"></th:block>
 
     <link
       href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
@@ -25,6 +26,7 @@
       th:href="@{/css/components/oauth-login.css}"
     />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
 
@@ -309,5 +311,6 @@
     </main>
     <script type="module" th:src="@{/js/usuario/cadastro.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
   </body>
 </html>

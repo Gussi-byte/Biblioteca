@@ -1,13 +1,25 @@
 package com.library.demo.smoke;
 
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import javax.swing.text.MutableAttributeSet;
+import javax.swing.text.html.HTML;
+import javax.swing.text.html.HTMLEditorKit;
+import javax.swing.text.html.parser.ParserDelegator;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
@@ -16,6 +28,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.library.demo.usuario.model.PerfilUsuario;
+import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.repository.UsuarioRepository;
 
 @AutoConfigureMockMvc
 @SpringBootTest(properties = {
@@ -38,9 +55,11 @@ class ApplicationContextTest {
     @Autowired
     private MockMvc mvc;
 
-    @Test
-    void contextoDeveCarregar() {
-    }
+    @Autowired
+    private UsuarioRepository usuarios;
+
+    @Value("${biblioteca.versao}")
+    private String versaoAplicacao;
 
     @Test
     void paginasComIdentidadeVisualDevemRenderizar() throws Exception {
@@ -76,4 +95,118 @@ class ApplicationContextTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "id=\"avatarCropModal\"")));
     }
+
+    @Test
+    void visitanteDeveSerConvidadoAoCadastroNoCabecalho() throws Exception {
+        String html = mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        List<LinkRenderizado> links = extrairLinks(html);
+
+        long convitesAoCadastro = links.stream()
+                .filter(link -> link.href().equals("/cadastro"))
+                .filter(link -> link.texto().equals("Entrar"))
+                .count();
+
+        assertEquals(2, convitesAoCadastro, "Desktop e mobile devem abrir o cadastro");
+        assertFalse(links.stream().anyMatch(link ->
+                link.href().equals("/login") && link.texto().equals("Entrar")));
+    }
+
+    @Test
+    void changelogDaVersaoAtualDeveSerRenderizado() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "id=\"releaseChangelog\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "data-release-version=\"" + versaoAplicacao + "\"")));
+    }
+
+    @Test
+    @Transactional
+    void avataresDoPerfilDevemUsarAMesmaFotoResolvida() throws Exception {
+        String email = "avatar-sincronizado@biblioteca.test";
+        String foto = "/uploads/perfis/teste/avatar-sincronizado.png";
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario("Avatar Sincronizado");
+        usuario.setEmail(email);
+        usuario.setSenha("senha-codificada-para-teste");
+        usuario.setPerfil(PerfilUsuario.LEITOR);
+        usuario.setAtivo(true);
+        usuario.setFotoPerfilUrl(foto);
+        usuarios.saveAndFlush(usuario);
+
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                email,
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_LEITOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        String html = mvc.perform(get("/perfil").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String atributoFoto = "src=\"" + foto + "\"";
+        int ocorrencias = html.split(
+                java.util.regex.Pattern.quote(atributoFoto), -1).length - 1;
+
+        assertEquals(
+                3,
+                ocorrencias,
+                "Avatar mobile, cabeçalho desktop e perfil devem usar a mesma foto");
+        assertTrue(html.contains("id=\"profileAvatarImage\""));
+    }
+
+    private static List<LinkRenderizado> extrairLinks(String html) throws IOException {
+        List<LinkRenderizado> links = new ArrayList<>();
+
+        new ParserDelegator().parse(
+                new StringReader(html),
+                new HTMLEditorKit.ParserCallback() {
+                    private String href;
+                    private StringBuilder texto;
+
+                    @Override
+                    public void handleStartTag(
+                            HTML.Tag tag,
+                            MutableAttributeSet atributos,
+                            int posicao) {
+                        if (tag == HTML.Tag.A) {
+                            href = String.valueOf(atributos.getAttribute(HTML.Attribute.HREF));
+                            texto = new StringBuilder();
+                        }
+                    }
+
+                    @Override
+                    public void handleText(char[] dados, int posicao) {
+                        if (texto != null) {
+                            texto.append(dados).append(' ');
+                        }
+                    }
+
+                    @Override
+                    public void handleEndTag(HTML.Tag tag, int posicao) {
+                        if (tag == HTML.Tag.A && texto != null) {
+                            links.add(new LinkRenderizado(
+                                    href,
+                                    texto.toString().trim().replaceAll("\\s+", " ")));
+                            href = null;
+                            texto = null;
+                        }
+                    }
+                },
+                true);
+
+        return links;
+    }
+
+    private record LinkRenderizado(String href, String texto) { }
 }

@@ -8,10 +8,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca Municipal de Pires do Rio</title>
+    <th:block th:replace="~{fragments/head :: favicon}"></th:block>
 
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/style.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <link
       rel="stylesheet"
@@ -416,5 +418,6 @@
     <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
     <script type="module" th:src="@{/js/configuracao/inicializacao.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
   </body>
 </html>

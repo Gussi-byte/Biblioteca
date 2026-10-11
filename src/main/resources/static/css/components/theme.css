@@ -233,6 +233,12 @@
   --admin-white: var(--theme-sidebar-surface);
 }
 
+/* O estado do avatar deve prevalecer sobre os estilos visuais de cada tela. */
+[data-profile-avatar] [data-avatar-image][hidden],
+[data-profile-avatar] [data-avatar-initials][hidden] {
+  display: none !important;
+}
+
 /* O header declara tokens localmente; esta regra posterior conecta-o ao tema. */
 .site-header {
   --header-green: var(--theme-primary);

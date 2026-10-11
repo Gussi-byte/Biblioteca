@@ -87,6 +87,16 @@ class GoogleAccountServiceTest {
     }
 
     @Test
+    void contaLocalDeveIgnorarFotoGoogleResidualSemVinculo() {
+        Usuario contaLocal = usuarioExistente(true);
+        contaLocal.setGoogleSubject(null);
+        contaLocal.setFotoGoogleUrl(
+                "https://lh3.googleusercontent.com/avatar-antigo");
+
+        assertNull(contaLocal.getFotoPerfilUrlResolvida());
+    }
+
+    @Test
     void deveExigirLoginLocalAntesDeVincularContaExistente() {
         Usuario existente = usuarioExistente(true);
         existente.setPerfil(PerfilUsuario.ADMINISTRADOR);

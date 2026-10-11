@@ -164,7 +164,7 @@
           </li>
 
           <li class="mobile-login" sec:authorize="!isAuthenticated()">
-            <a th:href="@{/login}">
+            <a th:href="@{/cadastro}">
               <i
                 class="fa-solid fa-arrow-right-to-bracket"
                 aria-hidden="true"
@@ -188,7 +188,7 @@
 
         <!-- AÇÕES DESKTOP: VISITANTE -->
         <div class="desktop-actions" sec:authorize="!isAuthenticated()">
-          <a th:href="@{/login}" class="login-btn">
+          <a th:href="@{/cadastro}" class="login-btn">
             <i
               class="fa-solid fa-arrow-right-to-bracket"
               aria-hidden="true"

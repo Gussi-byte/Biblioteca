@@ -196,7 +196,8 @@ public class Usuario {
         if (fotoPerfilUrl != null && !fotoPerfilUrl.isBlank()) {
             return fotoPerfilUrl;
         }
-        return fotoGoogleUrl != null && !fotoGoogleUrl.isBlank()
+        return googleSubject != null && !googleSubject.isBlank()
+                && fotoGoogleUrl != null && !fotoGoogleUrl.isBlank()
                 ? fotoGoogleUrl
                 : null;
     }

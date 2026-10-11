@@ -8,6 +8,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Meu Perfil | Biblioteca Municipal</title>
+    <th:block th:replace="~{fragments/head :: favicon}"> </th:block>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
     <th:block th:replace="~{fragments/security :: csrf}"> </th:block>
@@ -24,6 +25,7 @@
     <link rel="stylesheet" th:href="@{/css/perfil-abas.css}" />
     <link rel="stylesheet" th:href="@{/css/perfil-reservas.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
+    <th:block th:replace="~{fragments/changelog :: styles}"> </th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
   <body>
@@ -47,12 +49,35 @@
                 id="profileAvatarButton"
                 type="button"
               >
-                <span aria-hidden="true" class="user-profile-avatar" id="profileAvatar">
-                  <img alt="" id="profileAvatarImage" hidden />
-                  <span id="profileAvatarInitials">GH</span>
+                <span
+                  aria-hidden="true"
+                  class="user-profile-avatar"
+                  data-profile-avatar
+                  id="profileAvatar"
+                >
+                  <img
+                    alt=""
+                    data-avatar-image
+                    id="profileAvatarImage"
+                    referrerpolicy="no-referrer"
+                    th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                    th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+                  />
+                  <span
+                    data-avatar-initials
+                    id="profileAvatarInitials"
+                    th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                    th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null and !#strings.isEmpty(#strings.trim(usuarioLogado.nomeUsuario))
+                      ? #strings.toUpperCase(#strings.substring(#strings.trim(usuarioLogado.nomeUsuario), 0, 1))
+                      : 'U'}"
+                    >U</span
+                  >
                 </span>
                 <span aria-hidden="true" class="profile-avatar-edit-overlay">
                   Editar
+                </span>
+                <span aria-hidden="true" class="profile-avatar-edit-badge">
+                  <i class="fa-solid fa-camera"></i>
                 </span>
               </button>
               <input
@@ -576,12 +601,60 @@
             <p>Ao salvar uma nova foto, ela substituir&aacute; a imagem atual no perfil</p>
           </div>
         </aside>
-        <div class="avatar-crop-stage" id="avatarCropStage">
-          <img alt="Imagem selecionada para recorte" id="avatarCropSource" />
+        <div class="avatar-crop-body" id="avatarCropWorkspace">
+          <div class="avatar-crop-workspace">
+            <div class="avatar-crop-stage" id="avatarCropStage">
+              <div class="avatar-crop-empty" id="avatarCropEmptyState">
+                <i aria-hidden="true" class="fa-regular fa-image"></i>
+                <strong>Nenhuma foto selecionada</strong>
+                <span>Use o botão abaixo para importar uma imagem</span>
+              </div>
+              <img alt="Imagem selecionada para recorte" id="avatarCropSource" />
+            </div>
+            <div
+              aria-label="Controles de recorte"
+              class="avatar-crop-toolbar"
+              id="avatarCropToolbar"
+              hidden
+            >
+              <button
+                aria-label="Reduzir imagem"
+                data-avatar-crop-action="zoom-out"
+                type="button"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass-minus"></i>
+              </button>
+              <button
+                aria-label="Ampliar imagem"
+                data-avatar-crop-action="zoom-in"
+                type="button"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
+              <button data-avatar-crop-action="reset" type="button">
+                <i aria-hidden="true" class="fa-solid fa-arrows-rotate"></i>
+                Recentralizar
+              </button>
+            </div>
+          </div>
+          <aside class="avatar-crop-preview-panel" aria-label="Prévia da foto de perfil">
+            <div class="avatar-crop-preview-heading">
+              <strong>Prévia</strong>
+              <small>Foto de perfil</small>
+            </div>
+            <div class="avatar-crop-preview-surface">
+              <div class="avatar-crop-preview" id="avatarCropPreview"></div>
+              <span>Assim a foto aparecerá no sistema</span>
+            </div>
+            <p>
+              O formato final é circular. Você pode mover, ampliar e redimensionar
+              livremente o enquadramento.
+            </p>
+          </aside>
         </div>
-        <p class="avatar-crop-instructions">
-          <strong>Posicione o recorte</strong>
-          <span>Escolha e arraste somente o c&iacute;rculo sobre a parte da imagem que deseja manter</span>
+        <p class="avatar-crop-instructions" id="avatarCropInstructions">
+          <strong>Escolha uma foto</strong>
+          <span>Use PNG, JPG ou WebP de at&eacute; 5 MB, 6000 px por lado e 25 megapixels</span>
         </p>
         <p aria-live="polite" class="avatar-crop-status" id="avatarCropStatus"></p>
         <footer class="avatar-crop-actions">
@@ -589,9 +662,19 @@
             <i aria-hidden="true" class="fa-regular fa-trash-can"></i>
             Remover foto
           </button>
-          <button class="avatar-action avatar-action--primary" id="avatarCropSave" type="button">
-            <i aria-hidden="true" class="fa-solid fa-check"></i>
-            Salvar foto
+          <button class="avatar-action avatar-action--select" id="avatarCropSelect" type="button">
+            <i aria-hidden="true" class="fa-regular fa-image"></i>
+            <span id="avatarCropSelectLabel">Selecionar foto</span>
+          </button>
+          <button
+            aria-label="Salvar foto — selecione uma imagem primeiro"
+            class="avatar-action avatar-action--primary is-locked"
+            id="avatarCropSave"
+            type="button"
+            disabled
+          >
+            <i aria-hidden="true" class="fa-solid fa-lock"></i>
+            <span>Salvar foto</span>
           </button>
         </footer>
       </section>
@@ -753,5 +836,6 @@
     <script type="module" th:src="@{/js/usuario/perfil-avatar.js}"></script>
     <script type="module" th:src="@{/js/usuario/perfil-dados.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"> </th:block>
+    <th:block th:replace="~{fragments/changelog :: component}"> </th:block>
   </body>
 </html>

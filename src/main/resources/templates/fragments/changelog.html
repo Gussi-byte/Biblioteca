@@ -1,0 +1,102 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <th:block th:fragment="styles">
+      <link rel="stylesheet" th:href="@{/css/components/changelog.css}" />
+    </th:block>
+  </head>
+
+  <body>
+    <th:block th:fragment="component">
+      <div
+        aria-hidden="true"
+        class="changelog-backdrop"
+        th:attr="data-release-version=${versaoAplicacao}"
+        hidden
+        id="releaseChangelog"
+      >
+        <section
+          aria-labelledby="releaseChangelogTitle"
+          aria-modal="true"
+          class="changelog-dialog"
+          role="dialog"
+          tabindex="-1"
+        >
+          <header class="changelog-titlebar">
+            <div>
+              <span class="changelog-kicker">
+                <i aria-hidden="true" class="fa-solid fa-code-branch"></i>
+                Atualiza&ccedil;&atilde;o dispon&iacute;vel
+              </span>
+              <h2 id="releaseChangelogTitle">
+                Changelog
+                <strong th:text="|v${versaoAplicacao}|">v0.1.0</strong>
+              </h2>
+            </div>
+          </header>
+
+          <div class="changelog-intro">
+            <p>Confira o que mudou nesta vers&atilde;o da Biblioteca.</p>
+          </div>
+
+          <div class="changelog-content">
+            <section class="changelog-group changelog-group--new" aria-labelledby="changelogNewTitle">
+              <header>
+                <h3 id="changelogNewTitle">Novidades</h3>
+                <span aria-hidden="true"></span>
+              </header>
+              <ul>
+                <li>
+                  <strong aria-hidden="true">+</strong>
+                  <span>Agora voc&ecirc; pode escolher, ajustar e remover sua foto de perfil</span>
+                </li>
+                <li>
+                  <strong aria-hidden="true">+</strong>
+                  <span>Novo painel para acompanhar as novidades de cada vers&atilde;o</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="changelog-group changelog-group--improved" aria-labelledby="changelogImprovedTitle">
+              <header>
+                <h3 id="changelogImprovedTitle">Melhorias</h3>
+                <span aria-hidden="true"></span>
+              </header>
+              <ul>
+                <li>
+                  <strong aria-hidden="true">~</strong>
+                  <span>A entrada no sistema agora come&ccedil;a pela cria&ccedil;&atilde;o de conta</span>
+                </li>
+                <li>
+                  <strong aria-hidden="true">~</strong>
+                  <span>Melhorias de desempenho e estabilidade</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <footer class="changelog-actions">
+            <span class="changelog-release">
+              <span class="changelog-release__version">
+                Biblioteca
+                <strong th:text="|v${versaoAplicacao}|">v0.1.0</strong>
+              </span>
+              <small class="changelog-release__stage">Experimental</small>
+            </span>
+            <button
+              class="changelog-confirm"
+              data-changelog-close
+              id="releaseChangelogClose"
+              type="button"
+            >
+              Fechar novidades
+              <i aria-hidden="true" class="fa-solid fa-check"></i>
+            </button>
+          </footer>
+        </section>
+      </div>
+
+      <script type="module" th:src="@{/js/compartilhado/componentes/changelog.js}"></script>
+    </th:block>
+  </body>
+</html>

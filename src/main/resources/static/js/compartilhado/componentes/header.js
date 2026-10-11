@@ -1,5 +1,9 @@
+import { notificar } from "./toast.js";
+
 (() => {
   "use strict";
+
+  const CHAVE_FOTO_INDISPONIVEL = "biblioteca.avatar.foto-indisponivel";
 
   /*
    * Controla menu responsivo e dropdown do cabeçalho compartilhado. O estado
@@ -19,6 +23,54 @@
 
     const dropdown = header.querySelector(".dropdown");
     const dropdownButton = header.querySelector(".dropdown-toggle");
+
+    function configurarFallbackDosAvatares() {
+      document.querySelectorAll("[data-profile-avatar]").forEach((avatar) => {
+        const imagem = avatar.querySelector("[data-avatar-image]");
+        const iniciais = avatar.querySelector("[data-avatar-initials]");
+
+        if (!imagem || !iniciais) return;
+
+        const notificarFalha = () => {
+          const url = imagem.currentSrc || imagem.getAttribute("src");
+          if (!url) return;
+
+          try {
+            if (sessionStorage.getItem(CHAVE_FOTO_INDISPONIVEL) === url) return;
+            sessionStorage.setItem(CHAVE_FOTO_INDISPONIVEL, url);
+          } catch {
+            // O fallback visual continua funcionando sem acesso ao armazenamento.
+          }
+
+          notificar(
+            "warning",
+            "Não foi possível carregar sua foto de perfil. Suas iniciais serão exibidas.",
+            { title: "Foto de perfil", duration: 6000 },
+          );
+        };
+        const exibirIniciais = (houveFalha = false) => {
+          imagem.hidden = true;
+          iniciais.hidden = false;
+          if (houveFalha) notificarFalha();
+        };
+        const exibirImagem = () => {
+          imagem.hidden = false;
+          iniciais.hidden = true;
+        };
+
+        imagem.addEventListener("load", exibirImagem);
+        imagem.addEventListener("error", () => exibirIniciais(true));
+
+        if (!imagem.getAttribute("src")) {
+          exibirIniciais();
+        } else if (imagem.complete) {
+          if (imagem.naturalWidth > 0) exibirImagem();
+          else exibirIniciais(true);
+        }
+      });
+    }
+
+    configurarFallbackDosAvatares();
 
     function menuEstaAberto() {
       return navigation?.classList.contains("active") ?? false;

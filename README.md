@@ -117,6 +117,11 @@ de pacotes adicionais.
 
 ## Fluxo de versionamento
 
+As mudanças publicadas são registradas em `CHANGELOG.md`. Ao preparar uma nova
+versão, atualize o número no `pom.xml` e as mensagens destinadas ao usuário no
+fragmento `fragments/changelog.html`; a versão exibida na interface é fornecida
+automaticamente pelo build Maven.
+
 Use branches curtas por mudança e commits pequenos com intenção explícita,
 por exemplo:
 

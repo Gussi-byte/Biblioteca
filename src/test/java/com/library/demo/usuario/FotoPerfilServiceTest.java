@@ -56,6 +56,7 @@ class FotoPerfilServiceTest {
     void deveRemoverPersonalizadaERestaurarFallbackGoogle() throws Exception {
         UsuarioRepository usuarios = mock(UsuarioRepository.class);
         Usuario usuario = usuario(11L);
+        usuario.setGoogleSubject("google-11");
         usuario.setFotoGoogleUrl("https://example.com/google.png");
         when(usuarios.findById(11L)).thenReturn(Optional.of(usuario));
         when(usuarios.save(any(Usuario.class)))

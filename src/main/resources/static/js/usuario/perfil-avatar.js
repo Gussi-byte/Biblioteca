@@ -1,21 +1,37 @@
 /* Editor simples da foto de perfil: seleção local, recorte circular e upload. */
 import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
 import { notificar } from "../compartilhado/componentes/toast.js";
+import {
+  canvasParaBlob,
+  criarCanvasNoFormato,
+} from "../compartilhado/imagem/recorte.js";
+import {
+  dimensoesImagemPermitidas,
+  limitarSelecaoAoRetangulo,
+} from "./regras/regras-avatar.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   const avatar = document.getElementById("profileAvatar");
-  const avatarImage = document.getElementById("profileAvatarImage");
-  const avatarInitials = document.getElementById("profileAvatarInitials");
   const input = document.getElementById("profileAvatarInput");
   const openButton = document.getElementById("profileAvatarButton");
   const modal = document.getElementById("avatarCropModal");
   const dialog = modal?.querySelector(".avatar-crop-dialog");
+  const workspace = document.getElementById("avatarCropWorkspace");
   const stage = document.getElementById("avatarCropStage");
   const source = document.getElementById("avatarCropSource");
+  const emptyState = document.getElementById("avatarCropEmptyState");
+  const toolbar = document.getElementById("avatarCropToolbar");
+  const preview = document.getElementById("avatarCropPreview");
+  const toolButtons = Array.from(
+    modal?.querySelectorAll("[data-avatar-crop-action]") || [],
+  );
   const closeButton = document.getElementById("avatarCropClose");
+  const selectButton = document.getElementById("avatarCropSelect");
+  const selectLabel = document.getElementById("avatarCropSelectLabel");
   const saveButton = document.getElementById("avatarCropSave");
   const removeButton = document.getElementById("avatarRemoveButton");
   const fallbackNotice = document.getElementById("avatarFallbackNotice");
+  const instructions = document.getElementById("avatarCropInstructions");
   const status = document.getElementById("avatarCropStatus");
 
   if (!avatar || !input || !openButton || !modal || !source || !stage) return;
@@ -26,6 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentUser = null;
   let isBusy = false;
   let operationController = null;
+  let canSave = false;
+  let previewRevision = 0;
+  let previewFrame = null;
 
   const initials = (name) => {
     const parts = String(name || "U")
@@ -46,8 +65,48 @@ document.addEventListener("DOMContentLoaded", () => {
     notificar(type, message, { title });
   };
 
+  const setInstructions = (hasImage) => {
+    if (!instructions) return;
+    const title = instructions.querySelector("strong");
+    const description = instructions.querySelector("span");
+    if (title) title.textContent = hasImage ? "Posicione o recorte" : "Escolha uma foto";
+    if (description) {
+      description.textContent = hasImage
+        ? "Mova ou amplie a imagem e arraste as bordas do círculo para definir o enquadramento"
+        : "Use PNG, JPG ou WebP de até 5 MB, 6000 px por lado e 25 megapixels";
+    }
+  };
+
+  const setImageActions = (hasImage, readyToSave = false) => {
+    canSave = hasImage && readyToSave;
+    if (selectLabel) {
+      selectLabel.textContent = hasImage ? "Trocar foto" : "Selecionar foto";
+    }
+    if (selectButton) selectButton.disabled = isBusy;
+    if (!saveButton) return;
+    const icon = saveButton.querySelector("i");
+    if (icon) {
+      icon.className = canSave ? "fa-solid fa-check" : "fa-solid fa-lock";
+    }
+    saveButton.disabled = isBusy || !canSave;
+    saveButton.classList.toggle("is-locked", !canSave);
+    saveButton.setAttribute(
+      "aria-label",
+      canSave
+        ? "Salvar foto selecionada"
+        : "Salvar foto — selecione uma imagem primeiro",
+    );
+  };
+
+  const setEditorImageState = (hasImage) => {
+    if (workspace) workspace.hidden = false;
+    if (emptyState) emptyState.hidden = hasImage;
+    if (toolbar) toolbar.hidden = !hasImage;
+    source.hidden = !hasImage;
+  };
+
   const renderImage = (container, url, fallback) => {
-    const img = container.querySelector("img");
+    const img = container.querySelector("[data-avatar-image]");
     const text = container.querySelector("[data-avatar-initials]");
     if (!img || !text) return;
     text.textContent = fallback;
@@ -71,24 +130,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const render = (user) => {
     currentUser = user;
     const fallback = initials(user?.nomeUsuario);
-    avatarInitials.textContent = fallback;
-    avatarInitials.hidden = Boolean(user?.fotoPerfilUrl);
-    if (user?.fotoPerfilUrl) {
-      avatarImage.onload = () => {
-        avatarImage.hidden = false;
-        avatarInitials.hidden = true;
-      };
-      avatarImage.onerror = () => {
-        avatarImage.hidden = true;
-        avatarInitials.hidden = false;
-      };
-      avatarImage.referrerPolicy = "no-referrer";
-      avatarImage.src = user.fotoPerfilUrl;
-    } else {
-      avatarImage.hidden = true;
-      avatarImage.removeAttribute("src");
-    }
-
     document.querySelectorAll("[data-profile-avatar]").forEach((item) =>
       renderImage(item, user?.fotoPerfilUrl, fallback),
     );
@@ -102,8 +143,41 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const destroyCropper = () => {
+    previewRevision += 1;
+    if (previewFrame !== null) {
+      window.cancelAnimationFrame(previewFrame);
+      previewFrame = null;
+    }
     cropper?.destroy();
     cropper = null;
+    preview?.replaceChildren();
+  };
+
+  const renderPreview = async (revision) => {
+    const activeCropper = cropper;
+    const selection = activeCropper?.getCropperSelection();
+    if (!preview || !selection || selection.width <= 0 || selection.height <= 0) return;
+
+    try {
+      const sourceCanvas = await selection.$toCanvas({ width: 112, height: 112 });
+      if (revision !== previewRevision || cropper !== activeCropper) return;
+      const previewCanvas = criarCanvasNoFormato(sourceCanvas, "circle");
+      previewCanvas.setAttribute("aria-hidden", "true");
+      preview.replaceChildren(previewCanvas);
+    } catch {
+      if (revision === previewRevision) preview.replaceChildren();
+    }
+  };
+
+  const schedulePreview = () => {
+    if (!preview || !cropper) return;
+    previewRevision += 1;
+    const revision = previewRevision;
+    if (previewFrame !== null) window.cancelAnimationFrame(previewFrame);
+    previewFrame = window.requestAnimationFrame(() => {
+      previewFrame = null;
+      void renderPreview(revision);
+    });
   };
 
   const centerSelection = () => {
@@ -140,10 +214,14 @@ document.addEventListener("DOMContentLoaded", () => {
     isBusy = busy;
     modal.classList.toggle("is-busy", busy);
     if (closeButton) closeButton.disabled = busy;
-    if (saveButton) saveButton.disabled = busy;
+    if (selectButton) selectButton.disabled = busy;
+    if (saveButton) saveButton.disabled = busy || !canSave;
     if (removeButton) {
       removeButton.disabled = busy || !currentUser?.fotoPersonalizada;
     }
+    toolButtons.forEach((button) => {
+      button.disabled = busy;
+    });
   };
 
   const requestWithTimeout = async (url, options) => {
@@ -167,7 +245,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const CropperConstructor = window.Cropper?.default;
     if (typeof CropperConstructor !== "function") {
       setStatus("Editor de recorte indisponível.", true);
-      saveButton.disabled = true;
+      setEditorImageState(false);
+      setImageActions(false);
       return;
     }
 
@@ -179,6 +258,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const selection = activeCropper.getCropperSelection();
     if (!canvas || !image || !selection) {
       setStatus("Não foi possível iniciar o recorte.", true);
+      setEditorImageState(false);
+      setImageActions(false);
       return;
     }
 
@@ -190,38 +271,58 @@ document.addEventListener("DOMContentLoaded", () => {
     await image.$nextTick();
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
-    image.translatable = false;
-    image.scalable = false;
+    image.translatable = true;
+    image.scalable = true;
     image.rotatable = false;
     image.skewable = false;
     selection.aspectRatio = 1;
     selection.keyboard = true;
     selection.movable = true;
-    selection.resizable = false;
-    selection.zoomable = false;
+    selection.resizable = true;
+    selection.zoomable = true;
     selection.dataset.shape = "circle";
-    canvas.scaleStep = 0;
+    canvas.scaleStep = 0.1;
 
     canvas.querySelector('cropper-handle[action="select"]')?.remove();
-    selection
-      .querySelectorAll('cropper-handle:not([action="move"])')
-      .forEach((handle) => handle.remove());
 
-    const allowOnlyCircleMovement = (event) => {
-      if (event.detail?.action === "move") return;
+    let ajustandoSelecao = false;
+    selection.addEventListener("change", (event) => {
+      if (ajustandoSelecao || !event.detail) return;
+
+      const canvasRect = canvas.getBoundingClientRect();
+      const imageRect = image.getBoundingClientRect();
+      const limites = {
+        left: Math.max(0, imageRect.left - canvasRect.left),
+        top: Math.max(0, imageRect.top - canvasRect.top),
+        right: Math.min(canvasRect.width, imageRect.right - canvasRect.left),
+        bottom: Math.min(canvasRect.height, imageRect.bottom - canvasRect.top),
+      };
+      const limitada = limitarSelecaoAoRetangulo(event.detail, limites);
+
+      if (
+        limitada.x === event.detail.x &&
+        limitada.y === event.detail.y &&
+        limitada.width === event.detail.width &&
+        limitada.height === event.detail.height
+      ) {
+        schedulePreview();
+        return;
+      }
+
       event.preventDefault();
-      event.stopImmediatePropagation();
-    };
-    canvas.addEventListener("actionstart", allowOnlyCircleMovement, true);
-    canvas.addEventListener("action", allowOnlyCircleMovement, true);
-    canvas.addEventListener(
-      "wheel",
-      (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      },
-      { capture: true, passive: false },
-    );
+      ajustandoSelecao = true;
+      selection.$change(
+        limitada.x,
+        limitada.y,
+        limitada.width,
+        limitada.height,
+        1,
+        true,
+      );
+      ajustandoSelecao = false;
+      schedulePreview();
+    });
+    image.addEventListener("transform", schedulePreview);
 
     const guide = document.createElement("span");
     guide.className = "avatar-circle-guide";
@@ -230,11 +331,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     await selection.$nextTick();
     centerSelection();
+    schedulePreview();
     setStatus();
-    saveButton.disabled = false;
+    setImageActions(true, true);
   };
 
-  const openEditor = (file) => {
+  const openEditor = () => {
+    previousFocus = document.activeElement;
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("avatar-editor-open");
+    setEditorImageState(false);
+    setInstructions(false);
+    setImageActions(false);
+    setStatus();
+    requestAnimationFrame(() => dialog?.focus());
+  };
+
+  const loadSelectedImage = (file) => {
     if (file.size > 5 * 1024 * 1024) {
       notify("error", "A imagem deve ter no máximo 5 MB.");
       input.value = "";
@@ -246,17 +360,37 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    previousFocus = document.activeElement;
+    destroyCropper();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("avatar-editor-open");
+    setEditorImageState(true);
+    setInstructions(true);
+    setImageActions(true);
     setStatus("Carregando imagem...");
-    saveButton.disabled = true;
-    source.onload = () => void initializeCropper();
-    source.onerror = () => setStatus("Não foi possível abrir esta imagem.", true);
+    source.onload = () => {
+      if (!dimensoesImagemPermitidas(source.naturalWidth, source.naturalHeight)) {
+        setEditorImageState(false);
+        source.removeAttribute("src");
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+        input.value = "";
+        setInstructions(false);
+        setImageActions(false);
+        setStatus(
+          "A imagem é muito grande. Use até 6000 px por lado e 25 megapixels.",
+          true,
+        );
+        return;
+      }
+      void initializeCropper();
+    };
+    source.onerror = () => {
+      setEditorImageState(false);
+      setInstructions(false);
+      setImageActions(false);
+      setStatus("Não foi possível abrir esta imagem.", true);
+    };
     source.src = objectUrl;
-    requestAnimationFrame(() => dialog?.focus());
   };
 
   const closeEditor = (force = false) => {
@@ -268,30 +402,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
     input.value = "";
+    setEditorImageState(false);
+    setInstructions(false);
+    setImageActions(false);
+    setStatus();
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("avatar-editor-open");
     previousFocus?.focus?.();
-  };
-
-  const canvasToBlob = (canvas) =>
-    new Promise((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => blob ? resolve(blob) : reject(new Error("Falha ao gerar o recorte.")),
-        "image/png",
-      ),
-    );
-
-  const circularCanvas = (sourceCanvas) => {
-    const output = document.createElement("canvas");
-    output.width = sourceCanvas.width;
-    output.height = sourceCanvas.height;
-    const context = output.getContext("2d");
-    context.beginPath();
-    context.arc(output.width / 2, output.height / 2, output.width / 2, 0, Math.PI * 2);
-    context.clip();
-    context.drawImage(sourceCanvas, 0, 0);
-    return output;
   };
 
   const readResponse = async (response) => {
@@ -320,7 +438,10 @@ document.addEventListener("DOMContentLoaded", () => {
     setStatus("Salvando foto...");
     try {
       const square = await selection.$toCanvas({ width: 512, height: 512 });
-      const blob = await canvasToBlob(circularCanvas(square));
+      const blob = await canvasParaBlob(
+        criarCanvasNoFormato(square, "circle"),
+        "Falha ao gerar o recorte.",
+      );
       const form = new FormData();
       form.append("arquivo", blob, "foto-perfil.png");
       const response = await requestWithTimeout("/api/usuarios/me/foto", {
@@ -372,10 +493,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  openButton.addEventListener("click", () => input.click());
+  const resetCrop = async () => {
+    const activeCropper = cropper;
+    const image = activeCropper?.getCropperImage();
+    if (!image) return;
+
+    try {
+      await image.$ready();
+      if (cropper !== activeCropper) return;
+      image.$resetTransform();
+      image.$center("contain");
+      await image.$nextTick();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      centerSelection();
+      schedulePreview();
+      setStatus("Imagem e recorte centralizados.");
+    } catch {
+      setStatus("Não foi possível centralizar a imagem.", true);
+    }
+  };
+
+  openButton.addEventListener("click", openEditor);
   input.addEventListener("change", () => {
     const file = input.files?.[0];
-    if (file) openEditor(file);
+    if (file) loadSelectedImage(file);
+  });
+  toolButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const action = button.dataset.avatarCropAction;
+      const image = cropper?.getCropperImage();
+      if (!image) return;
+      if (action === "zoom-in") image.$zoom(0.1);
+      if (action === "zoom-out") image.$zoom(-0.1);
+      if (action === "reset") void resetCrop();
+    });
+  });
+  selectButton?.addEventListener("click", () => {
+    input.value = "";
+    input.click();
   });
   closeButton?.addEventListener("click", closeEditor);
   saveButton?.addEventListener("click", () => void save());

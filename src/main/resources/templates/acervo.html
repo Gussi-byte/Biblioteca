@@ -10,9 +10,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Acervo | Biblioteca Digital</title>
+    <th:block th:replace="~{fragments/head :: favicon}"></th:block>
 
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/acervo.css}" />
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
@@ -307,5 +309,6 @@
       </div>
     </main>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
   </body>
 </html>
