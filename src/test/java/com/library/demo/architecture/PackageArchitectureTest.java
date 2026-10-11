@@ -12,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import org.junit.jupiter.api.Test;
 
+/** Valida invariantes duráveis da organização do código Java. */
 class PackageArchitectureTest {
 
-    private static final Path JAVA_PRINCIPAL =
-            Path.of("src", "main", "java");
+    private static final Path JAVA_PRINCIPAL = Path.of("src", "main", "java");
 
     private static final List<String> PACOTES_LEGADOS = List.of(
             "com.library.demo.model",
@@ -34,8 +34,7 @@ class PackageArchitectureTest {
             "com.library.demo.reserva.config",
             "com.library.demo.reserva.scheduling",
             "com.library.demo.shared",
-            "com.library.demo.usuario.security"
-    );
+            "com.library.demo.usuario.security");
 
     @Test
     void naoDeveExistirClasseNosPacotesLegados() throws IOException {
@@ -54,8 +53,7 @@ class PackageArchitectureTest {
         assertTrue(
                 violacoes.isEmpty(),
                 () -> "Classes ainda declaradas em packages legados:\n"
-                        + String.join("\n", violacoes)
-        );
+                        + String.join("\n", violacoes));
     }
 
     @Test
@@ -75,8 +73,7 @@ class PackageArchitectureTest {
         assertTrue(
                 violacoes.isEmpty(),
                 () -> "Imports para packages legados encontrados:\n"
-                        + String.join("\n", violacoes)
-        );
+                        + String.join("\n", violacoes));
     }
 
     @Test
@@ -94,8 +91,7 @@ class PackageArchitectureTest {
 
             Path relativoAoJava = JAVA_PRINCIPAL.relativize(arquivo);
             Path diretorioEsperado = Path.of(
-                    pacote.replace('.', java.io.File.separatorChar)
-            );
+                    pacote.replace('.', java.io.File.separatorChar));
 
             Path diretorioReal = relativoAoJava.getParent();
 
@@ -104,31 +100,54 @@ class PackageArchitectureTest {
                         relativo(arquivo)
                                 + " -> package declarado: " + pacote
                                 + " | diretório esperado: "
-                                + JAVA_PRINCIPAL.resolve(diretorioEsperado)
-                );
+                                + JAVA_PRINCIPAL.resolve(diretorioEsperado));
             }
         }
 
         assertTrue(
                 violacoes.isEmpty(),
                 () -> "Package e caminho físico não correspondem:\n"
-                        + String.join("\n", violacoes)
-        );
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void modelosERepositoriosNaoDevemDependerDeCamadasSuperiores()
+            throws IOException {
+
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path arquivo : arquivosJava()) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String pacote = extrairPackage(conteudo);
+
+            if (!pertenceACamadaBase(pacote)) {
+                continue;
+            }
+
+            conteudo.lines()
+                    .map(linha -> linha.trim())
+                    .filter(PackageArchitectureTest::importaCamadaSuperior)
+                    .forEach(importacao -> violacoes.add(
+                            relativo(arquivo) + " -> " + importacao));
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "Modelos ou repositórios dependem de camadas superiores:\n"
+                        + String.join("\n", violacoes));
     }
 
     private static boolean declaraPacoteLegado(String conteudo, String pacote) {
         return conteudo.lines()
                 .map(linha -> linha.trim())
-                .anyMatch(linha ->
-                        linha.equals("package " + pacote + ";")
+                .anyMatch(linha -> linha.equals("package " + pacote + ";")
                         || linha.startsWith("package " + pacote + "."));
     }
 
     private static boolean importaPacoteLegado(String conteudo, String pacote) {
         return conteudo.lines()
                 .map(linha -> linha.trim())
-                .anyMatch(linha ->
-                        linha.startsWith("import " + pacote + ".")
+                .anyMatch(linha -> linha.startsWith("import " + pacote + ".")
                         || linha.startsWith("import static " + pacote + "."));
     }
 
@@ -138,10 +157,39 @@ class PackageArchitectureTest {
                 .filter(linha -> linha.startsWith("package ") && linha.endsWith(";"))
                 .map(linha -> linha.substring(
                         "package ".length(),
-                        linha.length() - 1
-                ).trim())
+                        linha.length() - 1).trim())
                 .findFirst()
                 .orElse(null);
+    }
+
+    private static boolean pertenceACamadaBase(String pacote) {
+        if (pacote == null) {
+            return false;
+        }
+
+        return possuiSegmento(pacote, "model")
+                || possuiSegmento(pacote, "modelo")
+                || possuiSegmento(pacote, "repository")
+                || possuiSegmento(pacote, "repositorio");
+    }
+
+    private static boolean importaCamadaSuperior(String linha) {
+        if (!linha.startsWith("import com.library.demo.")
+                && !linha.startsWith("import static com.library.demo.")) {
+            return false;
+        }
+
+        return possuiSegmento(linha, "controller")
+                || possuiSegmento(linha, "controlador")
+                || possuiSegmento(linha, "service")
+                || possuiSegmento(linha, "servico")
+                || possuiSegmento(linha, "web");
+    }
+
+    private static boolean possuiSegmento(String valor, String segmento) {
+        return valor.contains("." + segmento + ".")
+                || valor.endsWith("." + segmento)
+                || valor.endsWith("." + segmento + ";");
     }
 
     private static List<Path> arquivosJava() throws IOException {
