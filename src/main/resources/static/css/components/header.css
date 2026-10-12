@@ -836,6 +836,14 @@
   object-fit: cover;
 }
 
+/* Mantém o fallback textual sozinho quando a foto não existe ou falha.
+   A regra explícita é necessária porque o display:block acima prevalece
+   sobre o estilo padrão do atributo HTML hidden em alguns navegadores. */
+.profile-avatar > [data-avatar-image][hidden],
+.profile-avatar > [data-avatar-initials][hidden] {
+  display: none !important;
+}
+
 .profile-copy {
   min-width: 0;
 

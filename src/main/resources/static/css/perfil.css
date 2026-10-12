@@ -571,6 +571,12 @@ button {
   display: block;
   object-fit: cover;
 }
+
+/* Garante que uma foto ausente ou inválida não ocupe espaço junto da inicial. */
+.user-profile-avatar > [data-avatar-image][hidden],
+.user-profile-avatar > [data-avatar-initials][hidden] {
+  display: none !important;
+}
 .profile-avatar-edit-overlay {
   position: absolute;
   inset: 5px;
