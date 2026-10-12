@@ -146,8 +146,8 @@ jobs:
               -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
               -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
               -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
-              -e GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" \
-              -e GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" \
+              -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
+              -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
               -e UPLOAD_DIR="/app/uploads" \
               -e SERVER_PORT="8080" \
               --network biblioteca-network \
