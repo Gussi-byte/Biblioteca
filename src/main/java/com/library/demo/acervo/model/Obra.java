@@ -16,6 +16,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.ColumnDefault;
 
 /**
  * Entidade central do acervo. Reúne os metadados bibliográficos, a capa e os
@@ -43,7 +44,8 @@ public class Obra {
     private StatusObra status = StatusObra.DISPONIVEL;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "varchar(20) default 'LIVRO'")
+    @Column(nullable = false, length = 20)
+    @ColumnDefault("'LIVRO'")
     private TipoObra tipo = TipoObra.LIVRO;
 
     private Integer anoPublicacao;

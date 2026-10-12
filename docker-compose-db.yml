@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # Banco de Dados PostgreSQL da Biblioteca
+  biblioteca-db:
+    image: postgres:16-alpine
+    container_name: biblioteca-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-biblioteca_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-biblioteca}
+    ports:
+      # A porta 5432 já está em uso no servidor pelo Gaio/Postgres host.
+      # Usamos a porta 5433 no host (ou definida por DB_PORT) para evitar conflitos.
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - biblioteca_pgdata:/var/lib/postgresql/data
+    networks:
+      - biblioteca-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-biblioteca_user} -d ${DB_NAME:-biblioteca}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  biblioteca-network:
+    name: biblioteca-network
+    external: true
+
+volumes:
+  biblioteca_pgdata:
+    name: biblioteca_pgdata

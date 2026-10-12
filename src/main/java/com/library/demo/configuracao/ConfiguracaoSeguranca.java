@@ -8,6 +8,12 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
 import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
@@ -46,6 +52,27 @@ public class ConfiguracaoSeguranca {
                 new DaoAuthenticationProvider(servicoDetalhesUsuario);
         provedor.setPasswordEncoder(codificadorSenha);
         return provedor;
+    }
+
+    /**
+     * Registra o cliente OAuth2 do Google com suporte tolerante a credenciais não informadas.
+     * Caso o GOOGLE_CLIENT_ID não tenha sido configurado, utiliza credencial dummy
+     * permitindo que a aplicação inicialize perfeitamente com login local e sem quebrar o contexto.
+     */
+    @Bean
+    public ClientRegistrationRepository repositorioRegistroClientes(
+            @Value("${google.client-id:${spring.security.oauth2.client.registration.google.client-id:${GOOGLE_CLIENT_ID:}}}") String clientId,
+            @Value("${google.client-secret:${spring.security.oauth2.client.registration.google.client-secret:${GOOGLE_CLIENT_SECRET:}}}") String clientSecret) {
+        String idFinal = (clientId != null && !clientId.isBlank()) ? clientId.trim() : "google-cliente-desativado";
+        String secretFinal = (clientSecret != null && !clientSecret.isBlank()) ? clientSecret.trim() : "google-segredo-desativado";
+
+        ClientRegistration registroGoogle = CommonOAuth2Provider.GOOGLE.getBuilder("google")
+                .clientId(idFinal)
+                .clientSecret(secretFinal)
+                .scope("openid", "profile", "email")
+                .build();
+
+        return new InMemoryClientRegistrationRepository(registroGoogle);
     }
 
     /** Monta a cadeia de filtros e conecta os handlers do fluxo OAuth2. */
