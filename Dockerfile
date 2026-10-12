@@ -1,0 +1,29 @@
+# --- Estágio 1: Build ---
+FROM eclipse-temurin:26-jdk-alpine AS build
+WORKDIR /app
+
+# Copia configurações do Maven e baixa dependências
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw dependency:go-offline -B || true
+
+# Copia o código fonte e compila o pacote (ignora testes no build da imagem)
+COPY src ./src
+RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
+
+# --- Estágio 2: Execução ---
+FROM eclipse-temurin:26-jre-alpine
+WORKDIR /app
+
+# Copia o JAR compilado
+COPY --from=build /app/target/*.jar app.jar
+
+# Cria diretório padrão para persistência de uploads
+RUN mkdir -p /app/uploads
+ENV UPLOAD_DIR=/app/uploads
+
+# Porta interna padrão da aplicação
+ENV SERVER_PORT=8080
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
