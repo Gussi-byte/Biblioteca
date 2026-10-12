@@ -2,7 +2,7 @@ name: Deploy Automático Biblioteca
 
 on:
   push:
-    branches: [ "main", "deploy" ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 env:
