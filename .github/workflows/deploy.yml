@@ -82,7 +82,7 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME || 'biblioteca_user' }}
           DB_NAME: ${{ secrets.DB_NAME || 'biblioteca' }}
           DB_PORT: ${{ secrets.DB_PORT || '5433' }}
-          APP_PORT: ${{ secrets.APP_PORT || '8082' }}
+          APP_PORT: ${{ secrets.APP_PORT || '8080' }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -136,8 +136,8 @@ jobs:
             docker stop "$CONTAINER_NAME" || true
             docker rm "$CONTAINER_NAME" || true
 
-            # 5. Subir nova versão da aplicação
-            # Evita portas em uso (80, 443, 3000, 3100, 5432, 8081, 8740, 9090, 9100) -> utiliza porta 8082
+            # Subir nova versão da aplicação
+            # Utiliza porta 8080 no host (ou configurada via APP_PORT)
             docker run -d \
               --name "$CONTAINER_NAME" \
               --restart unless-stopped \
