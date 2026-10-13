@@ -30,6 +30,8 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.service.ObraService;
 import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
@@ -57,6 +59,9 @@ class ApplicationContextTest {
 
     @Autowired
     private UsuarioRepository usuarios;
+
+    @Autowired
+    private ObraService obras;
 
     @Value("${biblioteca.versao}")
     private String versaoAplicacao;
@@ -123,6 +128,42 @@ class ApplicationContextTest {
                         "id=\"releaseChangelog\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "data-release-version=\"" + versaoAplicacao + "\"")));
+    }
+
+    @Test
+    void repositorioDeveRenderizarPrimeiraObraComRelacionamentos() throws Exception {
+        Obra obra = new Obra();
+        obra.setTitulo("Primeira obra oficial");
+        obra = obras.salvarComRelacionamentos(
+                obra,
+                "Machado de Assis",
+                "Literatura brasileira",
+                null);
+
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "admin@biblioteca.gov.br",
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        try {
+            mvc.perform(get("/repositorio").session(sessao))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "Primeira obra oficial")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "Machado de Assis")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "Literatura brasileira")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "/js/acervo/repositorio.js")));
+        } finally {
+            obras.deletar(obra.getId());
+        }
     }
 
     @Test

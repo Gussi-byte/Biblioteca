@@ -143,10 +143,15 @@ public class ObraService {
     }
 
     /**
-     * Busca todas as obras cadastradas.
+     * Busca todas as obras com os relacionamentos usados pela tela. Como o
+     * Open Session in View fica desativado, as coleções precisam ser
+     * inicializadas antes do retorno do serviço.
      */
+    @Transactional(readOnly = true)
     public List<Obra> listarTodas() {
-        return obraRepository.findAll();
+        List<Obra> obras = obraRepository.findAll();
+        obras.forEach(this::inicializarRelacionamentos);
+        return obras;
     }
 
     /**
@@ -159,12 +164,14 @@ public class ObraService {
 
         // Força a inicialização das coleções lazy para evitar
         // LazyInitializationException
-        obra.ifPresent(item -> {
-            item.getAutores().size();
-            item.getCategorias().size();
-        });
+        obra.ifPresent(this::inicializarRelacionamentos);
 
         return obra;
+    }
+
+    private void inicializarRelacionamentos(Obra obra) {
+        obra.getAutores().size();
+        obra.getCategorias().size();
     }
 
     private void copiarDadosEditaveis(Obra origem, Obra destino) {
