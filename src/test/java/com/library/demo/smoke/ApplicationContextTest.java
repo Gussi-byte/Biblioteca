@@ -7,8 +7,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +28,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -161,6 +164,52 @@ class ApplicationContextTest {
                             "Literatura brasileira")))
                     .andExpect(content().string(org.hamcrest.Matchers.containsString(
                             "/js/acervo/repositorio.js")));
+        } finally {
+            obras.deletar(obra.getId());
+        }
+    }
+
+    @Test
+    void deveAtualizarObraSemSerializarEntidadesJpa() throws Exception {
+        Obra obra = new Obra();
+        obra.setTitulo("Obra antes da edição");
+        obra = obras.salvarComRelacionamentos(
+                obra,
+                "Machado de Assis",
+                "Literatura brasileira",
+                null);
+
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "admin@biblioteca.gov.br",
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        try {
+            var carregamento = mvc.perform(get("/repositorio").session(sessao))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            var csrf = (CsrfToken) carregamento.getRequest().getAttribute("_csrf");
+            assertNotNull(csrf);
+
+            mvc.perform(multipart("/api/obras/{id}", obra.getId())
+                            .with(request -> {
+                                request.setMethod("PUT");
+                                return request;
+                            })
+                            .session(sessao)
+                            .header(csrf.getHeaderName(), csrf.getToken())
+                            .param("titulo", "Obra depois da edição")
+                            .param("autorNomes", "Machado de Assis")
+                            .param("categoriasNomes", "Literatura brasileira"))
+                    .andExpect(status().isNoContent());
+
+            Obra atualizada = obras.buscarPorId(obra.getId()).orElseThrow();
+            assertEquals("Obra depois da edição", atualizada.getTitulo());
         } finally {
             obras.deletar(obra.getId());
         }

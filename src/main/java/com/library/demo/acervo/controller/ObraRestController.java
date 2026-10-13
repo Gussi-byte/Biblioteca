@@ -82,16 +82,16 @@ public class ObraRestController {
      * Atualiza os dados de uma obra via requisição multipart/form-data.
      */
     @PutMapping
-    public ResponseEntity<Obra> atualizarObra(
+    public ResponseEntity<Void> atualizarObra(
             @PathVariable Long id,
             @ModelAttribute Obra dadosAtualizados,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
             @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa) {
 
-        Obra obraSalva = obraService.atualizarComRelacionamentos(
+        obraService.atualizarComRelacionamentos(
                 id, dadosAtualizados, autorNomes, categoriasNomes, arquivoCapa);
-        return ResponseEntity.ok(obraSalva);
+        return ResponseEntity.noContent().build();
     }
 
     /**
