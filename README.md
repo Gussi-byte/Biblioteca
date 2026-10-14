@@ -26,8 +26,8 @@ Variáveis utilizadas:
 | `GOOGLE_CLIENT_ID` | Sim para OAuth | Identificador do cliente Google |
 | `GOOGLE_CLIENT_SECRET` | Sim para OAuth | Segredo do cliente Google |
 | `UPLOAD_DIR` | Não | Diretório externo para capas e imagens da marca; padrão `uploads` |
-| `JPA_DDL_AUTO` | Não | Estratégia do schema; padrão local `update` |
 | `JPA_SHOW_SQL` | Não | Exibe SQL para diagnóstico; padrão `false` |
+| `FLYWAY_BASELINE_ON_MIGRATE` | Não | Use `true` somente na primeira execução sobre um banco legado |
 
 No PowerShell, carregue o arquivo local antes de iniciar:
 
@@ -54,6 +54,52 @@ e cabeçalhos do proxy:
 
 Cadastre no Google Cloud a URI de retorno correspondente ao ambiente, por
 exemplo `http://localhost:8080/login/oauth2/code/google` no ambiente local.
+
+## Migrações do banco de dados
+
+O Flyway executa automaticamente os scripts de `src/main/resources/db/migration`
+antes de o Hibernate validar o schema. Os arquivos seguem o padrão
+`V<versão>__<descrição>.sql`, por exemplo `V2__cria_exemplares.sql`.
+
+Uma migração versionada que já tenha sido aplicada não deve ser editada.
+Correções e evoluções devem ser feitas em uma nova versão.
+
+Em um banco vazio, `V1__schema_inicial.sql` cria o schema completo. Para adotar
+o Flyway em um banco existente criado anteriormente pelo Hibernate, faça um
+backup, confirme que a aplicação aponta para o banco correto e execute uma única
+vez com:
+
+```powershell
+$env:FLYWAY_BASELINE_ON_MIGRATE = "true"
+.\mvnw.cmd spring-boot:run
+Remove-Item Env:FLYWAY_BASELINE_ON_MIGRATE
+```
+
+O Flyway registrará a versão `1` sem reaplicar o schema inicial. Nas execuções
+seguintes, mantenha `FLYWAY_BASELINE_ON_MIGRATE=false`. O Hibernate usa
+`ddl-auto=validate`: divergências interrompem a inicialização em vez de alterar
+silenciosamente o banco.
+
+Cada banco possui seu próprio histórico do Flyway. Assim, o banco local e o
+banco usado no deploy devem ser preparados e verificados separadamente:
+
+- banco legado com tabelas e sem `flyway_schema_history`: faça backup e use
+  `FLYWAY_BASELINE_ON_MIGRATE=true` somente na primeira inicialização;
+- banco vazio: mantenha `FLYWAY_BASELINE_ON_MIGRATE=false` para que a migration
+  `V1` crie o schema;
+- banco já controlado pelo Flyway: mantenha a opção em `false` e deixe as novas
+  migrations serem executadas em ordem.
+
+No deploy, configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` como segredos do
+ambiente ou da plataforma. Não copie o `Auth.env` local para o servidor e não
+grave credenciais em migrations. Antes do primeiro baseline do banco remoto,
+confirme a URL de destino e produza um backup independente.
+
+O workflow de deploy interrompe a execução antes de desligar a aplicação atual
+quando encontra um banco legado sem histórico do Flyway. Depois do backup remoto,
+execute manualmente o workflow **Deploy Automático Biblioteca** e habilite a
+opção `baseline_remoto`. Essa autorização vale somente para aquela execução;
+os deploys automáticos seguintes voltam a usar o baseline desativado.
 
 ## Arquitetura
 
@@ -137,8 +183,6 @@ evite misturar formatação ampla com alteração funcional no mesmo commit.
 
 ## Evoluções planejadas
 
-- substituir `spring.jpa.hibernate.ddl-auto=update` por migrações versionadas
-  antes da primeira implantação de produção;
 - substituir entidades JPA expostas às views por DTOs específicos e então
   desabilitar `spring.jpa.open-in-view` sem provocar carregamentos tardios;
 - adicionar confirmação de e-mail caso o cadastro local passe a depender da

@@ -4,6 +4,12 @@ on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      baseline_remoto:
+        description: "Autorizar baseline do Flyway no banco legado remoto"
+        required: true
+        default: false
+        type: boolean
 
 env:
   REGISTRY: ghcr.io
@@ -89,12 +95,13 @@ jobs:
           IMAGE_NAME: ${{ env.IMAGE_NAME }}
           CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
           GITHUB_ACTOR: ${{ github.actor }}
+          FLYWAY_BASELINE_ON_MIGRATE: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_remoto || false }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,CONTAINER_NAME,GITHUB_ACTOR
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,CONTAINER_NAME,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             set -e
 
@@ -127,6 +134,21 @@ jobs:
               sleep 2
             done
 
+            # Um banco legado exige autorização explícita para o primeiro baseline.
+            # A verificação ocorre antes de interromper o container atual da aplicação.
+            POSSUI_HISTORICO=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
+              psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
+              "SELECT to_regclass('public.flyway_schema_history') IS NOT NULL;" | tr -d '[:space:]')
+            TOTAL_TABELAS=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
+              psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
+              "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';" | tr -d '[:space:]')
+
+            if [ "$POSSUI_HISTORICO" != "t" ] && [ "${TOTAL_TABELAS:-0}" -gt 0 ] && [ "$FLYWAY_BASELINE_ON_MIGRATE" != "true" ]; then
+              echo "Banco legado sem flyway_schema_history. O deploy foi interrompido antes de parar a aplicação atual."
+              echo "Faça o backup e execute manualmente este workflow com baseline_remoto habilitado."
+              exit 1
+            fi
+
             # 3. Pull da nova imagem da Biblioteca
             echo "=== Atualizando imagem da aplicação ==="
             docker pull "ghcr.io/$IMAGE_NAME:latest"
@@ -146,12 +168,44 @@ jobs:
               -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
               -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
               -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
+              -e FLYWAY_BASELINE_ON_MIGRATE="$FLYWAY_BASELINE_ON_MIGRATE" \
               -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
               -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
               -e UPLOAD_DIR="/app/uploads" \
               -e SERVER_PORT="8080" \
               --network biblioteca-network \
               "ghcr.io/$IMAGE_NAME:latest"
+
+            echo "=== Validando aplicação e Flyway ==="
+            for i in {1..30}; do
+              STATUS_CONTAINER=$(docker inspect -f '{{.State.Status}}' "$CONTAINER_NAME" 2>/dev/null || echo "ausente")
+              if [ "$STATUS_CONTAINER" = "exited" ] || [ "$STATUS_CONTAINER" = "dead" ] || [ "$STATUS_CONTAINER" = "ausente" ]; then
+                echo "A aplicação não permaneceu ativa."
+                docker logs --tail 200 "$CONTAINER_NAME" || true
+                exit 1
+              fi
+
+              if docker logs "$CONTAINER_NAME" 2>&1 | grep -q "Started AplicacaoBiblioteca"; then
+                echo "Aplicação iniciada com sucesso."
+                break
+              fi
+
+              if [ "$i" -eq 30 ]; then
+                echo "Tempo limite aguardando a inicialização da aplicação."
+                docker logs --tail 200 "$CONTAINER_NAME" || true
+                exit 1
+              fi
+              sleep 2
+            done
+
+            MIGRACOES_OK=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
+              psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
+              "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
+            if [ "${MIGRACOES_OK:-0}" -lt 1 ]; then
+              echo "O histórico do Flyway não possui migrations bem-sucedidas."
+              exit 1
+            fi
+            echo "Flyway validado no banco remoto."
 
             # 6. Limpeza de imagens órfãs
             docker image prune -f
