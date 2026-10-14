@@ -61,8 +61,8 @@ public class ConfiguracaoSeguranca {
      */
     @Bean
     public ClientRegistrationRepository repositorioRegistroClientes(
-            @Value("${google.client-id:${spring.security.oauth2.client.registration.google.client-id:${GOOGLE_CLIENT_ID:}}}") String clientId,
-            @Value("${google.client-secret:${spring.security.oauth2.client.registration.google.client-secret:${GOOGLE_CLIENT_SECRET:}}}") String clientSecret) {
+            @Value("${spring.security.oauth2.client.registration.google.client-id:}") String clientId,
+            @Value("${spring.security.oauth2.client.registration.google.client-secret:}") String clientSecret) {
         String idFinal = (clientId != null && !clientId.isBlank()) ? clientId.trim() : "google-cliente-desativado";
         String secretFinal = (clientSecret != null && !clientSecret.isBlank()) ? clientSecret.trim() : "google-segredo-desativado";
 
