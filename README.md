@@ -28,6 +28,7 @@ Variáveis utilizadas:
 | `UPLOAD_DIR` | Não | Diretório externo para capas e imagens da marca; padrão `uploads` |
 | `JPA_SHOW_SQL` | Não | Exibe SQL para diagnóstico; padrão `false` |
 | `FLYWAY_BASELINE_ON_MIGRATE` | Não | Use `true` somente na primeira execução sobre um banco legado |
+| `BIBLIOTECA_SLUG_PADRAO` | Não | Biblioteca ativa durante a transição multibiblioteca; padrão `biblioteca-municipal` |
 
 No PowerShell, carregue o arquivo local antes de iniciar:
 
