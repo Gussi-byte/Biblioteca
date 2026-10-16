@@ -112,6 +112,11 @@ as migrations esperadas foram aplicadas. Execute manualmente o workflow **Deploy
 Automático Biblioteca** e habilite essa opção somente na primeira adoção do
 Flyway; os deploys automáticos seguintes voltam a usar o baseline desativado.
 
+Quando o banco já possui histórico e há uma nova migration pendente, o mesmo
+workflow cria um `pg_dump` antes de interromper a aplicação atual. O nome do
+arquivo registra as versões de origem e destino. Se o dump falhar ou ficar
+vazio, a migration e o deploy são cancelados.
+
 Os backups `biblioteca_pre_flyway_*.dump` armazenados no servidor possuem
 retenção padrão de 30 dias. O workflow **Retenção dos Backups da Biblioteca**
 executa diariamente e remove somente arquivos desse padrão que já expiraram.
