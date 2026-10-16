@@ -10,6 +10,7 @@ public class PropriedadesNotificacao {
 
     private int reservaAvisoHoras = 24;
     private int emprestimoAvisoDias = 2;
+    private long verificacaoLembretesMs = 60_000;
 
     public int getReservaAvisoHoras() {
         return reservaAvisoHoras;
@@ -35,5 +36,17 @@ public class PropriedadesNotificacao {
         }
 
         this.emprestimoAvisoDias = emprestimoAvisoDias;
+    }
+
+    public long getVerificacaoLembretesMs() {
+        return verificacaoLembretesMs;
+    }
+
+    public void setVerificacaoLembretesMs(long verificacaoLembretesMs) {
+        if (verificacaoLembretesMs <= 0) {
+            throw new IllegalArgumentException(
+                    "biblioteca.notificacao.verificacao-lembretes-ms deve ser maior que zero.");
+        }
+        this.verificacaoLembretesMs = verificacaoLembretesMs;
     }
 }
