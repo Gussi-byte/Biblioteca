@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.emprestimo.configuracao.PropriedadesRenovacao;
 import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
 import com.library.demo.emprestimo.dto.SolicitacaoRenovacaoDTO;
 import com.library.demo.emprestimo.model.Emprestimo;
@@ -37,15 +37,13 @@ public class RenovacaoService {
 
   public RenovacaoService(EmprestimoRepository emprestimos, SolicitacaoRenovacaoRepository pedidos,
       ReservaRepository reservas, ServicoNotificacao notificacoes, Clock clock,
-      @Value("${biblioteca.renovacao.prazo-dias:7}") int diasRenovacao) {
+      PropriedadesRenovacao propriedadesRenovacao) {
     this.emprestimos = emprestimos;
     this.pedidos = pedidos;
     this.reservas = reservas;
     this.notificacoes = notificacoes;
     this.clock = clock;
-    if (diasRenovacao < 1)
-      throw new IllegalArgumentException("Prazo de renovação inválido.");
-    this.diasRenovacao = diasRenovacao;
+    this.diasRenovacao = propriedadesRenovacao.getPrazoDias();
   }
 
   /** Abre um pedido pendente somente para o dono de um empréstimo renovável. */

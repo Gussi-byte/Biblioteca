@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "biblioteca.versao",
+      "type": "java.lang.String",
+      "description": "Versão da aplicação preenchida pelo Maven durante o build."
+    }
+  ]
+}
