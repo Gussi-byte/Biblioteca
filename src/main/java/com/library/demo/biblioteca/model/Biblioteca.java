@@ -21,7 +21,8 @@ import jakarta.persistence.UniqueConstraint;
                 columnNames = "slug"))
 public class Biblioteca {
 
-    public static final String SLUG_PADRAO = "biblioteca-padrao";
+    public static final String NOME_PADRAO = "Biblioteca Municipal";
+    public static final String SLUG_PADRAO = "biblioteca-municipal";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
