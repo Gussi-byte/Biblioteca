@@ -1,0 +1,64 @@
+name: Retenção dos Backups da Biblioteca
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Dias de retenção dos backups remotos"
+        required: true
+        default: 30
+        type: number
+
+env:
+  BACKUP_RETENTION_DAYS: ${{ inputs.retention_days || 30 }}
+
+jobs:
+  limpar-backups-expirados:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Remover backups remotos expirados
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          BACKUP_RETENTION_DAYS: ${{ env.BACKUP_RETENTION_DAYS }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: BACKUP_RETENTION_DAYS
+          script: |
+            set -eu
+
+            DIRETORIO_BACKUP="/home/${{ secrets.SERVER_USER }}/biblioteca-infra/backups"
+
+            case "$BACKUP_RETENTION_DAYS" in
+              ''|*[!0-9]*)
+                echo "BACKUP_RETENTION_DAYS deve ser um número inteiro positivo."
+                exit 1
+                ;;
+            esac
+
+            if [ "$BACKUP_RETENTION_DAYS" -lt 1 ]; then
+              echo "BACKUP_RETENTION_DAYS deve ser maior que zero."
+              exit 1
+            fi
+
+            if [ ! -d "$DIRETORIO_BACKUP" ]; then
+              echo "Diretório de backups ainda não existe; nada a remover."
+              exit 0
+            fi
+
+            LIMITE_MINUTOS=$((BACKUP_RETENTION_DAYS * 1440))
+            echo "Removendo backups Flyway com mais de $BACKUP_RETENTION_DAYS dias."
+            find "$DIRETORIO_BACKUP" \
+              -maxdepth 1 \
+              -type f \
+              -name 'biblioteca_pre_flyway_*.dump' \
+              -mmin "+$LIMITE_MINUTOS" \
+              -print \
+              -delete
+
+            echo "Retenção de backups concluída."

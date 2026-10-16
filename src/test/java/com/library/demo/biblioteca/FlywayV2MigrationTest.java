@@ -54,6 +54,7 @@ class FlywayV2MigrationTest {
         Flyway.configure()
                 .dataSource(url, "sa", "")
                 .locations("classpath:db/migration")
+                .target(MigrationVersion.fromVersion("2"))
                 .load()
                 .migrate();
 
