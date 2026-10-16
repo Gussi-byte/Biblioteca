@@ -1,0 +1,70 @@
+package com.library.demo.smoke;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/**
+ * Confirma que as migrations e o mapeamento JPA são válidos no mesmo banco
+ * usado nos ambientes reais. O teste só é habilitado quando o CI fornece o
+ * PostgreSQL de integração.
+ */
+@EnabledIfEnvironmentVariable(
+        named = "TEST_POSTGRES_URL",
+        matches = "jdbc:postgresql:.+")
+@SpringBootTest(properties = {
+        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.flyway.enabled=true",
+        "spring.flyway.baseline-on-migrate=false",
+        "spring.jpa.show-sql=false",
+        "logging.level.root=WARN",
+        "spring.main.banner-mode=off",
+        "biblioteca.notificacao.verificacao-lembretes-ms=3600000",
+        "biblioteca.reserva.verificacao-expiracao-ms=3600000",
+        "spring.security.oauth2.client.registration.google.client-id=test-client-id",
+        "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
+})
+class FlywayPostgresIntegrationTest {
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @DynamicPropertySource
+    static void configurarPostgres(DynamicPropertyRegistry propriedades) {
+        propriedades.add(
+                "spring.datasource.url",
+                () -> System.getenv("TEST_POSTGRES_URL"));
+        propriedades.add(
+                "spring.datasource.username",
+                () -> System.getenv("TEST_POSTGRES_USERNAME"));
+        propriedades.add(
+                "spring.datasource.password",
+                () -> System.getenv("TEST_POSTGRES_PASSWORD"));
+        propriedades.add(
+                "spring.datasource.driver-class-name",
+                () -> "org.postgresql.Driver");
+    }
+
+    @Test
+    void deveAplicarSchemaInicialEValidarEntidadesNoPostgres() {
+        String banco = jdbc.queryForObject("select current_database()", String.class);
+        Integer migracoes = jdbc.queryForObject(
+                "select count(*) from flyway_schema_history "
+                        + "where version in ('1', '2') and success = true",
+                Integer.class);
+        String tabelaObras = jdbc.queryForObject(
+                "select to_regclass('public.obras')::text",
+                String.class);
+
+        assertNotNull(banco);
+        assertEquals(2, migracoes);
+        assertEquals("obras", tabelaObras);
+    }
+}

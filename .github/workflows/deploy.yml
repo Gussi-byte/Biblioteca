@@ -3,6 +3,8 @@ name: Deploy Automático Biblioteca
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
     inputs:
       baseline_remoto:
@@ -16,7 +18,46 @@ env:
   CONTAINER_NAME: biblioteca-app
 
 jobs:
+  testes:
+    runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: biblioteca_test
+          POSTGRES_PASSWORD: biblioteca_test
+          POSTGRES_DB: biblioteca_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca_test -d biblioteca_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/biblioteca_test
+      TEST_POSTGRES_USERNAME: biblioteca_test
+      TEST_POSTGRES_PASSWORD: biblioteca_test
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      - name: Configurar Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "26"
+          cache: maven
+
+      - name: Executar testes com PostgreSQL
+        run: ./mvnw --batch-mode test
+
   build-and-push:
+    if: github.event_name != 'pull_request'
+    needs: testes
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -85,16 +126,17 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         env:
-          # Mapeamento seguro de segredos e configurações para variáveis de ambiente
+          # Segredos permanecem no GitHub; valores operacionais usam padrões explícitos.
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME || 'biblioteca_user' }}
-          DB_NAME: ${{ secrets.DB_NAME || 'biblioteca' }}
-          DB_PORT: ${{ secrets.DB_PORT || '5433' }}
-          APP_PORT: ${{ secrets.APP_PORT || '8080' }}
+          DB_USERNAME: biblioteca_user
+          DB_NAME: biblioteca
+          DB_PORT: "5433"
+          APP_PORT: "8080"
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_NAME: ${{ steps.nome-imagem.outputs.valor }}
+          IMAGE_TAG: sha-${{ github.sha }}
           CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
           GITHUB_ACTOR: ${{ github.actor }}
           FLYWAY_BASELINE_ON_MIGRATE: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_remoto || false }}
@@ -103,7 +145,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,CONTAINER_NAME,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             set -e
 
@@ -153,7 +195,50 @@ jobs:
 
             # 3. Pull da nova imagem da Biblioteca
             echo "=== Atualizando imagem da aplicação ==="
-            docker pull "ghcr.io/$IMAGE_NAME:latest"
+            docker pull "ghcr.io/$IMAGE_NAME:$IMAGE_TAG"
+
+            IMAGEM_ANTERIOR=$(docker inspect -f '{{.Image}}' "$CONTAINER_NAME" 2>/dev/null || true)
+
+            iniciar_aplicacao() {
+              IMAGEM_APLICACAO="$1"
+              BASELINE_APLICACAO="$2"
+
+              docker run -d \
+                --name "$CONTAINER_NAME" \
+                --restart unless-stopped \
+                -p "${APP_PORT}:8080" \
+                -v "$INFRA_DIR/uploads:/app/uploads" \
+                -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
+                -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
+                -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
+                -e FLYWAY_BASELINE_ON_MIGRATE="$BASELINE_APLICACAO" \
+                -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
+                -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
+                -e UPLOAD_DIR="/app/uploads" \
+                -e SERVER_PORT="8080" \
+                --network biblioteca-network \
+                "$IMAGEM_APLICACAO"
+            }
+
+            restaurar_aplicacao_anterior() {
+              CODIGO_ERRO=$?
+              trap - ERR
+
+              echo "=== Falha no deploy; restaurando aplicação anterior ==="
+              docker logs --tail 200 "$CONTAINER_NAME" || true
+              docker rm -f "$CONTAINER_NAME" > /dev/null 2>&1 || true
+
+              if [ -n "$IMAGEM_ANTERIOR" ] && docker image inspect "$IMAGEM_ANTERIOR" > /dev/null 2>&1; then
+                iniciar_aplicacao "$IMAGEM_ANTERIOR" false
+                echo "Aplicação anterior restaurada."
+              else
+                echo "Não havia uma imagem anterior disponível para restauração."
+              fi
+
+              exit "$CODIGO_ERRO"
+            }
+
+            trap restaurar_aplicacao_anterior ERR
 
             # 4. Parar e remover container antigo
             echo "=== Reiniciando container da aplicação Biblioteca ==="
@@ -162,21 +247,7 @@ jobs:
 
             # Subir nova versão da aplicação
             # Utiliza porta 8080 no host (ou configurada via APP_PORT)
-            docker run -d \
-              --name "$CONTAINER_NAME" \
-              --restart unless-stopped \
-              -p "${APP_PORT}:8080" \
-              -v "$INFRA_DIR/uploads:/app/uploads" \
-              -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
-              -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
-              -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
-              -e FLYWAY_BASELINE_ON_MIGRATE="$FLYWAY_BASELINE_ON_MIGRATE" \
-              -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
-              -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
-              -e UPLOAD_DIR="/app/uploads" \
-              -e SERVER_PORT="8080" \
-              --network biblioteca-network \
-              "ghcr.io/$IMAGE_NAME:latest"
+            iniciar_aplicacao "ghcr.io/$IMAGE_NAME:$IMAGE_TAG" "$FLYWAY_BASELINE_ON_MIGRATE"
 
             echo "=== Validando aplicação e Flyway ==="
             for i in {1..30}; do
@@ -184,7 +255,7 @@ jobs:
               if [ "$STATUS_CONTAINER" = "exited" ] || [ "$STATUS_CONTAINER" = "dead" ] || [ "$STATUS_CONTAINER" = "ausente" ]; then
                 echo "A aplicação não permaneceu ativa."
                 docker logs --tail 200 "$CONTAINER_NAME" || true
-                exit 1
+                false
               fi
 
               if docker logs "$CONTAINER_NAME" 2>&1 | grep -q "Started AplicacaoBiblioteca"; then
@@ -195,7 +266,7 @@ jobs:
               if [ "$i" -eq 30 ]; then
                 echo "Tempo limite aguardando a inicialização da aplicação."
                 docker logs --tail 200 "$CONTAINER_NAME" || true
-                exit 1
+                false
               fi
               sleep 2
             done
@@ -205,9 +276,11 @@ jobs:
               "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
             if [ "${MIGRACOES_OK:-0}" -lt 1 ]; then
               echo "O histórico do Flyway não possui migrations bem-sucedidas."
-              exit 1
+              false
             fi
             echo "Flyway validado no banco remoto."
+
+            trap - ERR
 
             # 6. Limpeza de imagens órfãs
             docker image prune -f
