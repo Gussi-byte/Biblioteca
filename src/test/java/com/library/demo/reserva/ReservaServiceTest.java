@@ -3,6 +3,8 @@ package com.library.demo.reserva;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,6 +27,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.notificacao.servico.ServicoNotificacao;
 import com.library.demo.reserva.configuracao.PropriedadesReserva;
 import com.library.demo.reserva.mapper.ReservaMapper;
@@ -49,6 +53,8 @@ class ReservaServiceTest {
     @Mock private UsuarioRepository usuarios;
     @Mock private ReservaMapper mapper;
     @Mock private ServicoNotificacao notificacoes;
+    @Mock private ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock private Biblioteca biblioteca;
 
     private ReservaService service;
 
@@ -57,6 +63,8 @@ class ReservaServiceTest {
         PropriedadesReserva propriedades = new PropriedadesReserva();
         propriedades.setPrazoDias(3);
         Clock relogio = Clock.fixed(INSTANTE_ATUAL, ZoneOffset.UTC);
+        lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        lenient().when(biblioteca.getId()).thenReturn(1L);
 
         service = new ReservaService(
                 reservas,
@@ -65,7 +73,8 @@ class ReservaServiceTest {
                 mapper,
                 propriedades,
                 notificacoes,
-                relogio);
+                relogio,
+                bibliotecaAtual);
     }
 
     @Test
@@ -83,7 +92,7 @@ class ReservaServiceTest {
         assertEquals(StatusReserva.PENDENTE, criada.getStatus());
         assertEquals(AGORA, criada.getCriadoEm());
         assertEquals(StatusObra.RESERVADO, obra.getStatus());
-        verify(obras).findByIdForUpdate(obra.getId());
+        verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         verify(obras).save(obra);
     }
 
@@ -97,7 +106,7 @@ class ReservaServiceTest {
                 () -> service.criarParaUsuario(usuario.getId(), 1L));
 
         assertEquals("O usuário está inativo.", erro.getMessage());
-        verify(obras, never()).findByIdForUpdate(any());
+        verify(obras, never()).findByIdAndBibliotecaIdForUpdate(anyLong(), anyLong());
         verify(reservas, never()).save(any());
     }
 
@@ -106,7 +115,8 @@ class ReservaServiceTest {
         Usuario usuario = usuario(2L, true);
         Obra obra = obra(1L, StatusObra.DISPONIVEL);
         when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
-        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
+                .thenReturn(Optional.of(obra));
         when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.empty());
         when(reservas.existsByUsuarioIdAndObraIdAndStatusIn(
@@ -133,7 +143,8 @@ class ReservaServiceTest {
 
         when(usuarios.findById(novoUsuario.getId()))
                 .thenReturn(Optional.of(novoUsuario));
-        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
+                .thenReturn(Optional.of(obra));
         when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.of(vencida));
         when(reservas.save(any(Reserva.class)))
@@ -167,7 +178,8 @@ class ReservaServiceTest {
         Obra obra = obra(1L, StatusObra.RESERVADO);
         Reserva reserva = reservaPendente(10L, obra, usuario(2L, true));
         when(reservas.findById(10L)).thenReturn(Optional.of(reserva));
-        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
+                .thenReturn(Optional.of(obra));
         when(reservas.save(reserva)).thenReturn(reserva);
 
         service.rejeitarAdministrativa(10L);
@@ -190,9 +202,9 @@ class ReservaServiceTest {
         when(reservas.findByStatusAndExpiraEmLessThanEqual(
                 StatusReserva.APROVADA, AGORA))
                 .thenReturn(List.of(primeira, segunda));
-        when(obras.findByIdForUpdate(primeiraObra.getId()))
+        when(obras.findByIdAndBibliotecaIdForUpdate(primeiraObra.getId(), 1L))
                 .thenReturn(Optional.of(primeiraObra));
-        when(obras.findByIdForUpdate(segundaObra.getId()))
+        when(obras.findByIdAndBibliotecaIdForUpdate(segundaObra.getId(), 1L))
                 .thenReturn(Optional.of(segundaObra));
 
         int quantidade = service.expirarVencidas();
@@ -217,12 +229,13 @@ class ReservaServiceTest {
         assertEquals(
                 "Reserva não encontrada para o usuário autenticado.",
                 erro.getMessage());
-        verify(obras, never()).findByIdForUpdate(any());
+        verify(obras, never()).findByIdAndBibliotecaIdForUpdate(anyLong(), anyLong());
     }
 
     private void prepararCriacao(Usuario usuario, Obra obra) {
         when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
-        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
+                .thenReturn(Optional.of(obra));
         when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.empty());
         when(reservas.save(any(Reserva.class)))
@@ -244,6 +257,7 @@ class ReservaServiceTest {
         obra.setId(id);
         obra.setTitulo("Dom Casmurro");
         obra.setStatus(status);
+        obra.associarBiblioteca(biblioteca);
         return obra;
     }
 

@@ -108,7 +108,8 @@ Google Books ou outro fornecedor serão adaptadores desse contrato.
 A alteração seguirá expansão, migração e contração:
 
 1. **Institucionalizar:** introduzir o contexto da biblioteca ativa e associar
-   obras e preferências existentes à Biblioteca Municipal.
+   obras e preferências existentes à Biblioteca Municipal em migrations
+   separadas.
 2. **Expandir:** criar as estruturas de edição e exemplar sem remover as colunas
    atuais de `obras`.
 3. **Preencher:** converter cada obra atual em uma edição e um exemplar,
@@ -121,20 +122,20 @@ A alteração seguirá expansão, migração e contração:
 Cada etapa deve ter sua própria migration e seus testes. Uma migration aplicada
 não pode ser alterada, renumerada ou reutilizada.
 
-## Próximo incremento implementável
+## Incremento V4
 
-O próximo PR de código terá apenas a fundação institucional:
+O primeiro incremento de dados institucionais fica limitado ao catálogo:
 
-1. criar o resolvedor central da biblioteca ativa com slug padrão configurável;
-2. validar vínculos administrativos no servidor;
-3. associar obras e preferências globais existentes à Biblioteca Municipal;
-4. aplicar filtros institucionais nos novos pontos de acesso;
-5. provar com testes que uma biblioteca não lê nem altera dados de outra;
-6. criar a próxima migration somente junto dessa implementação e do backfill;
-7. validar H2, PostgreSQL e o histórico Flyway no CI.
+1. usar o resolvedor central da biblioteca ativa criado na fundação;
+2. associar todas as obras existentes à Biblioteca Municipal;
+3. tornar o vínculo obrigatório e protegido por chave estrangeira;
+4. filtrar consultas, cadastro e bloqueios de obra pela biblioteca ativa;
+5. validar o backfill em H2 e PostgreSQL pelo CI;
+6. gerar backup remoto antes de aplicar a migration.
 
-Edição, exemplar e circulação ficam no incremento seguinte. Essa separação evita
-misturar isolamento institucional com a mudança do modelo de empréstimos.
+Preferências visuais serão institucionalizadas no incremento seguinte. Edição,
+exemplar e a migração completa da circulação permanecem posteriores. Essa
+separação evita misturar três mudanças estruturais no mesmo release.
 
 ## Critérios de segurança para migrations
 

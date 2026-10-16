@@ -1,5 +1,6 @@
 package com.library.demo.acervo.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,8 +18,17 @@ import jakarta.persistence.LockModeType;
  */
 public interface ObraRepository extends JpaRepository<Obra, Long> {
 
+    List<Obra> findAllByBibliotecaId(Long bibliotecaId);
+
+    Optional<Obra> findByIdAndBibliotecaId(Long id, Long bibliotecaId);
+
     /** Serializa operações que alteram a disponibilidade da mesma obra. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select o from Obra o where o.id = :id")
-    Optional<Obra> findByIdForUpdate(@Param("id") Long id);
+    @Query("""
+            select o from Obra o
+            where o.id = :id and o.biblioteca.id = :bibliotecaId
+            """)
+    Optional<Obra> findByIdAndBibliotecaIdForUpdate(
+            @Param("id") Long id,
+            @Param("bibliotecaId") Long bibliotecaId);
 }

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
@@ -38,6 +39,7 @@ public class EmprestimoService {
     private final ServicoNotificacao servicoNotificacao;
     private final SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository;
     private final Clock clock;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
@@ -45,13 +47,15 @@ public class EmprestimoService {
             UsuarioRepository usuarioRepository,
             ServicoNotificacao servicoNotificacao,
             SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
-            Clock clock) {
+            Clock clock,
+            ServicoBibliotecaAtual bibliotecaAtual) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
         this.servicoNotificacao = servicoNotificacao;
         this.solicitacaoRenovacaoRepository = solicitacaoRenovacaoRepository;
         this.clock = clock;
+        this.bibliotecaAtual = bibliotecaAtual;
     }
 
     private long calcularDiasRestantes(LocalDate dataDevolucaoPrevista) {
@@ -92,7 +96,9 @@ public class EmprestimoService {
     /** Monta as obras disponíveis e os leitores ativos aceitos pelo formulário. */
     @Transactional(readOnly = true)
     public Map<String, Object> opcoes() {
-        List<Map<String, Object>> obras = obraRepository.findAll().stream()
+        List<Map<String, Object>> obras = obraRepository
+                .findAllByBibliotecaId(bibliotecaAtual.obter().getId())
+                .stream()
                 .filter(o -> o.getStatus() == StatusObra.DISPONIVEL)
                 .map(o -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -122,7 +128,9 @@ public class EmprestimoService {
 
         // Usa o mesmo lock empregado pelo fluxo de reservas. Assim, empréstimo x
         // empréstimo e empréstimo x reserva não conseguem consumir a mesma obra.
-        Obra obra = obraRepository.findByIdForUpdate(dto.getObraId())
+        Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
+                dto.getObraId(),
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
         Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
