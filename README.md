@@ -100,10 +100,17 @@ O workflow de deploy interrompe a execução antes de desligar a aplicação atu
 quando encontra um banco legado sem histórico do Flyway. Ao receber a autorização
 `baseline_remoto`, ele cria primeiro um `pg_dump` privado no diretório
 `biblioteca-infra/backups` do servidor e cancela o baseline se o backup falhar ou
-ficar vazio. Depois, confirma que a V1 foi registrada como `BASELINE` e que a V2
-foi aplicada. Execute manualmente o workflow **Deploy Automático Biblioteca** e
-habilite essa opção somente na primeira adoção do Flyway; os deploys automáticos
-seguintes voltam a usar o baseline desativado.
+ficar vazio. Depois, confirma que a V1 foi registrada como `BASELINE` e que todas
+as migrations esperadas foram aplicadas. Execute manualmente o workflow **Deploy
+Automático Biblioteca** e habilite essa opção somente na primeira adoção do
+Flyway; os deploys automáticos seguintes voltam a usar o baseline desativado.
+
+Os backups `biblioteca_pre_flyway_*.dump` armazenados no servidor possuem
+retenção padrão de 30 dias. O workflow **Retenção dos Backups da Biblioteca**
+executa diariamente e remove somente arquivos desse padrão que já expiraram.
+Em uma execução manual, o campo `retention_days` permite usar temporariamente
+outro prazo inteiro positivo. Backups externos ao servidor devem seguir uma
+política própria de retenção.
 
 ## Arquitetura
 
