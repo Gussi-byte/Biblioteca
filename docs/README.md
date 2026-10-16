@@ -13,6 +13,9 @@ Markdown, sem ferramentas ou dependências adicionais.
   convenções de linguagem e plano incremental de refatoração
 - [Padrão de nomenclatura](padrao-de-nomenclatura.md): vocabulário em português,
   exceções técnicas e procedimento seguro de migração
+- [Evolução multibiblioteca e do acervo](evolucao-multibiblioteca-acervo.md):
+  decisões para contexto institucional, obras, edições, exemplares, circulação
+  e integração com catálogos externos
 
 Use a arquitetura para entender como o sistema está organizado. Use o catálogo
 para localizar um tipo específico e consultar sua função.
