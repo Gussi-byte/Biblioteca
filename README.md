@@ -93,13 +93,17 @@ banco usado no deploy devem ser preparados e verificados separadamente:
 No deploy, configure `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` como segredos do
 ambiente ou da plataforma. Não copie o `Auth.env` local para o servidor e não
 grave credenciais em migrations. Antes do primeiro baseline do banco remoto,
-confirme a URL de destino e produza um backup independente.
+confirme a URL de destino. Um backup independente, fora do servidor, continua
+recomendado para recuperação de desastre.
 
 O workflow de deploy interrompe a execução antes de desligar a aplicação atual
-quando encontra um banco legado sem histórico do Flyway. Depois do backup remoto,
-execute manualmente o workflow **Deploy Automático Biblioteca** e habilite a
-opção `baseline_remoto`. Essa autorização vale somente para aquela execução;
-os deploys automáticos seguintes voltam a usar o baseline desativado.
+quando encontra um banco legado sem histórico do Flyway. Ao receber a autorização
+`baseline_remoto`, ele cria primeiro um `pg_dump` privado no diretório
+`biblioteca-infra/backups` do servidor e cancela o baseline se o backup falhar ou
+ficar vazio. Depois, confirma que a V1 foi registrada como `BASELINE` e que a V2
+foi aplicada. Execute manualmente o workflow **Deploy Automático Biblioteca** e
+habilite essa opção somente na primeira adoção do Flyway; os deploys automáticos
+seguintes voltam a usar o baseline desativado.
 
 ## Arquitetura
 
