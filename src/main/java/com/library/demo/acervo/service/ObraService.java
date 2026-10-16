@@ -26,6 +26,7 @@ import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
@@ -49,6 +50,7 @@ public class ObraService {
     private final CategoriaRepository categoriaRepository;
     private final EmprestimoRepository emprestimoRepository;
     private final ReservaRepository reservaRepository;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
     private final Path diretorioCapas;
 
     public ObraService(ObraRepository obraRepository,
@@ -56,19 +58,22 @@ public class ObraService {
             CategoriaRepository categoriaRepository,
             EmprestimoRepository emprestimoRepository,
             ReservaRepository reservaRepository,
-            PropriedadesUpload propriedadesUpload) {
+            PropriedadesUpload propriedadesUpload,
+            ServicoBibliotecaAtual bibliotecaAtual) {
         this.obraRepository = obraRepository;
         this.autorRepository = autorRepository;
         this.categoriaRepository = categoriaRepository;
         this.emprestimoRepository = emprestimoRepository;
         this.reservaRepository = reservaRepository;
         this.diretorioCapas = propriedadesUpload.getDiretorio();
+        this.bibliotecaAtual = bibliotecaAtual;
     }
 
     /** Resolve autores/categorias, armazena a capa opcional e persiste a obra. */
     @Transactional
     public Obra salvarComRelacionamentos(Obra obra, String autorNomes, String categoriasNomes,
             MultipartFile arquivoCapa) {
+        obra.associarBiblioteca(bibliotecaAtual.obter());
         aplicarRelacionamentos(obra, autorNomes, categoriasNomes);
 
         // --- 3. Gerenciamento de Upload da Capa ---
@@ -88,7 +93,9 @@ public class ObraService {
             MultipartFile arquivoCapa) {
 
         // Validação de existência da obra
-        Obra obraExistente = obraRepository.findById(id)
+        Obra obraExistente = obraRepository.findByIdAndBibliotecaId(
+                id,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
         copiarDadosEditaveis(dadosAtualizados, obraExistente);
@@ -109,7 +116,9 @@ public class ObraService {
      */
     @Transactional
     public void deletar(Long id) {
-        Obra obra = obraRepository.findByIdForUpdate(id)
+        Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
+                id,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada para exclusão."));
 
         boolean possuiEmprestimos = emprestimoRepository.existsByObraId(id);
@@ -149,7 +158,8 @@ public class ObraService {
      */
     @Transactional(readOnly = true)
     public List<Obra> listarTodas() {
-        List<Obra> obras = obraRepository.findAll();
+        List<Obra> obras = obraRepository.findAllByBibliotecaId(
+                bibliotecaAtual.obter().getId());
         obras.forEach(this::inicializarRelacionamentos);
         return obras;
     }
@@ -160,7 +170,9 @@ public class ObraService {
      */
     @Transactional(readOnly = true)
     public Optional<Obra> buscarPorId(Long id) {
-        Optional<Obra> obra = obraRepository.findById(id);
+        Optional<Obra> obra = obraRepository.findByIdAndBibliotecaId(
+                id,
+                bibliotecaAtual.obter().getId());
 
         // Força a inicialização das coleções lazy para evitar
         // LazyInitializationException

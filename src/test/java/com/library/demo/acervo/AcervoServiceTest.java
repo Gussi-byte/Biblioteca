@@ -12,18 +12,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.AcervoService;
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 @ExtendWith(MockitoExtension.class)
 class AcervoServiceTest {
 
     @Mock ObraRepository obras;
+    @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock Biblioteca biblioteca;
 
     @Test
     void obraAusenteDeveGerarErroDeRecursoNaoEncontrado() {
-        when(obras.findById(99L)).thenReturn(Optional.empty());
+        when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        when(biblioteca.getId()).thenReturn(1L);
+        when(obras.findByIdAndBibliotecaId(99L, 1L))
+                .thenReturn(Optional.empty());
 
         assertThrows(ExcecaoRecursoNaoEncontrado.class,
-                () -> new AcervoService(obras).buscarPorId(99L));
+                () -> new AcervoService(obras, bibliotecaAtual).buscarPorId(99L));
     }
 }

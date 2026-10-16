@@ -29,6 +29,12 @@ Variáveis utilizadas:
 | `JPA_SHOW_SQL` | Não | Exibe SQL para diagnóstico; padrão `false` |
 | `FLYWAY_BASELINE_ON_MIGRATE` | Não | Use `true` somente na primeira execução sobre um banco legado |
 | `BIBLIOTECA_SLUG_PADRAO` | Não | Biblioteca ativa durante a transição multibiblioteca; padrão `biblioteca-municipal` |
+| `BIBLIOTECA_RESERVA_PRAZO_DIAS` | Não | Prazo de retirada após aprovação; padrão `3` |
+| `BIBLIOTECA_RENOVACAO_PRAZO_DIAS` | Não | Dias acrescentados em uma renovação; padrão `7` |
+| `BIBLIOTECA_NOTIFICACAO_RESERVA_AVISO_HORAS` | Não | Antecedência do aviso de expiração; padrão `24` |
+| `BIBLIOTECA_NOTIFICACAO_EMPRESTIMO_AVISO_DIAS` | Não | Antecedência do aviso de devolução; padrão `2` |
+| `BIBLIOTECA_RESERVA_VERIFICACAO_EXPIRACAO_MS` | Não | Intervalo da tarefa de expiração; padrão `60000` |
+| `BIBLIOTECA_NOTIFICACAO_VERIFICACAO_LEMBRETES_MS` | Não | Intervalo da tarefa de lembretes; padrão `60000` |
 
 No PowerShell, carregue o arquivo local antes de iniciar:
 
@@ -105,6 +111,11 @@ ficar vazio. Depois, confirma que a V1 foi registrada como `BASELINE` e que toda
 as migrations esperadas foram aplicadas. Execute manualmente o workflow **Deploy
 Automático Biblioteca** e habilite essa opção somente na primeira adoção do
 Flyway; os deploys automáticos seguintes voltam a usar o baseline desativado.
+
+Quando o banco já possui histórico e há uma nova migration pendente, o mesmo
+workflow cria um `pg_dump` antes de interromper a aplicação atual. O nome do
+arquivo registra as versões de origem e destino. Se o dump falhar ou ficar
+vazio, a migration e o deploy são cancelados.
 
 Os backups `biblioteca_pre_flyway_*.dump` armazenados no servidor possuem
 retenção padrão de 30 dias. O workflow **Retenção dos Backups da Biblioteca**

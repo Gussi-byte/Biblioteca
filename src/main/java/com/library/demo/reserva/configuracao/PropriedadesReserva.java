@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 public class PropriedadesReserva {
 
     private int prazoDias = 3;
+    private long verificacaoExpiracaoMs = 60_000;
 
     public int getPrazoDias() {
         return prazoDias;
@@ -21,5 +22,17 @@ public class PropriedadesReserva {
         }
 
         this.prazoDias = prazoDias;
+    }
+
+    public long getVerificacaoExpiracaoMs() {
+        return verificacaoExpiracaoMs;
+    }
+
+    public void setVerificacaoExpiracaoMs(long verificacaoExpiracaoMs) {
+        if (verificacaoExpiracaoMs <= 0) {
+            throw new IllegalArgumentException(
+                    "biblioteca.reserva.verificacao-expiracao-ms deve ser maior que zero.");
+        }
+        this.verificacaoExpiracaoMs = verificacaoExpiracaoMs;
     }
 }

@@ -14,9 +14,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnDefault;
+
+import com.library.demo.biblioteca.model.Biblioteca;
 
 /**
  * Entidade central do acervo. Reúne os metadados bibliográficos, a capa e os
@@ -30,6 +33,10 @@ public class Obra {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
 
     @Column(nullable = false)
     private String titulo;
@@ -79,6 +86,17 @@ public class Obra {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
+    }
+
+    public void associarBiblioteca(Biblioteca biblioteca) {
+        if (biblioteca == null) {
+            throw new IllegalArgumentException("A biblioteca da obra é obrigatória.");
+        }
+        this.biblioteca = biblioteca;
     }
 
     public String getTitulo() {

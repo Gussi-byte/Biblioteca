@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -31,6 +33,8 @@ import com.library.demo.acervo.model.Categoria;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
@@ -52,6 +56,8 @@ class EmprestimoServiceTest {
     @Mock UsuarioRepository usuarios;
     @Mock ServicoNotificacao notificacoes;
     @Mock SolicitacaoRenovacaoRepository renovacoes;
+    @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock Biblioteca biblioteca;
 
     @Spy
     private Clock clock = Clock.fixed(
@@ -59,6 +65,12 @@ class EmprestimoServiceTest {
 
     @InjectMocks
     private EmprestimoService service;
+
+    @BeforeEach
+    void configurarBibliotecaAtual() {
+        lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        lenient().when(biblioteca.getId()).thenReturn(1L);
+    }
 
     @Test
     void deveBloquearObraAoCriarEmprestimo() {
@@ -70,13 +82,14 @@ class EmprestimoServiceTest {
         dto.setDataEmprestimo(LocalDate.of(2026, 9, 22));
         dto.setDataDevolucaoPrevista(LocalDate.of(2026, 10, 6));
 
-        when(obras.findByIdForUpdate(obra.getId())).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
+                .thenReturn(Optional.of(obra));
         when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
         when(emprestimos.save(any(Emprestimo.class))).thenAnswer(chamada -> chamada.getArgument(0));
 
         service.criar(dto);
 
-        verify(obras).findByIdForUpdate(obra.getId());
+        verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
         verify(notificacoes).notificarEmprestimoRealizado(any(Emprestimo.class));
     }
@@ -109,7 +122,8 @@ class EmprestimoServiceTest {
         usuario.setAtivo(false);
         NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
-        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
         when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
 
         IllegalArgumentException erro = assertThrows(
@@ -125,7 +139,8 @@ class EmprestimoServiceTest {
         Usuario usuario = usuario(2L);
         NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
-        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
         when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
         when(emprestimos.existsByObraIdAndStatus(1L, StatusEmprestimo.ATIVO)).thenReturn(true);
 
@@ -223,7 +238,8 @@ class EmprestimoServiceTest {
         Usuario ativo = usuario(3L);
         Usuario inativo = usuario(4L);
         inativo.setAtivo(false);
-        when(obras.findAll()).thenReturn(List.of(disponivel, indisponivel));
+        when(obras.findAllByBibliotecaId(1L))
+                .thenReturn(List.of(disponivel, indisponivel));
         when(usuarios.findAll()).thenReturn(List.of(ativo, inativo));
 
         Map<String, Object> opcoes = service.opcoes();
