@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -45,7 +46,7 @@ import com.library.demo.usuario.repository.UsuarioRepository;
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.hibernate.ddl-auto=validate",
         "spring.jpa.show-sql=false",
         "debug=false",
         "logging.level.root=WARN",
@@ -66,8 +67,21 @@ class ApplicationContextTest {
     @Autowired
     private ObraService obras;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @Value("${biblioteca.versao}")
     private String versaoAplicacao;
+
+    @Test
+    void flywayDeveAplicarOSchemaInicial() {
+        Integer migracoesAplicadas = jdbc.queryForObject(
+                "select count(*) from \"flyway_schema_history\" "
+                        + "where \"version\" = '1' and \"success\" = true",
+                Integer.class);
+
+        assertEquals(1, migracoesAplicadas);
+    }
 
     @Test
     void paginasComIdentidadeVisualDevemRenderizar() throws Exception {

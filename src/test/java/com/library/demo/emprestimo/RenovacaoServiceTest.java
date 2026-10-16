@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.emprestimo.configuracao.PropriedadesRenovacao;
 import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
@@ -236,7 +237,10 @@ class RenovacaoServiceTest {
     }
 
     private RenovacaoService service(int dias) {
-        return new RenovacaoService(emprestimos, pedidos, reservas, notificacoes, clock, dias);
+        PropriedadesRenovacao propriedades = new PropriedadesRenovacao();
+        propriedades.setPrazoDias(dias);
+        return new RenovacaoService(
+                emprestimos, pedidos, reservas, notificacoes, clock, propriedades);
     }
 
     private SolicitacaoRenovacao pedidoPendente() {
