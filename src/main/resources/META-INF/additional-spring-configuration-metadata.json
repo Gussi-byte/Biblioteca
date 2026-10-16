@@ -4,6 +4,18 @@
       "name": "biblioteca.versao",
       "type": "java.lang.String",
       "description": "Versão da aplicação preenchida pelo Maven durante o build."
+    },
+    {
+      "name": "biblioteca.reserva.verificacao-expiracao-ms",
+      "type": "java.lang.Long",
+      "description": "Intervalo entre verificações automáticas de reservas expiradas.",
+      "defaultValue": 60000
+    },
+    {
+      "name": "biblioteca.notificacao.verificacao-lembretes-ms",
+      "type": "java.lang.Long",
+      "description": "Intervalo entre verificações automáticas de lembretes.",
+      "defaultValue": 60000
     }
   ]
 }
