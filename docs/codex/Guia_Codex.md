@@ -27,7 +27,8 @@ Para implementar, consulte também o
 - mantenha controllers, serviços, persistência e regras de negócio separados;
 - escreva comentários curtos somente quando explicarem uma decisão;
 - execute os testes proporcionais à mudança;
-- não faça push, merge, release ou deploy sem autorização;
+- não crie branches sem autorização explícita antecipada, nem faça push,
+  merge, release ou deploy sem autorização;
 - informe arquivos alterados, testes executados e pendências ao concluir;
 - crie issues para problemas confirmados, detalhando o contexto, os bugs encontrados
   e os critérios de mitigação, evitando registrar itens já resolvidos no fluxo
