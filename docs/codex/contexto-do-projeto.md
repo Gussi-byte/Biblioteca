@@ -15,6 +15,9 @@
 - Tema, marca e demais preferências ainda são globais.
 - O perfil global de `Usuario` permanece apenas como compatibilidade durante a
   transição.
+- Até o checkpoint de Obra, Edição, Exemplar e CDU, mudanças multibiblioteca
+  seguem de `feature/identidade-biblioteca` para
+  `integration/multibibliotecas` e depois para `develop`.
 
 ## Direção aprovada
 
