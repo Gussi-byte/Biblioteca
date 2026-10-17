@@ -36,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.service.ObraService;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
@@ -65,6 +66,9 @@ class ApplicationContextTest {
     private UsuarioRepository usuarios;
 
     @Autowired
+    private ServicoVinculoBiblioteca vinculos;
+
+    @Autowired
     private ObraService obras;
 
     @Autowired
@@ -77,10 +81,10 @@ class ApplicationContextTest {
     void flywayDeveAplicarOSchemaInicial() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
-                        + "where \"version\" in ('1', '2', '3', '4') and \"success\" = true",
+                        + "where \"version\" in ('1', '2', '3', '4', '5') and \"success\" = true",
                 Integer.class);
 
-        assertEquals(4, migracoesAplicadas);
+        assertEquals(5, migracoesAplicadas);
     }
 
     @Test
@@ -241,7 +245,8 @@ class ApplicationContextTest {
         usuario.setPerfil(PerfilUsuario.LEITOR);
         usuario.setAtivo(true);
         usuario.setFotoPerfilUrl(foto);
-        usuarios.saveAndFlush(usuario);
+        usuario = usuarios.saveAndFlush(usuario);
+        vinculos.garantirVinculoAtual(usuario);
 
         var contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(

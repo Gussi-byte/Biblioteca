@@ -57,14 +57,14 @@ class FlywayPostgresIntegrationTest {
         String banco = jdbc.queryForObject("select current_database()", String.class);
         Integer migracoes = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history "
-                        + "where version in ('1', '2', '3', '4') and success = true",
+                        + "where version in ('1', '2', '3', '4', '5') and success = true",
                 Integer.class);
         String tabelaObras = jdbc.queryForObject(
                 "select to_regclass('public.obras')::text",
                 String.class);
 
         assertNotNull(banco);
-        assertEquals(4, migracoes);
+        assertEquals(5, migracoes);
         assertEquals("obras", tabelaObras);
     }
 }

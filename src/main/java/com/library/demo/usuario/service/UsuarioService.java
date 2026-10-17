@@ -4,6 +4,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
 import com.library.demo.usuario.dto.CadastroUsuarioDTO;
 import com.library.demo.usuario.dto.UsuarioRespostaDTO;
@@ -23,12 +25,15 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder codificadorSenha;
+    private final ServicoVinculoBiblioteca servicoVinculo;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder codificadorSenha) {
+            PasswordEncoder codificadorSenha,
+            ServicoVinculoBiblioteca servicoVinculo) {
         this.usuarioRepository = usuarioRepository;
         this.codificadorSenha = codificadorSenha;
+        this.servicoVinculo = servicoVinculo;
     }
 
     /** Cadastra uma conta local e devolve somente os campos seguros do perfil. */
@@ -49,13 +54,19 @@ public class UsuarioService {
         usuario.setPerfil(PerfilUsuario.LEITOR);
         usuario.setAtivo(true);
 
-        return converterParaResposta(usuarioRepository.save(usuario));
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+        VinculoUsuarioBiblioteca vinculo =
+                servicoVinculo.garantirVinculoAtual(usuarioSalvo);
+        return converterParaResposta(usuarioSalvo, vinculo.getPerfil());
     }
 
     /** Converte a entidade autenticada para a resposta pública do perfil. */
     @Transactional(readOnly = true)
     public UsuarioRespostaDTO buscarPerfil(Usuario usuarioAutenticado) {
-        return converterParaResposta(usuarioAutenticado);
+        PerfilUsuario perfil = servicoVinculo
+                .exigirVinculoAtivo(usuarioAutenticado)
+                .getPerfil();
+        return converterParaResposta(usuarioAutenticado, perfil);
     }
 
     /** Atualiza somente os dados pessoais permitidos da própria conta. */
@@ -91,7 +102,11 @@ public class UsuarioService {
         usuario.setTelefone(
                 RegrasUsuario.normalizarTelefone(dados.getTelefone()));
 
-        return converterParaResposta(usuarioRepository.saveAndFlush(usuario));
+        Usuario usuarioSalvo = usuarioRepository.saveAndFlush(usuario);
+        PerfilUsuario perfil = servicoVinculo
+                .exigirVinculoAtivo(usuarioSalvo)
+                .getPerfil();
+        return converterParaResposta(usuarioSalvo, perfil);
     }
 
     private void validarAtualizacao(AtualizacaoPerfilDTO dados) {
@@ -178,13 +193,15 @@ public class UsuarioService {
         }
     }
 
-    private UsuarioRespostaDTO converterParaResposta(Usuario usuario) {
+    private UsuarioRespostaDTO converterParaResposta(
+            Usuario usuario,
+            PerfilUsuario perfilInstitucional) {
         return new UsuarioRespostaDTO(
                 usuario.getId(),
                 usuario.getNomeUsuario(),
                 usuario.getEmail(),
                 usuario.getTelefone(),
-                usuario.getPerfil().name(),
+                perfilInstitucional.name(),
                 usuario.getAtivo(),
                 usuario.getCriadoEm(),
                 usuario.getAtualizadoEm(),

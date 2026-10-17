@@ -5,10 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -17,14 +21,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Optional;
-
+import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
 import com.library.demo.usuario.dto.CadastroUsuarioDTO;
+import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 import com.library.demo.usuario.service.UsuarioService;
-import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
@@ -35,8 +40,24 @@ class UsuarioServiceTest {
     @Mock
     private PasswordEncoder codificadorSenha;
 
+    @Mock
+    private ServicoVinculoBiblioteca servicoVinculo;
+
+    @Mock
+    private VinculoUsuarioBiblioteca vinculo;
+
     @InjectMocks
     private UsuarioService service;
+
+    @BeforeEach
+    void configurarVinculoInstitucional() {
+        lenient().when(servicoVinculo.garantirVinculoAtual(any()))
+                .thenReturn(vinculo);
+        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+                .thenReturn(vinculo);
+        lenient().when(vinculo.getPerfil())
+                .thenReturn(PerfilUsuario.LEITOR);
+    }
 
     @Test
     void deveAceitarTelefoneVazio() {
@@ -167,6 +188,18 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void deveExporPerfilInstitucionalEmVezDoPerfilGlobal() {
+        Usuario usuario = usuarioExistente();
+        usuario.setPerfil(PerfilUsuario.LEITOR);
+        when(vinculo.getPerfil()).thenReturn(
+                PerfilUsuario.BIBLIOTECARIO);
+
+        var resposta = service.buscarPerfil(usuario);
+
+        assertEquals("BIBLIOTECARIO", resposta.getPerfil());
+    }
+
+    @Test
     void deveRecusarEmailDeOutroUsuarioAoAtualizarPerfil() {
         AtualizacaoPerfilDTO dados = atualizacaoValida();
         when(usuarios.findById(15L))
@@ -220,7 +253,7 @@ class UsuarioServiceTest {
         usuario.setNomeUsuario("Maria Antiga");
         usuario.setEmail("antigo@example.com");
         usuario.setTelefone(null);
-        usuario.setPerfil(com.library.demo.usuario.model.PerfilUsuario.LEITOR);
+        usuario.setPerfil(PerfilUsuario.LEITOR);
         usuario.setAtivo(true);
         return usuario;
     }
