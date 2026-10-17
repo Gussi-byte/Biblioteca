@@ -17,16 +17,15 @@
   ao usuário também vem desse vínculo.
 - O backup da V4 foi criado antes da V5; Flyway e saúde da aplicação foram
   confirmados depois do deploy.
-- A V6, ainda em `feature/identidade-biblioteca`, vincula tema e galeria de
+- A V6 está em `develop` e na PR de release #25. Ela vincula tema e galeria de
   marca à biblioteca e preserva os dados existentes por backfill.
 - Em produção, tema e marca continuam globais até a publicação da V6.
 - O perfil global de `Usuario` permanece apenas como compatibilidade durante a
   transição.
-- `feature/identidade-biblioteca` e `integration/multibibliotecas` estão
-  sincronizadas e concentram o próximo ciclo de mudanças institucionais.
-- Até o checkpoint de Obra, Edição, Exemplar e CDU, mudanças multibiblioteca
-  seguem de `feature/identidade-biblioteca` para
-  `integration/multibibliotecas` e depois para `develop`.
+- `feature/multibiblioteca` concentra os próximos checkpoints dessa iniciativa,
+  sempre sincronizada com `develop` antes de novo trabalho.
+- Não são usadas subbranches ou branches intermediárias de integração sem uma
+  responsabilidade independente que justifique a separação.
 
 ## Direção aprovada
 
