@@ -2,6 +2,8 @@
 
 ## Branches
 
+Não crie uma nova branch sem autorização explícita antecipada.
+
 Enquanto a iniciativa multibiblioteca estiver ativa, use uma única branch de
 trabalho ligada diretamente a `develop`:
 
