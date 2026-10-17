@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "integration/multibibliotecas", "develop", "main" ]
+    branches: [ "develop" ]
   workflow_dispatch:
     inputs:
       baseline_remoto:
