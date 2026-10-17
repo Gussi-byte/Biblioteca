@@ -6,12 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -21,6 +24,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 
+import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
@@ -35,8 +41,22 @@ class GoogleAccountServiceTest {
     @Mock
     private PasswordEncoder codificadorSenha;
 
+    @Mock
+    private ServicoVinculoBiblioteca servicoVinculo;
+
+    @Mock
+    private VinculoUsuarioBiblioteca vinculo;
+
     @InjectMocks
     private GoogleAccountService service;
+
+    @BeforeEach
+    void configurarVinculoInstitucional() {
+        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+                .thenReturn(vinculo);
+        lenient().when(servicoVinculo.garantirVinculoAtual(any()))
+                .thenReturn(vinculo);
+    }
 
     @Test
     void deveCriarNovoUsuarioGoogleComoLeitor() {
@@ -174,6 +194,27 @@ class GoogleAccountServiceTest {
 
         assertEquals("usuario_desativado", erro.getError().getErrorCode());
         verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarLoginGoogleSemVinculoInstitucionalAtivo() {
+        Usuario usuario = usuarioExistente(true);
+        usuario.setGoogleSubject("google-sem-vinculo");
+        when(usuarios.findByGoogleSubject("google-sem-vinculo"))
+                .thenReturn(Optional.of(usuario));
+        doThrow(new ExcecaoAcessoBiblioteca("Vínculo inativo."))
+                .when(servicoVinculo)
+                .exigirVinculoAtivo(usuario);
+
+        OAuth2AuthenticationException erro = assertThrows(
+                OAuth2AuthenticationException.class,
+                () -> service.autenticar(
+                        "google-sem-vinculo",
+                        "admin@example.com",
+                        true));
+
+        assertEquals("biblioteca_acesso_negado",
+                erro.getError().getErrorCode());
     }
 
     @Test

@@ -8,6 +8,8 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.RegrasUsuario;
 import com.library.demo.usuario.model.Usuario;
@@ -22,12 +24,15 @@ public class GoogleAccountService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder codificadorSenha;
+    private final ServicoVinculoBiblioteca servicoVinculo;
 
     public GoogleAccountService(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder codificadorSenha) {
+            PasswordEncoder codificadorSenha,
+            ServicoVinculoBiblioteca servicoVinculo) {
         this.usuarioRepository = usuarioRepository;
         this.codificadorSenha = codificadorSenha;
+        this.servicoVinculo = servicoVinculo;
     }
 
     /** Autentica apenas contas já vinculadas; e-mail igual exige vínculo explícito. */
@@ -55,6 +60,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
+            validarAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -101,6 +107,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
+            validarAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -125,7 +132,9 @@ public class GoogleAccountService {
         novoUsuario.setPerfil(PerfilUsuario.LEITOR);
         novoUsuario.setAtivo(true);
 
-        return usuarioRepository.save(novoUsuario);
+        Usuario usuarioSalvo = usuarioRepository.save(novoUsuario);
+        servicoVinculo.garantirVinculoAtual(usuarioSalvo);
+        return usuarioSalvo;
     }
 
     /** Vincula uma identidade Google à conta local de mesmo e-mail. */
@@ -160,6 +169,7 @@ public class GoogleAccountService {
                         "A conta local não foi encontrada."));
 
         validarContaAtiva(usuario);
+        validarAcessoInstitucional(usuario);
 
         if (!usuario.getEmail().equalsIgnoreCase(identidade.email())) {
             throw falha("google_email_diferente",
@@ -242,6 +252,14 @@ public class GoogleAccountService {
         if (!Boolean.TRUE.equals(usuario.getAtivo())) {
             throw falha("usuario_desativado",
                     "Esta conta está desativada. Procure a biblioteca.");
+        }
+    }
+
+    private void validarAcessoInstitucional(Usuario usuario) {
+        try {
+            servicoVinculo.exigirVinculoAtivo(usuario);
+        } catch (ExcecaoAcessoBiblioteca excecao) {
+            throw falha("biblioteca_acesso_negado", excecao.getMessage());
         }
     }
 

@@ -1,5 +1,8 @@
 package com.library.demo.usuario.seguranca;
 
+import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.repository.UsuarioRepository;
 
@@ -16,9 +19,13 @@ import org.springframework.stereotype.Service;
 public class ServicoDetalhesUsuario implements UserDetailsService {
 
     private final UsuarioRepository repositorioUsuario;
+    private final ServicoVinculoBiblioteca servicoVinculo;
 
-    public ServicoDetalhesUsuario(UsuarioRepository repositorioUsuario) {
+    public ServicoDetalhesUsuario(
+            UsuarioRepository repositorioUsuario,
+            ServicoVinculoBiblioteca servicoVinculo) {
         this.repositorioUsuario = repositorioUsuario;
+        this.servicoVinculo = servicoVinculo;
     }
 
     @Override
@@ -36,10 +43,19 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
                     "Esta conta utiliza login pelo Google");
         }
 
+        VinculoUsuarioBiblioteca vinculo;
+        try {
+            vinculo = servicoVinculo.exigirVinculoAtivo(usuario);
+        } catch (ExcecaoAcessoBiblioteca excecao) {
+            throw new UsernameNotFoundException(
+                    "Usuário não encontrado",
+                    excecao);
+        }
+
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(usuario.getPerfil().name())
+                .roles(vinculo.getPerfil().name())
                 .disabled(!usuario.getAtivo())
                 .build();
     }
