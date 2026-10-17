@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.usuario.service.GoogleAccountService;
 
@@ -21,9 +22,13 @@ public class ServicoUsuarioOidcGoogle {
 
     private final OidcUserService servicoOidcPadrao = new OidcUserService();
     private final GoogleAccountService servicoContaGoogle;
+    private final ServicoVinculoBiblioteca servicoVinculo;
 
-    public ServicoUsuarioOidcGoogle(GoogleAccountService servicoContaGoogle) {
+    public ServicoUsuarioOidcGoogle(
+            GoogleAccountService servicoContaGoogle,
+            ServicoVinculoBiblioteca servicoVinculo) {
         this.servicoContaGoogle = servicoContaGoogle;
+        this.servicoVinculo = servicoVinculo;
     }
 
     public OidcUser loadUser(OidcUserRequest requisicaoUsuario) {
@@ -52,7 +57,10 @@ public class ServicoUsuarioOidcGoogle {
 
         List<SimpleGrantedAuthority> autoridades = List.of(
                 new SimpleGrantedAuthority(
-                        "ROLE_" + usuarioLocal.getPerfil().name()));
+                        "ROLE_" + servicoVinculo
+                                .exigirVinculoAtivo(usuarioLocal)
+                                .getPerfil()
+                                .name()));
 
         if (usuarioGoogle.getUserInfo() == null) {
             return new DefaultOidcUser(
