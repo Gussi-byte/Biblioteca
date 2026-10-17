@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "develop", "main" ]
   workflow_dispatch:
     inputs:
       baseline_remoto:
@@ -16,6 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
+  EXPECTED_FLYWAY_VERSION: "4"
 
 jobs:
   testes:
@@ -132,12 +133,14 @@ jobs:
           DB_NAME: biblioteca
           DB_PORT: "5433"
           APP_PORT: "8080"
+          BIBLIOTECA_SLUG_PADRAO: biblioteca-municipal
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_NAME: ${{ steps.nome-imagem.outputs.valor }}
           IMAGE_TAG: sha-${{ github.sha }}
           CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
+          EXPECTED_FLYWAY_VERSION: ${{ env.EXPECTED_FLYWAY_VERSION }}
           GITHUB_ACTOR: ${{ github.actor }}
           FLYWAY_BASELINE_ON_MIGRATE: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_remoto || false }}
         with:
@@ -145,7 +148,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             set -e
 
@@ -188,6 +191,8 @@ jobs:
               "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';" | tr -d '[:space:]')
 
             BASELINE_NECESSARIO=false
+            BACKUP_NECESSARIO=false
+            VERSAO_ATUAL=0
             if [ "$POSSUI_HISTORICO" != "t" ] && [ "${TOTAL_TABELAS:-0}" -gt 0 ]; then
               if [ "$FLYWAY_BASELINE_ON_MIGRATE" != "true" ]; then
                 echo "Banco legado sem flyway_schema_history. O deploy foi interrompido antes de parar a aplicação atual."
@@ -196,24 +201,35 @@ jobs:
               fi
 
               BASELINE_NECESSARIO=true
+              BACKUP_NECESSARIO=true
+            elif [ "$POSSUI_HISTORICO" = "t" ]; then
+              VERSAO_ATUAL=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
+                psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
+                "SELECT COALESCE(MAX(CASE WHEN version ~ '^[0-9]+$' THEN version::integer END), 0) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
+              if [ "${VERSAO_ATUAL:-0}" -lt "$EXPECTED_FLYWAY_VERSION" ]; then
+                BACKUP_NECESSARIO=true
+              fi
+            fi
+
+            if [ "$BACKUP_NECESSARIO" = "true" ]; then
               DIRETORIO_BACKUP="$INFRA_DIR/backups"
               INSTANTE_BACKUP=$(date -u +%Y%m%dT%H%M%SZ)
-              ARQUIVO_BACKUP="$DIRETORIO_BACKUP/biblioteca_pre_flyway_${INSTANTE_BACKUP}.dump"
+              ARQUIVO_BACKUP="$DIRETORIO_BACKUP/biblioteca_pre_flyway_v${VERSAO_ATUAL}_para_v${EXPECTED_FLYWAY_VERSION}_${INSTANTE_BACKUP}.dump"
 
-              echo "=== Gerando backup anterior ao baseline ==="
+              echo "=== Gerando backup anterior ao Flyway V${EXPECTED_FLYWAY_VERSION} ==="
               umask 077
               mkdir -p "$DIRETORIO_BACKUP"
               if ! docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
                 pg_dump -U "$DB_USERNAME" -d "$DB_NAME" \
                 --format=custom --no-owner --no-privileges > "$ARQUIVO_BACKUP"; then
                 rm -f "$ARQUIVO_BACKUP"
-                echo "Não foi possível gerar o backup. O baseline foi cancelado."
+                echo "Não foi possível gerar o backup. A migração foi cancelada."
                 exit 1
               fi
 
               if [ ! -s "$ARQUIVO_BACKUP" ]; then
                 rm -f "$ARQUIVO_BACKUP"
-                echo "O arquivo de backup ficou vazio. O baseline foi cancelado."
+                echo "O arquivo de backup ficou vazio. A migração foi cancelada."
                 exit 1
               fi
               echo "Backup privado confirmado em $ARQUIVO_BACKUP"
@@ -238,6 +254,7 @@ jobs:
                 -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
                 -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
                 -e FLYWAY_BASELINE_ON_MIGRATE="$BASELINE_APLICACAO" \
+                -e BIBLIOTECA_SLUG_PADRAO="$BIBLIOTECA_SLUG_PADRAO" \
                 -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
                 -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
                 -e UPLOAD_DIR="/app/uploads" \
@@ -299,9 +316,9 @@ jobs:
 
             MIGRACOES_OK=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
               psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-              "SELECT COUNT(DISTINCT version) FROM flyway_schema_history WHERE version IN ('1', '2', '3') AND success = true;" | tr -d '[:space:]')
-            if [ "${MIGRACOES_OK:-0}" -ne 3 ]; then
-              echo "O histórico do Flyway não confirmou as versões 1, 2 e 3."
+              "SELECT COUNT(DISTINCT CASE WHEN version ~ '^[0-9]+$' AND version::integer BETWEEN 1 AND ${EXPECTED_FLYWAY_VERSION} THEN version::integer END) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
+            if [ "${MIGRACOES_OK:-0}" -ne "$EXPECTED_FLYWAY_VERSION" ]; then
+              echo "O histórico do Flyway não confirmou todas as versões até V${EXPECTED_FLYWAY_VERSION}."
               false
             fi
 
@@ -313,7 +330,7 @@ jobs:
                 echo "A versão 1 não foi registrada como BASELINE no banco legado."
                 false
               fi
-              echo "Baseline V1 e migrations V2/V3 confirmados no banco remoto."
+              echo "Baseline V1 e migrations até V${EXPECTED_FLYWAY_VERSION} confirmados no banco remoto."
             fi
             echo "Flyway validado no banco remoto."
 

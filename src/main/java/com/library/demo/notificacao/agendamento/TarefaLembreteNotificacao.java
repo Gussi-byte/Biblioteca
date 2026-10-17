@@ -15,7 +15,9 @@ public class TarefaLembreteNotificacao {
         this.servicoLembretes = servicoLembretes;
     }
 
-    @Scheduled(fixedDelayString = "${biblioteca.notificacao.verificacao-lembretes-ms:60000}", initialDelayString = "${biblioteca.notificacao.verificacao-lembretes-ms:60000}")
+    @Scheduled(
+            fixedDelayString = "${biblioteca.notificacao.verificacao-lembretes-ms}",
+            initialDelayString = "${biblioteca.notificacao.verificacao-lembretes-ms}")
     public void processarLembretes() {
         servicoLembretes.processarLembretes();
     }

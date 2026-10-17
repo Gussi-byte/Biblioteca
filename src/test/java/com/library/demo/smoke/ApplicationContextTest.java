@@ -77,10 +77,10 @@ class ApplicationContextTest {
     void flywayDeveAplicarOSchemaInicial() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
-                        + "where \"version\" in ('1', '2', '3') and \"success\" = true",
+                        + "where \"version\" in ('1', '2', '3', '4') and \"success\" = true",
                 Integer.class);
 
-        assertEquals(3, migracoesAplicadas);
+        assertEquals(4, migracoesAplicadas);
     }
 
     @Test

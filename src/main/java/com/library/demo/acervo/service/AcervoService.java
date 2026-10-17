@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.acervo.dto.ObraAcervoDTO;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
@@ -18,16 +19,21 @@ import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 public class AcervoService {
 
     private final ObraRepository obraRepository;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
 
-    public AcervoService(ObraRepository obraRepository) {
+    public AcervoService(
+            ObraRepository obraRepository,
+            ServicoBibliotecaAtual bibliotecaAtual) {
         this.obraRepository = obraRepository;
+        this.bibliotecaAtual = bibliotecaAtual;
     }
 
     /** Lista o catálogo completo já desacoplado das entidades JPA. */
     @Transactional(readOnly = true)
     public List<ObraAcervoDTO> listarObras() {
 
-        List<Obra> obras = obraRepository.findAll();
+        List<Obra> obras = obraRepository.findAllByBibliotecaId(
+                bibliotecaAtual.obter().getId());
 
         return obras.stream()
                 .map(this::converterParaDTO)
@@ -38,7 +44,9 @@ public class AcervoService {
     @Transactional(readOnly = true)
     public ObraAcervoDTO buscarPorId(Long id) {
 
-        Obra obra = obraRepository.findById(id)
+        Obra obra = obraRepository.findByIdAndBibliotecaId(
+                id,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
         return converterParaDTO(obra);

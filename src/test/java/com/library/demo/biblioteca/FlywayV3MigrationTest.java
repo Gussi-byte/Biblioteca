@@ -62,11 +62,7 @@ class FlywayV3MigrationTest {
             bibliotecaIdAntes = resultado.getLong("id");
         }
 
-        Flyway.configure()
-                .dataSource(url, "sa", "")
-                .locations("classpath:db/migration")
-                .load()
-                .migrate();
+        migrarAte(url, "3");
 
         try (Connection conexao = DriverManager.getConnection(url, "sa", "");
                 Statement consulta = conexao.createStatement();

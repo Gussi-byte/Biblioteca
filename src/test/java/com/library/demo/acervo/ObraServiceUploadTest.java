@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,6 +32,8 @@ import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.ObraService;
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
 import com.library.demo.reserva.repository.ReservaRepository;
@@ -44,6 +47,8 @@ class ObraServiceUploadTest {
     @Mock CategoriaRepository categorias;
     @Mock EmprestimoRepository emprestimos;
     @Mock ReservaRepository reservas;
+    @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock Biblioteca biblioteca;
     @TempDir Path temporario;
 
     @AfterEach
@@ -120,7 +125,8 @@ class ObraServiceUploadTest {
         Categoria categoria = new Categoria();
         categoria.setNome("Literatura");
 
-        when(obras.findById(1L)).thenReturn(Optional.of(existente));
+        when(obras.findByIdAndBibliotecaId(1L, 1L))
+                .thenReturn(Optional.of(existente));
         when(autores.findByNomeIgnoreCase("Clarice Lispector"))
                 .thenReturn(Optional.of(autor));
         when(categorias.findByNomeIgnoreCase("Literatura"))
@@ -143,7 +149,8 @@ class ObraServiceUploadTest {
         obra.setId(1L);
         obra.setTitulo("Obra sem histórico");
 
-        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
 
         service.deletar(1L);
 
@@ -158,7 +165,8 @@ class ObraServiceUploadTest {
         obra.setId(1L);
         obra.setTitulo("Obra com histórico");
 
-        when(obras.findByIdForUpdate(1L)).thenReturn(Optional.of(obra));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
         when(emprestimos.existsByObraId(1L)).thenReturn(true);
         when(reservas.existsByObraId(1L)).thenReturn(true);
 
@@ -176,12 +184,15 @@ class ObraServiceUploadTest {
     private ObraService service() {
         PropriedadesUpload propriedades = new PropriedadesUpload();
         propriedades.setDiretorio(temporario);
+        lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        lenient().when(biblioteca.getId()).thenReturn(1L);
         return new ObraService(
                 obras,
                 autores,
                 categorias,
                 emprestimos,
                 reservas,
-                propriedades);
+                propriedades,
+                bibliotecaAtual);
     }
 }

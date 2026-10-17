@@ -11,6 +11,7 @@ import com.library.demo.reserva.configuracao.PropriedadesReserva;
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
 import com.library.demo.reserva.mapper.ReservaMapper;
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.reserva.model.StatusReserva;
@@ -39,6 +40,7 @@ public class ReservaService {
     private final PropriedadesReserva propriedades;
     private final ServicoNotificacao servicoNotificacao;
     private final Clock clock;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public ReservaService(
             ReservaRepository reservaRepository,
@@ -47,7 +49,8 @@ public class ReservaService {
             ReservaMapper reservaMapper,
             PropriedadesReserva propriedades,
             ServicoNotificacao servicoNotificacao,
-            Clock clock) {
+            Clock clock,
+            ServicoBibliotecaAtual bibliotecaAtual) {
         this.reservaRepository = reservaRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
@@ -55,6 +58,7 @@ public class ReservaService {
         this.propriedades = propriedades;
         this.servicoNotificacao = servicoNotificacao;
         this.clock = clock;
+        this.bibliotecaAtual = bibliotecaAtual;
     }
 
     /** Cria uma reserva para o leitor autenticado. */
@@ -135,7 +139,9 @@ public class ReservaService {
         LocalDateTime agora = LocalDateTime.now(clock);
 
         reserva.rejeitar(agora);
-        liberarObraSeReservada(reserva.getObra().getId());
+        liberarObraSeReservada(
+                reserva.getObra().getId(),
+                reserva.getObra().getBiblioteca().getId());
 
         Reserva reservaSalva = reservaRepository.save(reserva);
 
@@ -187,7 +193,9 @@ public class ReservaService {
         // O lock mantém atômicas a validação e a troca de disponibilidade.
         validarId(obraId, "A obra da reserva é obrigatória.");
 
-        Obra obra = obraRepository.findByIdForUpdate(obraId)
+        Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
+                obraId,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
 
         LocalDateTime agora = LocalDateTime.now(clock);
@@ -272,7 +280,9 @@ public class ReservaService {
         }
 
         reserva.cancelar(agora);
-        liberarObraSeReservada(reserva.getObra().getId());
+        liberarObraSeReservada(
+                reserva.getObra().getId(),
+                reserva.getObra().getBiblioteca().getId());
 
         return reservaMapper.paraResposta(reservaRepository.save(reserva));
     }
@@ -287,12 +297,16 @@ public class ReservaService {
         }
 
         reserva.expirar(agora);
-        liberarObraSeReservada(reserva.getObra().getId());
+        liberarObraSeReservada(
+                reserva.getObra().getId(),
+                reserva.getObra().getBiblioteca().getId());
         reservaRepository.save(reserva);
     }
 
-    private void liberarObraSeReservada(Long obraId) {
-        Obra obra = obraRepository.findByIdForUpdate(obraId)
+    private void liberarObraSeReservada(Long obraId, Long bibliotecaId) {
+        Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
+                obraId,
+                bibliotecaId)
                 .orElseThrow(() -> new IllegalStateException(
                         "A obra vinculada à reserva não foi encontrada."));
 
