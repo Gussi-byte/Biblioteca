@@ -27,6 +27,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.notificacao.servico.ServicoNotificacao;
@@ -55,6 +56,7 @@ class ReservaServiceTest {
     @Mock private ServicoNotificacao notificacoes;
     @Mock private ServicoBibliotecaAtual bibliotecaAtual;
     @Mock private Biblioteca biblioteca;
+    @Mock private EstruturaAcervoService estruturaAcervo;
 
     private ReservaService service;
 
@@ -74,7 +76,8 @@ class ReservaServiceTest {
                 propriedades,
                 notificacoes,
                 relogio,
-                bibliotecaAtual);
+                bibliotecaAtual,
+                estruturaAcervo);
     }
 
     @Test
@@ -94,6 +97,7 @@ class ReservaServiceTest {
         assertEquals(StatusObra.RESERVADO, obra.getStatus());
         verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         verify(obras).save(obra);
+        verify(estruturaAcervo).sincronizarStatusCom(obra);
     }
 
     @Test
@@ -187,6 +191,7 @@ class ReservaServiceTest {
         assertEquals(StatusReserva.REJEITADA, reserva.getStatus());
         assertEquals(AGORA, reserva.getRejeitadoEm());
         assertEquals(StatusObra.DISPONIVEL, obra.getStatus());
+        verify(estruturaAcervo).sincronizarStatusCom(obra);
         verify(notificacoes).notificarReservaRejeitada(reserva);
     }
 

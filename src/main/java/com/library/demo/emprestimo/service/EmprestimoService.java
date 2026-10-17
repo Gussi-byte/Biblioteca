@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
@@ -40,6 +41,7 @@ public class EmprestimoService {
     private final SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository;
     private final Clock clock;
     private final ServicoBibliotecaAtual bibliotecaAtual;
+    private final EstruturaAcervoService estruturaAcervo;
 
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
@@ -48,7 +50,8 @@ public class EmprestimoService {
             ServicoNotificacao servicoNotificacao,
             SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
             Clock clock,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            EstruturaAcervoService estruturaAcervo) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
@@ -56,6 +59,7 @@ public class EmprestimoService {
         this.solicitacaoRenovacaoRepository = solicitacaoRenovacaoRepository;
         this.clock = clock;
         this.bibliotecaAtual = bibliotecaAtual;
+        this.estruturaAcervo = estruturaAcervo;
     }
 
     private long calcularDiasRestantes(LocalDate dataDevolucaoPrevista) {
@@ -147,7 +151,7 @@ public class EmprestimoService {
         e.setDataDevolucaoPrevista(dto.getDataDevolucaoPrevista());
         e.setObservacoes(dto.getObservacoes());
         obra.setStatus(StatusObra.EMPRESTADO);
-        obraRepository.save(obra);
+        salvarStatusDaObra(obra);
 
         Emprestimo emprestimoSalvo = emprestimoRepository.save(e);
 
@@ -175,7 +179,7 @@ public class EmprestimoService {
                     servicoNotificacao.notificarRenovacaoRejeitada(e);
                 });
         e.getObra().setStatus(StatusObra.DISPONIVEL);
-        obraRepository.save(e.getObra());
+        salvarStatusDaObra(e.getObra());
         return paraResposta(emprestimoRepository.save(e));
     }
 
@@ -201,11 +205,16 @@ public class EmprestimoService {
 
             if (obra != null) {
                 obra.setStatus(StatusObra.DISPONIVEL);
-                obraRepository.save(obra);
+                salvarStatusDaObra(obra);
             }
         }
 
         emprestimoRepository.delete(emprestimo);
+    }
+
+    private void salvarStatusDaObra(Obra obra) {
+        obraRepository.save(obra);
+        estruturaAcervo.sincronizarStatusCom(obra);
     }
 
     /** Projeta o histórico do leitor com os dias restantes calculados hoje. */

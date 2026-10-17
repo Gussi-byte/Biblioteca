@@ -32,6 +32,8 @@ public class ObraAcervoDTO {
 
     private String nomeArquivoCapa;
 
+    private String codigoCdu;
+
     private List<String> autores;
 
     private List<String> categorias;
@@ -52,6 +54,7 @@ public class ObraAcervoDTO {
             String idioma,
             Integer quantidadePaginas,
             String nomeArquivoCapa,
+            String codigoCdu,
             List<String> autores,
             List<String> categorias
     ) {
@@ -67,6 +70,7 @@ public class ObraAcervoDTO {
         this.idioma = idioma;
         this.quantidadePaginas = quantidadePaginas;
         this.nomeArquivoCapa = nomeArquivoCapa;
+        this.codigoCdu = codigoCdu;
         this.autores = autores;
         this.categorias = categorias;
     }
@@ -165,6 +169,14 @@ public class ObraAcervoDTO {
 
     public void setNomeArquivoCapa(String nomeArquivoCapa) {
         this.nomeArquivoCapa = nomeArquivoCapa;
+    }
+
+    public String getCodigoCdu() {
+        return codigoCdu;
+    }
+
+    public void setCodigoCdu(String codigoCdu) {
+        this.codigoCdu = codigoCdu;
     }
 
     public List<String> getAutores() {

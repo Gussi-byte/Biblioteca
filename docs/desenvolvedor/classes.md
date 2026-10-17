@@ -20,17 +20,24 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 
 | Classe | Papel |
 | --- | --- |
-| `Obra` | Registro atual do catálogo e vínculo com a biblioteca |
+| `Obra` | Registro institucional legado usado pelas telas atuais |
+| `ObraBibliografica` | Identidade bibliográfica compartilhável entre bibliotecas |
+| `Edicao` | Publicação compartilhável, com ISBN e metadados editoriais |
+| `RegistroAcervo` | Vínculo de uma edição com a biblioteca e seus dados locais |
+| `Exemplar` | Cópia física identificada por tombo, condição e biblioteca |
 | `Autor` e `Categoria` | Classificação bibliográfica atual |
 | `AcervoService` | Consultas públicas do catálogo |
+| `AcervoAdministrativoService` | Cadastra edições, vínculos e exemplares na biblioteca ativa |
 | `ObraService` | Cadastro, alteração, exclusão e upload de capa |
+| `EstruturaAcervoService` | Mantém catálogo e acervo novos compatíveis com os fluxos legados |
 | `ObraRepository` | Consultas de obra, incluindo filtros por biblioteca |
 | `AcervoRestController` | API pública de consulta |
 | `ObraRestController` | Operações administrativas de obra |
+| `AcervoAdministrativoRestController` | API backend do novo cadastro de acervo |
 
-`Obra` ainda reúne informações que futuramente pertencerão a edição e exemplar.
-Essa separação deve acontecer em migrations próprias, sem quebrar o registro
-legado de uma vez.
+Durante a expansão da V7, `Obra` ainda mantém os campos antigos usados pelas
+telas e APIs. Eles não devem ser removidos até que leitura, cadastro e
+circulação utilizem as novas entidades.
 
 ## Circulação
 

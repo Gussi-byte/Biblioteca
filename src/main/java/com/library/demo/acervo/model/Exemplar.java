@@ -1,0 +1,144 @@
+package com.library.demo.acervo.model;
+
+import java.util.Objects;
+
+import com.library.demo.biblioteca.model.Biblioteca;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+/** Unidade física de um registro no acervo de uma biblioteca. */
+@Entity
+@Table(name = "exemplares")
+public class Exemplar {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "registro_acervo_id", nullable = false)
+    private RegistroAcervo registroAcervo;
+
+    @Column(nullable = false, length = 80)
+    private String codigoTombo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private StatusExemplar status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private CondicaoExemplar condicao;
+
+    @Column(length = 120)
+    private String localizacao;
+
+    @Column(length = 500)
+    private String observacoes;
+
+    protected Exemplar() {
+        // Construtor exigido pelo JPA.
+    }
+
+    private Exemplar(
+            RegistroAcervo registroAcervo,
+            String codigoTombo,
+            StatusExemplar status) {
+        this.registroAcervo = Objects.requireNonNull(
+                registroAcervo,
+                "O registro de acervo é obrigatório.");
+        this.biblioteca = Objects.requireNonNull(
+                registroAcervo.getBiblioteca(),
+                "A biblioteca do registro é obrigatória.");
+        this.codigoTombo = exigirTexto(codigoTombo, "O código de tombo é obrigatório.");
+        this.status = Objects.requireNonNull(status, "O status do exemplar é obrigatório.");
+        this.condicao = CondicaoExemplar.BOM;
+    }
+
+    public static Exemplar inicialDe(
+            RegistroAcervo registroAcervo,
+            String codigoTombo,
+            StatusObra statusObra) {
+        return new Exemplar(
+                registroAcervo,
+                codigoTombo,
+                StatusExemplar.aPartirDe(statusObra));
+    }
+
+    public static Exemplar novo(
+            RegistroAcervo registroAcervo,
+            String codigoTombo,
+            CondicaoExemplar condicao,
+            String localizacao,
+            String observacoes) {
+        Exemplar exemplar = new Exemplar(
+                registroAcervo,
+                codigoTombo,
+                StatusExemplar.DISPONIVEL);
+        exemplar.condicao = condicao == null ? CondicaoExemplar.BOM : condicao;
+        exemplar.localizacao = exemplar.limpar(localizacao);
+        exemplar.observacoes = exemplar.limpar(observacoes);
+        return exemplar;
+    }
+
+    public void sincronizarStatusLegado(StatusObra statusObra) {
+        status = StatusExemplar.aPartirDe(statusObra);
+    }
+
+    private String exigirTexto(String valor, String mensagem) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensagem);
+        }
+        return valor.trim();
+    }
+
+    private String limpar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
+    }
+
+    public RegistroAcervo getRegistroAcervo() {
+        return registroAcervo;
+    }
+
+    public String getCodigoTombo() {
+        return codigoTombo;
+    }
+
+    public StatusExemplar getStatus() {
+        return status;
+    }
+
+    public CondicaoExemplar getCondicao() {
+        return condicao;
+    }
+
+    public String getLocalizacao() {
+        return localizacao;
+    }
+
+    public String getObservacoes() {
+        return observacoes;
+    }
+}

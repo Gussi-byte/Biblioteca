@@ -44,3 +44,19 @@ precisam de sua própria política.
 
 Uma mudança de banco só termina quando o histórico Flyway, o backfill e a saúde
 da aplicação forem verificados no ambiente de destino.
+
+## Transição do acervo na V7
+
+A V7 é uma expansão: adiciona CDU opcional em `obras` e cria
+`obras_bibliograficas`, `edicoes`, `registros_acervo` e `exemplares`. O backfill
+preserva cada entrada existente e suas relações. As colunas legadas continuam
+disponíveis durante a adaptação do backend e das telas.
+
+Obras bibliográficas e edições não pertencem a uma instituição. Registro de
+acervo e exemplar incluem `biblioteca_id`; chaves compostas impedem que um
+exemplar use o registro de outra biblioteca. ISBN é normalizado e indexado, mas
+ainda não é único: duplicidades do banco remoto precisam ser auditadas antes de
+introduzir essa restrição.
+
+O backfill marca os registros existentes como `ATIVO`. Novos registros usam
+`RASCUNHO` por padrão e podem ser `INATIVO` sem exclusão física.

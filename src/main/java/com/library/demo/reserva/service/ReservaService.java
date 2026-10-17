@@ -14,6 +14,7 @@ import com.library.demo.acervo.model.Obra;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.usuario.model.Usuario;
 import com.library.demo.reserva.repository.ReservaObraRepository;
@@ -41,6 +42,7 @@ public class ReservaService {
     private final ServicoNotificacao servicoNotificacao;
     private final Clock clock;
     private final ServicoBibliotecaAtual bibliotecaAtual;
+    private final EstruturaAcervoService estruturaAcervo;
 
     public ReservaService(
             ReservaRepository reservaRepository,
@@ -50,7 +52,8 @@ public class ReservaService {
             PropriedadesReserva propriedades,
             ServicoNotificacao servicoNotificacao,
             Clock clock,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            EstruturaAcervoService estruturaAcervo) {
         this.reservaRepository = reservaRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
@@ -59,6 +62,7 @@ public class ReservaService {
         this.servicoNotificacao = servicoNotificacao;
         this.clock = clock;
         this.bibliotecaAtual = bibliotecaAtual;
+        this.estruturaAcervo = estruturaAcervo;
     }
 
     /** Cria uma reserva para o leitor autenticado. */
@@ -236,7 +240,7 @@ public class ReservaService {
                 .build();
 
         obra.setStatus(StatusObra.RESERVADO);
-        obraRepository.save(obra);
+        salvarStatusDaObra(obra);
 
         return reservaMapper.paraResposta(reservaRepository.save(reserva));
     }
@@ -261,7 +265,7 @@ public class ReservaService {
 
                     if (obra.getStatus() == StatusObra.RESERVADO) {
                         obra.setStatus(StatusObra.DISPONIVEL);
-                        obraRepository.save(obra);
+                        salvarStatusDaObra(obra);
                     }
                 });
     }
@@ -312,8 +316,13 @@ public class ReservaService {
 
         if (obra.getStatus() == StatusObra.RESERVADO) {
             obra.setStatus(StatusObra.DISPONIVEL);
-            obraRepository.save(obra);
+            salvarStatusDaObra(obra);
         }
+    }
+
+    private void salvarStatusDaObra(Obra obra) {
+        obraRepository.save(obra);
+        estruturaAcervo.sincronizarStatusCom(obra);
     }
 
     private Usuario obterUsuarioAtivo(Long usuarioId) {

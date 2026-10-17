@@ -69,6 +69,9 @@ public class Obra {
 
     private String nomeArquivoCapa;
 
+    @Column(length = 64)
+    private String codigoCdu;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "obra_autor", joinColumns = @JoinColumn(name = "obra_id"), inverseJoinColumns = @JoinColumn(name = "autor_id"))
     private List<Autor> autores = new ArrayList<>();
@@ -193,6 +196,16 @@ public class Obra {
 
     public void setNomeArquivoCapa(String nomeArquivoCapa) {
         this.nomeArquivoCapa = nomeArquivoCapa;
+    }
+
+    public String getCodigoCdu() {
+        return codigoCdu;
+    }
+
+    public void setCodigoCdu(String codigoCdu) {
+        this.codigoCdu = codigoCdu == null || codigoCdu.isBlank()
+                ? null
+                : codigoCdu.trim();
     }
 
     public List<Autor> getAutores() {

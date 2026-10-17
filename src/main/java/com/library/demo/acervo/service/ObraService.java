@@ -51,6 +51,7 @@ public class ObraService {
     private final EmprestimoRepository emprestimoRepository;
     private final ReservaRepository reservaRepository;
     private final ServicoBibliotecaAtual bibliotecaAtual;
+    private final EstruturaAcervoService estruturaAcervo;
     private final Path diretorioCapas;
 
     public ObraService(ObraRepository obraRepository,
@@ -59,7 +60,8 @@ public class ObraService {
             EmprestimoRepository emprestimoRepository,
             ReservaRepository reservaRepository,
             PropriedadesUpload propriedadesUpload,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            EstruturaAcervoService estruturaAcervo) {
         this.obraRepository = obraRepository;
         this.autorRepository = autorRepository;
         this.categoriaRepository = categoriaRepository;
@@ -67,6 +69,7 @@ public class ObraService {
         this.reservaRepository = reservaRepository;
         this.diretorioCapas = propriedadesUpload.getDiretorio();
         this.bibliotecaAtual = bibliotecaAtual;
+        this.estruturaAcervo = estruturaAcervo;
     }
 
     /** Resolve autores/categorias, armazena a capa opcional e persiste a obra. */
@@ -81,7 +84,9 @@ public class ObraService {
             obra.setNomeArquivoCapa(salvarCapa(arquivoCapa));
         }
 
-        return obraRepository.save(obra);
+        Obra obraSalva = obraRepository.save(obra);
+        estruturaAcervo.criarPara(obraSalva);
+        return obraSalva;
     }
 
     /**
@@ -108,7 +113,9 @@ public class ObraService {
             removerDepoisDoCommit(capaAnterior);
         }
 
-        return obraRepository.save(obraExistente);
+        Obra obraSalva = obraRepository.save(obraExistente);
+        estruturaAcervo.sincronizarCom(obraSalva);
+        return obraSalva;
     }
 
     /**
@@ -197,6 +204,9 @@ public class ObraService {
         destino.setVolume(origem.getVolume());
         destino.setIdioma(origem.getIdioma());
         destino.setQuantidadePaginas(origem.getQuantidadePaginas());
+        if (origem.getCodigoCdu() != null) {
+            destino.setCodigoCdu(origem.getCodigoCdu());
+        }
     }
 
     private void aplicarRelacionamentos(

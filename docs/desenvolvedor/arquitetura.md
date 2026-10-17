@@ -53,6 +53,53 @@ Ainda falta permitir seleção por domínio, subdomínio ou sessão e completar 
 isolamento dos fluxos de circulação. Até isso ser concluído, o projeto não deve
 ser apresentado como totalmente isolado para múltiplas instituições.
 
+## Acervo
+
+O cadastro atual de `Obra` continua sendo a entrada principal durante a
+transição. A estrutura nova separa metadados compartilhados do acervo local:
+
+```text
+ObraBibliografica
+└── Edicao
+    └── RegistroAcervo
+        └── Exemplar
+```
+
+- `ObraBibliografica` guarda identidade, descrição, tipo e autoria sem pertencer
+  a uma biblioteca.
+- `Edicao` guarda ISBN e metadados da publicação, também compartilháveis.
+- `RegistroAcervo` vincula a edição à biblioteca e guarda dados locais, como CDU.
+- `Exemplar` guarda tombo, condição, disponibilidade e localização da cópia física.
+
+Registros migrados começam `ATIVO`. Cadastros novos começam `RASCUNHO` e só
+podem ser publicados depois de receber um exemplar. `INATIVO` retira o item da
+futura consulta pública sem apagar identidade, exemplares ou histórico.
+
+A V7 mantém temporariamente `Obra` como registro institucional legado. O
+backfill cria uma identidade bibliográfica, uma edição, um registro de acervo e
+um exemplar para cada entrada existente. Enquanto as telas e a circulação ainda
+apontam para `Obra`, `EstruturaAcervoService` mantém as duas estruturas alinhadas.
+
+Títulos iguais não identificam necessariamente a mesma obra. Uma futura
+importação externa poderá sugerir o agrupamento usando título e autoria, mas a
+decisão será confirmada pelo responsável pelo cadastro. ISBN identifica a
+edição, não a obra.
+
+Na importação e no cadastro manual, ano, ISBN, idioma e número da edição
+normalmente criam outra `Edicao` da mesma `Obra`. Autoria diferente, adaptação
+com conteúdo próprio ou volume independente devem criar outra `Obra`. Quando
+esses sinais não forem conclusivos, o sistema apenas sugere o vínculo e mantém
+a decisão com o responsável pelo acervo.
+
+A busca externa deve permitir escolher as edições que realmente existem na
+biblioteca. Uma opção recente ou mais completa pode aparecer em destaque, mas
+não deve ser importada automaticamente nem substituir outras edições.
+
+Empréstimos deverão apontar para o exemplar entregue. Reservas deverão apontar
+para o registro de acervo da biblioteca; o exemplar será escolhido quando a
+reserva for atendida. Volume continua como campo legado até que casos reais de
+obras em vários tomos justifiquem uma entidade própria.
+
 ## Segurança
 
 Spring Security protege rotas por perfil. O login pode usar senha local ou
