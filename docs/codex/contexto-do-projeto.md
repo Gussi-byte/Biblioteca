@@ -5,28 +5,38 @@
 
 ## Estado
 
-- Produção está no Flyway V4, publicado pelo PR #20.
-- A V4 associa obras à Biblioteca Municipal e filtra os principais fluxos de
+- `main` e produção estão no Flyway V4, publicado pelo PR #20.
+- `develop` contém a V5, integrada e validada pelo PR #21, mas ainda não
+  publicada em produção.
+- A V4 associa obras à Biblioteca Municipal e filtra os fluxos principais de
   acervo pela biblioteca ativa.
-- A branch `feature/integridade-vinculos-biblioteca` prepara a V5, ainda não
-  publicada. Ela reconcilia usuários sem vínculo com a Biblioteca Municipal.
-- Cadastros locais e Google passam a criar o vínculo institucional.
-- Login local e Google passam a autorizar pelo perfil do vínculo ativo.
+- A V5 reconcilia usuários sem vínculo com a Biblioteca Municipal e preserva
+  vínculos existentes, inclusive os desativados.
+- Novos cadastros locais e Google criam o vínculo institucional.
+- Login local e Google autorizam pelo perfil do vínculo ativo. O perfil exibido
+  ao usuário também vem desse vínculo.
+- O deploy está preparado para gerar o backup da V4 antes de aplicar a V5 e
+  validar o histórico do Flyway após a inicialização.
+- A suíte local e o CI do PR #21 foram concluídos sem falhas.
 - Tema, marca e demais preferências ainda são globais.
 - O perfil global de `Usuario` permanece apenas como compatibilidade durante a
   transição.
+- `feature/identidade-biblioteca` e `integration/multibibliotecas` estão
+  sincronizadas e concentram o próximo ciclo de mudanças institucionais.
 - Até o checkpoint de Obra, Edição, Exemplar e CDU, mudanças multibiblioteca
   seguem de `feature/identidade-biblioteca` para
   `integration/multibibliotecas` e depois para `develop`.
 
 ## Direção aprovada
 
-1. Integrar, publicar e verificar a V5.
+1. Publicar `develop` em `main` e verificar backup, Flyway V5 e saúde da
+   aplicação em produção.
 2. Associar identidade visual e preferências à biblioteca.
 3. Resolver a biblioteca por domínio, subdomínio ou seleção de sessão.
 4. Completar o isolamento dos fluxos atuais.
-5. Depois separar Obra, Edição e Exemplar.
-6. Migrar circulação, estabilizar a API e só então conectar catálogos externos.
+5. Abrir o checkpoint próprio para separar Obra, Edição, Exemplar e CDU.
+6. Migrar a circulação para o novo modelo, estabilizar a API e só então
+   conectar catálogos externos.
 
 ## Limites importantes
 
