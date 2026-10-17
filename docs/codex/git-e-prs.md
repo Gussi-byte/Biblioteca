@@ -2,18 +2,21 @@
 
 ## Branches
 
-Use um fluxo curto e direto para todas as mudanças comuns:
+Enquanto a iniciativa multibiblioteca estiver ativa, use uma única branch de
+trabalho ligada diretamente a `develop`:
 
 ```text
-feature/* ou fix/* → develop → main
+feature/multibiblioteca → develop → main
 ```
 
-- Crie cada branch de trabalho a partir de `develop` atualizado.
-- Envie cada entrega por PR diretamente para `develop`.
-- Não encadeie branches de feature nem mantenha branches intermediárias de
-  integração.
-- Depois do merge, não reutilize a branch para uma funcionalidade diferente.
-- Reúna em uma mesma branch apenas mudanças que pertençam ao mesmo objetivo.
+- Mantenha `feature/multibiblioteca` sincronizada com `develop` antes de cada
+  novo checkpoint.
+- Envie as entregas dessa iniciativa por PR diretamente para `develop`.
+- Não crie subbranches para cada ajuste quando não houver outra pessoa ou
+  responsabilidade independente que justifique a separação.
+- Depois de cada merge, sincronize a branch antes de reutilizá-la.
+- Funcionalidades sem relação com multibiblioteca usam `feature/*` ou `fix/*`,
+  também criadas diretamente a partir de `develop`.
 
 Correções sem relação com essa iniciativa seguem por `fix/* → develop`. Hotfix
 de produção segue por `hotfix/* → main` e depois retorna a `develop`.

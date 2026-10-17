@@ -22,9 +22,10 @@
 - Em produção, tema e marca continuam globais até a publicação da V6.
 - O perfil global de `Usuario` permanece apenas como compatibilidade durante a
   transição.
-- Novas funcionalidades e correções partem de `develop` em branches curtas e
-  retornam diretamente para `develop` por PR.
-- Não são usadas branches intermediárias de integração.
+- `feature/multibiblioteca` concentra os próximos checkpoints dessa iniciativa,
+  sempre sincronizada com `develop` antes de novo trabalho.
+- Não são usadas subbranches ou branches intermediárias de integração sem uma
+  responsabilidade independente que justifique a separação.
 
 ## Direção aprovada
 
