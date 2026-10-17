@@ -5,25 +5,38 @@
 
 ## Estado
 
-- Produção está no Flyway V4, publicado pelo PR #20.
-- A V4 associa obras à Biblioteca Municipal e filtra os principais fluxos de
+- `main` e produção estão no Flyway V5, publicado pelo PR #22.
+- A release oficial `v0.1.0` aponta para esse estado e inclui o JAR executável
+  e um ZIP com o mesmo artefato.
+- A V4 associa obras à Biblioteca Municipal e filtra os fluxos principais de
   acervo pela biblioteca ativa.
-- A branch `feature/integridade-vinculos-biblioteca` prepara a V5, ainda não
-  publicada. Ela reconcilia usuários sem vínculo com a Biblioteca Municipal.
-- Cadastros locais e Google passam a criar o vínculo institucional.
-- Login local e Google passam a autorizar pelo perfil do vínculo ativo.
-- Tema, marca e demais preferências ainda são globais.
+- A V5 reconcilia usuários sem vínculo com a Biblioteca Municipal e preserva
+  vínculos existentes, inclusive os desativados.
+- Novos cadastros locais e Google criam o vínculo institucional.
+- Login local e Google autorizam pelo perfil do vínculo ativo. O perfil exibido
+  ao usuário também vem desse vínculo.
+- O backup da V4 foi criado antes da V5; Flyway e saúde da aplicação foram
+  confirmados depois do deploy.
+- A V6, ainda em `feature/identidade-biblioteca`, vincula tema e galeria de
+  marca à biblioteca e preserva os dados existentes por backfill.
+- Em produção, tema e marca continuam globais até a publicação da V6.
 - O perfil global de `Usuario` permanece apenas como compatibilidade durante a
   transição.
+- `feature/identidade-biblioteca` e `integration/multibibliotecas` estão
+  sincronizadas e concentram o próximo ciclo de mudanças institucionais.
+- Até o checkpoint de Obra, Edição, Exemplar e CDU, mudanças multibiblioteca
+  seguem de `feature/identidade-biblioteca` para
+  `integration/multibibliotecas` e depois para `develop`.
 
 ## Direção aprovada
 
-1. Integrar, publicar e verificar a V5.
-2. Associar identidade visual e preferências à biblioteca.
-3. Resolver a biblioteca por domínio, subdomínio ou seleção de sessão.
-4. Completar o isolamento dos fluxos atuais.
-5. Depois separar Obra, Edição e Exemplar.
-6. Migrar circulação, estabilizar a API e só então conectar catálogos externos.
+1. Integrar e publicar a V6, verificando backup, backfill, Flyway e arquivos de
+   marca da Biblioteca Municipal.
+2. Resolver a biblioteca por domínio, subdomínio ou seleção de sessão.
+3. Completar o isolamento dos fluxos atuais.
+4. Abrir o checkpoint próprio para separar Obra, Edição, Exemplar e CDU.
+5. Migrar a circulação para o novo modelo, estabilizar a API e só então
+   conectar catálogos externos.
 
 ## Limites importantes
 

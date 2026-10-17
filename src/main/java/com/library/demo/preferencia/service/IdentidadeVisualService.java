@@ -20,6 +20,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
 import com.library.demo.preferencia.dto.AtualizacaoImagemMarcaDTO;
@@ -43,12 +45,15 @@ public class IdentidadeVisualService {
             "generica", "/img/logo_generica.png");
 
     private final ImagemMarcaRepository imagens;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
     private final Path diretorio;
 
     public IdentidadeVisualService(
             ImagemMarcaRepository imagens,
+            ServicoBibliotecaAtual bibliotecaAtual,
             PropriedadesUpload propriedadesUpload) {
         this.imagens = imagens;
+        this.bibliotecaAtual = bibliotecaAtual;
         this.diretorio = propriedadesUpload.getDiretorio()
                 .resolve("branding")
                 .toAbsolutePath()
@@ -57,7 +62,9 @@ public class IdentidadeVisualService {
 
     @Transactional(readOnly = true)
     public IdentidadeVisualRespostaDTO obter() {
-        return IdentidadeVisualRespostaDTO.de(galeriaComPadroes(imagens.findAll()));
+        Biblioteca biblioteca = bibliotecaAtual.obter();
+        return IdentidadeVisualRespostaDTO.de(galeriaComPadroes(
+                imagens.findAllByBiblioteca_Id(biblioteca.getId())));
     }
 
     @Transactional
@@ -75,9 +82,11 @@ public class IdentidadeVisualService {
         Map<String, MultipartFile> arquivosRecebidos = arquivos == null
                 ? Map.of()
                 : arquivos;
+        Biblioteca biblioteca = bibliotecaAtual.obter();
 
         Map<String, ImagemMarca> existentes = new HashMap<>();
-        for (ImagemMarca imagemExistente : imagens.findAll()) {
+        for (ImagemMarca imagemExistente
+                : imagens.findAllByBiblioteca_Id(biblioteca.getId())) {
             if (imagemExistente == null) continue;
             String idExistente = imagemExistente.getId();
             if (idExistente != null) existentes.put(idExistente, imagemExistente);
@@ -89,7 +98,9 @@ public class IdentidadeVisualService {
             String id = validarId(dadosImagem.id());
             idsRecebidos.add(id);
             ImagemMarca existente = existentes.get(id);
-            ImagemMarca imagem = existente == null ? new ImagemMarca(id) : existente;
+            ImagemMarca imagem = existente == null
+                    ? new ImagemMarca(biblioteca, id)
+                    : existente;
             String recursoPadrao = normalizarVazio(dadosImagem.recursoPadrao());
             String url;
 
@@ -102,7 +113,7 @@ public class IdentidadeVisualService {
                 MultipartFile arquivo = arquivosRecebidos.get(id);
                 if (arquivo != null && !arquivo.isEmpty()) {
                     String urlAnterior = existente == null ? null : existente.getUrl();
-                    url = salvarArquivo(arquivo);
+                    url = salvarArquivo(arquivo, biblioteca);
                     removerDepoisDaTransacao(url, false);
                     removerDepoisDaTransacao(urlAnterior, true);
                 } else if (existente != null && ehUpload(existente.getUrl())) {
@@ -246,7 +257,7 @@ public class IdentidadeVisualService {
         return validarOpcao(normalizado, TAMANHOS, "tamanho");
     }
 
-    private String salvarArquivo(MultipartFile arquivo) {
+    private String salvarArquivo(MultipartFile arquivo, Biblioteca biblioteca) {
         if (arquivo.isEmpty()) {
             throw new IllegalArgumentException("Envie um arquivo de imagem válido.");
         }
@@ -264,17 +275,20 @@ public class IdentidadeVisualService {
         validarAssinatura(arquivo, extensao);
 
         String nomeArquivo = UUID.randomUUID() + extensao;
-        Path destino = diretorio.resolve(nomeArquivo).normalize();
+        String diretorioBiblioteca = biblioteca.getId().toString();
+        Path destino = diretorio.resolve(diretorioBiblioteca)
+                .resolve(nomeArquivo)
+                .normalize();
         if (!destino.startsWith(diretorio)) {
             throw new IllegalArgumentException("Destino de imagem inválido.");
         }
         try (InputStream conteudo = arquivo.getInputStream()) {
-            Files.createDirectories(diretorio);
+            Files.createDirectories(destino.getParent());
             Files.copy(conteudo, destino, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException erro) {
             throw new IllegalStateException("Não foi possível armazenar a imagem.", erro);
         }
-        return "/uploads/branding/" + nomeArquivo;
+        return "/uploads/branding/" + diretorioBiblioteca + "/" + nomeArquivo;
     }
 
     private void validarAssinatura(MultipartFile arquivo, String extensao) {

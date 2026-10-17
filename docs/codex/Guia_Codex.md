@@ -28,4 +28,7 @@ Para implementar, consulte também o
 - escreva comentários curtos somente quando explicarem uma decisão;
 - execute os testes proporcionais à mudança;
 - não faça push, merge, release ou deploy sem autorização;
-- informe arquivos alterados, testes executados e pendências ao concluir.
+- informe arquivos alterados, testes executados e pendências ao concluir;
+- crie issues para problemas confirmados, detalhando o contexto, os bugs encontrados
+  e os critérios de mitigação, evitando registrar itens já resolvidos no fluxo
+  atual, e solicite a revisão da issue antes de oficializá-la.

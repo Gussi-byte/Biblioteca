@@ -15,7 +15,7 @@ import jakarta.validation.Valid;
 
 /**
  * Expõe a consulta pública do tema ativo e a atualização administrativa da
- * configuração visual global da biblioteca.
+ * configuração visual da biblioteca ativa.
  */
 @RestController
 @RequestMapping("/api/preferencias/tema")

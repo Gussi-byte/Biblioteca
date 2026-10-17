@@ -1,7 +1,7 @@
 # Documentação
 
 Os documentos foram separados por público. Um conjunto explica como desenvolver
-e rodar o projeto; o outro registra o contexto e as regras de trabalho usadas
+e rodar o projeto, o outro registra o contexto e as regras de trabalho usadas
 pelo Codex e por outros assistentes.
 
 ## Para desenvolver

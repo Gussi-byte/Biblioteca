@@ -2,16 +2,27 @@
 
 ## Branches
 
+Enquanto a fundação multibiblioteca estiver sendo concluída, use este fluxo:
+
 ```text
-feature/* → develop → main
-fix/*     → develop → main
-hotfix/*  → main e depois develop
+feature/identidade-biblioteca
+    → integration/multibibliotecas
+    → develop
+    → main
 ```
 
-- Crie a branch a partir de `develop` atualizada.
-- Use `integration/*` apenas quando várias features precisarem ser testadas
-  juntas. Ela não é uma passagem obrigatória.
-- Não continue trabalhando em uma branch já integrada.
+- Concentre cadastro institucional, vínculos, seleção de biblioteca e
+  whitelabel básico em `feature/identidade-biblioteca`.
+- Use `integration/multibibliotecas` para reunir e validar essas entregas antes
+  de encaminhá-las a `develop`.
+- Não crie outra branch multibiblioteca enquanto esse fluxo estiver ativo.
+- A refatoração de Obra, Edição, Exemplar e CDU inicia um novo checkpoint e
+  terá seu fluxo de branches definido antes da implementação.
+- Fora dessas duas branches temporárias, não continue trabalhando em uma branch
+  já integrada.
+
+Correções sem relação com essa iniciativa seguem por `fix/* → develop`. Hotfix
+de produção segue por `hotfix/* → main` e depois retorna a `develop`.
 
 ## Commits
 
