@@ -1,13 +1,19 @@
 package com.library.demo.preferencia.model;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+
+import com.library.demo.biblioteca.model.Biblioteca;
 
 /** Imagem disponível na galeria e seus destinos ativos na interface. */
 @Entity
@@ -15,8 +21,15 @@ import jakarta.persistence.Table;
 public class ImagemMarca {
 
     @Id
-    @Column(length = 64)
-    private String id;
+    @Column(name = "id", length = 64)
+    private String chave;
+
+    @Column(nullable = false, length = 64)
+    private String codigo;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
 
     @Column(nullable = false, length = 60)
     private String nome;
@@ -61,8 +74,21 @@ public class ImagemMarca {
         // Construtor exigido pelo JPA.
     }
 
-    public ImagemMarca(String id) {
-        this.id = id;
+    private ImagemMarca(String id) {
+        this.chave = id;
+        this.codigo = id;
+    }
+
+    public ImagemMarca(Biblioteca biblioteca, String codigo) {
+        if (biblioteca == null || biblioteca.getId() == null) {
+            throw new IllegalArgumentException("A biblioteca é obrigatória.");
+        }
+        if (codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException("O identificador da imagem é obrigatório.");
+        }
+        this.chave = UUID.randomUUID().toString();
+        this.codigo = codigo.trim();
+        this.biblioteca = biblioteca;
     }
 
     public static ImagemMarca logoGenericaPadrao() {
@@ -136,7 +162,11 @@ public class ImagemMarca {
     }
 
     public String getId() {
-        return id;
+        return codigo;
+    }
+
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
     }
 
     public String getNome() {

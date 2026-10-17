@@ -3,6 +3,8 @@ package com.library.demo.preferencia.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.preferencia.dto.ConfiguracaoVisualRespostaDTO;
 import com.library.demo.preferencia.model.ConfiguracaoVisual;
 import com.library.demo.preferencia.model.TemaBiblioteca;
@@ -10,21 +12,26 @@ import com.library.demo.preferencia.repository.ConfiguracaoVisualRepository;
 import com.library.demo.usuario.model.Usuario;
 
 /**
- * Consulta e atualiza o tema global, validando o código informado e registrando
+ * Consulta e atualiza o tema institucional, validando o código informado e registrando
  * o administrador responsável pela mudança.
  */
 @Service
 public class ConfiguracaoVisualService {
 
     private final ConfiguracaoVisualRepository configuracoes;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
 
-    public ConfiguracaoVisualService(ConfiguracaoVisualRepository configuracoes) {
+    public ConfiguracaoVisualService(
+            ConfiguracaoVisualRepository configuracoes,
+            ServicoBibliotecaAtual bibliotecaAtual) {
         this.configuracoes = configuracoes;
+        this.bibliotecaAtual = bibliotecaAtual;
     }
 
     @Transactional(readOnly = true)
     public ConfiguracaoVisualRespostaDTO obter() {
-        return configuracoes.findById(ConfiguracaoVisual.ID_GLOBAL)
+        Biblioteca biblioteca = bibliotecaAtual.obter();
+        return configuracoes.findByBiblioteca_Id(biblioteca.getId())
                 .map(ConfiguracaoVisualRespostaDTO::de)
                 .orElseGet(ConfiguracaoVisualRespostaDTO::padrao);
     }
@@ -34,9 +41,10 @@ public class ConfiguracaoVisualService {
             String codigoTema,
             Usuario responsavel) {
         TemaBiblioteca tema = TemaBiblioteca.porCodigo(codigoTema);
+        Biblioteca biblioteca = bibliotecaAtual.obter();
         ConfiguracaoVisual configuracao = configuracoes
-                .findById(ConfiguracaoVisual.ID_GLOBAL)
-                .orElseGet(ConfiguracaoVisual::padrao);
+                .findByBiblioteca_Id(biblioteca.getId())
+                .orElseGet(() -> ConfiguracaoVisual.padrao(biblioteca));
 
         configuracao.alterarTema(
                 tema,

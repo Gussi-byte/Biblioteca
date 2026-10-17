@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "develop", "main" ]
+    branches: [ "integration/multibibliotecas", "develop", "main" ]
   workflow_dispatch:
     inputs:
       baseline_remoto:
@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "5"
+  EXPECTED_FLYWAY_VERSION: "6"
 
 jobs:
   testes:
