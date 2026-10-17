@@ -6,21 +6,28 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-/** Configuração visual única compartilhada por toda a biblioteca. */
+import com.library.demo.biblioteca.model.Biblioteca;
+
+/** Configuração visual pertencente a uma biblioteca. */
 @Entity
 @Table(name = "configuracao_visual")
 public class ConfiguracaoVisual {
 
-    public static final Long ID_GLOBAL = 1L;
-
     @Id
     private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -39,13 +46,17 @@ public class ConfiguracaoVisual {
         // Construtor exigido pelo JPA.
     }
 
-    private ConfiguracaoVisual(TemaBiblioteca tema) {
-        this.id = ID_GLOBAL;
+    private ConfiguracaoVisual(Biblioteca biblioteca, TemaBiblioteca tema) {
+        if (biblioteca == null || biblioteca.getId() == null) {
+            throw new IllegalArgumentException("A biblioteca é obrigatória.");
+        }
+        this.id = biblioteca.getId();
+        this.biblioteca = biblioteca;
         this.tema = tema;
     }
 
-    public static ConfiguracaoVisual padrao() {
-        return new ConfiguracaoVisual(TemaBiblioteca.VERDE);
+    public static ConfiguracaoVisual padrao(Biblioteca biblioteca) {
+        return new ConfiguracaoVisual(biblioteca, TemaBiblioteca.VERDE);
     }
 
     public void alterarTema(TemaBiblioteca novoTema, String responsavel) {
@@ -71,6 +82,10 @@ public class ConfiguracaoVisual {
 
     public Long getId() {
         return id;
+    }
+
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
     }
 
     public TemaBiblioteca getTema() {

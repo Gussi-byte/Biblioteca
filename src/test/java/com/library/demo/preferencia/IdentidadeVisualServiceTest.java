@@ -21,6 +21,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
 import com.library.demo.preferencia.dto.AtualizacaoImagemMarcaDTO;
@@ -34,6 +36,12 @@ class IdentidadeVisualServiceTest {
     @Mock
     private ImagemMarcaRepository imagens;
 
+    @Mock
+    private ServicoBibliotecaAtual bibliotecaAtual;
+
+    @Mock
+    private Biblioteca biblioteca;
+
     @TempDir
     private Path diretorioTemporario;
 
@@ -43,12 +51,16 @@ class IdentidadeVisualServiceTest {
     void configurarService() {
         PropriedadesUpload propriedades = new PropriedadesUpload();
         propriedades.setDiretorio(diretorioTemporario);
-        service = new IdentidadeVisualService(imagens, propriedades);
+        service = new IdentidadeVisualService(
+                imagens,
+                bibliotecaAtual,
+                propriedades);
     }
 
     @Test
     void deveUsarLogoGenericaAntesDaPrimeiraConfiguracao() {
-        when(imagens.findAll()).thenReturn(List.of());
+        configurarBibliotecaAtual();
+        when(imagens.findAllByBiblioteca_Id(1L)).thenReturn(List.of());
 
         var resposta = service.obter();
 
@@ -62,11 +74,13 @@ class IdentidadeVisualServiceTest {
 
     @Test
     void deveSubstituirLogosPadraoLegadasPelaGenerica() {
+        configurarBibliotecaAtual();
         ImagemMarca municipal = imagemPadraoLegada(
                 "municipal", "/img/logo.png", "standard", null);
         ImagemMarca digital = imagemPadraoLegada(
                 "digital", "/img/logo_digital.png", null, "standard");
-        when(imagens.findAll()).thenReturn(List.of(municipal, digital));
+        when(imagens.findAllByBiblioteca_Id(1L))
+                .thenReturn(List.of(municipal, digital));
 
         var resposta = service.obter();
 
@@ -78,7 +92,8 @@ class IdentidadeVisualServiceTest {
 
     @Test
     void deveSalvarImagemPersonalizadaEAtribuirAoCabecalho() throws Exception {
-        when(imagens.findAll()).thenReturn(List.of());
+        configurarBibliotecaAtual();
+        when(imagens.findAllByBiblioteca_Id(1L)).thenReturn(List.of());
         when(imagens.saveAll(anyList())).thenAnswer(invocacao -> invocacao.getArgument(0));
         var dadosImagem = imagem("imagem-personalizada", "standard", null);
         var arquivo = new MockMultipartFile(
@@ -95,8 +110,9 @@ class IdentidadeVisualServiceTest {
                 new AtualizacaoIdentidadeVisualDTO(List.of(dadosImagem)),
                 Map.of("imagem-personalizada", arquivo));
 
-        assertTrue(resposta.cabecalhoPublico().url().startsWith("/uploads/branding/"));
-        try (var arquivos = Files.list(diretorioTemporario.resolve("branding"))) {
+        assertTrue(resposta.cabecalhoPublico().url().startsWith("/uploads/branding/1/"));
+        try (var arquivos = Files.list(
+                diretorioTemporario.resolve("branding").resolve("1"))) {
             assertEquals(1, arquivos.count());
         }
         verify(imagens).saveAll(anyList());
@@ -132,6 +148,7 @@ class IdentidadeVisualServiceTest {
 
     @Test
     void naoDeveConfiarSomenteNoTipoMimeDoUpload() {
+        configurarBibliotecaAtual();
         var arquivo = new MockMultipartFile(
                 "arquivo_imagem-personalizada",
                 "marca.png",
@@ -173,7 +190,7 @@ class IdentidadeVisualServiceTest {
             String url,
             String cabecalho,
             String menu) {
-        ImagemMarca imagem = new ImagemMarca(id);
+        ImagemMarca imagem = new ImagemMarca(biblioteca, id);
         imagem.atualizar(
                 "Logo antiga",
                 url,
@@ -188,5 +205,10 @@ class IdentidadeVisualServiceTest {
                 menu,
                 cabecalho);
         return imagem;
+    }
+
+    private void configurarBibliotecaAtual() {
+        when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        when(biblioteca.getId()).thenReturn(1L);
     }
 }

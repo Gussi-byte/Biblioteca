@@ -43,10 +43,11 @@ integrada em `develop`.
 1. PR curto para `develop`.
 2. CI de testes aprovado.
 3. PR de release `develop` → `main`.
-4. Build e publicação da imagem.
-5. Backup automático quando houver migration pendente.
-6. Deploy, validação do Flyway e health check.
-7. Registro do resultado e de qualquer pendência.
+4. No push em `main`, nova execução dos testes aprovados em `develop`.
+5. Build e publicação da imagem.
+6. Backup automático quando houver migration pendente.
+7. Deploy, validação do Flyway e health check.
+8. Registro do resultado e de qualquer pendência.
 
 Se backup, migration ou health check falhar, não improvise correções destrutivas
 no servidor. Preserve o estado, investigue e apresente opções de recuperação.

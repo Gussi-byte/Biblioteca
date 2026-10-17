@@ -45,14 +45,15 @@ legado de uma vez.
 
 | Classe | Papel |
 | --- | --- |
-| `ConfiguracaoVisualService` | Tema visual atual |
-| `IdentidadeVisualService` | Marca e imagens da aplicação |
+| `ConfiguracaoVisualService` | Tema visual da biblioteca ativa |
+| `IdentidadeVisualService` | Marca e imagens da biblioteca ativa |
 | `ServicoNotificacao` | Cria e consulta notificações |
 | `ServicoLembreteNotificacao` | Produz avisos de prazo |
 | `TarefaLembreteNotificacao` | Agenda a geração dos lembretes |
 
-Preferências visuais ainda são globais e precisam ser associadas à biblioteca
-antes de ativar o whitelabel para mais de uma instituição.
+Tema e galeria de marca são isolados pela biblioteca resolvida no servidor. A
+seleção por domínio, subdomínio ou sessão ainda precisa ser implementada antes
+de ativar o whitelabel para mais de uma instituição.
 
 ## Onde colocar código novo
 
