@@ -44,6 +44,7 @@ class AcervoApiTest {
                 "Português",
                 256,
                 "dom-casmurro.jpg",
+                "821.134.3(81)",
                 List.of("Machado de Assis"),
                 List.of("Literatura"));
 
@@ -57,6 +58,7 @@ class AcervoApiTest {
         assertEquals("Dom Casmurro", resposta.getBody().getTitulo());
         assertEquals(List.of("Machado de Assis"), resposta.getBody().getAutores());
         assertEquals("DISPONIVEL", resposta.getBody().getStatus());
+        assertEquals("821.134.3(81)", resposta.getBody().getCodigoCdu());
 
         verify(acervoService).buscarPorId(obraId);
     }

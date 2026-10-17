@@ -57,7 +57,7 @@ class FlywayPostgresIntegrationTest {
         String banco = jdbc.queryForObject("select current_database()", String.class);
         Integer migracoes = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history "
-                        + "where version in ('1', '2', '3', '4', '5', '6') "
+                        + "where version in ('1', '2', '3', '4', '5', '6', '7') "
                         + "and success = true",
                 Integer.class);
         String tabelaObras = jdbc.queryForObject(
@@ -65,7 +65,24 @@ class FlywayPostgresIntegrationTest {
                 String.class);
 
         assertNotNull(banco);
-        assertEquals(6, migracoes);
+        String tabelaEdicoes = jdbc.queryForObject(
+                "select to_regclass('public.edicoes')::text",
+                String.class);
+        String tabelaObrasBibliograficas = jdbc.queryForObject(
+                "select to_regclass('public.obras_bibliograficas')::text",
+                String.class);
+        String tabelaRegistrosAcervo = jdbc.queryForObject(
+                "select to_regclass('public.registros_acervo')::text",
+                String.class);
+        String tabelaExemplares = jdbc.queryForObject(
+                "select to_regclass('public.exemplares')::text",
+                String.class);
+
+        assertEquals(7, migracoes);
         assertEquals("obras", tabelaObras);
+        assertEquals("obras_bibliograficas", tabelaObrasBibliograficas);
+        assertEquals("edicoes", tabelaEdicoes);
+        assertEquals("registros_acervo", tabelaRegistrosAcervo);
+        assertEquals("exemplares", tabelaExemplares);
     }
 }

@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -231,6 +233,32 @@ class ApplicationContextTest {
         } finally {
             obras.deletar(obra.getId());
         }
+    }
+
+    @Test
+    void leitorNaoDeveAlterarONovoAcervoAdministrativo() throws Exception {
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "leitor@biblioteca.test",
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_LEITOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        var carregamento = mvc.perform(get("/perfil").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrf = (CsrfToken) carregamento.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+
+        mvc.perform(post("/api/admin/acervo/registros/1/exemplares")
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

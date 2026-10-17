@@ -32,6 +32,7 @@ import com.library.demo.acervo.repository.AutorRepository;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.ObraService;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
@@ -48,6 +49,7 @@ class ObraServiceUploadTest {
     @Mock EmprestimoRepository emprestimos;
     @Mock ReservaRepository reservas;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock EstruturaAcervoService estruturaAcervo;
     @Mock Biblioteca biblioteca;
     @TempDir Path temporario;
 
@@ -113,6 +115,7 @@ class ObraServiceUploadTest {
         assertEquals(1, obra.getCategorias().size());
         assertSame(autor, obra.getAutores().getFirst());
         assertSame(categoria, obra.getCategorias().getFirst());
+        verify(estruturaAcervo).criarPara(obra);
     }
 
     @Test
@@ -140,6 +143,7 @@ class ObraServiceUploadTest {
         assertEquals("Título atualizado", resultado.getTitulo());
         assertSame(autor, resultado.getAutores().getFirst());
         assertSame(categoria, resultado.getCategorias().getFirst());
+        verify(estruturaAcervo).sincronizarCom(existente);
     }
 
     @Test
@@ -193,6 +197,7 @@ class ObraServiceUploadTest {
                 emprestimos,
                 reservas,
                 propriedades,
-                bibliotecaAtual);
+                bibliotecaAtual,
+                estruturaAcervo);
     }
 }

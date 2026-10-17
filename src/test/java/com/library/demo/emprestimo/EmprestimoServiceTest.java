@@ -33,6 +33,7 @@ import com.library.demo.acervo.model.Categoria;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
@@ -58,6 +59,7 @@ class EmprestimoServiceTest {
     @Mock SolicitacaoRenovacaoRepository renovacoes;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
     @Mock Biblioteca biblioteca;
+    @Mock EstruturaAcervoService estruturaAcervo;
 
     @Spy
     private Clock clock = Clock.fixed(
@@ -91,6 +93,7 @@ class EmprestimoServiceTest {
 
         verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
+        verify(estruturaAcervo).sincronizarStatusCom(obra);
         verify(notificacoes).notificarEmprestimoRealizado(any(Emprestimo.class));
     }
 
@@ -166,6 +169,7 @@ class EmprestimoServiceTest {
 
         assertEquals(StatusEmprestimo.DEVOLVIDO, emprestimo.getStatus());
         assertEquals(StatusObra.DISPONIVEL, emprestimo.getObra().getStatus());
+        verify(estruturaAcervo).sincronizarStatusCom(emprestimo.getObra());
         assertEquals(StatusSolicitacaoRenovacao.REJEITADA, pedido.getStatus());
         assertEquals("Empréstimo devolvido antes da análise da renovação.", pedido.getObservacao());
         verify(notificacoes).notificarRenovacaoRejeitada(emprestimo);
@@ -208,6 +212,7 @@ class EmprestimoServiceTest {
 
         assertEquals(StatusObra.DISPONIVEL, emprestimo.getObra().getStatus());
         verify(obras).save(emprestimo.getObra());
+        verify(estruturaAcervo).sincronizarStatusCom(emprestimo.getObra());
         verify(emprestimos).delete(emprestimo);
     }
 

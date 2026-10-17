@@ -129,6 +129,7 @@ public class ConfiguracaoSeguranca {
                                 "/api/emprestimos/**",
                                 "/api/usuarios",
                                 "/api/usuarios/**",
+                                "/api/admin/acervo/**",
                                 "/api/admin/reservas/**",
                                 "/api/admin/renovacoes/**")
                         .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")

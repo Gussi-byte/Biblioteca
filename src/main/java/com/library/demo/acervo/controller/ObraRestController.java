@@ -56,6 +56,7 @@ public class ObraRestController {
                     resposta.put("idioma", obra.getIdioma());
                     resposta.put("quantidadePaginas", obra.getQuantidadePaginas());
                     resposta.put("nomeArquivoCapa", obra.getNomeArquivoCapa());
+                    resposta.put("codigoCdu", obra.getCodigoCdu());
 
                     // Tratamento de segurança para evitar NullPointerException no status
                     resposta.put("status", obra.getStatus() != null ? obra.getStatus().name() : "DISPONIVEL");

@@ -79,6 +79,7 @@ public class AcervoService {
                 obra.getIdioma(),
                 obra.getQuantidadePaginas(),
                 obra.getNomeArquivoCapa(),
+                obra.getCodigoCdu(),
                 autores,
                 categorias);
     }
