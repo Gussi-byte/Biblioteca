@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.preferencia.model.ConfiguracaoVisual;
 import com.library.demo.preferencia.repository.ConfiguracaoVisualRepository;
 import com.library.demo.preferencia.service.ConfiguracaoVisualService;
@@ -27,12 +29,19 @@ class ConfiguracaoVisualServiceTest {
     @Mock
     private ConfiguracaoVisualRepository configuracoes;
 
+    @Mock
+    private ServicoBibliotecaAtual bibliotecaAtual;
+
+    @Mock
+    private Biblioteca biblioteca;
+
     @InjectMocks
     private ConfiguracaoVisualService service;
 
     @Test
     void deveUsarTemaVerdeQuandoAindaNaoExisteConfiguracao() {
-        when(configuracoes.findById(ConfiguracaoVisual.ID_GLOBAL))
+        configurarBibliotecaAtual();
+        when(configuracoes.findByBiblioteca_Id(1L))
                 .thenReturn(Optional.empty());
 
         var resposta = service.obter();
@@ -42,10 +51,11 @@ class ConfiguracaoVisualServiceTest {
 
     @Test
     void devePersistirTemaEAdministradorResponsavel() {
+        configurarBibliotecaAtual();
         Usuario administrador = new Usuario();
         administrador.setEmail("admin@biblioteca.gov.br");
 
-        when(configuracoes.findById(ConfiguracaoVisual.ID_GLOBAL))
+        when(configuracoes.findByBiblioteca_Id(1L))
                 .thenReturn(Optional.empty());
         when(configuracoes.save(any(ConfiguracaoVisual.class)))
                 .thenAnswer(invocacao -> invocacao.getArgument(0));
@@ -65,7 +75,12 @@ class ConfiguracaoVisualServiceTest {
                 () -> service.atualizarTema("vermelho", new Usuario()));
 
         assertEquals("O tema informado não é suportado.", erro.getMessage());
-        verify(configuracoes, never()).findById(any());
+        verify(configuracoes, never()).findByBiblioteca_Id(any());
         verify(configuracoes, never()).save(any());
+    }
+
+    private void configurarBibliotecaAtual() {
+        when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        when(biblioteca.getId()).thenReturn(1L);
     }
 }
