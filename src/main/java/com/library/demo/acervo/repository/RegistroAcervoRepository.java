@@ -3,8 +3,13 @@ package com.library.demo.acervo.repository;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.library.demo.acervo.model.RegistroAcervo;
+
+import jakarta.persistence.LockModeType;
 
 /** Persistência dos vínculos de edições com uma biblioteca. */
 public interface RegistroAcervoRepository
@@ -21,4 +26,14 @@ public interface RegistroAcervoRepository
     boolean existsByEdicaoIdAndBibliotecaId(
             Long edicaoId,
             Long bibliotecaId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select r from RegistroAcervo r
+            where r.obraLegada.id = :obraId
+              and r.biblioteca.id = :bibliotecaId
+            """)
+    Optional<RegistroAcervo> bloquearPorObraLegadaEBiblioteca(
+            @Param("obraId") Long obraId,
+            @Param("bibliotecaId") Long bibliotecaId);
 }

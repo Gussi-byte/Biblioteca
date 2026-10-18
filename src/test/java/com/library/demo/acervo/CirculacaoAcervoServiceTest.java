@@ -1,0 +1,108 @@
+package com.library.demo.acervo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.library.demo.acervo.model.Exemplar;
+import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.acervo.repository.ExemplarRepository;
+import com.library.demo.acervo.repository.RegistroAcervoRepository;
+import com.library.demo.acervo.service.CirculacaoAcervoService;
+import com.library.demo.biblioteca.model.Biblioteca;
+
+@ExtendWith(MockitoExtension.class)
+class CirculacaoAcervoServiceTest {
+
+    @Mock private RegistroAcervoRepository registros;
+    @Mock private ExemplarRepository exemplares;
+
+    private CirculacaoAcervoService service;
+
+    @BeforeEach
+    void configurar() {
+        service = new CirculacaoAcervoService(registros, exemplares);
+    }
+
+    @Test
+    void deveBloquearRegistroEPrimeiroExemplarDaBiblioteca() {
+        Obra obra = obra(21L, 7L);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        Exemplar exemplar = mock(Exemplar.class);
+        when(registro.getId()).thenReturn(31L);
+        when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
+                .thenReturn(Optional.of(registro));
+        when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
+                .thenReturn(List.of(exemplar));
+
+        var contexto = service.bloquearPorObra(obra);
+
+        assertEquals(registro, contexto.registro());
+        assertEquals(exemplar, contexto.exemplar());
+    }
+
+    @Test
+    void deveRecusarObraSemRegistroNaBiblioteca() {
+        Obra obra = obra(21L, 7L);
+        when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
+                .thenReturn(Optional.empty());
+
+        IllegalStateException erro = assertThrows(
+                IllegalStateException.class,
+                () -> service.bloquearPorObra(obra));
+
+        assertEquals("A obra não possui registro de acervo compatível.", erro.getMessage());
+    }
+
+    @Test
+    void deveRecusarRegistroSemExemplarNaBiblioteca() {
+        Obra obra = obra(21L, 7L);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        when(registro.getId()).thenReturn(31L);
+        when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
+                .thenReturn(Optional.of(registro));
+        when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
+                .thenReturn(List.of());
+
+        IllegalStateException erro = assertThrows(
+                IllegalStateException.class,
+                () -> service.bloquearPorObra(obra));
+
+        assertEquals(
+                "O registro de acervo não possui exemplar para circulação.",
+                erro.getMessage());
+    }
+
+    @Test
+    void deveBloquearExemplarPeloIdEBiblioteca() {
+        Exemplar referencia = mock(Exemplar.class);
+        Exemplar bloqueado = mock(Exemplar.class);
+        when(referencia.getId()).thenReturn(41L);
+        when(exemplares.bloquearPorIdEBiblioteca(41L, 7L))
+                .thenReturn(Optional.of(bloqueado));
+
+        assertEquals(bloqueado, service.bloquearExemplar(referencia, 7L));
+        verify(exemplares).bloquearPorIdEBiblioteca(41L, 7L);
+    }
+
+    private Obra obra(Long obraId, Long bibliotecaId) {
+        Biblioteca biblioteca = mock(Biblioteca.class);
+        when(biblioteca.getId()).thenReturn(bibliotecaId);
+        Obra obra = new Obra();
+        obra.setId(obraId);
+        obra.associarBiblioteca(biblioteca);
+        return obra;
+    }
+}

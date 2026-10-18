@@ -30,23 +30,30 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `AcervoAdministrativoService` | Cadastra edições, vínculos e exemplares na biblioteca ativa |
 | `ObraService` | Cadastro, alteração, exclusão e upload de capa |
 | `EstruturaAcervoService` | Mantém catálogo e acervo novos compatíveis com os fluxos legados |
+| `CirculacaoAcervoService` | Resolve e bloqueia registro e exemplar da biblioteca durante a circulação |
 | `ObraRepository` | Consultas de obra, incluindo filtros por biblioteca |
 | `AcervoRestController` | API pública de consulta |
 | `ObraRestController` | Operações administrativas de obra |
 | `AcervoAdministrativoRestController` | API backend do novo cadastro de acervo |
 
-Durante a expansão da V7, `Obra` ainda mantém os campos antigos usados pelas
-telas e APIs. Eles não devem ser removidos até que leitura, cadastro e
-circulação utilizem as novas entidades.
+Após a integração da V7 em `develop`, `Obra` ainda mantém os campos antigos
+usados pelas telas e APIs. A V8 em desenvolvimento adiciona os novos vínculos
+de circulação, mas não remove essa compatibilidade. Os campos legados só podem
+ser retirados depois que leitura, cadastro e interface utilizarem as novas
+entidades diretamente.
 
 ## Circulação
 
 | Classe | Papel |
 | --- | --- |
-| `EmprestimoService` | Cria empréstimos e consulta disponibilidade |
+| `EmprestimoService` | Vincula obra, registro e exemplar e controla retirada e devolução |
 | `RenovacaoService` | Solicita e decide renovações |
 | `ReservaService` | Cria, aprova, cancela e expira reservas |
 | `TarefaExpiracaoReserva` | Executa a expiração automática |
+
+Na V8, esses serviços filtram ações interativas pela biblioteca ativa.
+Processamentos agendados podem percorrer todas as bibliotecas, mas cada item
+carrega seu próprio vínculo institucional e só altera o acervo correspondente.
 
 ## Preferências e notificações
 

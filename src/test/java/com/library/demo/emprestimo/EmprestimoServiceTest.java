@@ -30,12 +30,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.model.Autor;
 import com.library.demo.acervo.model.Categoria;
+import com.library.demo.acervo.model.Exemplar;
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
 import com.library.demo.acervo.service.EstruturaAcervoService;
+import com.library.demo.acervo.service.CirculacaoAcervoService;
+import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
@@ -60,6 +65,10 @@ class EmprestimoServiceTest {
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
     @Mock Biblioteca biblioteca;
     @Mock EstruturaAcervoService estruturaAcervo;
+    @Mock CirculacaoAcervoService circulacaoAcervo;
+    @Mock ServicoVinculoBiblioteca vinculos;
+    @Mock Exemplar exemplar;
+    @Mock RegistroAcervo registro;
 
     @Spy
     private Clock clock = Clock.fixed(
@@ -72,6 +81,17 @@ class EmprestimoServiceTest {
     void configurarBibliotecaAtual() {
         lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         lenient().when(biblioteca.getId()).thenReturn(1L);
+        lenient().when(exemplar.getId()).thenReturn(11L);
+        lenient().when(exemplar.getBiblioteca()).thenReturn(biblioteca);
+        lenient().when(exemplar.getRegistroAcervo()).thenReturn(registro);
+        lenient().when(registro.getId()).thenReturn(12L);
+        lenient().when(registro.getBiblioteca()).thenReturn(biblioteca);
+        Obra obraLegada = obra(1L);
+        lenient().when(registro.getObraLegada()).thenReturn(obraLegada);
+        lenient().when(circulacaoAcervo.bloquearPorObra(any()))
+                .thenReturn(new ContextoCirculacao(registro, exemplar));
+        lenient().when(circulacaoAcervo.bloquearExemplar(any(), any()))
+                .thenReturn(exemplar);
     }
 
     @Test
@@ -93,6 +113,9 @@ class EmprestimoServiceTest {
 
         verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
+        verify(exemplar).emprestar();
+        verify(circulacaoAcervo).salvar(exemplar);
+        verify(vinculos).exigirVinculoAtivo(usuario);
         verify(estruturaAcervo).sincronizarStatusCom(obra);
         verify(notificacoes).notificarEmprestimoRealizado(any(Emprestimo.class));
     }
@@ -145,7 +168,7 @@ class EmprestimoServiceTest {
         when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
                 .thenReturn(Optional.of(obra));
         when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
-        when(emprestimos.existsByObraIdAndStatus(1L, StatusEmprestimo.ATIVO)).thenReturn(true);
+        when(emprestimos.existsByExemplarIdAndStatus(11L, StatusEmprestimo.ATIVO)).thenReturn(true);
 
         IllegalArgumentException erro = assertThrows(
                 IllegalArgumentException.class, () -> service.criar(dto));
@@ -160,7 +183,7 @@ class EmprestimoServiceTest {
         SolicitacaoRenovacao pedido = new SolicitacaoRenovacao(
                 emprestimo, LocalDateTime.of(2026, 9, 22, 10, 0));
 
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
         when(renovacoes.findByEmprestimoIdAndStatus(10L, StatusSolicitacaoRenovacao.PENDENTE))
                 .thenReturn(List.of(pedido));
         when(emprestimos.save(emprestimo)).thenReturn(emprestimo);
@@ -169,6 +192,7 @@ class EmprestimoServiceTest {
 
         assertEquals(StatusEmprestimo.DEVOLVIDO, emprestimo.getStatus());
         assertEquals(StatusObra.DISPONIVEL, emprestimo.getObra().getStatus());
+        verify(exemplar).registrarDevolucao();
         verify(estruturaAcervo).sincronizarStatusCom(emprestimo.getObra());
         assertEquals(StatusSolicitacaoRenovacao.REJEITADA, pedido.getStatus());
         assertEquals("Empréstimo devolvido antes da análise da renovação.", pedido.getObservacao());
@@ -180,7 +204,7 @@ class EmprestimoServiceTest {
         Emprestimo emprestimo = emprestimoAtivo(10L);
         emprestimo.setStatus(StatusEmprestimo.DEVOLVIDO);
         emprestimo.setDataDevolucaoReal(LocalDate.of(2026, 9, 20));
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
 
         Map<String, Object> resposta = service.devolver(10L);
 
@@ -190,10 +214,23 @@ class EmprestimoServiceTest {
     }
 
     @Test
+    void deveOcultarEmprestimoDeOutraBibliotecaNaDevolucao() {
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.empty());
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.devolver(10L));
+
+        assertEquals("Empréstimo não encontrado.", erro.getMessage());
+        verify(emprestimos).bloquearPorIdEBiblioteca(10L, 1L);
+    }
+
+    @Test
     void deveImpedirExclusaoQuandoExisteHistoricoDeRenovacao() {
         Emprestimo emprestimo = emprestimoAtivo(10L);
         emprestimo.getObra().setStatus(StatusObra.EMPRESTADO);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
         when(renovacoes.existsByEmprestimoId(10L)).thenReturn(true);
 
         assertThrows(ExcecaoConflitoNegocio.class, () -> service.excluir(10L));
@@ -206,7 +243,7 @@ class EmprestimoServiceTest {
     void deveLiberarObraAoExcluirEmprestimoAtivo() {
         Emprestimo emprestimo = emprestimoAtivo(10L);
         emprestimo.getObra().setStatus(StatusObra.EMPRESTADO);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
 
         service.excluir(10L);
 
@@ -224,7 +261,8 @@ class EmprestimoServiceTest {
                 emprestimoComPrazo(3L, LocalDate.of(2026, 9, 22)),
                 emprestimoComPrazo(4L, LocalDate.of(2026, 9, 21)),
                 emprestimoComPrazo(5L, LocalDate.of(2026, 9, 20)));
-        when(emprestimos.findAllByOrderByDataEmprestimoDescIdDesc()).thenReturn(fila);
+        when(emprestimos.findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(1L))
+                .thenReturn(fila);
 
         List<Map<String, Object>> resposta = service.listar();
 
@@ -245,7 +283,7 @@ class EmprestimoServiceTest {
         inativo.setAtivo(false);
         when(obras.findAllByBibliotecaId(1L))
                 .thenReturn(List.of(disponivel, indisponivel));
-        when(usuarios.findAll()).thenReturn(List.of(ativo, inativo));
+        when(vinculos.listarUsuariosAtivosDaBibliotecaAtual()).thenReturn(List.of(ativo));
 
         Map<String, Object> opcoes = service.opcoes();
 
@@ -264,13 +302,15 @@ class EmprestimoServiceTest {
         categoria.setNome("Romance");
         emprestimo.getObra().setAutores(List.of(autor));
         emprestimo.getObra().setCategorias(List.of(categoria));
-        when(emprestimos.findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(2L))
+        when(emprestimos
+                .findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(2L, 1L))
                 .thenReturn(List.of(emprestimo));
 
         var resposta = service.listarDoUsuario(2L).get(0);
 
         assertEquals("Machado de Assis", resposta.autor());
         assertEquals("Romance", resposta.categoria());
+        assertEquals(11L, resposta.exemplarId());
         assertEquals(8, resposta.diasRestantes());
     }
 
@@ -287,7 +327,7 @@ class EmprestimoServiceTest {
     private Emprestimo emprestimoAtivo(Long id) {
         Emprestimo emprestimo = new Emprestimo();
         org.springframework.test.util.ReflectionTestUtils.setField(emprestimo, "id", id);
-        emprestimo.setObra(obra(1L));
+        emprestimo.vincularAoAcervo(obra(1L), registro, exemplar);
         emprestimo.setUsuario(usuario(2L));
         emprestimo.setDataEmprestimo(LocalDate.of(2026, 9, 1));
         emprestimo.setDataDevolucaoPrevista(LocalDate.of(2026, 9, 30));
@@ -315,6 +355,7 @@ class EmprestimoServiceTest {
         obra.setId(id);
         obra.setTitulo("Dom Casmurro");
         obra.setStatus(StatusObra.DISPONIVEL);
+        obra.associarBiblioteca(biblioteca);
         return obra;
     }
 

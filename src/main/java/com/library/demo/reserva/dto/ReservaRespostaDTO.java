@@ -19,6 +19,7 @@ public record ReservaRespostaDTO(
                 LocalDateTime atendidoEm,
                 Long diasRestantes,
                 boolean podeCancelar,
+                Long registroAcervoId,
                 ObraResumo obra,
                 UsuarioResumo usuario) {
         public record ObraResumo(

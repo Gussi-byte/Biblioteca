@@ -23,16 +23,28 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         boolean existsByObraId(Long obraId);
 
         @Lock(LockModeType.PESSIMISTIC_WRITE)
-        @Query("select e from Emprestimo e where e.id=:id")
-        Optional<Emprestimo> bloquearPorId(@Param("id") Long id);
+        @Query("""
+                        select e from Emprestimo e
+                        where e.id = :id and e.biblioteca.id = :bibliotecaId
+                        """)
+        Optional<Emprestimo> bloquearPorIdEBiblioteca(
+                        @Param("id") Long id,
+                        @Param("bibliotecaId") Long bibliotecaId);
 
-        List<Emprestimo> findAllByOrderByDataEmprestimoDescIdDesc();
+        List<Emprestimo> findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        Long bibliotecaId);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores" })
-        List<Emprestimo> findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(Long usuarioId);
+        List<Emprestimo> findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        Long usuarioId,
+                        Long bibliotecaId);
 
         boolean existsByObraIdAndStatus(
                         Long obraId,
+                        StatusEmprestimo status);
+
+        boolean existsByExemplarIdAndStatus(
+                        Long exemplarId,
                         StatusEmprestimo status);
 
         @EntityGraph(attributePaths = { "obra", "usuario" })

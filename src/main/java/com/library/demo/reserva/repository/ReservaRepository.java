@@ -19,27 +19,34 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         boolean existsByObraId(Long obraId);
 
-        boolean existsByObraIdAndStatusIn(
-                        Long obraId,
+        boolean existsByRegistroAcervoIdAndStatusIn(
+                        Long registroAcervoId,
                         Collection<StatusReserva> status);
 
-        Optional<Reserva> findFirstByObraIdAndStatusIn(
-                        Long obraId,
+        Optional<Reserva> findFirstByRegistroAcervoIdAndStatusIn(
+                        Long registroAcervoId,
                         Collection<StatusReserva> status);
 
-        boolean existsByUsuarioIdAndObraIdAndStatusIn(
+        boolean existsByUsuarioIdAndRegistroAcervoIdAndStatusIn(
                         Long usuarioId,
-                        Long obraId,
+                        Long registroAcervoId,
                         Collection<StatusReserva> status);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
-        List<Reserva> findAllByOrderByCriadoEmDesc();
+        List<Reserva> findAllByBibliotecaIdOrderByCriadoEmDesc(Long bibliotecaId);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
-        List<Reserva> findByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
+        List<Reserva> findByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
+                        Long usuarioId,
+                        Long bibliotecaId);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
-        Optional<Reserva> findByIdAndUsuarioId(Long id, Long usuarioId);
+        Optional<Reserva> findByIdAndUsuarioIdAndBibliotecaId(
+                        Long id,
+                        Long usuarioId,
+                        Long bibliotecaId);
+
+        Optional<Reserva> findByIdAndBibliotecaId(Long id, Long bibliotecaId);
 
         List<Reserva> findByStatusAndExpiraEmLessThanEqual(
                         StatusReserva status,

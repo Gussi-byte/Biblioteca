@@ -49,9 +49,10 @@ Municipal pelo slug configurado.
 vínculo ativo nos fluxos de autenticação. A V5 reconcilia os usuários criados
 depois da V2 sem alterar vínculos que já existam.
 
-Ainda falta permitir seleção por domínio, subdomínio ou sessão e completar o
-isolamento dos fluxos de circulação. Até isso ser concluído, o projeto não deve
-ser apresentado como totalmente isolado para múltiplas instituições.
+Ainda falta permitir seleção por domínio, subdomínio ou sessão. A V8 em
+desenvolvimento prepara o isolamento da circulação, mas, até existir contexto
+por requisição e validação no PostgreSQL, o projeto não deve ser apresentado
+como pronto para múltiplas instituições simultâneas.
 
 ## Acervo
 
@@ -80,6 +81,9 @@ backfill cria uma identidade bibliográfica, uma edição, um registro de acervo
 um exemplar para cada entrada existente. Enquanto as telas e a circulação ainda
 apontam para `Obra`, `EstruturaAcervoService` mantém as duas estruturas alinhadas.
 
+Essa estrutura está integrada em `develop` e foi validada pelo CI com
+PostgreSQL 16. Produção permanece na V6 até uma futura release autorizada.
+
 Títulos iguais não identificam necessariamente a mesma obra. Uma futura
 importação externa poderá sugerir o agrupamento usando título e autoria, mas a
 decisão será confirmada pelo responsável pelo cadastro. ISBN identifica a
@@ -99,6 +103,28 @@ Empréstimos deverão apontar para o exemplar entregue. Reservas deverão aponta
 para o registro de acervo da biblioteca; o exemplar será escolhido quando a
 reserva for atendida. Volume continua como campo legado até que casos reais de
 obras em vários tomos justifiquem uma entidade própria.
+
+Na V8 em desenvolvimento, empréstimos recebem o exemplar e reservas recebem o
+registro de acervo, sempre acompanhados pela biblioteca. As relações antigas
+com `Obra` permanecem durante a compatibilidade. Consultas administrativas,
+operações e renovações usam a biblioteca ativa como parte da identificação do
+registro.
+
+O empréstimo também guarda o registro de acervo. Constraints compostas validam
+a cadeia completa `Obra` â†’ `RegistroAcervo` â†’ `Exemplar`, além da biblioteca.
+Isso impede misturar registros diferentes da mesma instituição por erro de
+código ou alteração direta no banco.
+
+`CirculacaoAcervoService` concentra a resolução e os locks de registro e
+exemplar. As mudanças de disponibilidade pertencem a `Exemplar`; a atualização
+de `Obra` continua apenas para preservar o frontend atual. A criação de várias
+cópias permanece bloqueada até a API e as telas escolherem explicitamente o
+exemplar usado em cada empréstimo.
+
+Essa estrutura evita estado institucional global na circulação. Entretanto, o
+resolvedor atual ainda usa o slug padrão. Bibliotecas diferentes só devem ser
+atendidas simultaneamente depois que o contexto for resolvido por requisição,
+como domínio ou sessão.
 
 ## Segurança
 

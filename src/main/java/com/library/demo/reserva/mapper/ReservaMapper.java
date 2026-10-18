@@ -46,6 +46,7 @@ public class ReservaMapper {
                 reserva.getAtendidoEm(),
                 calcularDiasRestantes(reserva),
                 reserva.getStatus().permiteCancelamento(),
+                reserva.getRegistroAcervo().getId(),
                 new ReservaRespostaDTO.ObraResumo(
                         obra.getId(),
                         obra.getTitulo(),

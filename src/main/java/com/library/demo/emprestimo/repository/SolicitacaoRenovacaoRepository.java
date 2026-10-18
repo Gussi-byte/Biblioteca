@@ -24,12 +24,25 @@ public interface SolicitacaoRenovacaoRepository extends JpaRepository<Solicitaca
             Long emprestimoId, StatusSolicitacaoRenovacao status);
 
     @EntityGraph(attributePaths = { "emprestimo", "emprestimo.obra", "emprestimo.usuario" })
-    List<SolicitacaoRenovacao> findByStatusOrderBySolicitadoEmAsc(StatusSolicitacaoRenovacao status);
+    List<SolicitacaoRenovacao> findByStatusAndEmprestimoBibliotecaIdOrderBySolicitadoEmAsc(
+            StatusSolicitacaoRenovacao status,
+            Long bibliotecaId);
 
     @EntityGraph(attributePaths = { "emprestimo", "emprestimo.obra" })
-    List<SolicitacaoRenovacao> findByEmprestimoUsuarioIdOrderBySolicitadoEmDesc(Long usuarioId);
+    List<SolicitacaoRenovacao> findByEmprestimoUsuarioIdAndEmprestimoBibliotecaIdOrderBySolicitadoEmDesc(
+            Long usuarioId,
+            Long bibliotecaId);
+
+    Optional<SolicitacaoRenovacao> findByIdAndEmprestimoBibliotecaId(
+            Long id,
+            Long bibliotecaId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select s from SolicitacaoRenovacao s where s.id=:id")
-    Optional<SolicitacaoRenovacao> bloquearPorId(@Param("id") Long id);
+    @Query("""
+            select s from SolicitacaoRenovacao s
+            where s.id = :id and s.emprestimo.biblioteca.id = :bibliotecaId
+            """)
+    Optional<SolicitacaoRenovacao> bloquearPorIdEBiblioteca(
+            @Param("id") Long id,
+            @Param("bibliotecaId") Long bibliotecaId);
 }

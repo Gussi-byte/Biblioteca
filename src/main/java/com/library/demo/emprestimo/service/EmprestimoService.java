@@ -12,10 +12,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.Exemplar;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.ObraRepository;
+import com.library.demo.acervo.service.CirculacaoAcervoService;
+import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
 import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
 import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
 import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
@@ -42,6 +46,8 @@ public class EmprestimoService {
     private final Clock clock;
     private final ServicoBibliotecaAtual bibliotecaAtual;
     private final EstruturaAcervoService estruturaAcervo;
+    private final CirculacaoAcervoService circulacaoAcervo;
+    private final ServicoVinculoBiblioteca vinculos;
 
     public EmprestimoService(
             EmprestimoRepository emprestimoRepository,
@@ -51,7 +57,9 @@ public class EmprestimoService {
             SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
             Clock clock,
             ServicoBibliotecaAtual bibliotecaAtual,
-            EstruturaAcervoService estruturaAcervo) {
+            EstruturaAcervoService estruturaAcervo,
+            CirculacaoAcervoService circulacaoAcervo,
+            ServicoVinculoBiblioteca vinculos) {
         this.emprestimoRepository = emprestimoRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
@@ -60,6 +68,8 @@ public class EmprestimoService {
         this.clock = clock;
         this.bibliotecaAtual = bibliotecaAtual;
         this.estruturaAcervo = estruturaAcervo;
+        this.circulacaoAcervo = circulacaoAcervo;
+        this.vinculos = vinculos;
     }
 
     private long calcularDiasRestantes(LocalDate dataDevolucaoPrevista) {
@@ -93,7 +103,10 @@ public class EmprestimoService {
     /** Retorna a fila administrativa em ordem de movimentação mais recente. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listar() {
-        return emprestimoRepository.findAllByOrderByDataEmprestimoDescIdDesc().stream().map(this::paraResposta)
+        return emprestimoRepository
+                .findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        bibliotecaAtual.obter().getId())
+                .stream().map(this::paraResposta)
                 .toList();
     }
 
@@ -114,8 +127,8 @@ public class EmprestimoService {
                     m.put("autor", autor);
                     return m;
                 }).toList();
-        List<Map<String, Object>> usuarios = usuarioRepository.findAll().stream()
-                .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
+        List<Map<String, Object>> usuarios = vinculos
+                .listarUsuariosAtivosDaBibliotecaAtual().stream()
                 .map(u -> Map.<String, Object>of("id", u.getId(), "nome", u.getNomeUsuario(), "email", u.getEmail()))
                 .toList();
         return Map.of("obras", obras, "usuarios", usuarios);
@@ -132,24 +145,27 @@ public class EmprestimoService {
 
         // Usa o mesmo lock empregado pelo fluxo de reservas. Assim, empréstimo x
         // empréstimo e empréstimo x reserva não conseguem consumir a mesma obra.
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
         Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
                 dto.getObraId(),
-                bibliotecaAtual.obter().getId())
+                bibliotecaId)
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
-        Usuario usuario = usuarioRepository.findById(dto.getUsuarioId())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
-        if (!Boolean.TRUE.equals(usuario.getAtivo()))
-            throw new IllegalArgumentException("O usuário selecionado está inativo.");
+        Usuario usuario = obterUsuarioAtivo(dto.getUsuarioId());
+        ContextoCirculacao contexto = circulacaoAcervo.bloquearPorObra(obra);
+        Exemplar exemplar = contexto.exemplar();
         if (obra.getStatus() != StatusObra.DISPONIVEL
-                || emprestimoRepository.existsByObraIdAndStatus(obra.getId(), StatusEmprestimo.ATIVO))
+                || emprestimoRepository.existsByExemplarIdAndStatus(
+                        exemplar.getId(), StatusEmprestimo.ATIVO))
             throw new IllegalArgumentException("Esta obra não está disponível para empréstimo.");
 
         Emprestimo e = new Emprestimo();
-        e.setObra(obra);
+        e.vincularAoAcervo(obra, contexto.registro(), exemplar);
         e.setUsuario(usuario);
         e.setDataEmprestimo(dto.getDataEmprestimo());
         e.setDataDevolucaoPrevista(dto.getDataDevolucaoPrevista());
         e.setObservacoes(dto.getObservacoes());
+        exemplar.emprestar();
+        circulacaoAcervo.salvar(exemplar);
         obra.setStatus(StatusObra.EMPRESTADO);
         salvarStatusDaObra(obra);
 
@@ -164,7 +180,8 @@ public class EmprestimoService {
     @Transactional
     public Map<String, Object> devolver(Long id) {
         // Renovação e devolução seguem a mesma ordem de lock: empréstimo primeiro.
-        Emprestimo e = emprestimoRepository.bloquearPorId(id)
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Emprestimo e = emprestimoRepository.bloquearPorIdEBiblioteca(id, bibliotecaId)
                 .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
         if (e.getStatus() == StatusEmprestimo.DEVOLVIDO)
             return paraResposta(e);
@@ -178,6 +195,10 @@ public class EmprestimoService {
                     pedido.rejeitar("Empréstimo devolvido antes da análise da renovação.", agora);
                     servicoNotificacao.notificarRenovacaoRejeitada(e);
                 });
+        Exemplar exemplar = circulacaoAcervo.bloquearExemplar(
+                e.getExemplar(), bibliotecaId);
+        exemplar.registrarDevolucao();
+        circulacaoAcervo.salvar(exemplar);
         e.getObra().setStatus(StatusObra.DISPONIVEL);
         salvarStatusDaObra(e.getObra());
         return paraResposta(emprestimoRepository.save(e));
@@ -190,7 +211,9 @@ public class EmprestimoService {
     @Transactional
     public void excluir(Long id) {
 
-        Emprestimo emprestimo = emprestimoRepository.bloquearPorId(id)
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Emprestimo emprestimo = emprestimoRepository
+                .bloquearPorIdEBiblioteca(id, bibliotecaId)
                 .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
 
         // Histórico de renovações é auditável e não deve ser excluído em cascata.
@@ -204,6 +227,10 @@ public class EmprestimoService {
             Obra obra = emprestimo.getObra();
 
             if (obra != null) {
+                Exemplar exemplar = circulacaoAcervo.bloquearExemplar(
+                        emprestimo.getExemplar(), bibliotecaId);
+                exemplar.registrarDevolucao();
+                circulacaoAcervo.salvar(exemplar);
                 obra.setStatus(StatusObra.DISPONIVEL);
                 salvarStatusDaObra(obra);
             }
@@ -220,7 +247,10 @@ public class EmprestimoService {
     /** Projeta o histórico do leitor com os dias restantes calculados hoje. */
     @Transactional(readOnly = true)
     public List<EmprestimoPerfilDTO> listarDoUsuario(Long usuarioId) {
-        return emprestimoRepository.findDistinctByUsuarioIdOrderByDataEmprestimoDescIdDesc(usuarioId)
+        return emprestimoRepository
+                .findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        usuarioId,
+                        bibliotecaAtual.obter().getId())
                 .stream().map(e -> {
                     Obra o = e.getObra();
                     String autor = o.getAutores() == null || o.getAutores().isEmpty()
@@ -230,7 +260,8 @@ public class EmprestimoService {
                             ? "Obra"
                             : o.getCategorias().get(0).getNome();
                     return new EmprestimoPerfilDTO(
-                            e.getId(), o.getId(), o.getTitulo(), autor,
+                            e.getId(), o.getId(), e.getExemplar().getId(),
+                            e.getExemplar().getCodigoTombo(), o.getTitulo(), autor,
                             o.getNomeArquivoCapa(), categoria, o.getDescricao(),
                             o.getAnoPublicacao(), o.getEdicao(), o.getIsbn(),
                             o.getQuantidadePaginas(), o.getIdioma(),
@@ -252,6 +283,10 @@ public class EmprestimoService {
         String statusVisual = e.getStatus() == StatusEmprestimo.DEVOLVIDO ? "DEVOLVIDO"
                 : (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)) ? "ATRASADO" : "EMPRESTADO");
         m.put("status", statusVisual);
+        if (e.getExemplar() != null) {
+            m.put("exemplarId", e.getExemplar().getId());
+            m.put("codigoTombo", e.getExemplar().getCodigoTombo());
+        }
         Obra o = e.getObra();
         Usuario u = e.getUsuario();
         String autor = (o.getAutores() == null || o.getAutores().isEmpty()) ? "Autor não informado"
@@ -260,5 +295,15 @@ public class EmprestimoService {
                 "autor", autor, "capa", o.getNomeArquivoCapa() == null ? "" : o.getNomeArquivoCapa()));
         m.put("usuario", Map.of("id", u.getId(), "nome", u.getNomeUsuario(), "email", u.getEmail()));
         return m;
+    }
+
+    private Usuario obterUsuarioAtivo(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+        if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+            throw new IllegalArgumentException("O usuário selecionado está inativo.");
+        }
+        vinculos.exigirVinculoAtivo(usuario);
+        return usuario;
     }
 }
