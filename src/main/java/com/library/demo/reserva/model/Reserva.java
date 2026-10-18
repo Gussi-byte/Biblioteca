@@ -19,6 +19,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.usuario.model.Usuario;
 
 /**
@@ -43,6 +45,14 @@ public class Reserva {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "obra_id", nullable = false)
     private Obra obra;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "registro_acervo_id", nullable = false)
+    private RegistroAcervo registroAcervo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -85,6 +95,14 @@ public class Reserva {
         this.usuario = Objects.requireNonNull(
                 builder.usuario,
                 "O usuário da reserva é obrigatório.");
+
+        this.registroAcervo = Objects.requireNonNull(
+                builder.registroAcervo,
+                "O registro de acervo da reserva é obrigatório.");
+        this.biblioteca = Objects.requireNonNull(
+                registroAcervo.getBiblioteca(),
+                "A biblioteca do registro de acervo é obrigatória.");
+        validarBibliotecaDaObra();
 
         this.criadoEm = builder.criadoEm;
         this.status = StatusReserva.PENDENTE;
@@ -217,6 +235,14 @@ public class Reserva {
         return obra;
     }
 
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
+    }
+
+    public RegistroAcervo getRegistroAcervo() {
+        return registroAcervo;
+    }
+
     public Usuario getUsuario() {
         return usuario;
     }
@@ -256,6 +282,7 @@ public class Reserva {
     public static final class Builder {
 
         private Obra obra;
+        private RegistroAcervo registroAcervo;
         private Usuario usuario;
         private LocalDateTime criadoEm;
 
@@ -272,6 +299,11 @@ public class Reserva {
             return this;
         }
 
+        public Builder registroAcervo(RegistroAcervo registroAcervo) {
+            this.registroAcervo = registroAcervo;
+            return this;
+        }
+
         public Builder criadoEm(LocalDateTime criadoEm) {
             this.criadoEm = criadoEm;
             return this;
@@ -279,6 +311,30 @@ public class Reserva {
 
         public Reserva build() {
             return new Reserva(this);
+        }
+    }
+
+    private void validarBibliotecaDaObra() {
+        if (obra.getBiblioteca() == null || registroAcervo.getObraLegada() == null) {
+            throw new IllegalArgumentException(
+                    "A obra precisa pertencer ao registro de acervo da reserva.");
+        }
+
+        Long bibliotecaObra = obra.getBiblioteca() == null
+                ? null
+                : obra.getBiblioteca().getId();
+        Long bibliotecaRegistro = biblioteca.getId();
+        if (bibliotecaObra != null && bibliotecaRegistro != null
+                && !bibliotecaObra.equals(bibliotecaRegistro)) {
+            throw new IllegalArgumentException(
+                    "A obra e o registro devem pertencer à mesma biblioteca.");
+        }
+
+        Obra obraDoRegistro = registroAcervo.getObraLegada();
+        if (obra != obraDoRegistro && (obra.getId() == null
+                || !obra.getId().equals(obraDoRegistro.getId()))) {
+            throw new IllegalArgumentException(
+                    "A obra precisa pertencer ao registro de acervo da reserva.");
         }
     }
 }

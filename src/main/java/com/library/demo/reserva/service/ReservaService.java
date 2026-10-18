@@ -10,10 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.reserva.configuracao.PropriedadesReserva;
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
 import com.library.demo.reserva.mapper.ReservaMapper;
+import com.library.demo.acervo.model.Exemplar;
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.acervo.model.StatusObra;
+import com.library.demo.acervo.service.CirculacaoAcervoService;
+import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
 import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.usuario.model.Usuario;
@@ -43,6 +48,8 @@ public class ReservaService {
     private final Clock clock;
     private final ServicoBibliotecaAtual bibliotecaAtual;
     private final EstruturaAcervoService estruturaAcervo;
+    private final CirculacaoAcervoService circulacaoAcervo;
+    private final ServicoVinculoBiblioteca vinculos;
 
     public ReservaService(
             ReservaRepository reservaRepository,
@@ -53,7 +60,9 @@ public class ReservaService {
             ServicoNotificacao servicoNotificacao,
             Clock clock,
             ServicoBibliotecaAtual bibliotecaAtual,
-            EstruturaAcervoService estruturaAcervo) {
+            EstruturaAcervoService estruturaAcervo,
+            CirculacaoAcervoService circulacaoAcervo,
+            ServicoVinculoBiblioteca vinculos) {
         this.reservaRepository = reservaRepository;
         this.obraRepository = obraRepository;
         this.usuarioRepository = usuarioRepository;
@@ -63,6 +72,8 @@ public class ReservaService {
         this.clock = clock;
         this.bibliotecaAtual = bibliotecaAtual;
         this.estruturaAcervo = estruturaAcervo;
+        this.circulacaoAcervo = circulacaoAcervo;
+        this.vinculos = vinculos;
     }
 
     /** Cria uma reserva para o leitor autenticado. */
@@ -85,7 +96,9 @@ public class ReservaService {
         expirarVencidas();
 
         return reservaRepository
-                .findByUsuarioIdOrderByCriadoEmDesc(usuarioId)
+                .findByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
+                        usuarioId,
+                        bibliotecaAtual.obter().getId())
                 .stream()
                 .map(reservaMapper::paraResposta)
                 .toList();
@@ -96,7 +109,8 @@ public class ReservaService {
         expirarVencidas();
 
         return reservaRepository
-                .findAllByOrderByCriadoEmDesc()
+                .findAllByBibliotecaIdOrderByCriadoEmDesc(
+                        bibliotecaAtual.obter().getId())
                 .stream()
                 .map(reservaMapper::paraResposta)
                 .toList();
@@ -107,7 +121,9 @@ public class ReservaService {
     public ReservaRespostaDTO aprovarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
 
-        Reserva reserva = reservaRepository.findById(reservaId)
+        Reserva reserva = reservaRepository.findByIdAndBibliotecaId(
+                reservaId,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
 
         if (!reserva.getStatus().permiteAprovacao()) {
@@ -132,7 +148,9 @@ public class ReservaService {
     public ReservaRespostaDTO rejeitarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
 
-        Reserva reserva = reservaRepository.findById(reservaId)
+        Reserva reserva = reservaRepository.findByIdAndBibliotecaId(
+                reservaId,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
 
         if (!reserva.getStatus().permiteRejeicao()) {
@@ -143,9 +161,7 @@ public class ReservaService {
         LocalDateTime agora = LocalDateTime.now(clock);
 
         reserva.rejeitar(agora);
-        liberarObraSeReservada(
-                reserva.getObra().getId(),
-                reserva.getObra().getBiblioteca().getId());
+        liberarObraSeReservada(reserva);
 
         Reserva reservaSalva = reservaRepository.save(reserva);
 
@@ -161,7 +177,10 @@ public class ReservaService {
         validarId(usuarioId, "Usuário inválido.");
 
         Reserva reserva = reservaRepository
-                .findByIdAndUsuarioId(reservaId, usuarioId)
+                .findByIdAndUsuarioIdAndBibliotecaId(
+                        reservaId,
+                        usuarioId,
+                        bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Reserva não encontrada para o usuário autenticado."));
 
@@ -172,7 +191,9 @@ public class ReservaService {
     public ReservaRespostaDTO cancelarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
 
-        Reserva reserva = reservaRepository.findById(reservaId)
+        Reserva reserva = reservaRepository.findByIdAndBibliotecaId(
+                reservaId,
+                bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
 
         return cancelarOuExpirar(reserva);
@@ -197,31 +218,35 @@ public class ReservaService {
         // O lock mantém atômicas a validação e a troca de disponibilidade.
         validarId(obraId, "A obra da reserva é obrigatória.");
 
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
         Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
                 obraId,
-                bibliotecaAtual.obter().getId())
+                bibliotecaId)
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
+        ContextoCirculacao contexto = circulacaoAcervo.bloquearPorObra(obra);
+        RegistroAcervo registro = contexto.registro();
+        Exemplar exemplar = contexto.exemplar();
 
         LocalDateTime agora = LocalDateTime.now(clock);
 
-        sincronizarReservaBloqueanteDaObra(obra, agora);
+        sincronizarReservaBloqueanteDaObra(obra, contexto, agora);
 
         /*
          * Primeiro verificamos as reservas bloqueantes para produzir mensagens
          * específicas e também proteger contra eventual inconsistência entre
          * o status da obra e a tabela de reservas.
          */
-        if (reservaRepository.existsByUsuarioIdAndObraIdAndStatusIn(
+        if (reservaRepository.existsByUsuarioIdAndRegistroAcervoIdAndStatusIn(
                 usuario.getId(),
-                obraId,
+                registro.getId(),
                 STATUS_BLOQUEANTES)) {
 
             throw new IllegalArgumentException(
                     "Você já possui uma reserva pendente ou aprovada para esta obra.");
         }
 
-        if (reservaRepository.existsByObraIdAndStatusIn(
-                obraId,
+        if (reservaRepository.existsByRegistroAcervoIdAndStatusIn(
+                registro.getId(),
                 STATUS_BLOQUEANTES)) {
 
             throw new IllegalArgumentException(
@@ -235,10 +260,13 @@ public class ReservaService {
 
         Reserva reserva = Reserva.builder()
                 .obra(obra)
+                .registroAcervo(registro)
                 .usuario(usuario)
                 .criadoEm(agora)
                 .build();
 
+        exemplar.reservar();
+        circulacaoAcervo.salvar(exemplar);
         obra.setStatus(StatusObra.RESERVADO);
         salvarStatusDaObra(obra);
 
@@ -252,11 +280,12 @@ public class ReservaService {
      */
     private void sincronizarReservaBloqueanteDaObra(
             Obra obra,
+            ContextoCirculacao contexto,
             LocalDateTime agora) {
 
         reservaRepository
-                .findFirstByObraIdAndStatusIn(
-                        obra.getId(),
+                .findFirstByRegistroAcervoIdAndStatusIn(
+                        contexto.registro().getId(),
                         STATUS_BLOQUEANTES)
                 .filter(reserva -> reserva.estaExpiradaEm(agora))
                 .ifPresent(reserva -> {
@@ -264,6 +293,8 @@ public class ReservaService {
                     reservaRepository.save(reserva);
 
                     if (obra.getStatus() == StatusObra.RESERVADO) {
+                        contexto.exemplar().liberarReserva();
+                        circulacaoAcervo.salvar(contexto.exemplar());
                         obra.setStatus(StatusObra.DISPONIVEL);
                         salvarStatusDaObra(obra);
                     }
@@ -284,9 +315,7 @@ public class ReservaService {
         }
 
         reserva.cancelar(agora);
-        liberarObraSeReservada(
-                reserva.getObra().getId(),
-                reserva.getObra().getBiblioteca().getId());
+        liberarObraSeReservada(reserva);
 
         return reservaMapper.paraResposta(reservaRepository.save(reserva));
     }
@@ -301,20 +330,22 @@ public class ReservaService {
         }
 
         reserva.expirar(agora);
-        liberarObraSeReservada(
-                reserva.getObra().getId(),
-                reserva.getObra().getBiblioteca().getId());
+        liberarObraSeReservada(reserva);
         reservaRepository.save(reserva);
     }
 
-    private void liberarObraSeReservada(Long obraId, Long bibliotecaId) {
+    private void liberarObraSeReservada(Reserva reserva) {
+        Long bibliotecaId = reserva.getBiblioteca().getId();
         Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
-                obraId,
+                reserva.getObra().getId(),
                 bibliotecaId)
                 .orElseThrow(() -> new IllegalStateException(
                         "A obra vinculada à reserva não foi encontrada."));
 
         if (obra.getStatus() == StatusObra.RESERVADO) {
+            ContextoCirculacao contexto = circulacaoAcervo.bloquearPorObra(obra);
+            contexto.exemplar().liberarReserva();
+            circulacaoAcervo.salvar(contexto.exemplar());
             obra.setStatus(StatusObra.DISPONIVEL);
             salvarStatusDaObra(obra);
         }
@@ -336,6 +367,7 @@ public class ReservaService {
             throw new IllegalArgumentException("O usuário está inativo.");
         }
 
+        vinculos.exigirVinculoAtivo(usuario);
         return usuario;
     }
 

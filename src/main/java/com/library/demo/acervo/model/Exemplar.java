@@ -99,6 +99,36 @@ public class Exemplar {
         status = StatusExemplar.aPartirDe(statusObra);
     }
 
+    public void reservar() {
+        exigirStatus(StatusExemplar.DISPONIVEL,
+                "Somente exemplares disponíveis podem ser reservados.");
+        status = StatusExemplar.RESERVADO;
+    }
+
+    public void emprestar() {
+        exigirStatus(StatusExemplar.DISPONIVEL,
+                "Somente exemplares disponíveis podem ser emprestados.");
+        status = StatusExemplar.EMPRESTADO;
+    }
+
+    public void liberarReserva() {
+        exigirStatus(StatusExemplar.RESERVADO,
+                "Somente exemplares reservados podem ser liberados.");
+        status = StatusExemplar.DISPONIVEL;
+    }
+
+    public void registrarDevolucao() {
+        exigirStatus(StatusExemplar.EMPRESTADO,
+                "Somente exemplares emprestados podem ser devolvidos.");
+        status = StatusExemplar.DISPONIVEL;
+    }
+
+    private void exigirStatus(StatusExemplar esperado, String mensagem) {
+        if (status != esperado) {
+            throw new IllegalStateException(mensagem);
+        }
+    }
+
     private String exigirTexto(String valor, String mensagem) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(mensagem);

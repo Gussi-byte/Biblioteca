@@ -27,4 +27,8 @@ public interface VinculoUsuarioBibliotecaRepository
     boolean existsByUsuarioIdAndBibliotecaIdAndAtivoTrue(
             Long usuarioId,
             Long bibliotecaId);
+
+    @EntityGraph(attributePaths = "usuario")
+    List<VinculoUsuarioBiblioteca> findByBibliotecaIdAndAtivoTrueOrderByUsuarioNomeUsuario(
+            Long bibliotecaId);
 }

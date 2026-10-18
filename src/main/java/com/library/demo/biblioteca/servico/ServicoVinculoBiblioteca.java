@@ -1,5 +1,7 @@
 package com.library.demo.biblioteca.servico;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +50,18 @@ public class ServicoVinculoBiblioteca {
                         usuario.getId(), biblioteca.getId())
                 .orElseThrow(() -> new ExcecaoAcessoBiblioteca(
                         "A conta não possui vínculo ativo com esta biblioteca."));
+    }
+
+    /** Lista somente contas ativas vinculadas à biblioteca da requisição. */
+    @Transactional(readOnly = true)
+    public List<Usuario> listarUsuariosAtivosDaBibliotecaAtual() {
+        return vinculos
+                .findByBibliotecaIdAndAtivoTrueOrderByUsuarioNomeUsuario(
+                        bibliotecaAtual.obter().getId())
+                .stream()
+                .map(VinculoUsuarioBiblioteca::getUsuario)
+                .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
+                .toList();
     }
 
     private PerfilUsuario perfilInicial(Usuario usuario) {

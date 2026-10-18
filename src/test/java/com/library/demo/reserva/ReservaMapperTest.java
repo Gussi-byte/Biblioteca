@@ -3,6 +3,8 @@ package com.library.demo.reserva;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.reserva.mapper.ReservaMapper;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.reserva.model.StatusReserva;
@@ -69,6 +73,8 @@ class ReservaMapperTest {
         Obra obra = new Obra();
         obra.setId(1L);
         obra.setTitulo("Dom Casmurro");
+        Biblioteca biblioteca = mock(Biblioteca.class);
+        obra.associarBiblioteca(biblioteca);
 
         Usuario usuario = new Usuario();
         usuario.setId(2L);
@@ -77,8 +83,16 @@ class ReservaMapperTest {
 
         return Reserva.builder()
                 .obra(obra)
+                .registroAcervo(registro(obra, biblioteca))
                 .usuario(usuario)
                 .criadoEm(AGORA.minusDays(1))
                 .build();
+    }
+
+    private RegistroAcervo registro(Obra obra, Biblioteca biblioteca) {
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        when(registro.getBiblioteca()).thenReturn(biblioteca);
+        when(registro.getObraLegada()).thenReturn(obra);
+        return registro;
     }
 }

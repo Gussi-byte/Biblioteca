@@ -6,6 +6,9 @@ import java.time.LocalDateTime;
 import jakarta.persistence.*;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.Exemplar;
+import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.usuario.model.Usuario;
 
 /**
@@ -22,6 +25,18 @@ public class Emprestimo {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "obra_id", nullable = false)
     private Obra obra;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "biblioteca_id", nullable = false)
+    private Biblioteca biblioteca;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "exemplar_id", nullable = false)
+    private Exemplar exemplar;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "registro_acervo_id", nullable = false)
+    private RegistroAcervo registroAcervo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -89,6 +104,61 @@ public class Emprestimo {
 
     public void setObra(Obra obra) {
         this.obra = obra;
+    }
+
+    public void vincularAoAcervo(
+            Obra obra,
+            RegistroAcervo registroAcervo,
+            Exemplar exemplar) {
+        if (obra == null || registroAcervo == null || exemplar == null
+                || obra.getBiblioteca() == null
+                || registroAcervo.getBiblioteca() == null
+                || registroAcervo.getObraLegada() == null
+                || exemplar.getBiblioteca() == null
+                || exemplar.getRegistroAcervo() == null) {
+            throw new IllegalArgumentException(
+                    "A obra, o registro e o exemplar do empréstimo são obrigatórios.");
+        }
+
+        if (!mesmaEntidade(obra.getBiblioteca(), registroAcervo.getBiblioteca())
+                || !mesmaEntidade(registroAcervo.getBiblioteca(), exemplar.getBiblioteca())
+                || !mesmaEntidade(obra, registroAcervo.getObraLegada())
+                || !mesmaEntidade(registroAcervo, exemplar.getRegistroAcervo())) {
+            throw new IllegalArgumentException(
+                    "A obra, o registro e o exemplar devem pertencer ao mesmo acervo.");
+        }
+
+        this.obra = obra;
+        this.registroAcervo = registroAcervo;
+        this.exemplar = exemplar;
+        this.biblioteca = registroAcervo.getBiblioteca();
+    }
+
+    private boolean mesmaEntidade(Biblioteca primeira, Biblioteca segunda) {
+        return primeira == segunda || primeira.getId() != null
+                && primeira.getId().equals(segunda.getId());
+    }
+
+    private boolean mesmaEntidade(RegistroAcervo primeiro, RegistroAcervo segundo) {
+        return primeiro == segundo || primeiro.getId() != null
+                && primeiro.getId().equals(segundo.getId());
+    }
+
+    private boolean mesmaEntidade(Obra primeira, Obra segunda) {
+        return primeira == segunda || primeira.getId() != null
+                && primeira.getId().equals(segunda.getId());
+    }
+
+    public Biblioteca getBiblioteca() {
+        return biblioteca;
+    }
+
+    public Exemplar getExemplar() {
+        return exemplar;
+    }
+
+    public RegistroAcervo getRegistroAcervo() {
+        return registroAcervo;
     }
 
     public Usuario getUsuario() {

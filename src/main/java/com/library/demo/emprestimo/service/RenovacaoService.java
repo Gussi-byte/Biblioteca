@@ -21,6 +21,7 @@ import com.library.demo.notificacao.servico.ServicoNotificacao;
 import com.library.demo.reserva.model.StatusReserva;
 import com.library.demo.reserva.repository.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 
 /**
  * Aplica as regras de solicitação e decisão de renovação. Locks e validações
@@ -34,22 +35,26 @@ public class RenovacaoService {
   private final ServicoNotificacao notificacoes;
   private final Clock clock;
   private final int diasRenovacao;
+  private final ServicoBibliotecaAtual bibliotecaAtual;
 
   public RenovacaoService(EmprestimoRepository emprestimos, SolicitacaoRenovacaoRepository pedidos,
       ReservaRepository reservas, ServicoNotificacao notificacoes, Clock clock,
-      PropriedadesRenovacao propriedadesRenovacao) {
+      PropriedadesRenovacao propriedadesRenovacao,
+      ServicoBibliotecaAtual bibliotecaAtual) {
     this.emprestimos = emprestimos;
     this.pedidos = pedidos;
     this.reservas = reservas;
     this.notificacoes = notificacoes;
     this.clock = clock;
     this.diasRenovacao = propriedadesRenovacao.getPrazoDias();
+    this.bibliotecaAtual = bibliotecaAtual;
   }
 
   /** Abre um pedido pendente somente para o dono de um empréstimo renovável. */
   @Transactional
   public SolicitacaoRenovacaoDTO solicitar(Long emprestimoId, Long usuarioId) {
-    Emprestimo e = emprestimos.bloquearPorId(emprestimoId)
+    Emprestimo e = emprestimos.bloquearPorIdEBiblioteca(
+            emprestimoId, bibliotecaAtual.obter().getId())
         .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
     if (!e.getUsuario().getId().equals(usuarioId))
       throw new IllegalArgumentException("Empréstimo não encontrado.");
@@ -61,12 +66,17 @@ public class RenovacaoService {
 
   @Transactional(readOnly = true)
   public List<SolicitacaoRenovacaoDTO> meusPedidos(Long usuarioId) {
-    return pedidos.findByEmprestimoUsuarioIdOrderBySolicitadoEmDesc(usuarioId).stream().map(this::dto).toList();
+    return pedidos
+        .findByEmprestimoUsuarioIdAndEmprestimoBibliotecaIdOrderBySolicitadoEmDesc(
+            usuarioId, bibliotecaAtual.obter().getId())
+        .stream().map(this::dto).toList();
   }
 
   @Transactional(readOnly = true)
   public List<SolicitacaoRenovacaoDTO> pendentes() {
-    return pedidos.findByStatusOrderBySolicitadoEmAsc(StatusSolicitacaoRenovacao.PENDENTE).stream().map(this::dto)
+    return pedidos.findByStatusAndEmprestimoBibliotecaIdOrderBySolicitadoEmAsc(
+        StatusSolicitacaoRenovacao.PENDENTE,
+        bibliotecaAtual.obter().getId()).stream().map(this::dto)
         .toList();
   }
 
@@ -103,11 +113,14 @@ public class RenovacaoService {
 
   /** Mantém uma única ordem de locks para aprovação e rejeição. */
   private ContextoAnalise bloquearParaAnalise(Long id) {
-    SolicitacaoRenovacao preliminar = pedidos.findById(id)
+    Long bibliotecaId = bibliotecaAtual.obter().getId();
+    SolicitacaoRenovacao preliminar = pedidos
+        .findByIdAndEmprestimoBibliotecaId(id, bibliotecaId)
         .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
-    Emprestimo emprestimo = emprestimos.bloquearPorId(preliminar.getEmprestimo().getId())
+    Emprestimo emprestimo = emprestimos.bloquearPorIdEBiblioteca(
+        preliminar.getEmprestimo().getId(), bibliotecaId)
         .orElseThrow(() -> new IllegalArgumentException("Empréstimo não encontrado."));
-    SolicitacaoRenovacao pedido = pedidos.bloquearPorId(id)
+    SolicitacaoRenovacao pedido = pedidos.bloquearPorIdEBiblioteca(id, bibliotecaId)
         .orElseThrow(() -> new IllegalArgumentException("Solicitação não encontrada."));
     return new ContextoAnalise(emprestimo, pedido);
   }
@@ -117,7 +130,8 @@ public class RenovacaoService {
       throw new ExcecaoConflitoNegocio("Somente empréstimos ativos podem ser renovados.");
     if (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)))
       throw new ExcecaoConflitoNegocio("Empréstimo em atraso exige atendimento da biblioteca.");
-    if (reservas.existsByObraIdAndStatusIn(e.getObra().getId(),
+    if (reservas.existsByRegistroAcervoIdAndStatusIn(
+        e.getRegistroAcervo().getId(),
         List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA)))
       throw new ExcecaoConflitoNegocio("A obra possui reserva pendente ou aprovada.");
   }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -22,6 +23,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.StatusEmprestimo;
 import com.library.demo.emprestimo.repository.EmprestimoRepository;
@@ -127,8 +130,15 @@ class ServicoLembreteNotificacaoTest {
     }
 
     private Reserva reservaAprovada(LocalDateTime expiraEm) {
+        Biblioteca biblioteca = mock(Biblioteca.class);
+        Obra obra = obra();
+        obra.associarBiblioteca(biblioteca);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        when(registro.getBiblioteca()).thenReturn(biblioteca);
+        when(registro.getObraLegada()).thenReturn(obra);
         Reserva reserva = Reserva.builder()
-                .obra(obra())
+                .obra(obra)
+                .registroAcervo(registro)
                 .usuario(usuario())
                 .criadoEm(AGORA.minusDays(1))
                 .build();
