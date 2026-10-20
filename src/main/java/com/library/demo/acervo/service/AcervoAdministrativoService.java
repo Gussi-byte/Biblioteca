@@ -71,6 +71,7 @@ public class AcervoAdministrativoService {
                 dados.editora(),
                 dados.isbn(),
                 dados.numeroEdicao(),
+                dados.volume(),
                 dados.idioma(),
                 dados.quantidadePaginas()));
         RegistroAcervo registro = registros.save(RegistroAcervo.registrar(

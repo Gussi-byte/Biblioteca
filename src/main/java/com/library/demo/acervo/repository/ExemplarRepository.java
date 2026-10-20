@@ -23,6 +23,11 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
             Long bibliotecaId,
             String codigoTombo);
 
+    boolean existsByBibliotecaIdAndCodigoTomboIgnoreCaseAndIdNot(
+            Long bibliotecaId,
+            String codigoTombo,
+            Long id);
+
     long countByRegistroAcervoIdAndBibliotecaId(
             Long registroAcervoId,
             Long bibliotecaId);

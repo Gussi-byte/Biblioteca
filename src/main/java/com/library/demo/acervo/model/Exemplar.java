@@ -99,6 +99,21 @@ public class Exemplar {
         status = StatusExemplar.aPartirDe(statusObra);
     }
 
+    public void atualizarDadosFisicos(
+            String codigoTombo,
+            CondicaoExemplar condicao,
+            String localizacao,
+            String observacoes) {
+        this.codigoTombo = exigirTexto(
+                codigoTombo,
+                "O código de tombo é obrigatório.");
+        this.condicao = Objects.requireNonNull(
+                condicao,
+                "A condição do exemplar é obrigatória.");
+        this.localizacao = limpar(localizacao);
+        this.observacoes = limpar(observacoes);
+    }
+
     public void reservar() {
         exigirStatus(StatusExemplar.DISPONIVEL,
                 "Somente exemplares disponíveis podem ser reservados.");

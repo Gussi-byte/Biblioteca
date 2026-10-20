@@ -20,6 +20,9 @@ public record NovaEdicaoAcervoDTO(
         @Size(max = 255, message = "A edição deve ter no máximo 255 caracteres.")
         String numeroEdicao,
 
+        @Size(max = 255, message = "O volume deve ter no máximo 255 caracteres.")
+        String volume,
+
         @Size(max = 255, message = "O idioma deve ter no máximo 255 caracteres.")
         String idioma,
 

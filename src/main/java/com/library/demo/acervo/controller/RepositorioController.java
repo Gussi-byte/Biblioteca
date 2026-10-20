@@ -8,11 +8,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.library.demo.acervo.dto.NovoItemAcervoDTO;
 import com.library.demo.acervo.model.Obra;
 import com.library.demo.acervo.model.StatusObra;
 import com.library.demo.acervo.repository.CategoriaRepository;
 import com.library.demo.acervo.service.ObraService;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
  * Controller responsável pela interface web do repositório. Gerencia a exibição
@@ -55,15 +59,30 @@ public class RepositorioController {
     @PostMapping("/salvar")
     public String salvarObra(
             @ModelAttribute Obra obra,
+            @ModelAttribute NovoItemAcervoDTO itemAcervo,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
             @RequestParam(
                     value = "arquivoCapa",
                     required = false
-            ) MultipartFile arquivoCapa
+            ) MultipartFile arquivoCapa,
+            RedirectAttributes redirecionamento
     ) {
-
-        obraService.salvarComRelacionamentos(obra, autorNomes, categoriasNomes, arquivoCapa);
+        try {
+            obraService.salvarComRelacionamentos(
+                    obra,
+                    autorNomes,
+                    categoriasNomes,
+                    arquivoCapa,
+                    itemAcervo);
+            redirecionamento.addFlashAttribute(
+                    "mensagemSucesso",
+                    "O item foi adicionado ao acervo.");
+        } catch (IllegalArgumentException
+                | ExcecaoConflitoNegocio
+                | ExcecaoRecursoNaoEncontrado erro) {
+            redirecionamento.addFlashAttribute("mensagemErro", erro.getMessage());
+        }
 
         return "redirect:/repositorio";
     }

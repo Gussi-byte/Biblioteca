@@ -1,10 +1,14 @@
 package com.library.demo.acervo.service;
 
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.library.demo.acervo.dto.ComplementoItemAcervoDTO;
+import com.library.demo.acervo.dto.NovoItemAcervoDTO;
+import com.library.demo.acervo.model.CondicaoExemplar;
 import com.library.demo.acervo.model.Edicao;
 import com.library.demo.acervo.model.Exemplar;
 import com.library.demo.acervo.model.Obra;
@@ -14,6 +18,8 @@ import com.library.demo.acervo.repository.EdicaoRepository;
 import com.library.demo.acervo.repository.ExemplarRepository;
 import com.library.demo.acervo.repository.ObraBibliograficaRepository;
 import com.library.demo.acervo.repository.RegistroAcervoRepository;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
+import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**
  * Mantém o formulário legado sincronizado com o catálogo compartilhado e com
@@ -39,14 +45,74 @@ public class EstruturaAcervoService {
     }
 
     public void criarPara(Obra obra) {
-        ObraBibliografica obraBibliografica = obrasBibliograficas.save(
-                ObraBibliografica.aPartirDe(obra));
-        Edicao edicao = edicoes.save(Edicao.aPartirDe(obraBibliografica, obra));
+        criarPara(obra, NovoItemAcervoDTO.compatibilidadeLegada());
+    }
+
+    public void prepararObraLegada(
+            Obra obra,
+            NovoItemAcervoDTO complemento) {
+        if (complemento == null || complemento.obraBibliograficaId() == null) {
+            return;
+        }
+
+        ObraBibliografica bibliografica = obterObraBibliografica(
+                complemento.obraBibliograficaId());
+        obra.setTitulo(bibliografica.getTitulo());
+        obra.setSubtitulo(bibliografica.getSubtitulo());
+        obra.setDescricao(bibliografica.getDescricao());
+        obra.setTipo(bibliografica.getTipo());
+        obra.setAutores(new ArrayList<>(bibliografica.getAutores()));
+        obra.setCategorias(new ArrayList<>(bibliografica.getCategorias()));
+
+        if (complemento.edicaoCatalogoId() != null) {
+            Edicao edicao = obterEdicaoDaObra(
+                    complemento.edicaoCatalogoId(),
+                    bibliografica);
+            obra.setAnoPublicacao(edicao.getAnoPublicacao());
+            obra.setIsbn(edicao.getIsbn());
+            obra.setEdicao(edicao.getEdicao());
+            obra.setVolume(edicao.getVolumeLegado());
+            obra.setIdioma(edicao.getIdioma());
+            obra.setQuantidadePaginas(edicao.getQuantidadePaginas());
+            obra.setNomeArquivoCapa(edicao.getNomeArquivoCapa());
+        }
+    }
+
+    public void criarPara(Obra obra, NovoItemAcervoDTO complemento) {
+        NovoItemAcervoDTO dados = complemento == null
+                ? NovoItemAcervoDTO.compatibilidadeLegada()
+                : complemento;
+        ObraBibliografica obraBibliografica = dados.obraBibliograficaId() == null
+                ? obrasBibliograficas.save(ObraBibliografica.aPartirDe(obra))
+                : obterObraBibliografica(dados.obraBibliograficaId());
+        Edicao edicao = dados.edicaoCatalogoId() == null
+                ? edicoes.save(Edicao.aPartirDe(
+                        obraBibliografica,
+                        obra,
+                        dados.editora()))
+                : obterEdicaoDaObra(dados.edicaoCatalogoId(), obraBibliografica);
+        if (registros.existsByEdicaoIdAndBibliotecaId(
+                edicao.getId(),
+                obra.getBiblioteca().getId())) {
+            throw new ExcecaoConflitoNegocio(
+                    "Esta edição já pertence ao acervo da biblioteca ativa.");
+        }
         RegistroAcervo registro = registros.save(RegistroAcervo.vincular(obra, edicao));
-        exemplares.save(Exemplar.inicialDe(
+        String codigoTombo = definirCodigoTombo(obra, dados.codigoTombo());
+        if (exemplares.existsByBibliotecaIdAndCodigoTomboIgnoreCase(
+                obra.getBiblioteca().getId(),
+                codigoTombo)) {
+            throw new ExcecaoConflitoNegocio(
+                    "Já existe um exemplar com este código de tombo na biblioteca ativa.");
+        }
+        Exemplar exemplar = Exemplar.novo(
                 registro,
-                gerarCodigoTombo(obra),
-                obra.getStatus()));
+                codigoTombo,
+                dados.condicao() == null ? CondicaoExemplar.BOM : dados.condicao(),
+                dados.localizacao(),
+                dados.observacoes());
+        exemplar.sincronizarStatusLegado(obra.getStatus());
+        exemplares.save(exemplar);
     }
 
     public void sincronizarCom(Obra obra) {
@@ -70,6 +136,60 @@ public class EstruturaAcervoService {
         registro.sincronizarDadosLocais(obra);
         registros.save(registro);
         sincronizarExemplarInicial(obra, registro);
+    }
+
+    public void atualizarExemplarInicial(
+            Obra obra,
+            NovoItemAcervoDTO dados) {
+        if (dados == null || dados.codigoTombo() == null) {
+            return;
+        }
+        RegistroAcervo registro = obterRegistro(obra)
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
+                        "Registro de acervo não encontrado para a obra."));
+        Exemplar exemplar = exemplares
+                .findFirstByRegistroAcervoIdAndBibliotecaIdOrderByIdAsc(
+                        registro.getId(),
+                        obra.getBiblioteca().getId())
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
+                        "Exemplar não encontrado para a obra."));
+        String codigoTombo = definirCodigoTombo(obra, dados.codigoTombo());
+        if (exemplares.existsByBibliotecaIdAndCodigoTomboIgnoreCaseAndIdNot(
+                obra.getBiblioteca().getId(),
+                codigoTombo,
+                exemplar.getId())) {
+            throw new ExcecaoConflitoNegocio(
+                    "Já existe um exemplar com este código de tombo na biblioteca ativa.");
+        }
+        exemplar.atualizarDadosFisicos(
+                codigoTombo,
+                dados.condicao(),
+                dados.localizacao(),
+                dados.observacoes());
+        exemplares.save(exemplar);
+    }
+
+    public ComplementoItemAcervoDTO detalharComplemento(Obra obra) {
+        Optional<RegistroAcervo> registro = obterRegistro(obra);
+        if (registro.isEmpty()) {
+            return ComplementoItemAcervoDTO.vazio();
+        }
+        Optional<Exemplar> exemplar = exemplares
+                .findFirstByRegistroAcervoIdAndBibliotecaIdOrderByIdAsc(
+                        registro.get().getId(),
+                        obra.getBiblioteca().getId());
+        if (exemplar.isEmpty()) {
+            return new ComplementoItemAcervoDTO(
+                    registro.get().getId(), null, null, null, null, null);
+        }
+        Exemplar item = exemplar.get();
+        return new ComplementoItemAcervoDTO(
+                registro.get().getId(),
+                item.getId(),
+                item.getCodigoTombo(),
+                item.getCondicao(),
+                item.getLocalizacao(),
+                item.getObservacoes());
     }
 
     /** Atualiza somente a disponibilidade mantida durante a transição. */
@@ -114,5 +234,38 @@ public class EstruturaAcervoService {
         return obra.getId() == null
                 ? "AUTO-" + UUID.randomUUID()
                 : "LEGADO-" + obra.getId();
+    }
+
+    private String definirCodigoTombo(Obra obra, String codigoInformado) {
+        return codigoInformado == null || codigoInformado.isBlank()
+                ? gerarCodigoTombo(obra)
+                : codigoInformado.trim();
+    }
+
+    private ObraBibliografica obterObraBibliografica(Long obraBibliograficaId) {
+        if (obraBibliograficaId <= 0) {
+            throw new IllegalArgumentException("A obra bibliográfica selecionada é inválida.");
+        }
+        return obrasBibliograficas.findById(obraBibliograficaId)
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
+                        "Obra bibliográfica não encontrada."));
+    }
+
+    private Edicao obterEdicaoDaObra(
+            Long edicaoId,
+            ObraBibliografica obraBibliografica) {
+        if (edicaoId <= 0) {
+            throw new IllegalArgumentException("A edição selecionada é inválida.");
+        }
+        Edicao edicao = edicoes.findById(edicaoId)
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
+                        "Edição não encontrada."));
+        if (obraBibliografica.getId() == null
+                || !obraBibliografica.getId().equals(
+                edicao.getObraBibliografica().getId())) {
+            throw new IllegalArgumentException(
+                    "A edição selecionada não pertence à obra bibliográfica.");
+        }
+        return edicao;
     }
 }
