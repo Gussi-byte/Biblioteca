@@ -86,6 +86,7 @@ class AcervoAdministrativoServiceTest {
                         "Editora Municipal",
                         "978-85-12345-67-8",
                         "2ª",
+                        "1",
                         "Português",
                         320,
                         "82-3"));
@@ -261,6 +262,7 @@ class AcervoAdministrativoServiceTest {
         Edicao edicao = Edicao.nova(
                 obraBibliografica(11L),
                 2026,
+                null,
                 null,
                 null,
                 null,

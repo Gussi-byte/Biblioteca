@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "8"
+  EXPECTED_FLYWAY_VERSION: "9"
 
 jobs:
   testes:

@@ -1,6 +1,7 @@
 package com.library.demo.biblioteca.servico;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,7 @@ public class ServicoVinculoBiblioteca {
         Biblioteca biblioteca = bibliotecaAtual.obter();
 
         return vinculos.findByUsuarioIdAndBibliotecaId(
-                        usuario.getId(), biblioteca.getId())
+                usuario.getId(), biblioteca.getId())
                 .orElseGet(() -> vinculos.save(new VinculoUsuarioBiblioteca(
                         usuario,
                         biblioteca,
@@ -47,7 +48,7 @@ public class ServicoVinculoBiblioteca {
         Biblioteca biblioteca = bibliotecaAtual.obter();
 
         return vinculos.findByUsuarioIdAndBibliotecaIdAndAtivoTrue(
-                        usuario.getId(), biblioteca.getId())
+                usuario.getId(), biblioteca.getId())
                 .orElseThrow(() -> new ExcecaoAcessoBiblioteca(
                         "A conta não possui vínculo ativo com esta biblioteca."));
     }
@@ -59,7 +60,10 @@ public class ServicoVinculoBiblioteca {
                 .findByBibliotecaIdAndAtivoTrueOrderByUsuarioNomeUsuario(
                         bibliotecaAtual.obter().getId())
                 .stream()
-                .map(VinculoUsuarioBiblioteca::getUsuario)
+                .map(vinculo -> Objects.requireNonNull(
+                        vinculo,
+                        "A consulta de vínculos não deve retornar elementos nulos.")
+                        .getUsuario())
                 .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
                 .toList();
     }

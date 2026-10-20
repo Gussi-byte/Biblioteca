@@ -1,7 +1,8 @@
 package com.library.demo.acervo.model;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,7 +43,14 @@ public class ObraBibliografica {
             name = "obra_bibliografica_autor",
             joinColumns = @JoinColumn(name = "obra_bibliografica_id"),
             inverseJoinColumns = @JoinColumn(name = "autor_id"))
-    private List<Autor> autores = new ArrayList<>();
+    private Set<Autor> autores = new LinkedHashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "obra_bibliografica_categoria",
+            joinColumns = @JoinColumn(name = "obra_bibliografica_id"),
+            inverseJoinColumns = @JoinColumn(name = "categoria_id"))
+    private Set<Categoria> categorias = new LinkedHashSet<>();
 
     protected ObraBibliografica() {
         // Construtor exigido pelo JPA.
@@ -56,18 +64,58 @@ public class ObraBibliografica {
         return new ObraBibliografica(obra);
     }
 
+    public static ObraBibliografica nova(
+            String titulo,
+            String subtitulo,
+            String descricao,
+            TipoObra tipo,
+            List<Autor> autores,
+            List<Categoria> categorias) {
+        ObraBibliografica obra = new ObraBibliografica();
+        obra.definirDados(
+                titulo,
+                subtitulo,
+                descricao,
+                tipo,
+                autores,
+                categorias);
+        return obra;
+    }
+
     public void sincronizarCom(Obra obra) {
-        if (obra == null || obra.getTitulo() == null || obra.getTitulo().isBlank()) {
+        if (obra == null) {
+            throw new IllegalArgumentException("A obra legada é obrigatória.");
+        }
+        definirDados(
+                obra.getTitulo(),
+                obra.getSubtitulo(),
+                obra.getDescricao(),
+                obra.getTipo(),
+                obra.getAutores(),
+                obra.getCategorias());
+    }
+
+    private void definirDados(
+            String titulo,
+            String subtitulo,
+            String descricao,
+            TipoObra tipo,
+            List<Autor> autores,
+            List<Categoria> categorias) {
+        if (titulo == null || titulo.isBlank()) {
             throw new IllegalArgumentException("O título da obra é obrigatório.");
         }
 
-        titulo = obra.getTitulo().trim();
-        subtitulo = limpar(obra.getSubtitulo());
-        descricao = limpar(obra.getDescricao());
-        tipo = obra.getTipo() == null ? TipoObra.LIVRO : obra.getTipo();
-        autores = obra.getAutores() == null
-                ? new ArrayList<>()
-                : new ArrayList<>(obra.getAutores());
+        this.titulo = titulo.trim();
+        this.subtitulo = limpar(subtitulo);
+        this.descricao = limpar(descricao);
+        this.tipo = tipo == null ? TipoObra.LIVRO : tipo;
+        this.autores = autores == null
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(autores);
+        this.categorias = categorias == null
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(categorias);
     }
 
     private String limpar(String valor) {
@@ -94,7 +142,11 @@ public class ObraBibliografica {
         return tipo;
     }
 
-    public List<Autor> getAutores() {
+    public Set<Autor> getAutores() {
         return autores;
+    }
+
+    public Set<Categoria> getCategorias() {
+        return categorias;
     }
 }

@@ -4,15 +4,41 @@ import {
   buscarObra,
   excluirObra as excluirObraNaApi,
 } from "./api/api-obras.js";
+import {
+  listarEdicoesCatalogo,
+  pesquisarObrasBibliograficas,
+} from "./api/api-catalogo.js";
 import { iniciarPainelObras } from "./componentes/painel-obras.js";
 import { criarFormularioObra } from "./componentes/formulario-obra.js";
 import { criarModalExclusaoObra } from "./componentes/modal-exclusao-obra.js";
+import { criarSeletorCatalogo } from "./componentes/seletor-catalogo.js";
 
 let obraParaExcluir = null;
+let seletorCatalogo;
+
+const feedback = document.getElementById("feedbackRepositorio");
+if (feedback?.dataset.sucesso) {
+  notificar("success", feedback.dataset.sucesso, { title: "Acervo atualizado" });
+} else if (feedback?.dataset.erro) {
+  notificar("error", feedback.dataset.erro, {
+    title: "Não foi possível cadastrar",
+    duration: 6000,
+  });
+}
 
 const formularioObra = criarFormularioObra({
   aoEditar: salvarEdicao,
   aoSolicitarExclusao: abrirConfirmacaoExclusao,
+  aoAbrirCadastro: () => seletorCatalogo?.resetar(),
+  aoFechar: () => seletorCatalogo?.resetar(),
+});
+seletorCatalogo = criarSeletorCatalogo({
+  pesquisarObras: pesquisarObrasBibliograficas,
+  listarEdicoes: listarEdicoesCatalogo,
+  aoSelecionarObra: formularioObra.preencherObraCatalogo,
+  aoSelecionarEdicao: formularioObra.preencherEdicaoCatalogo,
+  aoLimparEdicao: formularioObra.limparEdicaoCatalogo,
+  aoLimpar: formularioObra.limparSelecaoCatalogo,
 });
 const modalExclusao = criarModalExclusaoObra({ aoConfirmar: excluirObra });
 

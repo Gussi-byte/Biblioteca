@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.library.demo.acervo.dto.NovoItemAcervoDTO;
 import com.library.demo.acervo.model.Autor;
 import com.library.demo.acervo.model.Categoria;
 import com.library.demo.acervo.model.Obra;
@@ -76,16 +77,49 @@ public class ObraService {
     @Transactional
     public Obra salvarComRelacionamentos(Obra obra, String autorNomes, String categoriasNomes,
             MultipartFile arquivoCapa) {
-        obra.associarBiblioteca(bibliotecaAtual.obter());
-        aplicarRelacionamentos(obra, autorNomes, categoriasNomes);
+        return salvarComRelacionamentos(
+                obra,
+                autorNomes,
+                categoriasNomes,
+                arquivoCapa,
+                null);
+    }
 
-        // --- 3. Gerenciamento de Upload da Capa ---
+    /**
+     * Cadastra o item no acervo mantendo a entidade legada como ponte para as
+     * telas que ainda não operam diretamente sobre edição e exemplar.
+     */
+    @Transactional
+    public Obra salvarComRelacionamentos(
+            Obra obra,
+            String autorNomes,
+            String categoriasNomes,
+            MultipartFile arquivoCapa,
+            NovoItemAcervoDTO itemAcervo) {
+        NovoItemAcervoDTO dados = itemAcervo == null
+                ? NovoItemAcervoDTO.compatibilidadeLegada()
+                : itemAcervo;
+        obra.associarBiblioteca(bibliotecaAtual.obter());
+        if (dados.obraBibliograficaId() == null) {
+            aplicarRelacionamentos(obra, autorNomes, categoriasNomes);
+        } else {
+            estruturaAcervo.prepararObraLegada(obra, dados);
+        }
+
         if (arquivoCapa != null && !arquivoCapa.isEmpty()) {
+            if (dados.edicaoCatalogoId() != null) {
+                throw new IllegalArgumentException(
+                        "A capa de uma edição existente não pode ser alterada neste cadastro.");
+            }
             obra.setNomeArquivoCapa(salvarCapa(arquivoCapa));
         }
 
         Obra obraSalva = obraRepository.save(obra);
-        estruturaAcervo.criarPara(obraSalva);
+        if (itemAcervo == null) {
+            estruturaAcervo.criarPara(obraSalva);
+        } else {
+            estruturaAcervo.criarPara(obraSalva, dados);
+        }
         return obraSalva;
     }
 
@@ -96,6 +130,23 @@ public class ObraService {
     @Transactional
     public Obra atualizarComRelacionamentos(Long id, Obra dadosAtualizados, String autorNomes, String categoriasNomes,
             MultipartFile arquivoCapa) {
+        return atualizarComRelacionamentos(
+                id,
+                dadosAtualizados,
+                autorNomes,
+                categoriasNomes,
+                arquivoCapa,
+                null);
+    }
+
+    @Transactional
+    public Obra atualizarComRelacionamentos(
+            Long id,
+            Obra dadosAtualizados,
+            String autorNomes,
+            String categoriasNomes,
+            MultipartFile arquivoCapa,
+            NovoItemAcervoDTO itemAcervo) {
 
         // Validação de existência da obra
         Obra obraExistente = obraRepository.findByIdAndBibliotecaId(
@@ -115,6 +166,7 @@ public class ObraService {
 
         Obra obraSalva = obraRepository.save(obraExistente);
         estruturaAcervo.sincronizarCom(obraSalva);
+        estruturaAcervo.atualizarExemplarInicial(obraSalva, itemAcervo);
         return obraSalva;
     }
 
@@ -198,6 +250,7 @@ public class ObraService {
         destino.setSubtitulo(origem.getSubtitulo());
         destino.setDescricao(origem.getDescricao());
         destino.setStatus(origem.getStatus());
+        destino.setTipo(origem.getTipo());
         destino.setAnoPublicacao(origem.getAnoPublicacao());
         destino.setIsbn(origem.getIsbn());
         destino.setEdicao(origem.getEdicao());

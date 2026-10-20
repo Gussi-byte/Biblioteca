@@ -15,7 +15,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.library.demo.acervo.dto.ComplementoItemAcervoDTO;
+import com.library.demo.acervo.dto.NovoItemAcervoDTO;
+import com.library.demo.acervo.model.CondicaoExemplar;
 import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.service.EstruturaAcervoService;
 import com.library.demo.acervo.service.ObraService;
 
 /**
@@ -28,9 +32,13 @@ import com.library.demo.acervo.service.ObraService;
 public class ObraRestController {
 
     private final ObraService obraService;
+    private final EstruturaAcervoService estruturaAcervo;
 
-    public ObraRestController(ObraService obraService) {
+    public ObraRestController(
+            ObraService obraService,
+            EstruturaAcervoService estruturaAcervo) {
         this.obraService = obraService;
+        this.estruturaAcervo = estruturaAcervo;
     }
 
     /**
@@ -49,6 +57,7 @@ public class ObraRestController {
                     resposta.put("titulo", obra.getTitulo());
                     resposta.put("subtitulo", obra.getSubtitulo());
                     resposta.put("descricao", obra.getDescricao());
+                    resposta.put("tipo", obra.getTipo());
                     resposta.put("anoPublicacao", obra.getAnoPublicacao());
                     resposta.put("isbn", obra.getIsbn());
                     resposta.put("edicao", obra.getEdicao());
@@ -57,6 +66,14 @@ public class ObraRestController {
                     resposta.put("quantidadePaginas", obra.getQuantidadePaginas());
                     resposta.put("nomeArquivoCapa", obra.getNomeArquivoCapa());
                     resposta.put("codigoCdu", obra.getCodigoCdu());
+                    ComplementoItemAcervoDTO complemento =
+                            estruturaAcervo.detalharComplemento(obra);
+                    resposta.put("registroAcervoId", complemento.registroAcervoId());
+                    resposta.put("exemplarId", complemento.exemplarId());
+                    resposta.put("codigoTombo", complemento.codigoTombo());
+                    resposta.put("condicao", complemento.condicao());
+                    resposta.put("localizacao", complemento.localizacao());
+                    resposta.put("observacoes", complemento.observacoes());
 
                     // Tratamento de segurança para evitar NullPointerException no status
                     resposta.put("status", obra.getStatus() != null ? obra.getStatus().name() : "DISPONIVEL");
@@ -88,10 +105,27 @@ public class ObraRestController {
             @ModelAttribute Obra dadosAtualizados,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
+            @RequestParam(required = false) String codigoTombo,
+            @RequestParam(required = false) CondicaoExemplar condicao,
+            @RequestParam(required = false) String localizacao,
+            @RequestParam(required = false) String observacoes,
             @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa) {
 
+        NovoItemAcervoDTO itemAcervo = new NovoItemAcervoDTO(
+                null,
+                null,
+                null,
+                codigoTombo,
+                condicao,
+                localizacao,
+                observacoes);
         obraService.atualizarComRelacionamentos(
-                id, dadosAtualizados, autorNomes, categoriasNomes, arquivoCapa);
+                id,
+                dadosAtualizados,
+                autorNomes,
+                categoriasNomes,
+                arquivoCapa,
+                itemAcervo);
         return ResponseEntity.noContent().build();
     }
 

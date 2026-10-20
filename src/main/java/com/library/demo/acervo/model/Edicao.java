@@ -60,7 +60,16 @@ public class Edicao {
     public static Edicao aPartirDe(
             ObraBibliografica obraBibliografica,
             Obra obraLegada) {
-        return new Edicao(obraBibliografica, obraLegada);
+        return aPartirDe(obraBibliografica, obraLegada, null);
+    }
+
+    public static Edicao aPartirDe(
+            ObraBibliografica obraBibliografica,
+            Obra obraLegada,
+            String editora) {
+        Edicao edicao = new Edicao(obraBibliografica, obraLegada);
+        edicao.editora = edicao.limpar(editora);
+        return edicao;
     }
 
     public static Edicao nova(
@@ -69,6 +78,7 @@ public class Edicao {
             String editora,
             String isbn,
             String numeroEdicao,
+            String volume,
             String idioma,
             Integer quantidadePaginas) {
         Edicao edicao = new Edicao();
@@ -79,6 +89,7 @@ public class Edicao {
         edicao.editora = edicao.limpar(editora);
         edicao.definirIsbn(isbn);
         edicao.edicao = edicao.limpar(numeroEdicao);
+        edicao.volumeLegado = edicao.limpar(volume);
         edicao.idioma = edicao.limpar(idioma);
         edicao.quantidadePaginas = quantidadePaginas;
         return edicao;

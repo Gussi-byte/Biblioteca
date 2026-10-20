@@ -31,6 +31,30 @@ function normalizarCategorias(categorias = []) {
   ];
 }
 
+function abrirSecaoExclusiva(secoes, secaoAtiva) {
+  secoes.forEach((secao) => {
+    secao.open = secao === secaoAtiva;
+  });
+}
+
+function calcularRolagemDaSecao({
+  rolagemAtual,
+  topoVisivel,
+  baseVisivel,
+  topoSecao,
+  baseSecao,
+}) {
+  if (topoSecao < topoVisivel) {
+    return Math.max(0, rolagemAtual + topoSecao - topoVisivel);
+  }
+
+  if (baseSecao > baseVisivel) {
+    return Math.max(0, rolagemAtual + baseSecao - baseVisivel);
+  }
+
+  return rolagemAtual;
+}
+
 function validarArquivoCapa(arquivo) {
   if (!arquivo) {
     return { valido: false, motivo: "ausente" };
@@ -57,4 +81,10 @@ function validarArquivoCapa(arquivo) {
   return { valido: true };
 }
 
-export { extrairNomes, normalizarCategorias, validarArquivoCapa };
+export {
+  abrirSecaoExclusiva,
+  calcularRolagemDaSecao,
+  extrairNomes,
+  normalizarCategorias,
+  validarArquivoCapa,
+};
