@@ -22,8 +22,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.emprestimo.model.Emprestimo;
 import com.library.demo.emprestimo.model.StatusEmprestimo;

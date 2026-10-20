@@ -11,13 +11,13 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.StatusObra;
-import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.acervo.service.CirculacaoAcervoService;
-import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
-import com.library.demo.acervo.service.EstruturaAcervoService;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.compatibilidade.persistencia.ObraRepository;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService.ContextoCirculacao;
+import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
 import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
 import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.emprestimo.dto.EmprestimoPerfilDTO;
@@ -45,7 +45,7 @@ public class EmprestimoService {
     private final SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository;
     private final Clock clock;
     private final ServicoBibliotecaAtual bibliotecaAtual;
-    private final EstruturaAcervoService estruturaAcervo;
+    private final SincronizadorAcervoLegado estruturaAcervo;
     private final CirculacaoAcervoService circulacaoAcervo;
     private final ServicoVinculoBiblioteca vinculos;
 
@@ -57,7 +57,7 @@ public class EmprestimoService {
             SolicitacaoRenovacaoRepository solicitacaoRenovacaoRepository,
             Clock clock,
             ServicoBibliotecaAtual bibliotecaAtual,
-            EstruturaAcervoService estruturaAcervo,
+            SincronizadorAcervoLegado estruturaAcervo,
             CirculacaoAcervoService circulacaoAcervo,
             ServicoVinculoBiblioteca vinculos) {
         this.emprestimoRepository = emprestimoRepository;

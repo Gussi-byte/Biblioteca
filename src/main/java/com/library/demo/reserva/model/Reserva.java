@@ -18,8 +18,8 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.usuario.model.Usuario;
 

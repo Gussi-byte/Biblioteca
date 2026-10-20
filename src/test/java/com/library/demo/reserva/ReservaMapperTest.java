@@ -14,8 +14,8 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.biblioteca.model.Biblioteca;
 import com.library.demo.reserva.mapper.ReservaMapper;
 import com.library.demo.reserva.model.Reserva;

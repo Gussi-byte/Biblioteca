@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Component;
 
 import com.library.demo.reserva.dto.ReservaRespostaDTO;
-import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.reserva.model.Reserva;
 import com.library.demo.usuario.model.Usuario;
 

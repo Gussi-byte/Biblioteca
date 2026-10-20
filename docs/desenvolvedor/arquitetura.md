@@ -8,15 +8,15 @@ mantém junto o código HTTP, as regras de negócio e a persistência relacionad
 O fluxo mais comum é:
 
 ```text
-requisição → controller → service → repository → PostgreSQL
-                         ↘ model
+requisição → web → aplicação → domínio
+                         ↘ persistência → PostgreSQL
 ```
 
-- **Controller:** recebe HTTP, valida a entrada e devolve a resposta.
-- **Service:** executa o caso de uso e controla a transação.
-- **Repository:** consulta ou grava dados.
-- **Model:** representa o domínio e protege regras do próprio objeto.
-- **DTO:** define os dados aceitos ou devolvidos pela API.
+- **Web:** recebe HTTP, valida a entrada e devolve a resposta.
+- **Aplicação:** executa o caso de uso e controla a transação.
+- **Domínio:** representa os conceitos e protege regras do próprio objeto.
+- **Persistência:** consulta ou grava dados.
+- **Request/Response:** define os dados aceitos ou devolvidos pela API.
 
 Controllers não devem conter consultas ao banco ou regras extensas. Repositories
 não decidem permissões. Services coordenam essas partes sem assumir detalhes de
@@ -26,7 +26,8 @@ HTML ou HTTP.
 
 | Pacote | Responsabilidade |
 | --- | --- |
-| `acervo` | Obras, autores, categorias e capas |
+| `catalogo` | Obra bibliográfica, edição, autoria e metadados compartilháveis |
+| `acervo` | Registros e exemplares pertencentes a cada biblioteca |
 | `biblioteca` | Instituição, vínculo do usuário e biblioteca ativa |
 | `usuario` | Conta, cadastro, login local e Google |
 | `emprestimo` | Empréstimos e renovações |
@@ -56,6 +57,31 @@ como pronto para múltiplas instituições simultâneas.
 
 ## Acervo
 
+Catálogo e acervo são módulos diferentes. O catálogo não depende do acervo
+institucional. O acervo pode usar uma obra e uma edição do catálogo para criar
+o vínculo e os exemplares pertencentes à biblioteca ativa.
+
+```text
+catalogo/
+├── web/dto/{obra,edicao}
+├── aplicacao
+├── dominio
+└── persistencia
+
+acervo/
+├── web/dto/{item,edicao,registro,exemplar}
+├── aplicacao
+├── dominio
+├── persistencia
+├── capa
+└── compatibilidade
+```
+
+Contratos recebidos terminam em `Request`; contratos devolvidos terminam em
+`Response`. Objetos externos da Open Library ou Google Books deverão permanecer
+em `catalogo.infraestrutura.catalogoexterno` e não podem substituir os contratos
+da aplicação.
+
 O cadastro atual de `Obra` continua sendo a entrada principal durante a
 transição. A estrutura nova separa metadados compartilhados do acervo local:
 
@@ -79,7 +105,7 @@ futura consulta pública sem apagar identidade, exemplares ou histórico.
 A V7 mantém temporariamente `Obra` como registro institucional legado. O
 backfill cria uma identidade bibliográfica, uma edição, um registro de acervo e
 um exemplar para cada entrada existente. Enquanto as telas e a circulação ainda
-apontam para `Obra`, `EstruturaAcervoService` mantém as duas estruturas alinhadas.
+apontam para `Obra`, `SincronizadorAcervoLegado` mantém as duas estruturas alinhadas.
 
 Essa estrutura está integrada em `develop` e foi validada pelo CI com
 PostgreSQL 16. Produção permanece na V6 até uma futura release autorizada.

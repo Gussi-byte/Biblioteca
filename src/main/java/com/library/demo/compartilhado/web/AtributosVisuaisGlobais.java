@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import com.library.demo.acervo.controller.RepositorioController;
+import com.library.demo.acervo.web.RepositorioController;
 import com.library.demo.preferencia.dto.ConfiguracaoVisualRespostaDTO;
 import com.library.demo.preferencia.dto.IdentidadeVisualRespostaDTO;
 import com.library.demo.preferencia.service.ConfiguracaoVisualService;

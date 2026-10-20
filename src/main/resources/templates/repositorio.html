@@ -450,7 +450,7 @@
             <label for="obra-tipo">Tipo de material</label>
             <select id="obra-tipo" th:field="*{tipo}">
               <option
-                th:each="tipo : ${T(com.library.demo.acervo.model.TipoObra).values()}"
+                th:each="tipo : ${T(com.library.demo.catalogo.dominio.TipoObra).values()}"
                 th:value="${tipo.name()}"
                 th:text="${tipo.descricao}"
               ></option>
@@ -541,7 +541,7 @@
               <label>Status</label>
               <select id="obra-status" th:field="*{status}">
                 <option
-                  th:each="status : ${T(com.library.demo.acervo.model.StatusObra).values()}"
+                  th:each="status : ${T(com.library.demo.acervo.compatibilidade.StatusObra).values()}"
                   th:value="${status.name()}"
                   th:text="${status.descricao}"
                 ></option>

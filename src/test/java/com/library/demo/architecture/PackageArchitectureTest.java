@@ -36,6 +36,13 @@ class PackageArchitectureTest {
             "com.library.demo.shared",
             "com.library.demo.usuario.security");
 
+    private static final List<String> PACOTES_ACERVO_ANTIGOS = List.of(
+            "com.library.demo.acervo.controller",
+            "com.library.demo.acervo.dto",
+            "com.library.demo.acervo.model",
+            "com.library.demo.acervo.repository",
+            "com.library.demo.acervo.service");
+
     @Test
     void naoDeveExistirClasseNosPacotesLegados() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -44,6 +51,12 @@ class PackageArchitectureTest {
             String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
 
             for (String pacote : PACOTES_LEGADOS) {
+                if (declaraPacoteLegado(conteudo, pacote)) {
+                    violacoes.add(relativo(arquivo) + " -> package " + pacote);
+                }
+            }
+
+            for (String pacote : PACOTES_ACERVO_ANTIGOS) {
                 if (declaraPacoteLegado(conteudo, pacote)) {
                     violacoes.add(relativo(arquivo) + " -> package " + pacote);
                 }
@@ -68,11 +81,66 @@ class PackageArchitectureTest {
                     violacoes.add(relativo(arquivo) + " -> import " + pacote);
                 }
             }
+
+
+            for (String pacote : PACOTES_ACERVO_ANTIGOS) {
+                if (importaPacoteLegado(conteudo, pacote)) {
+                    violacoes.add(relativo(arquivo) + " -> import " + pacote);
+                }
+            }
         }
 
         assertTrue(
                 violacoes.isEmpty(),
                 () -> "Imports para packages legados encontrados:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void catalogoCompartilhadoNaoDeveDependerDoAcervoInstitucional()
+            throws IOException {
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path arquivo : arquivosJava()) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String pacote = extrairPackage(conteudo);
+            if (pacote == null || !pacote.startsWith("com.library.demo.catalogo")) {
+                continue;
+            }
+
+            conteudo.lines()
+                    .map(linha -> linha.trim())
+                    .filter(linha -> linha.startsWith(
+                            "import com.library.demo.acervo."))
+                    .forEach(importacao -> violacoes.add(
+                            relativo(arquivo) + " -> " + importacao));
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "O catálogo compartilhado depende do acervo institucional:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void contratosWebNovosDevemExplicitarSeuPapel() throws IOException {
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path arquivo : arquivosJava()) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String pacote = extrairPackage(conteudo);
+            boolean contratoNovo = pacote != null
+                    && (pacote.startsWith("com.library.demo.catalogo.web.dto")
+                            || pacote.startsWith("com.library.demo.acervo.web.dto"));
+            if (contratoNovo
+                    && arquivo.getFileName().toString().endsWith("DTO.java")) {
+                violacoes.add(relativo(arquivo));
+            }
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "Contratos web sem papel explícito Request/Response:\n"
                         + String.join("\n", violacoes));
     }
 
@@ -169,8 +237,10 @@ class PackageArchitectureTest {
 
         return possuiSegmento(pacote, "model")
                 || possuiSegmento(pacote, "modelo")
+                || possuiSegmento(pacote, "dominio")
                 || possuiSegmento(pacote, "repository")
-                || possuiSegmento(pacote, "repositorio");
+                || possuiSegmento(pacote, "repositorio")
+                || possuiSegmento(pacote, "persistencia");
     }
 
     private static boolean importaCamadaSuperior(String linha) {
@@ -183,6 +253,7 @@ class PackageArchitectureTest {
                 || possuiSegmento(linha, "controlador")
                 || possuiSegmento(linha, "service")
                 || possuiSegmento(linha, "servico")
+                || possuiSegmento(linha, "aplicacao")
                 || possuiSegmento(linha, "web");
     }
 

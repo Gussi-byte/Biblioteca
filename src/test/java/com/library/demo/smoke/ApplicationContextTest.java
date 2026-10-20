@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import javax.swing.text.MutableAttributeSet;
@@ -37,19 +38,20 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.Edicao;
-import com.library.demo.acervo.model.TipoObra;
-import com.library.demo.acervo.dto.NovaObraBibliograficaDTO;
-import com.library.demo.acervo.repository.EdicaoRepository;
-import com.library.demo.acervo.repository.ObraBibliograficaRepository;
-import com.library.demo.acervo.service.CatalogoBibliograficoService;
-import com.library.demo.acervo.service.ObraService;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.catalogo.dominio.Edicao;
+import com.library.demo.catalogo.dominio.TipoObra;
+import com.library.demo.catalogo.web.dto.obra.NovaObraRequest;
+import com.library.demo.catalogo.persistencia.EdicaoRepository;
+import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
+import com.library.demo.catalogo.aplicacao.CadastroCatalogoService;
+import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.model.PerfilUsuario;
 import com.library.demo.usuario.model.Usuario;
@@ -83,10 +85,13 @@ class ApplicationContextTest {
     private ServicoVinculoBiblioteca vinculos;
 
     @Autowired
+    private PasswordEncoder codificadorSenha;
+
+    @Autowired
     private ObraService obras;
 
     @Autowired
-    private CatalogoBibliograficoService catalogo;
+    private CadastroCatalogoService catalogo;
 
     @Autowired
     private ObraBibliograficaRepository obrasBibliograficas;
@@ -117,6 +122,49 @@ class ApplicationContextTest {
 
         assertEquals(9, migracoesAplicadas);
         assertEquals("9", versaoAtual);
+    }
+
+    @Test
+    @Transactional
+    void loginLocalDeveUsarServicoDeUsuariosECodificadorConfigurados()
+            throws Exception {
+        String email = "login-local@biblioteca.test";
+        String senha = "Senha-segura-2026";
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario("Login Local");
+        usuario.setEmail(email);
+        usuario.setSenha(codificadorSenha.encode(senha));
+        usuario.setPerfil(PerfilUsuario.BIBLIOTECARIO);
+        usuario.setAtivo(true);
+        usuario = usuarios.saveAndFlush(usuario);
+        vinculos.garantirVinculoAtual(usuario);
+        entityManager.flush();
+
+        MockHttpSession sessao = new MockHttpSession();
+        var paginaLogin = mvc.perform(get("/login").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrf = (CsrfToken) paginaLogin.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+
+        mvc.perform(post("/login")
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .param("username", email)
+                        .param("password", senha))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+
+        var contexto = sessao.getAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        assertNotNull(contexto);
+        var seguranca = (org.springframework.security.core.context.SecurityContext)
+                contexto;
+        assertTrue(seguranca.getAuthentication().isAuthenticated());
+        assertEquals(email, seguranca.getAuthentication().getName());
+        assertTrue(seguranca.getAuthentication().getAuthorities().stream()
+                .anyMatch(autoridade ->
+                        autoridade.getAuthority().equals("ROLE_BIBLIOTECARIO")));
     }
 
     @Test
@@ -339,14 +387,14 @@ class ApplicationContextTest {
     @Test
     @Transactional
     void catalogoDeveManterOrdenacaoEstavelPorTitulo() throws Exception {
-        catalogo.cadastrar(new NovaObraBibliograficaDTO(
+        catalogo.cadastrar(new NovaObraRequest(
                 "Ordenacao catalogo Z",
                 null,
                 null,
                 TipoObra.LIVRO,
                 List.of(),
                 List.of()));
-        catalogo.cadastrar(new NovaObraBibliograficaDTO(
+        catalogo.cadastrar(new NovaObraRequest(
                 "Ordenacao catalogo A",
                 null,
                 null,
@@ -431,7 +479,7 @@ class ApplicationContextTest {
     @Test
     @Transactional
     void repositorioDeveReutilizarObraEEdicaoDoCatalogo() throws Exception {
-        var obraCatalogo = catalogo.cadastrar(new NovaObraBibliograficaDTO(
+        var obraCatalogo = catalogo.cadastrar(new NovaObraRequest(
                 "Obra compartilhada para seleção",
                 "Subtítulo preservado",
                 "Descrição compartilhada",

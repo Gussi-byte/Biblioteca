@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.compatibilidade.Obra;
 
 import jakarta.persistence.LockModeType;
 

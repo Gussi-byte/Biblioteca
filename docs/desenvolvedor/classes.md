@@ -26,10 +26,15 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `RegistroAcervo` | Vínculo de uma edição com a biblioteca e seus dados locais |
 | `Exemplar` | Cópia física identificada por tombo, condição e biblioteca |
 | `Autor` e `Categoria` | Classificação bibliográfica atual |
-| `AcervoService` | Consultas públicas do catálogo |
-| `AcervoAdministrativoService` | Cadastra edições, vínculos e exemplares na biblioteca ativa |
-| `ObraService` | Cadastro, alteração, exclusão e upload de capa |
-| `EstruturaAcervoService` | Mantém catálogo e acervo novos compatíveis com os fluxos legados |
+| `CadastroCatalogoService` | Cria obras bibliográficas no catálogo compartilhado |
+| `ConsultaCatalogoService` | Pesquisa obras e edições sem expor entidades JPA |
+| `ConsultaAcervoService` | Consultas públicas do acervo da biblioteca ativa |
+| `CadastroAcervoService` | Cria edições e vínculos institucionais |
+| `GestaoExemplarService` | Cadastra e valida cópias físicas |
+| `GestaoRegistroService` | Consulta, publica e inativa registros institucionais |
+| `ObraService` | Mantém o cadastro legado enquanto as telas são migradas |
+| `SincronizadorAcervoLegado` | Sincroniza temporariamente `Obra` com catálogo e acervo |
+| `ArmazenamentoCapaService` | Valida, grava e remove capas de forma transacional |
 | `CirculacaoAcervoService` | Resolve e bloqueia registro e exemplar da biblioteca durante a circulação |
 | `ObraRepository` | Consultas de obra, incluindo filtros por biblioteca |
 | `AcervoRestController` | API pública de consulta |
@@ -71,10 +76,11 @@ de ativar o whitelabel para mais de uma instituição.
 
 ## Onde colocar código novo
 
-- Entrada ou resposta da API: `dto` do domínio.
-- Regra de um caso de uso: `service` ou `servico` do domínio.
-- Regra própria de uma entidade: classe de `model` ou `modelo`.
-- Consulta ao banco: `repository` ou `repositorio`.
+- Entrada ou resposta HTTP: `web/dto`, usando `Request` ou `Response`.
+- Regra de um caso de uso: `aplicacao`.
+- Regra própria de uma entidade: `dominio`.
+- Consulta ao banco: `persistencia`.
+- Integração externa: `infraestrutura`, com contratos próprios do fornecedor.
 - Tratamento comum a vários domínios: `compartilhado`, somente quando houver uso
   real em mais de um lugar.
 
