@@ -28,31 +28,31 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Autor;
-import com.library.demo.acervo.model.Categoria;
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.acervo.model.StatusObra;
-import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.acervo.service.EstruturaAcervoService;
-import com.library.demo.acervo.service.CirculacaoAcervoService;
-import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.emprestimo.dto.NovoEmprestimoDTO;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
-import com.library.demo.emprestimo.service.EmprestimoService;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
+import com.library.demo.catalogo.dominio.Autor;
+import com.library.demo.catalogo.dominio.Categoria;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService.ContextoCirculacao;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.emprestimo.aplicacao.dto.EmprestimoCriacaoRequest;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.SolicitacaoRenovacao;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.dominio.StatusSolicitacaoRenovacao;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
+import com.library.demo.emprestimo.aplicacao.EmprestimoService;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class EmprestimoServiceTest {
@@ -64,7 +64,7 @@ class EmprestimoServiceTest {
     @Mock SolicitacaoRenovacaoRepository renovacoes;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
     @Mock Biblioteca biblioteca;
-    @Mock EstruturaAcervoService estruturaAcervo;
+    @Mock SincronizadorAcervoLegado estruturaAcervo;
     @Mock CirculacaoAcervoService circulacaoAcervo;
     @Mock ServicoVinculoBiblioteca vinculos;
     @Mock Exemplar exemplar;
@@ -98,7 +98,7 @@ class EmprestimoServiceTest {
     void deveBloquearObraAoCriarEmprestimo() {
         Obra obra = obra(1L);
         Usuario usuario = usuario(2L);
-        NovoEmprestimoDTO dto = new NovoEmprestimoDTO();
+        EmprestimoCriacaoRequest dto = new EmprestimoCriacaoRequest();
         dto.setObraId(obra.getId());
         dto.setUsuarioId(usuario.getId());
         dto.setDataEmprestimo(LocalDate.of(2026, 9, 22));
@@ -131,7 +131,7 @@ class EmprestimoServiceTest {
 
     @Test
     void deveRecusarPrevisaoAnteriorAoEmprestimo() {
-        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+        EmprestimoCriacaoRequest dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 21));
 
         IllegalArgumentException erro = assertThrows(
@@ -146,7 +146,7 @@ class EmprestimoServiceTest {
         Obra obra = obra(1L);
         Usuario usuario = usuario(2L);
         usuario.setAtivo(false);
-        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+        EmprestimoCriacaoRequest dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
         when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
                 .thenReturn(Optional.of(obra));
@@ -163,7 +163,7 @@ class EmprestimoServiceTest {
     void deveRecusarObraComEmprestimoAtivoMesmoSeStatusEstiverDisponivel() {
         Obra obra = obra(1L);
         Usuario usuario = usuario(2L);
-        NovoEmprestimoDTO dto = novoEmprestimo(1L, 2L,
+        EmprestimoCriacaoRequest dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
         when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
                 .thenReturn(Optional.of(obra));
@@ -340,9 +340,9 @@ class EmprestimoServiceTest {
         return emprestimo;
     }
 
-    private NovoEmprestimoDTO novoEmprestimo(Long obraId, Long usuarioId,
+    private EmprestimoCriacaoRequest novoEmprestimo(Long obraId, Long usuarioId,
             LocalDate retirada, LocalDate devolucao) {
-        NovoEmprestimoDTO dto = new NovoEmprestimoDTO();
+        EmprestimoCriacaoRequest dto = new EmprestimoCriacaoRequest();
         dto.setObraId(obraId);
         dto.setUsuarioId(usuarioId);
         dto.setDataEmprestimo(retirada);

@@ -3,9 +3,7 @@ package com.library.demo.configuracao;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +14,6 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
-import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 
 /**
@@ -26,32 +23,17 @@ import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 @Configuration
 public class ConfiguracaoSeguranca {
 
-    private final ServicoDetalhesUsuario servicoDetalhesUsuario;
     private final ServicoUsuarioOidcGoogle servicoUsuarioOidcGoogle;
     private final ManipuladorFalhaOAuthGoogle manipuladorFalhaOAuthGoogle;
     private final ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle;
-    private final PasswordEncoder codificadorSenha;
 
     public ConfiguracaoSeguranca(
-            ServicoDetalhesUsuario servicoDetalhesUsuario,
             ServicoUsuarioOidcGoogle servicoUsuarioOidcGoogle,
             ManipuladorFalhaOAuthGoogle manipuladorFalhaOAuthGoogle,
-            ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle,
-            PasswordEncoder codificadorSenha) {
-        this.servicoDetalhesUsuario = servicoDetalhesUsuario;
+            ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle) {
         this.servicoUsuarioOidcGoogle = servicoUsuarioOidcGoogle;
         this.manipuladorFalhaOAuthGoogle = manipuladorFalhaOAuthGoogle;
         this.manipuladorSucessoOAuthGoogle = manipuladorSucessoOAuthGoogle;
-        this.codificadorSenha = codificadorSenha;
-    }
-
-    /** Adapta o serviço de usuários e o BCrypt ao provedor de login local. */
-    @Bean
-    public DaoAuthenticationProvider provedorAutenticacao() {
-        DaoAuthenticationProvider provedor =
-                new DaoAuthenticationProvider(servicoDetalhesUsuario);
-        provedor.setPasswordEncoder(codificadorSenha);
-        return provedor;
     }
 
     /**
@@ -80,7 +62,6 @@ public class ConfiguracaoSeguranca {
     public SecurityFilterChain cadeiaFiltrosSeguranca(HttpSecurity segurancaHttp)
             throws Exception {
         segurancaHttp
-                .authenticationProvider(provedorAutenticacao())
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(
                                 "/",

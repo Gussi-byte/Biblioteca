@@ -2,21 +2,24 @@
 
 ## Visão geral
 
-A aplicação é um monólito Spring Boot organizado por domínio. Cada domínio
-mantém junto o código HTTP, as regras de negócio e a persistência relacionada.
+A aplicação é um monólito modular Spring Boot organizado por funcionalidade.
+Cada pacote diretamente abaixo de `com.library.demo` representa um módulo ou
+uma responsabilidade transversal. Subpacotes só são criados quando separam
+responsabilidades existentes.
 
 O fluxo mais comum é:
 
 ```text
-requisição → controller → service → repository → PostgreSQL
-                         ↘ model
+requisição → web/controller → aplicação → domínio
+                         ↘ persistência → PostgreSQL
 ```
 
-- **Controller:** recebe HTTP, valida a entrada e devolve a resposta.
-- **Service:** executa o caso de uso e controla a transação.
-- **Repository:** consulta ou grava dados.
-- **Model:** representa o domínio e protege regras do próprio objeto.
-- **DTO:** define os dados aceitos ou devolvidos pela API.
+- **Web/controller:** recebe HTTP e encaminha a operação.
+- **Aplicação:** executa o caso de uso, controla a transação e possui seus
+  contratos `Request` e `Response`.
+- **Domínio:** representa os conceitos e protege regras do próprio objeto.
+- **Persistência:** consulta ou grava dados.
+- **Request/Response:** define os dados aceitos ou devolvidos pela API.
 
 Controllers não devem conter consultas ao banco ou regras extensas. Repositories
 não decidem permissões. Services coordenam essas partes sem assumir detalhes de
@@ -26,7 +29,8 @@ HTML ou HTTP.
 
 | Pacote | Responsabilidade |
 | --- | --- |
-| `acervo` | Obras, autores, categorias e capas |
+| `catalogo` | Obra bibliográfica, edição, autoria e metadados compartilháveis |
+| `acervo` | Registros e exemplares pertencentes a cada biblioteca |
 | `biblioteca` | Instituição, vínculo do usuário e biblioteca ativa |
 | `usuario` | Conta, cadastro, login local e Google |
 | `emprestimo` | Empréstimos e renovações |
@@ -35,6 +39,65 @@ HTML ou HTTP.
 | `preferencia` | Tema, marca e identidade visual |
 | `compartilhado` | Erros e componentes usados por mais de um domínio |
 | `configuracao` | Segurança, web, senha e agendamento |
+
+## Convenções de organização
+
+A estrutura segue **package by feature**: os módulos de negócio aparecem
+diretamente abaixo do pacote raiz e cada módulo possui apenas as camadas de que
+realmente precisa.
+
+```text
+com.library.demo
+├── acervo
+├── biblioteca
+├── catalogo
+├── emprestimo
+├── notificacao
+├── preferencia
+├── reserva
+├── usuario
+├── compartilhado
+├── configuracao
+└── AplicacaoBiblioteca.java
+```
+
+Não usamos um agrupador intermediário como `com.library.demo.modulo`. Embora
+seja válido em Java, ele acrescentaria um nível apenas visual, aumentaria os
+nomes dos imports e esconderia as funcionalidades principais. Manter os módulos
+logo abaixo do pacote raiz também segue a descoberta padrão usada pelo Spring
+Modulith caso essa validação seja adotada no futuro.
+
+Dentro de um módulo, a estrutura disponível é:
+
+```text
+modulo/
+├── aplicacao
+│   └── dto
+├── dominio
+├── persistencia
+└── web
+    └── controller
+```
+
+Pacotes específicos, como `seguranca`, `agendamento`, `capa`, `configuracao` e
+`compatibilidade`, só existem quando representam uma responsabilidade concreta.
+Não criamos antecipadamente `servico`, `casodeuso`, `util` ou
+`infraestrutura` vazios.
+
+As convenções Java adotadas são:
+
+- nomes de pacote totalmente em letras minúsculas;
+- no máximo um tipo público principal por arquivo, com o mesmo nome do arquivo;
+- contratos nomeados por intenção, como `CriacaoRequest`,
+  `AtualizacaoRequest` e `Response`, em vez do sufixo genérico `DTO`;
+- cada pacote documentado por `package-info.java`;
+- `aplicacao` não depende da camada `web` do próprio módulo;
+- domínio e persistência não dependem das camadas superiores;
+- nenhum subpacote é criado apenas para reduzir visualmente a quantidade de
+  itens exibidos no editor.
+
+`PackageArchitectureTest` protege essas decisões e impede o retorno silencioso
+dos pacotes legados.
 
 ## Multibiblioteca
 
@@ -55,6 +118,32 @@ por requisição e validação no PostgreSQL, o projeto não deve ser apresentad
 como pronto para múltiplas instituições simultâneas.
 
 ## Acervo
+
+Catálogo e acervo são módulos diferentes. O catálogo não depende do acervo
+institucional. O acervo pode usar uma obra e uma edição do catálogo para criar
+o vínculo e os exemplares pertencentes à biblioteca ativa.
+
+```text
+catalogo/
+├── aplicacao/dto/{obra,edicao}
+├── dominio
+├── persistencia
+└── web/controller
+
+acervo/
+├── aplicacao/dto/{item,edicao,registro,exemplar}
+├── dominio
+├── persistencia
+├── web/controller
+├── capa
+└── compatibilidade
+```
+
+Contratos recebidos terminam em `Request`; contratos devolvidos terminam em
+`Response`. No acervo, eles pertencem à aplicação para que os casos de uso não
+dependam da camada HTTP. Objetos externos da Open Library ou Google Books
+deverão permanecer em `catalogo.infraestrutura.catalogoexterno` e não podem
+substituir os contratos da aplicação.
 
 O cadastro atual de `Obra` continua sendo a entrada principal durante a
 transição. A estrutura nova separa metadados compartilhados do acervo local:
@@ -79,7 +168,7 @@ futura consulta pública sem apagar identidade, exemplares ou histórico.
 A V7 mantém temporariamente `Obra` como registro institucional legado. O
 backfill cria uma identidade bibliográfica, uma edição, um registro de acervo e
 um exemplar para cada entrada existente. Enquanto as telas e a circulação ainda
-apontam para `Obra`, `EstruturaAcervoService` mantém as duas estruturas alinhadas.
+apontam para `Obra`, `SincronizadorAcervoLegado` mantém as duas estruturas alinhadas.
 
 Essa estrutura está integrada em `develop` e foi validada pelo CI com
 PostgreSQL 16. Produção permanece na V6 até uma futura release autorizada.

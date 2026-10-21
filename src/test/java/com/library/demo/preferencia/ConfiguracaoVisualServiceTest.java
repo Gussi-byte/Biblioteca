@@ -16,12 +16,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
-import com.library.demo.preferencia.model.ConfiguracaoVisual;
-import com.library.demo.preferencia.repository.ConfiguracaoVisualRepository;
-import com.library.demo.preferencia.service.ConfiguracaoVisualService;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.preferencia.dominio.ConfiguracaoVisual;
+import com.library.demo.preferencia.persistencia.ConfiguracaoVisualRepository;
+import com.library.demo.preferencia.aplicacao.ConfiguracaoVisualService;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ConfiguracaoVisualServiceTest {

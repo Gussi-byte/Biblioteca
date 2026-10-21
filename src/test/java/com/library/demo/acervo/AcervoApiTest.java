@@ -14,15 +14,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
-import com.library.demo.acervo.controller.AcervoRestController;
-import com.library.demo.acervo.dto.ObraAcervoDTO;
-import com.library.demo.acervo.service.AcervoService;
+import com.library.demo.acervo.web.controller.AcervoRestController;
+import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
+import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
 
 @ExtendWith(MockitoExtension.class)
 class AcervoApiTest {
 
     @Mock
-    private AcervoService acervoService;
+    private ConsultaAcervoService acervoService;
 
     @InjectMocks
     private AcervoRestController controller;
@@ -31,7 +31,7 @@ class AcervoApiTest {
     void deveRetornarObraIndividualPeloContratoAtual() {
         Long obraId = 7L;
 
-        ObraAcervoDTO obra = new ObraAcervoDTO(
+        ObraAcervoResponse obra = new ObraAcervoResponse(
                 obraId,
                 "Dom Casmurro",
                 null,
@@ -65,7 +65,7 @@ class AcervoApiTest {
 
     @Test
     void deveListarObrasDoAcervo() {
-        ObraAcervoDTO obra = new ObraAcervoDTO();
+        ObraAcervoResponse obra = new ObraAcervoResponse();
         obra.setId(1L);
         obra.setTitulo("Obra de teste");
 

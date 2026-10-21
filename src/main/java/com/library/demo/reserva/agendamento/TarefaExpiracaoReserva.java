@@ -3,7 +3,7 @@ package com.library.demo.reserva.agendamento;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.library.demo.reserva.service.ReservaService;
+import com.library.demo.reserva.aplicacao.ReservaService;
 
 /**
  * Mantém o estado das reservas consistente mesmo quando ninguém

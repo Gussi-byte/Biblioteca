@@ -22,19 +22,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.notificacao.configuracao.PropriedadesNotificacao;
-import com.library.demo.notificacao.servico.ServicoLembreteNotificacao;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.notificacao.aplicacao.ServicoLembreteNotificacao;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaRepository;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoLembreteNotificacaoTest {

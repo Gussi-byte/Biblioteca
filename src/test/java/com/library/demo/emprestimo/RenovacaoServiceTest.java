@@ -26,25 +26,25 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.configuracao.PropriedadesRenovacao;
-import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
-import com.library.demo.emprestimo.service.RenovacaoService;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.emprestimo.aplicacao.dto.RenovacaoDecisaoRequest;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.SolicitacaoRenovacao;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.dominio.StatusSolicitacaoRenovacao;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
+import com.library.demo.emprestimo.aplicacao.RenovacaoService;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class RenovacaoServiceTest {
@@ -90,7 +90,7 @@ class RenovacaoServiceTest {
                 .thenReturn(Optional.of(pedido));
 
         var resposta = service.aprovar(
-                20L, new DecisaoRenovacaoDTO(LocalDate.of(2026, 10, 10), "  Aprovada pela equipe  "));
+                20L, new RenovacaoDecisaoRequest(LocalDate.of(2026, 10, 10), "  Aprovada pela equipe  "));
 
         assertEquals(StatusSolicitacaoRenovacao.APROVADA, pedido.getStatus());
         assertEquals("Aprovada pela equipe", pedido.getObservacao());
@@ -234,7 +234,7 @@ class RenovacaoServiceTest {
 
         IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
                 () -> service.aprovar(20L,
-                        new DecisaoRenovacaoDTO(LocalDate.of(2026, 10, 8), null)));
+                        new RenovacaoDecisaoRequest(LocalDate.of(2026, 10, 8), null)));
 
         assertTrue(erro.getMessage().contains("2026-10-01"));
         assertEquals(StatusSolicitacaoRenovacao.PENDENTE, pedido.getStatus());

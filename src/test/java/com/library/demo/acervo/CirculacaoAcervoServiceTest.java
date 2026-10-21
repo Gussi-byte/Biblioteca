@@ -15,13 +15,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.acervo.repository.ExemplarRepository;
-import com.library.demo.acervo.repository.RegistroAcervoRepository;
-import com.library.demo.acervo.service.CirculacaoAcervoService;
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.persistencia.ExemplarRepository;
+import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 
 @ExtendWith(MockitoExtension.class)
 class CirculacaoAcervoServiceTest {

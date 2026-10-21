@@ -25,26 +25,26 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.acervo.model.StatusObra;
-import com.library.demo.acervo.service.CirculacaoAcervoService;
-import com.library.demo.acervo.service.CirculacaoAcervoService.ContextoCirculacao;
-import com.library.demo.acervo.service.EstruturaAcervoService;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService.ContextoCirculacao;
+import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.configuracao.PropriedadesReserva;
-import com.library.demo.reserva.mapper.ReservaMapper;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaObraRepository;
-import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.reserva.service.ReservaService;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.reserva.aplicacao.ReservaMapper;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaObraRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
+import com.library.demo.reserva.aplicacao.ReservaService;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ReservaServiceTest {
@@ -61,7 +61,7 @@ class ReservaServiceTest {
     @Mock private ServicoNotificacao notificacoes;
     @Mock private ServicoBibliotecaAtual bibliotecaAtual;
     @Mock private Biblioteca biblioteca;
-    @Mock private EstruturaAcervoService estruturaAcervo;
+    @Mock private SincronizadorAcervoLegado estruturaAcervo;
     @Mock private CirculacaoAcervoService circulacaoAcervo;
     @Mock private ServicoVinculoBiblioteca vinculos;
     @Mock private RegistroAcervo registro;
