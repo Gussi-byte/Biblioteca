@@ -2,18 +2,21 @@
 
 ## Visão geral
 
-A aplicação é um monólito Spring Boot organizado por domínio. Cada domínio
-mantém junto o código HTTP, as regras de negócio e a persistência relacionada.
+A aplicação é um monólito modular Spring Boot organizado por funcionalidade.
+Cada pacote diretamente abaixo de `com.library.demo` representa um módulo ou
+uma responsabilidade transversal. Subpacotes só são criados quando separam
+responsabilidades existentes.
 
 O fluxo mais comum é:
 
 ```text
-requisição → web → aplicação → domínio
+requisição → web/controller → aplicação → domínio
                          ↘ persistência → PostgreSQL
 ```
 
-- **Web:** recebe HTTP, valida a entrada e devolve a resposta.
-- **Aplicação:** executa o caso de uso e controla a transação.
+- **Web/controller:** recebe HTTP e encaminha a operação.
+- **Aplicação:** executa o caso de uso, controla a transação e possui seus
+  contratos `Request` e `Response`.
 - **Domínio:** representa os conceitos e protege regras do próprio objeto.
 - **Persistência:** consulta ou grava dados.
 - **Request/Response:** define os dados aceitos ou devolvidos pela API.
@@ -36,6 +39,65 @@ HTML ou HTTP.
 | `preferencia` | Tema, marca e identidade visual |
 | `compartilhado` | Erros e componentes usados por mais de um domínio |
 | `configuracao` | Segurança, web, senha e agendamento |
+
+## Convenções de organização
+
+A estrutura segue **package by feature**: os módulos de negócio aparecem
+diretamente abaixo do pacote raiz e cada módulo possui apenas as camadas de que
+realmente precisa.
+
+```text
+com.library.demo
+├── acervo
+├── biblioteca
+├── catalogo
+├── emprestimo
+├── notificacao
+├── preferencia
+├── reserva
+├── usuario
+├── compartilhado
+├── configuracao
+└── AplicacaoBiblioteca.java
+```
+
+Não usamos um agrupador intermediário como `com.library.demo.modulo`. Embora
+seja válido em Java, ele acrescentaria um nível apenas visual, aumentaria os
+nomes dos imports e esconderia as funcionalidades principais. Manter os módulos
+logo abaixo do pacote raiz também segue a descoberta padrão usada pelo Spring
+Modulith caso essa validação seja adotada no futuro.
+
+Dentro de um módulo, a estrutura disponível é:
+
+```text
+modulo/
+├── aplicacao
+│   └── dto
+├── dominio
+├── persistencia
+└── web
+    └── controller
+```
+
+Pacotes específicos, como `seguranca`, `agendamento`, `capa`, `configuracao` e
+`compatibilidade`, só existem quando representam uma responsabilidade concreta.
+Não criamos antecipadamente `servico`, `casodeuso`, `util` ou
+`infraestrutura` vazios.
+
+As convenções Java adotadas são:
+
+- nomes de pacote totalmente em letras minúsculas;
+- no máximo um tipo público principal por arquivo, com o mesmo nome do arquivo;
+- contratos nomeados por intenção, como `CriacaoRequest`,
+  `AtualizacaoRequest` e `Response`, em vez do sufixo genérico `DTO`;
+- cada pacote documentado por `package-info.java`;
+- `aplicacao` não depende da camada `web` do próprio módulo;
+- domínio e persistência não dependem das camadas superiores;
+- nenhum subpacote é criado apenas para reduzir visualmente a quantidade de
+  itens exibidos no editor.
+
+`PackageArchitectureTest` protege essas decisões e impede o retorno silencioso
+dos pacotes legados.
 
 ## Multibiblioteca
 
@@ -63,24 +125,25 @@ o vínculo e os exemplares pertencentes à biblioteca ativa.
 
 ```text
 catalogo/
-├── web/dto/{obra,edicao}
-├── aplicacao
-├── dominio
-└── persistencia
-
-acervo/
-├── web/dto/{item,edicao,registro,exemplar}
-├── aplicacao
+├── aplicacao/dto/{obra,edicao}
 ├── dominio
 ├── persistencia
+└── web/controller
+
+acervo/
+├── aplicacao/dto/{item,edicao,registro,exemplar}
+├── dominio
+├── persistencia
+├── web/controller
 ├── capa
 └── compatibilidade
 ```
 
 Contratos recebidos terminam em `Request`; contratos devolvidos terminam em
-`Response`. Objetos externos da Open Library ou Google Books deverão permanecer
-em `catalogo.infraestrutura.catalogoexterno` e não podem substituir os contratos
-da aplicação.
+`Response`. No acervo, eles pertencem à aplicação para que os casos de uso não
+dependam da camada HTTP. Objetos externos da Open Library ou Google Books
+deverão permanecer em `catalogo.infraestrutura.catalogoexterno` e não podem
+substituir os contratos da aplicação.
 
 O cadastro atual de `Obra` continua sendo a entrada principal durante a
 transição. A estrutura nova separa metadados compartilhados do acervo local:

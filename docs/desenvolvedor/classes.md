@@ -76,8 +76,11 @@ de ativar o whitelabel para mais de uma instituição.
 
 ## Onde colocar código novo
 
-- Entrada ou resposta HTTP: `web/dto`, usando `Request` ou `Response`.
-- Regra de um caso de uso: `aplicacao`.
+- Controller HTTP: `web/controller`.
+- Entrada ou saída de um caso de uso: `aplicacao/dto`, usando `Request` ou
+  `Response`.
+- Regra de um caso de uso: `aplicacao`, sem criar `servico` ou `casodeuso`
+  enquanto a quantidade de classes não exigir essa separação.
 - Regra própria de uma entidade: `dominio`.
 - Consulta ao banco: `persistencia`.
 - Integração externa: `infraestrutura`, com contratos próprios do fornecedor.
@@ -85,3 +88,16 @@ de ativar o whitelabel para mais de uma instituição.
   real em mais de um lugar.
 
 Não crie uma classe genérica de utilidades para esconder regras de negócio.
+Pacotes usam nomes minúsculos e cada arquivo possui no máximo uma classe pública
+principal, com nome correspondente ao arquivo. Cada pacote estrutural deve
+explicar sua responsabilidade em `package-info.java`.
+
+Os módulos ficam diretamente em `com.library.demo`; não crie um pacote
+intermediário `modulo`. Essa organização permite localizar uma funcionalidade
+pela raiz do projeto e mantém curtos os nomes usados nos imports.
+
+Antes de criar um novo subpacote, confirme que há uma responsabilidade estável
+para nomeá-lo. Quantidade de classes, sozinha, não justifica uma nova camada.
+Da mesma forma, uma classe extensa deve ser separada quando mistura regras ou
+colaboradores diferentes, e não apenas por ter atingido um número arbitrário de
+linhas.
