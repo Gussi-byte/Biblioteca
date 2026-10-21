@@ -10,10 +10,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.compatibilidade.persistencia.ObraRepository;
+import com.library.demo.acervo.persistencia.ObraRepository;
 import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /** Valida as consultas públicas do acervo da biblioteca ativa. */

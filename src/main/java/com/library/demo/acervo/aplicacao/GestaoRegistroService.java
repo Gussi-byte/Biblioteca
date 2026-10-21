@@ -9,12 +9,12 @@ import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.acervo.dominio.SituacaoRegistroAcervo;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
-import com.library.demo.acervo.web.dto.exemplar.ExemplarResumoResponse;
-import com.library.demo.acervo.web.dto.registro.AlterarSituacaoRegistroRequest;
-import com.library.demo.acervo.web.dto.registro.RegistroDetalheResponse;
-import com.library.demo.acervo.web.dto.registro.SituacaoRegistroResponse;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.aplicacao.dto.exemplar.ExemplarResumoResponse;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroSituacaoAtualizacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroDetalheResponse;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroSituacaoResponse;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.ObraBibliografica;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
@@ -79,9 +79,9 @@ public class GestaoRegistroService {
 
     /** Publica ou retira um registro sem apagar sua identidade e exemplares. */
     @Transactional
-    public SituacaoRegistroResponse alterarSituacao(
+    public RegistroSituacaoResponse alterarSituacao(
             Long registroAcervoId,
-            AlterarSituacaoRegistroRequest dados) {
+            RegistroSituacaoAtualizacaoRequest dados) {
         ValidacaoAcervo.validarId(
                 registroAcervoId,
                 "O registro de acervo é obrigatório.");
@@ -108,7 +108,7 @@ public class GestaoRegistroService {
 
         registro.alterarSituacao(dados.situacao());
         RegistroAcervo salvo = registros.save(registro);
-        return new SituacaoRegistroResponse(salvo.getId(), salvo.getSituacao());
+        return new RegistroSituacaoResponse(salvo.getId(), salvo.getSituacao());
     }
 
     private RegistroAcervo obterRegistro(

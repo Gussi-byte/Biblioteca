@@ -18,7 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.web.dto.item.NovoItemAcervoRequest;
+import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
 import com.library.demo.acervo.dominio.CondicaoExemplar;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.acervo.dominio.Exemplar;
@@ -32,7 +32,7 @@ import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 /** Garante a ponte temporária entre a entidade legada e o novo acervo. */
@@ -95,7 +95,7 @@ class SincronizadorAcervoLegadoTest {
         when(registros.save(any(RegistroAcervo.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
 
-        service().criarPara(obra, new NovoItemAcervoRequest(
+        service().criarPara(obra, new ItemAcervoCriacaoRequest(
                 101L,
                 202L,
                 null,
@@ -133,7 +133,7 @@ class SincronizadorAcervoLegadoTest {
 
         IllegalArgumentException erro = assertThrows(
                 IllegalArgumentException.class,
-                () -> service().criarPara(obra, new NovoItemAcervoRequest(
+                () -> service().criarPara(obra, new ItemAcervoCriacaoRequest(
                         101L, 202L, null, "TOMBO-1", null, null, null)));
 
         assertEquals(
@@ -159,7 +159,7 @@ class SincronizadorAcervoLegadoTest {
 
         ExcecaoConflitoNegocio erro = assertThrows(
                 ExcecaoConflitoNegocio.class,
-                () -> service().criarPara(obra, new NovoItemAcervoRequest(
+                () -> service().criarPara(obra, new ItemAcervoCriacaoRequest(
                         null,
                         null,
                         null,
@@ -251,7 +251,7 @@ class SincronizadorAcervoLegadoTest {
         when(exemplares.findFirstByRegistroAcervoIdAndBibliotecaIdOrderByIdAsc(71L, 7L))
                 .thenReturn(Optional.of(exemplar));
 
-        service().atualizarExemplarInicial(obra, new NovoItemAcervoRequest(
+        service().atualizarExemplarInicial(obra, new ItemAcervoCriacaoRequest(
                 null,
                 null,
                 null,
@@ -293,7 +293,7 @@ class SincronizadorAcervoLegadoTest {
                 ExcecaoConflitoNegocio.class,
                 () -> service().atualizarExemplarInicial(
                         obra,
-                        new NovoItemAcervoRequest(
+                        new ItemAcervoCriacaoRequest(
                                 null,
                                 null,
                                 null,

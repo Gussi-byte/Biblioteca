@@ -14,8 +14,8 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 class FachadaUsuarioAutenticadoTest {

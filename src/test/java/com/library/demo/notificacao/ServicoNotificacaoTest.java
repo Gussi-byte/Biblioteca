@@ -28,14 +28,14 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.dominio.RegistroAcervo;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.notificacao.modelo.Notificacao;
-import com.library.demo.notificacao.modelo.TipoNotificacao;
-import com.library.demo.notificacao.repositorio.RepositorioNotificacao;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.notificacao.dominio.Notificacao;
+import com.library.demo.notificacao.dominio.TipoNotificacao;
+import com.library.demo.notificacao.persistencia.RepositorioNotificacao;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoNotificacaoTest {

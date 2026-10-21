@@ -7,10 +7,10 @@ import com.library.demo.acervo.dominio.Exemplar;
 import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
-import com.library.demo.acervo.web.dto.exemplar.ExemplarCriadoResponse;
-import com.library.demo.acervo.web.dto.exemplar.NovoExemplarRequest;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.aplicacao.dto.exemplar.ExemplarCriacaoResponse;
+import com.library.demo.acervo.aplicacao.dto.exemplar.ExemplarCriacaoRequest;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
@@ -33,9 +33,9 @@ public class GestaoExemplarService {
 
     /** Adiciona uma copia fisica somente a um registro da biblioteca ativa. */
     @Transactional
-    public ExemplarCriadoResponse cadastrarExemplar(
+    public ExemplarCriacaoResponse cadastrarExemplar(
             Long registroAcervoId,
-            NovoExemplarRequest dados) {
+            ExemplarCriacaoRequest dados) {
         ValidacaoAcervo.validarId(
                 registroAcervoId,
                 "O registro de acervo é obrigatório.");
@@ -72,7 +72,7 @@ public class GestaoExemplarService {
                 dados.condicao(),
                 dados.localizacao(),
                 dados.observacoes()));
-        return new ExemplarCriadoResponse(
+        return new ExemplarCriacaoResponse(
                 registro.getId(),
                 exemplar.getId(),
                 exemplar.getCodigoTombo(),

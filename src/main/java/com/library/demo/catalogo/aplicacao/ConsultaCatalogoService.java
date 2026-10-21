@@ -10,10 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.catalogo.dominio.ObraBibliografica;
 import com.library.demo.catalogo.persistencia.EdicaoRepository;
 import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
-import com.library.demo.catalogo.web.dto.edicao.EdicaoResumoResponse;
-import com.library.demo.catalogo.web.dto.obra.ObraResumoResponse;
+import com.library.demo.catalogo.aplicacao.dto.edicao.EdicaoResumoResponse;
+import com.library.demo.catalogo.aplicacao.dto.obra.ObraResumoResponse;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
-import com.library.demo.compartilhado.web.dto.PaginaResponse;
+import com.library.demo.catalogo.aplicacao.dto.PaginaResponse;
 
 /** Consulta o catalogo compartilhado sem expor entidades de persistencia. */
 @Service

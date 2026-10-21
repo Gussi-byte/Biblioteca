@@ -10,15 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.library.demo.acervo.capa.ArmazenamentoCapaService;
-import com.library.demo.acervo.compatibilidade.persistencia.ObraRepository;
-import com.library.demo.acervo.web.dto.item.NovoItemAcervoRequest;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.catalogo.dominio.Autor;
 import com.library.demo.catalogo.dominio.Categoria;
 import com.library.demo.catalogo.persistencia.AutorRepository;
 import com.library.demo.catalogo.persistencia.CategoriaRepository;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
@@ -79,9 +79,9 @@ public class ObraService {
             String autorNomes,
             String categoriasNomes,
             MultipartFile arquivoCapa,
-            NovoItemAcervoRequest itemAcervo) {
-        NovoItemAcervoRequest dados = itemAcervo == null
-                ? NovoItemAcervoRequest.compatibilidadeLegada()
+            ItemAcervoCriacaoRequest itemAcervo) {
+        ItemAcervoCriacaoRequest dados = itemAcervo == null
+                ? ItemAcervoCriacaoRequest.compatibilidadeLegada()
                 : itemAcervo;
         obra.associarBiblioteca(bibliotecaAtual.obter());
         if (dados.obraBibliograficaId() == null) {
@@ -130,7 +130,7 @@ public class ObraService {
             String autorNomes,
             String categoriasNomes,
             MultipartFile arquivoCapa,
-            NovoItemAcervoRequest itemAcervo) {
+            ItemAcervoCriacaoRequest itemAcervo) {
 
         // Validação de existência da obra
         Obra obraExistente = obraRepository.findByIdAndBibliotecaId(

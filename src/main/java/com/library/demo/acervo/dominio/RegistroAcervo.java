@@ -3,7 +3,7 @@ package com.library.demo.acervo.dominio;
 import java.util.Objects;
 
 import com.library.demo.acervo.compatibilidade.Obra;
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.catalogo.dominio.Edicao;
 
 import jakarta.persistence.Column;

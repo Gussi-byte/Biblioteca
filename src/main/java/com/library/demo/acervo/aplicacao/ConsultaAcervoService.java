@@ -6,9 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.compatibilidade.Obra;
-import com.library.demo.acervo.compatibilidade.persistencia.ObraRepository;
-import com.library.demo.acervo.web.dto.item.ObraAcervoResponse;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /**

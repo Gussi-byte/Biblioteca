@@ -47,15 +47,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.TipoObra;
-import com.library.demo.catalogo.web.dto.obra.NovaObraRequest;
+import com.library.demo.catalogo.aplicacao.dto.obra.ObraCriacaoRequest;
 import com.library.demo.catalogo.persistencia.EdicaoRepository;
 import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
 import com.library.demo.catalogo.aplicacao.CadastroCatalogoService;
 import com.library.demo.acervo.compatibilidade.ObraService;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @AutoConfigureMockMvc
 @SpringBootTest(properties = {
@@ -387,14 +387,14 @@ class ApplicationContextTest {
     @Test
     @Transactional
     void catalogoDeveManterOrdenacaoEstavelPorTitulo() throws Exception {
-        catalogo.cadastrar(new NovaObraRequest(
+        catalogo.cadastrar(new ObraCriacaoRequest(
                 "Ordenacao catalogo Z",
                 null,
                 null,
                 TipoObra.LIVRO,
                 List.of(),
                 List.of()));
-        catalogo.cadastrar(new NovaObraRequest(
+        catalogo.cadastrar(new ObraCriacaoRequest(
                 "Ordenacao catalogo A",
                 null,
                 null,
@@ -479,7 +479,7 @@ class ApplicationContextTest {
     @Test
     @Transactional
     void repositorioDeveReutilizarObraEEdicaoDoCatalogo() throws Exception {
-        var obraCatalogo = catalogo.cadastrar(new NovaObraRequest(
+        var obraCatalogo = catalogo.cadastrar(new ObraCriacaoRequest(
                 "Obra compartilhada para seleção",
                 "Subtítulo preservado",
                 "Descrição compartilhada",

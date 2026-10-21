@@ -5,12 +5,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
-import com.library.demo.acervo.web.dto.edicao.EdicaoCriadaResponse;
-import com.library.demo.acervo.web.dto.edicao.NovaEdicaoRequest;
-import com.library.demo.acervo.web.dto.registro.NovoRegistroRequest;
-import com.library.demo.acervo.web.dto.registro.RegistroCriadoResponse;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.aplicacao.dto.edicao.EdicaoCriacaoResponse;
+import com.library.demo.acervo.aplicacao.dto.edicao.EdicaoCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroCriacaoResponse;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.ObraBibliografica;
 import com.library.demo.catalogo.persistencia.EdicaoRepository;
@@ -40,9 +40,9 @@ public class CadastroAcervoService {
 
     /** Cria uma edicao compartilhada e a registra na biblioteca ativa. */
     @Transactional
-    public EdicaoCriadaResponse cadastrarEdicao(
+    public EdicaoCriacaoResponse cadastrarEdicao(
             Long obraBibliograficaId,
-            NovaEdicaoRequest dados) {
+            EdicaoCriacaoRequest dados) {
         ValidacaoAcervo.validarId(
                 obraBibliograficaId,
                 "A obra bibliográfica é obrigatória.");
@@ -67,7 +67,7 @@ public class CadastroAcervoService {
                 edicao,
                 dados.codigoCdu()));
 
-        return new EdicaoCriadaResponse(
+        return new EdicaoCriacaoResponse(
                 obra.getId(),
                 edicao.getId(),
                 registro.getId());
@@ -75,9 +75,9 @@ public class CadastroAcervoService {
 
     /** Vincula uma edicao existente ao acervo da biblioteca ativa. */
     @Transactional
-    public RegistroCriadoResponse registrarEdicaoExistente(
+    public RegistroCriacaoResponse registrarEdicaoExistente(
             Long edicaoId,
-            NovoRegistroRequest dados) {
+            RegistroCriacaoRequest dados) {
         ValidacaoAcervo.validarId(edicaoId, "A edição é obrigatória.");
         if (dados == null) {
             throw new IllegalArgumentException(
@@ -99,10 +99,10 @@ public class CadastroAcervoService {
                 biblioteca,
                 edicao,
                 dados.codigoCdu()));
-        return new RegistroCriadoResponse(edicaoId, registro.getId());
+        return new RegistroCriacaoResponse(edicaoId, registro.getId());
     }
 
-    private void validarEdicao(NovaEdicaoRequest dados) {
+    private void validarEdicao(EdicaoCriacaoRequest dados) {
         if (dados == null) {
             throw new IllegalArgumentException(
                     "Os dados da edição são obrigatórios.");

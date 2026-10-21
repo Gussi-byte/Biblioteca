@@ -5,8 +5,8 @@ import java.util.Objects;
 
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.ObraBibliografica;
-import com.library.demo.catalogo.web.dto.edicao.EdicaoResumoResponse;
-import com.library.demo.catalogo.web.dto.obra.ObraResumoResponse;
+import com.library.demo.catalogo.aplicacao.dto.edicao.EdicaoResumoResponse;
+import com.library.demo.catalogo.aplicacao.dto.obra.ObraResumoResponse;
 
 /** Converte o dominio do catalogo nos contratos expostos pela API. */
 final class CatalogoResponseMapper {

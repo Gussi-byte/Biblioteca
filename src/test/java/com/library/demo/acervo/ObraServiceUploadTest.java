@@ -31,14 +31,14 @@ import com.library.demo.catalogo.dominio.Autor;
 import com.library.demo.catalogo.dominio.Categoria;
 import com.library.demo.catalogo.persistencia.AutorRepository;
 import com.library.demo.catalogo.persistencia.CategoriaRepository;
-import com.library.demo.acervo.compatibilidade.persistencia.ObraRepository;
+import com.library.demo.acervo.persistencia.ObraRepository;
 import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)

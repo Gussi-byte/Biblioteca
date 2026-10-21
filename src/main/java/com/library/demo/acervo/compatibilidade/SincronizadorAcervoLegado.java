@@ -11,8 +11,8 @@ import com.library.demo.acervo.dominio.Exemplar;
 import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
-import com.library.demo.acervo.web.dto.item.ComplementoItemAcervoResponse;
-import com.library.demo.acervo.web.dto.item.NovoItemAcervoRequest;
+import com.library.demo.acervo.aplicacao.dto.item.ComplementoItemAcervoResponse;
+import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.ObraBibliografica;
 import com.library.demo.catalogo.persistencia.EdicaoRepository;
@@ -44,12 +44,12 @@ public class SincronizadorAcervoLegado {
     }
 
     public void criarPara(Obra obra) {
-        criarPara(obra, NovoItemAcervoRequest.compatibilidadeLegada());
+        criarPara(obra, ItemAcervoCriacaoRequest.compatibilidadeLegada());
     }
 
     public void prepararObraLegada(
             Obra obra,
-            NovoItemAcervoRequest complemento) {
+            ItemAcervoCriacaoRequest complemento) {
         if (complemento == null || complemento.obraBibliograficaId() == null) {
             return;
         }
@@ -77,9 +77,9 @@ public class SincronizadorAcervoLegado {
         }
     }
 
-    public void criarPara(Obra obra, NovoItemAcervoRequest complemento) {
-        NovoItemAcervoRequest dados = complemento == null
-                ? NovoItemAcervoRequest.compatibilidadeLegada()
+    public void criarPara(Obra obra, ItemAcervoCriacaoRequest complemento) {
+        ItemAcervoCriacaoRequest dados = complemento == null
+                ? ItemAcervoCriacaoRequest.compatibilidadeLegada()
                 : complemento;
         ObraBibliografica obraBibliografica = dados.obraBibliograficaId() == null
                 ? obrasBibliograficas.save(criarObraBibliografica(obra))
@@ -150,7 +150,7 @@ public class SincronizadorAcervoLegado {
 
     public void atualizarExemplarInicial(
             Obra obra,
-            NovoItemAcervoRequest dados) {
+            ItemAcervoCriacaoRequest dados) {
         if (dados == null || dados.codigoTombo() == null) {
             return;
         }

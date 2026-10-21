@@ -3,7 +3,7 @@ package com.library.demo.biblioteca.configuracao;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 
 /** Define a instituição usada enquanto a seleção multibiblioteca é incremental. */
 @Component

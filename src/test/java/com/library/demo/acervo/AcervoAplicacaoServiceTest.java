@@ -21,10 +21,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.library.demo.acervo.aplicacao.CadastroAcervoService;
 import com.library.demo.acervo.aplicacao.GestaoExemplarService;
 import com.library.demo.acervo.aplicacao.GestaoRegistroService;
-import com.library.demo.acervo.web.dto.edicao.NovaEdicaoRequest;
-import com.library.demo.acervo.web.dto.registro.AlterarSituacaoRegistroRequest;
-import com.library.demo.acervo.web.dto.exemplar.NovoExemplarRequest;
-import com.library.demo.acervo.web.dto.registro.NovoRegistroRequest;
+import com.library.demo.acervo.aplicacao.dto.edicao.EdicaoCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroSituacaoAtualizacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.exemplar.ExemplarCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.registro.RegistroCriacaoRequest;
 import com.library.demo.acervo.dominio.CondicaoExemplar;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.acervo.dominio.Exemplar;
@@ -37,8 +37,8 @@ import com.library.demo.catalogo.persistencia.EdicaoRepository;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
@@ -92,7 +92,7 @@ class AcervoAplicacaoServiceTest {
 
         var resposta = cadastro.cadastrarEdicao(
                 11L,
-                new NovaEdicaoRequest(
+                new EdicaoCriacaoRequest(
                         2026,
                         "Editora Municipal",
                         "978-85-12345-67-8",
@@ -128,7 +128,7 @@ class AcervoAplicacaoServiceTest {
                 ExcecaoConflitoNegocio.class,
                 () -> cadastro.registrarEdicaoExistente(
                         21L,
-                        new NovoRegistroRequest(null)));
+                        new RegistroCriacaoRequest(null)));
 
         verify(registros, never()).save(any());
     }
@@ -142,7 +142,7 @@ class AcervoAplicacaoServiceTest {
                 ExcecaoRecursoNaoEncontrado.class,
                 () -> gestaoExemplares.cadastrarExemplar(
                         31L,
-                        new NovoExemplarRequest(
+                        new ExemplarCriacaoRequest(
                                 "TOMBO-1",
                                 CondicaoExemplar.BOM,
                                 null,
@@ -166,7 +166,7 @@ class AcervoAplicacaoServiceTest {
 
         var resposta = gestaoExemplares.cadastrarExemplar(
                 31L,
-                new NovoExemplarRequest(
+                new ExemplarCriacaoRequest(
                         " TOMBO-2 ",
                         CondicaoExemplar.REGULAR,
                         "Sala 1",
@@ -190,7 +190,7 @@ class AcervoAplicacaoServiceTest {
                 ExcecaoConflitoNegocio.class,
                 () -> gestaoExemplares.cadastrarExemplar(
                         31L,
-                        new NovoExemplarRequest(
+                        new ExemplarCriacaoRequest(
                                 "TOMBO-3",
                                 CondicaoExemplar.BOM,
                                 null,
@@ -239,7 +239,7 @@ class AcervoAplicacaoServiceTest {
                 ExcecaoConflitoNegocio.class,
                 () -> gestaoRegistros.alterarSituacao(
                         31L,
-                        new AlterarSituacaoRegistroRequest(SituacaoRegistroAcervo.ATIVO)));
+                        new RegistroSituacaoAtualizacaoRequest(SituacaoRegistroAcervo.ATIVO)));
 
         verify(registros, never()).save(any());
     }
@@ -255,7 +255,7 @@ class AcervoAplicacaoServiceTest {
 
         var resposta = gestaoRegistros.alterarSituacao(
                 31L,
-                new AlterarSituacaoRegistroRequest(SituacaoRegistroAcervo.ATIVO));
+                new RegistroSituacaoAtualizacaoRequest(SituacaoRegistroAcervo.ATIVO));
 
         assertEquals(SituacaoRegistroAcervo.ATIVO, resposta.situacao());
         assertEquals(SituacaoRegistroAcervo.ATIVO, registro.getSituacao());

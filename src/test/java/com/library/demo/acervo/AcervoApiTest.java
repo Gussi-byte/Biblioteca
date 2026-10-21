@@ -14,8 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
-import com.library.demo.acervo.web.AcervoRestController;
-import com.library.demo.acervo.web.dto.item.ObraAcervoResponse;
+import com.library.demo.acervo.web.controller.AcervoRestController;
+import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
 import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
 
 @ExtendWith(MockitoExtension.class)

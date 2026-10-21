@@ -14,8 +14,8 @@ import com.library.demo.catalogo.dominio.ObraBibliografica;
 import com.library.demo.catalogo.persistencia.AutorRepository;
 import com.library.demo.catalogo.persistencia.CategoriaRepository;
 import com.library.demo.catalogo.persistencia.ObraBibliograficaRepository;
-import com.library.demo.catalogo.web.dto.obra.NovaObraRequest;
-import com.library.demo.catalogo.web.dto.obra.ObraResumoResponse;
+import com.library.demo.catalogo.aplicacao.dto.obra.ObraCriacaoRequest;
+import com.library.demo.catalogo.aplicacao.dto.obra.ObraResumoResponse;
 
 /** Cadastra identidades bibliograficas no catalogo compartilhado. */
 @Service
@@ -36,7 +36,7 @@ public class CadastroCatalogoService {
 
     /** Cria uma obra sem tentar agrupa-la automaticamente por titulo. */
     @Transactional
-    public ObraResumoResponse cadastrar(NovaObraRequest dados) {
+    public ObraResumoResponse cadastrar(ObraCriacaoRequest dados) {
         if (dados == null) {
             throw new IllegalArgumentException(
                     "Os dados da obra bibliográfica são obrigatórios.");

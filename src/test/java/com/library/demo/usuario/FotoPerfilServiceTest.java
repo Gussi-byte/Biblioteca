@@ -24,9 +24,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
 import com.library.demo.configuracao.PropriedadesUpload;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
-import com.library.demo.usuario.service.FotoPerfilService;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
+import com.library.demo.usuario.aplicacao.FotoPerfilService;
 
 class FotoPerfilServiceTest {
 

@@ -4,11 +4,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import com.library.demo.acervo.web.RepositorioController;
-import com.library.demo.preferencia.dto.ConfiguracaoVisualRespostaDTO;
-import com.library.demo.preferencia.dto.IdentidadeVisualRespostaDTO;
-import com.library.demo.preferencia.service.ConfiguracaoVisualService;
-import com.library.demo.preferencia.service.IdentidadeVisualService;
+import com.library.demo.acervo.web.controller.RepositorioController;
+import com.library.demo.preferencia.aplicacao.dto.ConfiguracaoVisualResponse;
+import com.library.demo.preferencia.aplicacao.dto.IdentidadeVisualResponse;
+import com.library.demo.preferencia.aplicacao.ConfiguracaoVisualService;
+import com.library.demo.preferencia.aplicacao.IdentidadeVisualService;
 
 /** Disponibiliza o tema somente aos controllers que renderizam páginas. */
 @ControllerAdvice(assignableTypes = {
@@ -31,12 +31,12 @@ public class AtributosVisuaisGlobais {
     }
 
     @ModelAttribute("configuracaoVisual")
-    public ConfiguracaoVisualRespostaDTO adicionarConfiguracaoVisual() {
+    public ConfiguracaoVisualResponse adicionarConfiguracaoVisual() {
         return configuracaoVisual.obter();
     }
 
     @ModelAttribute("identidadeVisual")
-    public IdentidadeVisualRespostaDTO adicionarIdentidadeVisual() {
+    public IdentidadeVisualResponse adicionarIdentidadeVisual() {
         return identidadeVisual.obter();
     }
 

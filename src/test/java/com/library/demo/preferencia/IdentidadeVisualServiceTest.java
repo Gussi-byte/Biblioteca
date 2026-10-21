@@ -21,14 +21,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
-import com.library.demo.preferencia.dto.AtualizacaoIdentidadeVisualDTO;
-import com.library.demo.preferencia.dto.AtualizacaoImagemMarcaDTO;
-import com.library.demo.preferencia.model.ImagemMarca;
-import com.library.demo.preferencia.repository.ImagemMarcaRepository;
-import com.library.demo.preferencia.service.IdentidadeVisualService;
+import com.library.demo.preferencia.aplicacao.dto.IdentidadeVisualAtualizacaoRequest;
+import com.library.demo.preferencia.aplicacao.dto.ImagemMarcaAtualizacaoRequest;
+import com.library.demo.preferencia.dominio.ImagemMarca;
+import com.library.demo.preferencia.persistencia.ImagemMarcaRepository;
+import com.library.demo.preferencia.aplicacao.IdentidadeVisualService;
 
 @ExtendWith(MockitoExtension.class)
 class IdentidadeVisualServiceTest {
@@ -107,7 +107,7 @@ class IdentidadeVisualServiceTest {
                 });
 
         var resposta = service.atualizar(
-                new AtualizacaoIdentidadeVisualDTO(List.of(dadosImagem)),
+                new IdentidadeVisualAtualizacaoRequest(List.of(dadosImagem)),
                 Map.of("imagem-personalizada", arquivo));
 
         assertTrue(resposta.cabecalhoPublico().url().startsWith("/uploads/branding/1/"));
@@ -126,7 +126,7 @@ class IdentidadeVisualServiceTest {
         var erro = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.atualizar(
-                        new AtualizacaoIdentidadeVisualDTO(List.of(primeira, segunda)),
+                        new IdentidadeVisualAtualizacaoRequest(List.of(primeira, segunda)),
                         Map.of()));
 
         assertEquals("Cada área aceita somente uma imagem ativa.", erro.getMessage());
@@ -140,7 +140,7 @@ class IdentidadeVisualServiceTest {
         var erro = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.atualizar(
-                        new AtualizacaoIdentidadeVisualDTO(List.of(primeira, segunda)),
+                        new IdentidadeVisualAtualizacaoRequest(List.of(primeira, segunda)),
                         Map.of()));
 
         assertEquals("A galeria contém imagens duplicadas.", erro.getMessage());
@@ -158,7 +158,7 @@ class IdentidadeVisualServiceTest {
         var erro = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.atualizar(
-                        new AtualizacaoIdentidadeVisualDTO(List.of(
+                        new IdentidadeVisualAtualizacaoRequest(List.of(
                                 imagem("imagem-personalizada", "standard", null))),
                         Map.of("imagem-personalizada", arquivo)));
 
@@ -167,11 +167,11 @@ class IdentidadeVisualServiceTest {
                 erro.getMessage());
     }
 
-    private AtualizacaoImagemMarcaDTO imagem(
+    private ImagemMarcaAtualizacaoRequest imagem(
             String id,
             String cabecalho,
             String menu) {
-        return new AtualizacaoImagemMarcaDTO(
+        return new ImagemMarcaAtualizacaoRequest(
                 id,
                 "Imagem " + id,
                 "Descrição",

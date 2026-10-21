@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test;
 
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.dominio.RegistroAcervo;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.reserva.mapper.ReservaMapper;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.reserva.aplicacao.ReservaMapper;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.usuario.dominio.Usuario;
 
 class ReservaMapperTest {
 

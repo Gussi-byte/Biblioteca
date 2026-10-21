@@ -19,7 +19,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnDefault;
 
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.catalogo.dominio.Autor;
 import com.library.demo.catalogo.dominio.Categoria;
 import com.library.demo.catalogo.dominio.TipoObra;
