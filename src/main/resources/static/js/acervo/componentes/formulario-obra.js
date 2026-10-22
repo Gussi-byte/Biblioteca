@@ -23,8 +23,14 @@ function criarFormularioObra({
   const botaoCancelar = document.getElementById("cancelarModal");
   const formulario = document.querySelector(".obra-form");
   const areaRolavel = formulario?.querySelector(".obra-form__scroll");
-  const botaoSalvar = document.querySelector(".btn-salvar");
+  const botaoSalvar = document.getElementById("salvarObra");
   const botaoExcluir = document.getElementById("deletarModal");
+  const obraCatalogoId = document.getElementById("obra-bibliografica-id");
+  const edicaoCatalogoId = document.getElementById("edicao-catalogo-id");
+  const obraExternaId = document.getElementById("open-library-obra-id");
+  const edicaoExternaId = document.getElementById("open-library-edicao-id");
+  const selecaoCatalogo = document.getElementById("catalogoSelecaoAtual");
+  const nomeSelecaoCatalogo = document.getElementById("catalogoObraSelecionada");
   const dadosGeraisDisclosure = document.getElementById("dadosGeraisDisclosure");
   const secoesExpansiveis = Array.from(
     formulario?.querySelectorAll(".form-disclosure") || [],
@@ -155,6 +161,8 @@ function criarFormularioObra({
   };
 
   const preencherObraCatalogo = (obra) => {
+    definirValor(obraExternaId, "");
+    definirValor(edicaoExternaId, "");
     definirValor(campos.titulo, obra.titulo);
     definirValor(campos.subtitulo, obra.subtitulo);
     definirValor(campos.autores, obra.autores?.join(", "));
@@ -191,6 +199,8 @@ function criarFormularioObra({
   }
 
   const limparSelecaoCatalogo = () => {
+    definirValor(obraExternaId, "");
+    definirValor(edicaoExternaId, "");
     definirCamposDesabilitados(camposObraCatalogo, false);
     definirValor(campos.titulo, "");
     definirValor(campos.subtitulo, "");
@@ -199,6 +209,50 @@ function criarFormularioObra({
     definirValor(campos.descricao, "");
     preencherCategorias();
     limparEdicaoCatalogo();
+  };
+
+  const preencherImportacaoExterna = ({ obra, edicao }) => {
+    definirObraCatalogoSelecionada(false);
+    definirEdicaoCatalogoSelecionada(false);
+    definirValor(obraCatalogoId, "");
+    definirValor(edicaoCatalogoId, "");
+    definirValor(obraExternaId, obra.idExterno);
+    definirValor(edicaoExternaId, edicao.idExterno);
+    if (nomeSelecaoCatalogo) {
+      nomeSelecaoCatalogo.textContent = [obra.titulo, edicao.numeroEdicao]
+        .filter(Boolean)
+        .join(" — ");
+    }
+    if (selecaoCatalogo) selecaoCatalogo.hidden = false;
+    definirValor(campos.titulo, obra.titulo);
+    definirValor(campos.subtitulo, obra.subtitulo);
+    definirValor(campos.autores, obra.autores?.join(", "));
+    definirValor(campos.tipo, obra.tipo, "LIVRO");
+    definirValor(campos.descricao, obra.descricao);
+    definirValor(campos.isbn, edicao.isbn);
+    definirValor(campos.edicao, edicao.numeroEdicao);
+    definirValor(campos.volume, edicao.volume);
+    definirValor(campos.ano, edicao.anoPublicacao);
+    definirValor(campos.editora, edicao.editora);
+    definirValor(campos.idioma, edicao.idioma, "Português");
+    definirValor(campos.paginas, edicao.quantidadePaginas);
+    preencherCategorias(obra.categoriasSugeridas || []);
+
+    const capaExterna = edicao.urlCapa || obra.urlCapa;
+    if (capaExterna) {
+      exibirPreviaCapa(capaExterna);
+      if (nomeArquivo) {
+        nomeArquivo.textContent =
+          "Capa da Open Library — será validada e armazenada ao importar";
+      }
+    } else {
+      limparPreviaCapa("Nenhuma capa disponível na Open Library");
+    }
+
+    if (tituloModal) tituloModal.textContent = "Revisar importação";
+    if (botaoSalvar) botaoSalvar.textContent = "Importar para o acervo";
+    abrirSecao(dadosGeraisDisclosure);
+    rolarAteSecao(dadosGeraisDisclosure);
   };
 
   const alternarCategoria = (chip) => {
@@ -286,6 +340,8 @@ function criarFormularioObra({
     definirObraCatalogoSelecionada(false);
     definirEdicaoCatalogoSelecionada(false);
     definirValor(campos.id, "");
+    definirValor(obraExternaId, "");
+    definirValor(edicaoExternaId, "");
     preencherCategorias();
     limparPreviaCapa();
     fecharZoom();
@@ -386,7 +442,10 @@ function criarFormularioObra({
   formulario?.addEventListener("submit", (evento) => {
     sincronizarCategorias();
     const id = obterId();
-    if (!id) return;
+    if (!id) {
+      definirSalvando(true);
+      return;
+    }
 
     evento.preventDefault();
     const dados = new FormData(formulario);
@@ -418,6 +477,7 @@ function criarFormularioObra({
     limparEdicaoCatalogo,
     limparSelecaoCatalogo,
     preencherEdicaoCatalogo,
+    preencherImportacaoExterna,
     preencherObraCatalogo,
     zoomEstaAberto: () => Boolean(sobreposicaoZoom?.classList.contains("active")),
   };

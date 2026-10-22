@@ -150,4 +150,8 @@ public class Edicao {
     public String getNomeArquivoCapa() {
         return nomeArquivoCapa;
     }
+
+    public void definirCapa(String nomeArquivoCapa) {
+        this.nomeArquivoCapa = limpar(nomeArquivoCapa);
+    }
 }

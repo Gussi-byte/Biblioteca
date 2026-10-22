@@ -1,203 +1,287 @@
 # Contexto atual do projeto
 
-> Checkpoint de 20 de outubro de 2026. Antes de agir, confirme branch,
+> Checkpoint de 22 de outubro de 2026. Antes de agir, confirme branch,
 > worktree, migrations, PRs e ambiente remoto. Este documento registra o ponto
-> de parada, mas não substitui essas verificações.
+> de parada e não substitui essas verificações.
 
-## Resumo executivo
+## Visão rápida
 
-- Produção e `main` permanecem no Flyway V6.
-- `develop` permanece no Flyway V8, integrado pelo PR #29 no commit `b720159`.
-- A branch ativa é `feature/multibiblioteca`. O incremento partiu do commit
-  `6cf3aab`, sincronizado com `develop` antes das mudanças atuais.
-- O incremento ainda não foi integrado em `develop`, `main` ou produção.
-- O incremento local introduz a V9, completa o catálogo bibliográfico básico e
-  adapta o cadastro manual de `repositorio.html` para obras, edições, registros
-  de acervo e exemplares.
-- A integração com catálogo externo ainda não começou. O modelo local foi
-  preparado para recebê-la sem expor o JSON do provedor ao restante do sistema.
-- A Biblioteca Municipal continua sendo o contexto institucional padrão. Uma
-  segunda biblioteca real ainda não deve ser ativada.
+- A branch ativa é `develop`, no commit `4be64a6`, sincronizada com
+  `origin/develop` no início deste checkpoint.
+- `develop` contém as migrations V1–V9. A V10 está preparada na worktree, mas
+  ainda não foi commitada nem publicada. Os PRs #28, #29 e #30 introduziram o
+  novo catálogo, a circulação vinculada ao acervo e o cadastro manual adaptado.
+- O PR #31 reorganizou o backend por módulos e responsabilidades sem alterar o
+  schema.
+- `origin/main` permanece com as migrations V1–V6. A branch `main` local está
+  atrás de `origin/main` e não deve ser usada sem sincronização.
+- O estado de produção não foi consultado neste checkpoint. Não presumir que um
+  merge em `main` ou um deploy já ocorreu.
+- A worktree contém a integração de consulta à Open Library, a V10, o cadastro
+  geral de integrações externas, ajustes do modal e seus testes. Essas mudanças
+  ainda não possuem commit ou PR.
 
-## O que já está estável
+## Estado dos planos principais
 
-### Multibiblioteca e identidade visual
+### Whitelabel e multibiblioteca
 
-- A V4 associa o acervo legado à Biblioteca Municipal.
-- A V5 reconcilia vínculos de usuários com a instituição.
-- A V6 separa tema, identidade visual e galeria por biblioteca.
-- Conta de usuário é global; perfil e estado institucional pertencem a
+#### Já concluído
+
+- Biblioteca possui identidade própria, slug, tema, imagens e preferências.
+- Usuário é global; perfil, estado e acesso institucional pertencem a
   `VinculoUsuarioBiblioteca`.
-- O cliente não escolhe livremente um `bibliotecaId` para ganhar acesso.
-- O tema whitelabel continua aplicado à tela do repositório por variáveis
-  semânticas, inclusive nas novas seções expansíveis.
+- Login local e Google exigem vínculo ativo com a biblioteca configurada.
+- Acervo, exemplares, empréstimos, reservas e preferências carregam a
+  biblioteca correta.
+- Repositórios, serviços e constraints compostas impedem relações entre dados
+  de bibliotecas diferentes.
+- O tema whitelabel usa variáveis semânticas e continua aplicado ao repositório,
+  inclusive no modal expansível.
 
-### Estrutura bibliográfica e circulação
+#### Ainda falta
 
-- A V7 introduz a hierarquia
+- A biblioteca ativa continua resolvida pelo slug padrão
+  `BIBLIOTECA_SLUG_PADRAO`.
+- Falta selecionar e validar a instituição por sessão, domínio ou requisição.
+- Falta a experiência para usuários vinculados a mais de uma biblioteca.
+- Perfis e autoridades do Spring Security precisarão acompanhar a biblioteca
+  selecionada, e não somente a instituição padrão usada durante o login.
+
+#### Limite atual
+
+Uma segunda biblioteca real não deve ser ativada enquanto o contexto ainda for
+global. A estrutura de dados está isolada, mas duas instituições simultâneas
+dependem da resolução institucional por requisição.
+
+### Obras, edições, registros e exemplares
+
+#### Já concluído
+
+- A V7 introduziu a hierarquia:
   `ObraBibliografica` → `Edicao` → `RegistroAcervo` → `Exemplar`.
-- Obra bibliográfica e edição podem ser compartilhadas entre instituições.
-- Registro, exemplar, empréstimo, reserva e permissões operacionais pertencem
-  à biblioteca correta.
-- ISBN é opcional e pertence à edição. CDU permanece opcional no registro.
-- A V8 vincula empréstimos ao exemplar e reservas ao registro de acervo no
-  backend, mantendo `obra_id` como compatibilidade temporária.
-- Constraints e serviços impedem combinações entre obra, registro, exemplar e
-  biblioteca incompatíveis.
-- Títulos iguais não são agrupados automaticamente. A escolha da obra e da
-  edição deve ser explícita nos casos ambíguos.
+- Obra bibliográfica e edição podem ser compartilhadas entre bibliotecas.
+- Registro de acervo, CDU, tombo, condição, localização e disponibilidade são
+  institucionais.
+- ISBN é opcional, normalizado e pertence à edição. CDU também é opcional e
+  pertence ao registro da biblioteca.
+- A V8 vinculou empréstimos ao exemplar e reservas ao registro de acervo,
+  preservando `obra_id` como compatibilidade temporária.
+- A V9 levou as categorias para o catálogo compartilhado e preservou os dados
+  anteriores por backfill.
+- O cadastro manual do repositório cria ou reutiliza obra e edição e gera o
+  registro institucional e o primeiro exemplar de forma transacional.
+- Conflitos de tombo, vínculos incompatíveis e reutilização da mesma edição na
+  mesma biblioteca são recusados.
+- Edição e exclusão do item institucional não removem indevidamente o catálogo
+  compartilhado.
+- O backend foi organizado nos módulos `catalogo`, `acervo`, `biblioteca`,
+  `emprestimo`, `reserva`, `usuario`, `preferencia` e `notificacao`.
 
-## Incremento atual na worktree
+#### Compatibilidade ainda existente
 
-### Flyway V9
+- `Obra`, `ObraService` e `SincronizadorAcervoLegado` mantêm as telas atuais
+  funcionando enquanto o novo modelo assume o fluxo principal.
+- O cadastro manual ainda parte do contrato legado e sincroniza o catálogo e o
+  acervo novos na mesma transação.
+- O primeiro exemplar ainda é usado implicitamente em alguns fluxos visuais.
 
-- `V9__vincula_categorias_ao_catalogo.sql` cria a relação compartilhada entre
-  obras bibliográficas e categorias.
-- A migration reaproveita as categorias do cadastro legado por backfill.
-- A V9 ainda não foi aplicada em `develop`, `main` ou produção.
-- A migration possui teste próprio em H2, mas ainda precisa passar pelo CI com
-  PostgreSQL 16 antes de qualquer integração.
+#### Ainda falta
 
-### Catálogo bibliográfico administrativo
+- Adaptar `acervo.html` para agrupar obra, edições e disponibilidade de cópias.
+- Adaptar `emprestimos.html` para seleção explícita de `exemplarId`.
+- Revisar reservas, perfil e limites quando múltiplas cópias estiverem visíveis.
+- Inverter gradualmente o fluxo para o modelo novo ser a fonte principal e
+  remover a compatibilidade somente depois de todas as telas migrarem.
+- Tratar volume como entidade própria apenas quando houver necessidade real de
+  representar tomos; `volumeLegado` continua transitório.
 
-- Foi criada uma API administrativa para cadastrar, pesquisar e detalhar obras
-  bibliográficas e listar suas edições.
-- A busca aceita título, autoria ou categoria, possui paginação limitada e
-  ordenação estável.
-- DTOs próprios impedem que entidades JPA ou o futuro JSON externo sejam
-  usados diretamente como contrato da interface.
-- O catálogo compartilhado foi mantido separado do acervo institucional.
-- A seleção de uma obra ou edição existente é explícita; não há deduplicação
-  automática por título.
+### Catálogo externo — Open Library
 
-### Cadastro manual no repositório
+#### Implementado na worktree
 
-- O formulário pode criar uma nova obra e edição ou reutilizar uma obra e uma
-  edição existentes no catálogo.
-- O cadastro gera obra legada, registro institucional e primeiro exemplar de
-  forma transacional, preservando a compatibilidade com as telas atuais.
-- Código de tombo pode ser informado ou gerado automaticamente.
-- Conflitos de tombo provocam rollback do cadastro ou da edição.
-- Edição e exclusão do item institucional foram revisadas para não remover o
-  catálogo compartilhado indevidamente.
-- O card da obra exibe a edição quando ela está informada.
+- Foi criada uma porta de aplicação independente do provedor externo.
+- O adaptador Open Library usa Search API, Works API e Editions API. A prévia
+  usa URLs construídas com identificadores controlados e a importação baixa a
+  capa por um cliente dedicado antes de armazená-la localmente.
+- Existem endpoints administrativos para pesquisar obras, consultar detalhes e
+  listar edições.
+- O backend aceita somente termos, paginação e identificadores dentro de
+  limites definidos; o usuário não controla host ou URL de destino.
+- Timeouts, limitação conservadora de frequência, falhas 404, 429 e
+  indisponibilidade externa possuem tratamento controlado.
+- O JSON externo é convertido para DTOs locais. Entidades JPA e assuntos livres
+  da Open Library não são expostos como contrato da interface.
+- Edições em português são priorizadas dentro dos resultados recebidos, mas
+  obras e edições estrangeiras não são excluídas.
+- Assuntos reconhecidos são sugeridos somente para as categorias locais
+  `Romance`, `Histórico`, `Clássico` e `Acadêmico`.
+- A consulta é restrita a bibliotecário e administrador e responde com
+  `Cache-Control: no-store`.
+- A API pública não exige chave. O ambiente de produção deverá informar um
+  contato real em `OPEN_LIBRARY_CONTACT_EMAIL` antes do uso regular.
+- A V10 cria o cadastro geral `integracoes_externas` e registra a Open Library
+  como integração de catálogo ativa.
+- A consulta à Open Library respeita dois controles independentes: o cadastro
+  ativo no banco e a configuração operacional do ambiente.
+- A V10 também cria `referencias_catalogo_externo`, capaz de vincular um
+  identificador remoto exatamente a uma obra ou a uma edição local.
+- A combinação de provedor, tipo de recurso e identificador externo é única,
+  formando a base de idempotência da importação.
+- O modal pesquisa uma obra por vez, carrega seus detalhes, apresenta as
+  edições e exige a escolha explícita de uma edição.
+- A edição escolhida é confirmada novamente no backend e precisa pertencer à
+  Work selecionada antes de qualquer gravação.
+- O formulário é preenchido para revisão do bibliotecário; a seleção ainda não
+  grava dados. A persistência acontece somente no botão final do cadastro.
+- A gravação cria ou reutiliza obra e edição, cria registro e exemplar para a
+  biblioteca ativa e salva as referências externas na mesma transação.
+- Obra e edição já conhecidas pelos identificadores externos são reutilizadas.
+  Um segundo vínculo da mesma edição com a mesma biblioteca continua recusado.
+- CDU permanece opcional, tombo vazio é gerado automaticamente e o feedback
+  informa quando a classificação poderá ser complementada posteriormente.
+- Capas importadas aceitam somente Cover ID numérico, resposta JPEG de até 5
+  MB e dimensões limitadas. O cliente não segue redirecionamentos e o arquivo é
+  removido se a transação local sofrer rollback.
+- As edições priorizam número da edição, editora, ano, idioma, formato, páginas
+  e ISBN ou Open Library ID. Volume só é inferido quando há marcação explícita.
+- Descrições longas podem ser expandidas e recolhidas. A lista de edições
+  permite carregar páginas adicionais sem trocar a obra selecionada.
 
-### Usabilidade do modal
+#### Fundação geral para integrações
 
-- O formulário está dividido em seções expansíveis: pesquisa no catálogo,
-  dados gerais, edição e publicação, capa e categorias e dados físicos.
-- Dados gerais abrem por padrão e apenas uma seção permanece aberta.
-- A seção ativa usa a cor primária do tema whitelabel.
-- A obra escolhida aparece como “Obra-base do cadastro atual” e a seleção pode
-  ser removida a qualquer momento.
-- Dados físicos são opcionais. O campo visual de observações foi removido, mas
-  valores legados continuam preservados em edições.
-- O modal tem altura limitada pelo viewport. Cabeçalho e ações ficam fora da
-  área rolável, sem cobrir os cards.
-- As seções usam sua altura real e a área central rola suavemente até revelar o
-  final da seção aberta, respeitando preferência por movimento reduzido.
-- Campos obrigatórios dentro de uma seção fechada fazem a seção correta abrir
-  antes da validação.
+- `IntegracaoExterna` representa somente identidade, finalidade e ativação do
+  provedor. Credenciais, tokens e segredos permanecem fora do banco, em
+  variáveis ou mecanismos próprios de secrets.
+- Referências específicas continuam no domínio consumidor. O catálogo usa
+  `ReferenciaCatalogoExterno`; OAuth não será misturado nessa tabela.
+- O código `GOOGLE_OAUTH` foi reservado no domínio para a evolução futura, mas
+  a autenticação atual não foi migrada e nenhuma linha Google foi criada pela
+  V10.
+- Se a gestão de autenticações externas for necessária, deverá ser criada uma
+  entidade própria, como `IdentidadeExternaUsuario`, ligada ao cadastro geral
+  do provedor. Essa mudança fica postergada para não ampliar o risco da V10.
+- Estado dinâmico de saúde, falhas e latência não será gravado a cada chamada
+  nessa entidade. Observabilidade, circuit breaker e métricas deverão ser
+  tratados por mecanismos operacionais próprios.
 
-## Verificações realizadas
+#### Validação manual e pendências
 
-- Depois da revisão e dos patches finais do modal, `mvnw.cmd clean verify`
-  passou com 171 testes, nenhuma falha ou erro e uma integração PostgreSQL
-  ignorada por depender de `TEST_POSTGRES_URL`.
-- O JAR executável foi gerado com sucesso durante essa verificação.
-- A suíte JavaScript passou com 34 testes após o ajuste de rolagem.
-- `git diff --check` e a validação de sintaxe dos módulos JavaScript passaram.
-- O cadastro, reutilização de catálogo, conflito de tombo, rollback, edição e
-  exclusão possuem cobertura de integração.
-- A revisão manual da V9 foi aprovada pelo responsável e orientou os últimos
-  patches de usabilidade.
+- O fluxo foi exercitado manualmente contra a Open Library real no ambiente
+  local. Pesquisa, seleção de obra e edição, importação e exibição da capa no
+  repositório funcionaram.
+- Depois de uma importação real, conferir diretamente no PostgreSQL a obra, a
+  edição, o registro, o exemplar e as duas referências externas.
+- Ainda é necessário confirmar que a capa permanece disponível após reiniciar
+  a aplicação e validar os cenários de indisponibilidade e ausência de
+  resultados.
+- A pesquisa de obras continua paginada em blocos de oito. As edições são
+  carregadas em blocos de vinte pelo botão de continuidade.
+
+## Modal do repositório
+
+- As seções expansíveis, rolagem interna, cabeçalho ativo e rodapé fixo continuam
+  funcionais.
+- Na worktree, o desktop ganhou largura maior e seções mais compactas.
+- A importação usa duas visualizações dentro do mesmo modal, sem sobrepor
+  diálogos. No desktop, resultados e seleção ficam lado a lado; no mobile,
+  permanecem empilhados.
+- Estados de carregamento, vazio, erro, seleção de obra e seleção exclusiva de
+  edição foram implementados. Ao carregar a obra, o aviso é ocultado e o foco
+  segue para a primeira edição disponível.
+- A mudança visual faz parte do incremento da Open Library.
+
+## Arquitetura e qualidade
+
+- Pacotes seguem módulos de negócio com `aplicacao`, `dominio`, `persistencia`,
+  `web` e infraestrutura somente quando necessária.
+- DTOs são separados por contexto e não reutilizam o JSON do provedor.
+- Testes arquiteturais controlam dependências e pacotes permitidos.
+- Não foi encontrada classe legada abandonada que possa ser removida agora; a
+  camada de compatibilidade ainda é usada pelo cadastro e pelas telas atuais.
+- Durante esta revisão, `ApplicationContextTest.java` foi encontrado com
+  bytecode no lugar do fonte. O arquivo foi restaurado do `HEAD`, e somente o
+  teste de autorização da Open Library foi reaplicado.
+
+## Verificações do incremento atual
+
+- Compilação Java concluída.
+- Suíte Java: 216 testes, nenhuma falha ou erro e 1 teste PostgreSQL ignorado por
+  depender do ambiente de integração.
+- Suíte JavaScript: 40 testes aprovados.
+- Migrations V1–V10 validadas nos testes H2.
+- Testes de arquitetura e de segurança passaram.
+- Busca, detalhes, confirmação da edição, mapeamento de categorias,
+  indisponibilidade, persistência e reutilização de referências da Open Library
+  possuem cobertura automatizada.
+- Os warnings de nulidade, APIs depreciadas do Jackson e caminho comum do
+  controller externo foram corrigidos.
+- O teste `ApiAcervoFluxoCompletoTest` comprova `201 Created`, persistência real
+  no H2 e consulta posterior com `200 OK` usando controller, serviços e JPA.
+- A auditoria restringiu os endpoints externos a HTTPS, desativou
+  redirecionamentos automáticos no cliente JSON e fixou o Tomcat em 11.0.27.
+- O botão principal do formulário agora possui identidade exclusiva; a edição
+  volta a exibir `Salvar alterações` e não confunde o botão da importação.
+
+O CI com PostgreSQL 16 continua obrigatório antes de integrar ou promover este
+incremento. O teste local ignorado não substitui essa validação.
+
+## Bloqueios e dificuldades atuais
+
+Não existe bloqueio técnico imediato para continuar o desenvolvimento local.
+Existem três gates de arquitetura:
+
+1. **Segunda biblioteca real:** depende do contexto institucional por sessão,
+   domínio ou requisição.
+2. **Importação externa:** a implementação e o teste manual local estão
+   aprovados, mas os registros ainda precisam ser inspecionados no PostgreSQL
+   antes de qualquer publicação.
+3. **Múltiplos exemplares na circulação:** depende da seleção explícita do
+   exemplar no frontend.
+
+Também permanecem riscos operacionais:
+
+- `origin/main` está em V6, `develop` em V9 e a worktree contém a V10; uma
+  release futura precisa testar V7–V10 sobre uma cópia representativa do banco
+  remoto.
+- Backup pré-Flyway, expiração e recuperação continuam obrigatórios antes do
+  deploy das migrations pendentes.
+- A limitação da Open Library é local a uma instância da aplicação. Se houver
+  múltiplas instâncias ou alto volume, será necessário coordenar limite e cache.
+- Metadados do catálogo são compartilhados. Permissão para editar obra ou
+  edição não deve ser confundida com permissão para gerir exemplares locais.
 
 ## Ponto exato de parada
 
-O trabalho parou depois da correção do modal expansível. O último problema
-observado era o grid encolher a seção aberta e ocultar parte dos campos. O patch
-passou a usar linhas com altura real e rolagem suave dentro do conteúdo.
+O backend de consulta e importação da Open Library, a fundação geral de
+integrações externas, a V10 e o modal de seleção estão na branch
+`feature/integracao-open-library`, criada diretamente de `develop`. O fluxo
+manual e os testes automatizados estão aprovados. O próximo ponto é a auditoria
+dos registros produzidos no PostgreSQL e a revisão do PR.
 
-O incremento está pronto para o gate de PR contra `develop`. O CI com
-PostgreSQL 16 deve validar a V9 antes de qualquer merge. `main`, release e
-produção continuam fora deste checkpoint.
-
-## Pendências conhecidas
-
-### Para concluir o incremento atual
-
-1. Abrir o PR do incremento contra `develop`.
-2. Validar V9 e a suíte completa no PostgreSQL 16 pelo CI.
-3. Corrigir qualquer falha reproduzível encontrada na revisão do PR.
-4. Integrar somente depois da aprovação dos checks e de nova autorização.
-
-### Evolução funcional posterior
-
-- Adaptar `acervo.html` para agrupar obra, edições e disponibilidade de
-  exemplares sem confundir títulos iguais.
-- Adaptar `emprestimos.html` e os contratos visuais para escolher
-  `exemplarId`, eliminando a dependência operacional do primeiro exemplar.
-- Revisar reservas, perfil e limites de circulação quando múltiplas cópias
-  estiverem visíveis na interface.
-- Resolver a biblioteca por requisição, domínio ou sessão antes de ativar uma
-  segunda instituição real.
-- Implementar a integração externa por uma porta própria, começando por busca
-  e escolha de obra e edição. Open Library continua sendo a referência de
-  modelagem, não um contrato interno.
-- Manter cadastro manual como alternativa quando não houver correspondência
-  externa adequada ou quando o item não possuir ISBN.
-
-## Problemas e avisos atuais
-
-Não há bug crítico conhecido depois do último patch. Permanecem estes pontos:
-
-- H2 2.4 é mais novo que a versão oficialmente verificada pelo Flyway usado no
-  projeto. O aviso não quebrou os testes, mas PostgreSQL 16 continua sendo a
-  validação obrigatória das migrations.
-- O Spring Security informa que existe um `AuthenticationProvider` explícito.
-  A configuração é intencional no fluxo atual; o aviso deve ser tratado em
-  revisão própria, sem ocultá-lo antes de confirmar a configuração.
-- O frontend público e a circulação ainda preservam partes do contrato legado.
-  Isso impede considerar concluída a experiência de múltiplas edições e cópias.
-- A integração PostgreSQL local continua condicionada a `TEST_POSTGRES_URL`.
-
-## Riscos atuais
-
-- A worktree reúne migration, backend, frontend, testes e mudanças anteriores
-  de documentação e workflow. A revisão deve separar alterações relacionadas
-  das mudanças preexistentes antes de qualquer commit.
-- Produção está na V6, enquanto o incremento local chega à V9. Uma futura
-  release exigirá validar a sequência V7–V9 sobre uma cópia representativa do
-  banco remoto e criar backup pré-Flyway com expiração configurada.
-- Uma alteração futura de metadados compartilhados pode afetar mais de uma
-  biblioteca. Autorizações para editar o catálogo precisam continuar separadas
-  das permissões sobre exemplares locais.
-- Ativar uma segunda biblioteca usando apenas o slug padrão poderia misturar o
-  contexto de requisições simultâneas.
-- Liberar múltiplos exemplares na interface antes de selecionar `exemplarId`
-  pode produzir disponibilidade, empréstimo ou devolução incorretos.
-- Acoplar o frontend diretamente ao JSON da Open Library dificultaria troca de
-  provedor e tratamento de registros incompletos.
+Não fazer push, PR, merge, release ou deploy sem nova autorização explícita.
 
 ## Próximos passos priorizados
 
-1. Confirmar a migration V9 no PostgreSQL 16 pelo CI do PR para `develop`.
-2. Após aprovação e autorização, integrar o incremento em `develop`.
-3. Executar a reorganização arquitetural em um incremento separado, sem mudar
-   comportamento ou schema.
-4. Adaptar a leitura de `acervo.html` para a nova hierarquia bibliográfica.
-5. Adaptar circulação para seleção explícita do exemplar.
-6. Concluir a resolução institucional antes da segunda biblioteca real.
-7. Implementar o adaptador de catálogo externo sobre os contratos locais já
-   estabilizados.
+1. Auditar no banco a organização de obra, edição, registro, exemplar e
+   referências externas; repetir a importação para confirmar a idempotência.
+2. Confirmar a permanência da capa depois de reiniciar a aplicação.
+3. Observar quantidade, ordem, latência e falhas das chamadas reais à Open
+   Library, sem remover os limites atuais.
+4. Concluir a revisão da V10 em PostgreSQL 16 e no diff completo.
+5. Adaptar `acervo.html` para obras, edições e exemplares.
+6. Adaptar empréstimos para escolha explícita do exemplar.
+7. Implementar o contexto institucional dinâmico antes da segunda biblioteca.
+8. Executar CI PostgreSQL 16 e revisão manual antes de qualquer promoção para
+   `main`.
 
 ## Limites de operação
 
-- Não criar ou trocar branch, nem fazer commit, push, PR, merge, release ou
-  deploy sem autorização explícita.
+- Não criar ou trocar branch sem autorização antecipada.
+- Não fazer commit, push, PR, merge, release ou deploy sem autorização explícita.
 - Não editar migrations já aplicadas em ambiente compartilhado.
-- Não liberar uma segunda biblioteca enquanto o contexto institucional ainda
-  depender do slug padrão.
-- Não remover campos legados antes de todas as telas e contratos migrarem.
+- Não liberar uma segunda biblioteca enquanto o contexto depender do slug
+  padrão.
+- Não remover campos ou classes de compatibilidade antes de todos os fluxos
+  consumidores migrarem.
 - Não promover migrations sem backup, plano de recuperação e validação em
   PostgreSQL.

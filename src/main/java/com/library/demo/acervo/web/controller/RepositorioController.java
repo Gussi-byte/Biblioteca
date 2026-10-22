@@ -13,10 +13,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.aplicacao.ImportacaoCatalogoExternoService;
 import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
 import com.library.demo.catalogo.persistencia.CategoriaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
+import com.library.demo.compartilhado.excecao.ExcecaoServicoExternoIndisponivel;
 
 /**
  * Controller responsável pela interface web do repositório. Gerencia a exibição
@@ -28,13 +30,16 @@ public class RepositorioController {
 
     private final ObraService obraService;
     private final CategoriaRepository categoriaRepository;
+    private final ImportacaoCatalogoExternoService importacaoExterna;
 
     public RepositorioController(
             ObraService obraService,
-            CategoriaRepository categoriaRepository
+            CategoriaRepository categoriaRepository,
+            ImportacaoCatalogoExternoService importacaoExterna
     ) {
         this.obraService = obraService;
         this.categoriaRepository = categoriaRepository;
+        this.importacaoExterna = importacaoExterna;
     }
 
     /**
@@ -62,6 +67,8 @@ public class RepositorioController {
             @ModelAttribute ItemAcervoCriacaoRequest itemAcervo,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
+            @RequestParam(required = false) String obraExternaId,
+            @RequestParam(required = false) String edicaoExternaId,
             @RequestParam(
                     value = "arquivoCapa",
                     required = false
@@ -69,21 +76,49 @@ public class RepositorioController {
             RedirectAttributes redirecionamento
     ) {
         try {
-            obraService.salvarComRelacionamentos(
-                    obra,
-                    autorNomes,
-                    categoriasNomes,
-                    arquivoCapa,
-                    itemAcervo);
+            boolean importacaoSolicitada = possuiTexto(obraExternaId)
+                    || possuiTexto(edicaoExternaId);
+            if (importacaoSolicitada) {
+                importacaoExterna.importarOpenLibrary(
+                        obraExternaId,
+                        edicaoExternaId,
+                        obra,
+                        autorNomes,
+                        categoriasNomes,
+                        arquivoCapa,
+                        itemAcervo);
+            } else {
+                obraService.salvarComRelacionamentos(
+                        obra,
+                        autorNomes,
+                        categoriasNomes,
+                        arquivoCapa,
+                        itemAcervo);
+            }
             redirecionamento.addFlashAttribute(
                     "mensagemSucesso",
-                    "O item foi adicionado ao acervo.");
+                    importacaoSolicitada
+                            ? mensagemImportacaoConcluida(obra)
+                            : "O item foi adicionado ao acervo.");
         } catch (IllegalArgumentException
                 | ExcecaoConflitoNegocio
-                | ExcecaoRecursoNaoEncontrado erro) {
+                | ExcecaoRecursoNaoEncontrado
+                | ExcecaoServicoExternoIndisponivel erro) {
             redirecionamento.addFlashAttribute("mensagemErro", erro.getMessage());
         }
 
         return "redirect:/repositorio";
+    }
+
+    private boolean possuiTexto(String valor) {
+        return valor != null && !valor.isBlank();
+    }
+
+    private String mensagemImportacaoConcluida(Obra obra) {
+        if (obra.getCodigoCdu() == null || obra.getCodigoCdu().isBlank()) {
+            return "A obra foi importada e adicionada ao acervo. "
+                    + "O CDU pode ser preenchido posteriormente na edição.";
+        }
+        return "A obra foi importada e adicionada ao acervo.";
     }
 }
