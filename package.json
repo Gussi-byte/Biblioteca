@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:js": "node --test src/test/js/acervo-exibicao.test.js src/test/js/avatar-fallback.test.js src/test/js/biblioteca.test.js src/test/js/changelog.test.js src/test/js/importacao-open-library.test.js src/test/js/preferencias.test.js src/test/js/regras-avatar.test.js src/test/js/regras-emprestimos.test.js src/test/js/regras-notificacoes.test.js src/test/js/repositorio.test.js"
+    "test:js": "node --test src/test/js/acervo-exibicao.test.js src/test/js/avatar-fallback.test.js src/test/js/biblioteca.test.js src/test/js/changelog.test.js src/test/js/compartilhamento.test.js src/test/js/importacao-open-library.test.js src/test/js/preferencias.test.js src/test/js/regras-avatar.test.js src/test/js/regras-emprestimos.test.js src/test/js/regras-notificacoes.test.js src/test/js/regras-reservas.test.js src/test/js/repositorio.test.js"
   }
 }

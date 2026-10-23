@@ -3,9 +3,11 @@ package com.library.demo.acervo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,7 +16,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
 import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.compatibilidade.StatusObra;
 import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.StatusExemplar;
+import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.ObraRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
@@ -29,10 +35,13 @@ class ConsultaAcervoServiceTest {
 
     @Mock ObraRepository obras;
     @Mock RegistroAcervoRepository registros;
+    @Mock ExemplarRepository exemplares;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
     @Mock Biblioteca biblioteca;
     @Mock RegistroAcervo registro;
     @Mock Edicao edicao;
+    @Mock Exemplar exemplarDisponivel;
+    @Mock Exemplar exemplarEmprestado;
 
     @Test
     void obraAusenteDeveGerarErroDeRecursoNaoEncontrado() {
@@ -51,6 +60,7 @@ class ConsultaAcervoServiceTest {
         obra.setId(7L);
         obra.setTitulo("Revista municipal");
         obra.setTipo(TipoObra.REVISTA);
+        obra.setStatus(StatusObra.DISPONIVEL);
 
         when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         when(biblioteca.getId()).thenReturn(1L);
@@ -59,7 +69,14 @@ class ConsultaAcervoServiceTest {
         when(registros.findByObraLegadaIdAndBibliotecaId(7L, 1L))
                 .thenReturn(Optional.of(registro));
         when(registro.getEdicao()).thenReturn(edicao);
+        when(registro.getId()).thenReturn(10L);
         when(edicao.getEditora()).thenReturn("Editora Nacional");
+        when(exemplares.findAllByRegistroAcervoIdAndBibliotecaIdOrderByIdAsc(10L, 1L))
+                .thenReturn(List.of(exemplarDisponivel, exemplarEmprestado));
+        when(exemplarDisponivel.getStatus()).thenReturn(StatusExemplar.DISPONIVEL);
+        when(exemplarDisponivel.getLocalizacao()).thenReturn("Setor A · Estante 2");
+        when(exemplarEmprestado.getStatus()).thenReturn(StatusExemplar.EMPRESTADO);
+        when(exemplarEmprestado.getLocalizacao()).thenReturn("Setor A · Estante 2");
 
         var resposta = novoServico().buscarPorId(7L);
 
@@ -67,12 +84,17 @@ class ConsultaAcervoServiceTest {
         assertNull(resposta.getEdicao());
         assertNull(resposta.getVolume());
         assertEquals("Editora Nacional", resposta.getEditora());
+        assertEquals(2, resposta.getDisponibilidade().totalExemplares());
+        assertEquals(1, resposta.getDisponibilidade().exemplaresDisponiveis());
+        assertTrue(resposta.getDisponibilidade().podeReservar());
+        assertEquals(List.of("Setor A · Estante 2"), resposta.getDisponibilidade().localizacoes());
     }
 
     private ConsultaAcervoService novoServico() {
         return new ConsultaAcervoService(
                 obras,
                 registros,
+                exemplares,
                 bibliotecaAtual);
     }
 }

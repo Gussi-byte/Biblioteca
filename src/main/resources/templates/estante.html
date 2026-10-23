@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detalhes da Obra</title>
     <th:block th:replace="~{fragments/head :: favicon}"></th:block>
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
     <link rel="stylesheet" th:href="@{/css/estante.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
@@ -22,7 +23,7 @@
     <script type="module" th:src="@{/js/acervo/estante.js}"></script>
   </head>
 
-  <body>
+  <body th:attr="data-usuario-autenticado=${usuarioLogado != null}">
     <div th:replace="~{fragments/header :: header}"></div>
 
     <main>
@@ -139,6 +140,52 @@
                 </div>
               </section>
 
+              <section
+                id="obraDisponibilidadeFisica"
+                class="physical-availability"
+                aria-labelledby="disponibilidadeFisicaTitulo"
+                hidden
+              >
+                <div class="physical-availability-header">
+                  <span class="physical-availability-icon" aria-hidden="true">
+                    <i class="fa-solid fa-location-dot"></i>
+                  </span>
+                  <div>
+                    <h2 id="disponibilidadeFisicaTitulo">
+                      Disponibilidade na biblioteca
+                    </h2>
+                    <p>Consulte as cópias e onde encontrá-las.</p>
+                  </div>
+                </div>
+
+                <div class="physical-availability-grid">
+                  <div class="physical-availability-item">
+                    <i class="fa-solid fa-book" aria-hidden="true"></i>
+                    <span>
+                      <small>Exemplares</small>
+                      <strong id="obraQuantidadeExemplares"></strong>
+                    </span>
+                  </div>
+
+                  <div class="physical-availability-item">
+                    <i
+                      class="fa-solid fa-map-location-dot"
+                      aria-hidden="true"
+                    ></i>
+                    <span>
+                      <small>Localização física</small>
+                      <strong id="obraLocalizacoes"></strong>
+                    </span>
+                  </div>
+                </div>
+
+                <p class="pickup-guidance">
+                  <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                  Após reservar, acompanhe a confirmação antes da retirada
+                  presencial.
+                </p>
+              </section>
+
               <div class="book-tags">
                 <h3>Categorias:</h3>
 
@@ -155,7 +202,6 @@
                 <button type="button" class="primary-btn availability-btn">
                   <span class="availability-dot" aria-hidden="true"></span>
                   <span class="action-copy">
-                    <small>Disponibilidade</small>
                     <strong>Consultando...</strong>
                   </span>
                 </button>

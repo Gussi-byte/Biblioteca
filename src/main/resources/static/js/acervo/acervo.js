@@ -8,8 +8,12 @@ import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
 import { notificar } from "../compartilhado/componentes/toast.js";
 import { obterUrlCapa } from "../compartilhado/utilitarios/recursos.js";
 import { escaparHtml } from "../compartilhado/utilitarios/textos.js";
+import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
+import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import {
+  calcularPaginacao,
   formatarTipoObra,
+  listarPaginasVisiveis,
   montarIdentificadorEdicao,
 } from "./regras/regras-exibicao-acervo.js";
 
@@ -41,6 +45,8 @@ function converterObraDaApi(obra) {
 
     status: obra.status,
 
+    reservadaPeloUsuario: false,
+
     capa: obterUrlCapa(obra.nomeArquivoCapa),
   };
 }
@@ -59,6 +65,20 @@ async function carregarObras() {
 
   } catch (erro) {
     console.error("Erro ao buscar as obras:", erro);
+  }
+}
+
+async function identificarReservasDoUsuario() {
+  if (document.body.dataset.usuarioAutenticado !== "true") return;
+
+  try {
+    const reservas = await listarMinhasReservas();
+    const obrasReservadas = obterIdsDeObrasReservadas(reservas);
+    obras.forEach((obra) => {
+      obra.reservadaPeloUsuario = obrasReservadas.has(Number(obra.id));
+    });
+  } catch (erro) {
+    console.warn("Não foi possível identificar as reservas da sessão:", erro);
   }
 }
 
@@ -84,6 +104,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   );
 
   const itemsPerPageSelect = document.querySelector("#itensPorPagina");
+  const pagination = document.querySelector(".pagination");
+  const paginationPages = document.querySelector(".pagination-pages");
+  const previousPageButton = document.querySelector("#paginaAnterior");
+  const nextPageButton = document.querySelector("#proximaPagina");
+  const paginationSummary = document.querySelector("#resumoPaginacao");
 
   /* =====================================================
      VALIDAÇÃO DOS ELEMENTOS
@@ -110,20 +135,113 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let resultadosAtuais = [...obras];
 
+  let paginaAtual = 1;
+
+  const descricoesExpandidas = new Set();
+
+  function atualizarPaginacao(paginacao, possuiResultados) {
+    if (
+      !pagination ||
+      !paginationPages ||
+      !previousPageButton ||
+      !nextPageButton ||
+      !paginationSummary
+    ) {
+      return;
+    }
+
+    pagination.hidden = !possuiResultados;
+    previousPageButton.disabled = paginacao.paginaAtual === 1;
+    nextPageButton.disabled = paginacao.paginaAtual === paginacao.totalPaginas;
+    paginationSummary.textContent = `Página ${paginacao.paginaAtual} de ${paginacao.totalPaginas}`;
+    paginationPages.innerHTML = "";
+
+    let paginaAnterior = 0;
+
+    listarPaginasVisiveis(
+      paginacao.paginaAtual,
+      paginacao.totalPaginas,
+    ).forEach((pagina) => {
+      if (paginaAnterior && pagina - paginaAnterior > 1) {
+        paginationPages.insertAdjacentHTML(
+          "beforeend",
+          '<span class="pagination-ellipsis" aria-hidden="true">…</span>',
+        );
+      }
+
+      const ativa = pagina === paginacao.paginaAtual;
+
+      paginationPages.insertAdjacentHTML(
+        "beforeend",
+        `
+          <button
+            type="button"
+            class="${ativa ? "active" : ""}"
+            data-pagina="${pagina}"
+            aria-label="Ir para a página ${pagina}"
+            ${ativa ? 'aria-current="page"' : ""}
+          >
+            ${pagina}
+          </button>
+        `,
+      );
+
+      paginaAnterior = pagina;
+    });
+  }
+
+  function atualizarDescricoesLongas() {
+    resultsList.querySelectorAll(".book-description-block").forEach((bloco) => {
+      const descricao = bloco.querySelector(".book-description");
+      const botao = bloco.querySelector(".book-description-toggle");
+
+      if (!descricao || !botao) return;
+
+      const obraId = bloco.dataset.obraId;
+
+      descricao.classList.add("is-collapsed");
+
+      const possuiConteudoOculto =
+        descricao.scrollHeight > descricao.clientHeight + 1;
+
+      botao.hidden = !possuiConteudoOculto;
+
+      if (!possuiConteudoOculto) {
+        descricoesExpandidas.delete(obraId);
+        botao.setAttribute("aria-expanded", "false");
+        return;
+      }
+
+      const expandida = descricoesExpandidas.has(obraId);
+
+      descricao.classList.toggle("is-collapsed", !expandida);
+      botao.setAttribute("aria-expanded", String(expandida));
+      botao.textContent = expandida ? "Mostrar menos" : "Mostrar mais";
+    });
+  }
+
   /* =====================================================
      RENDERIZAÇÃO DAS OBRAS
   ===================================================== */
 
-  function renderResults(lista) {
+  function renderResults(lista, { reiniciarPagina = false } = {}) {
     resultsList.innerHTML = "";
 
     const limiteSelecionado = Number(itemsPerPageSelect?.value ?? lista.length);
 
-    const limite = Number.isNaN(limiteSelecionado)
-      ? lista.length
-      : limiteSelecionado;
+    if (reiniciarPagina) paginaAtual = 1;
 
-    const itensVisiveis = lista.slice(0, limite);
+    const paginacao = calcularPaginacao(
+      lista.length,
+      limiteSelecionado,
+      paginaAtual,
+    );
+
+    paginaAtual = paginacao.paginaAtual;
+
+    const itensVisiveis = lista.slice(paginacao.inicio, paginacao.fim);
+
+    atualizarPaginacao(paginacao, lista.length > 0);
 
     /* ===================================================
        CONTADOR DE RESULTADOS
@@ -175,11 +293,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             Livre
           </span>
         `;
-      } else if (obra.status === "RESERVADO") {
+      } else if (obra.status === "RESERVADO" && obra.reservadaPeloUsuario) {
         disponibilidade = `
           <span class="availability unavailable">
             <i class="fa-solid fa-circle"></i>
             Reservado
+          </span>
+        `;
+      } else if (obra.status === "RESERVADO") {
+        disponibilidade = `
+          <span class="availability unavailable">
+            <i class="fa-solid fa-circle"></i>
+            Indisponível
           </span>
         `;
       } else if (obra.status === "EMPRESTADO") {
@@ -214,7 +339,19 @@ document.addEventListener("DOMContentLoaded", async () => {
               <span>Reservar</span>
             </button>
           `
-          : `
+          : obra.status === "RESERVADO" && obra.reservadaPeloUsuario
+            ? `
+            <button
+              type="button"
+              class="button-queue"
+              disabled
+              aria-disabled="true"
+            >
+              <i class="fa-regular fa-bookmark"></i>
+              Reservado
+            </button>
+          `
+            : `
             <button
               type="button"
               class="button-queue"
@@ -237,7 +374,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             <!-- Número do resultado -->
             <span class="result-number">
-              ${index + 1}
+              ${paginacao.inicio + index + 1}
             </span>
 
 
@@ -303,9 +440,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
               <!-- Descrição -->
-              <p class="book-description">
-                ${escaparHtml(obra.descricao)}
-              </p>
+              <div
+                class="book-description-block"
+                data-obra-id="${escaparHtml(obra.id)}"
+              >
+                <p class="book-description is-collapsed">
+                  ${escaparHtml(obra.descricao)}
+                </p>
+                <button
+                  type="button"
+                  class="book-description-toggle"
+                  aria-expanded="false"
+                  hidden
+                >
+                  Mostrar mais
+                </button>
+              </div>
 
 
               <!-- Rodapé -->
@@ -341,6 +491,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         `,
       );
     });
+
+    requestAnimationFrame(atualizarDescricoesLongas);
   }
 
   /* =====================================================
@@ -430,7 +582,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? `${nomeFiltro}: "${searchInput.value}"`
       : "Termo livre";
 
-    renderResults(resultadosAtuais);
+    renderResults(resultadosAtuais, { reiniciarPagina: true });
   }
 
   /* =====================================================
@@ -482,6 +634,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   ===================================================== */
 
   itemsPerPageSelect?.addEventListener("change", () => {
+    renderResults(resultadosAtuais, { reiniciarPagina: true });
+  });
+
+  previousPageButton?.addEventListener("click", () => {
+    paginaAtual -= 1;
+    renderResults(resultadosAtuais);
+  });
+
+  nextPageButton?.addEventListener("click", () => {
+    paginaAtual += 1;
+    renderResults(resultadosAtuais);
+  });
+
+  paginationPages?.addEventListener("click", (event) => {
+    const botao = event.target.closest("[data-pagina]");
+
+    if (!botao) return;
+
+    paginaAtual = Number(botao.dataset.pagina);
     renderResults(resultadosAtuais);
   });
 
@@ -542,12 +713,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (obraNoAcervo) {
         obraNoAcervo.status = "RESERVADO";
+        obraNoAcervo.reservadaPeloUsuario = true;
       }
 
       const obraNosResultados = resultadosAtuais.find((obra) => obra.id === id);
 
       if (obraNosResultados) {
         obraNosResultados.status = "RESERVADO";
+        obraNosResultados.reservadaPeloUsuario = true;
       }
 
       renderResults(resultadosAtuais);
@@ -578,6 +751,26 @@ document.addEventListener("DOMContentLoaded", async () => {
    ===================================================== */
 
   resultsList.addEventListener("click", async (event) => {
+    const botaoDescricao = event.target.closest(".book-description-toggle");
+
+    if (botaoDescricao) {
+      const bloco = botaoDescricao.closest(".book-description-block");
+      const descricao = bloco?.querySelector(".book-description");
+
+      if (!bloco || !descricao) return;
+
+      const obraId = bloco.dataset.obraId;
+      const expandir = !descricoesExpandidas.has(obraId);
+
+      if (expandir) descricoesExpandidas.add(obraId);
+      else descricoesExpandidas.delete(obraId);
+
+      descricao.classList.toggle("is-collapsed", !expandir);
+      botaoDescricao.setAttribute("aria-expanded", String(expandir));
+      botaoDescricao.textContent = expandir ? "Mostrar menos" : "Mostrar mais";
+      return;
+    }
+
     const botaoReserva = event.target.closest(".button-reserve");
 
     if (!botaoReserva || botaoReserva.disabled) {
@@ -588,8 +781,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   await carregarObras();
+  await identificarReservasDoUsuario();
 
   resultadosAtuais = [...obras];
 
-  renderResults(resultadosAtuais);
+  renderResults(resultadosAtuais, { reiniciarPagina: true });
 });

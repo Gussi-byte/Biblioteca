@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 
 import com.library.demo.acervo.web.controller.AcervoRestController;
 import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
+import com.library.demo.acervo.aplicacao.dto.item.DisponibilidadeObraResponse;
 import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,6 +48,7 @@ class AcervoApiTest {
                 "dom-casmurro.jpg",
                 "821.134.3(81)",
                 "Editora Nacional",
+                new DisponibilidadeObraResponse(3, 2, true, List.of("Setor A")),
                 List.of("Machado de Assis"),
                 List.of("Literatura"));
 
@@ -63,6 +65,7 @@ class AcervoApiTest {
         assertEquals("LIVRO", resposta.getBody().getTipo());
         assertEquals("821.134.3(81)", resposta.getBody().getCodigoCdu());
         assertEquals("Editora Nacional", resposta.getBody().getEditora());
+        assertEquals(2, resposta.getBody().getDisponibilidade().exemplaresDisponiveis());
 
         verify(acervoService).buscarPorId(obraId);
     }

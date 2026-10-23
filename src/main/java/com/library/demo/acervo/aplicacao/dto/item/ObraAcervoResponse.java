@@ -38,6 +38,8 @@ public class ObraAcervoResponse {
 
     private String editora;
 
+    private DisponibilidadeObraResponse disponibilidade;
+
     private List<String> autores;
 
     private List<String> categorias;
@@ -61,6 +63,7 @@ public class ObraAcervoResponse {
             String nomeArquivoCapa,
             String codigoCdu,
             String editora,
+            DisponibilidadeObraResponse disponibilidade,
             List<String> autores,
             List<String> categorias
     ) {
@@ -79,6 +82,7 @@ public class ObraAcervoResponse {
         this.nomeArquivoCapa = nomeArquivoCapa;
         this.codigoCdu = codigoCdu;
         this.editora = editora;
+        this.disponibilidade = disponibilidade;
         this.autores = autores;
         this.categorias = categorias;
     }
@@ -201,6 +205,14 @@ public class ObraAcervoResponse {
 
     public void setEditora(String editora) {
         this.editora = editora;
+    }
+
+    public DisponibilidadeObraResponse getDisponibilidade() {
+        return disponibilidade;
+    }
+
+    public void setDisponibilidade(DisponibilidadeObraResponse disponibilidade) {
+        this.disponibilidade = disponibilidade;
     }
 
     public List<String> getAutores() {

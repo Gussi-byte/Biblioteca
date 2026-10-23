@@ -1,8 +1,14 @@
 import { toast } from "../compartilhado/componentes/toast.js";
+import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
+import { lerRespostaHttp } from "../compartilhado/api/http.js";
+import { compartilharOuCopiar } from "../compartilhado/utilitarios/compartilhamento.js";
+import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
+import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import {
   listarDadosPrincipais,
   listarDetalhesEdicao,
   normalizarTexto,
+  resumirDisponibilidadeFisica,
 } from "./regras/regras-exibicao-acervo.js";
 
 (() => {
@@ -27,6 +33,7 @@ import {
   ===================================================== */
 
   const FALLBACK_CAPA = "/img/vazio.gif";
+  let obraAtual = null;
 
   const elementos = {
     capa: document.getElementById("obraCapa"),
@@ -43,6 +50,13 @@ import {
     volume: document.getElementById("obraVolume"),
     editora: document.getElementById("obraEditora"),
     detalhesEdicao: document.getElementById("obraDetalhesEdicao"),
+    disponibilidadeFisica: document.getElementById(
+      "obraDisponibilidadeFisica",
+    ),
+    quantidadeExemplares: document.getElementById(
+      "obraQuantidadeExemplares",
+    ),
+    localizacoes: document.getElementById("obraLocalizacoes"),
     categorias: document.getElementById("obraCategorias"),
     descricao: document.getElementById("obraDescricao"),
     disponibilidade: document.querySelector(".book-actions .primary-btn"),
@@ -103,24 +117,55 @@ import {
     return mapa[status] || "Consultar disponibilidade";
   }
 
-  function aplicarStatus(status) {
+  function aplicarStatus(status, disponibilidade) {
     const botao = elementos.disponibilidade;
     if (!botao) return;
 
     const statusFormatado = formatarStatus(status);
+    const resumo = resumirDisponibilidadeFisica(disponibilidade);
+    const podeReservar = resumo.podeReservar;
+    const reservaDaSessao =
+      status === "RESERVADO" && obraAtual?.reservadaPeloUsuario;
+    const textoAcao = podeReservar
+      ? "Reservar retirada"
+      : reservaDaSessao
+        ? "Obra reservada"
+        : "Obra indisponível";
 
     if (elementos.disponibilidadeTexto) {
-      elementos.disponibilidadeTexto.textContent = statusFormatado;
+      elementos.disponibilidadeTexto.textContent = textoAcao;
     }
-    botao.dataset.status = status || "DESCONHECIDO";
-
-    // O botão desta tela é informativo. Reserva continua sendo feita
-    // pelo fluxo próprio do Acervo, evitando duplicar regra de negócio.
+    botao.dataset.status =
+      !podeReservar && status === "DISPONIVEL"
+        ? "DESCONHECIDO"
+        : status || "DESCONHECIDO";
     botao.type = "button";
+    botao.disabled = !podeReservar;
+    botao.removeAttribute("aria-busy");
     botao.setAttribute(
       "aria-label",
-      `Situação da obra: ${statusFormatado}`,
+      podeReservar
+        ? "Reservar esta obra para retirada presencial"
+        : `${textoAcao}. Situação atual: ${statusFormatado}`,
     );
+  }
+
+  function renderizarDisponibilidade(disponibilidade) {
+    if (!disponibilidade || !elementos.disponibilidadeFisica) return;
+
+    const resumo = resumirDisponibilidadeFisica(disponibilidade);
+
+    if (elementos.quantidadeExemplares) {
+      elementos.quantidadeExemplares.textContent = resumo.textoExemplares;
+    }
+
+    if (elementos.localizacoes) {
+      elementos.localizacoes.textContent = resumo.localizacoes.length
+        ? resumo.localizacoes.join(" · ")
+        : "Não registrado";
+    }
+
+    elementos.disponibilidadeFisica.hidden = false;
   }
 
   function renderizarCategorias(categorias) {
@@ -219,6 +264,7 @@ import {
   }
 
   function renderizarObra(obra) {
+    obraAtual = obra;
     const autores = listaDeNomes(obra.autores);
     const titulo = texto(obra.titulo, "Obra sem título");
 
@@ -250,9 +296,58 @@ import {
     }
 
     renderizarCategorias(obra.categorias);
-    aplicarStatus(obra.status);
+    renderizarDisponibilidade(obra.disponibilidade);
+    aplicarStatus(obra.status, obra.disponibilidade);
 
     document.title = `${titulo} | Biblioteca Municipal`;
+  }
+
+  async function reservarObra() {
+    const botao = elementos.disponibilidade;
+    const obraId = Number(obraAtual?.id);
+
+    if (!botao || botao.disabled || !Number.isInteger(obraId)) return;
+
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
+    if (elementos.disponibilidadeTexto) {
+      elementos.disponibilidadeTexto.textContent = "Reservando...";
+    }
+
+    try {
+      const resposta = await requisicaoComCsrf("/api/reservas", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ obraId }),
+      });
+
+      await lerRespostaHttp(resposta, {
+        mensagemPadrao: "Não foi possível realizar a reserva.",
+        redirecionarParaLogin: true,
+      });
+
+      obraAtual.status = "RESERVADO";
+      obraAtual.reservadaPeloUsuario = true;
+      if (obraAtual.disponibilidade) {
+        obraAtual.disponibilidade.exemplaresDisponiveis = Math.max(
+          0,
+          Number(obraAtual.disponibilidade.exemplaresDisponiveis) - 1,
+        );
+        obraAtual.disponibilidade.podeReservar = false;
+        renderizarDisponibilidade(obraAtual.disponibilidade);
+      }
+      aplicarStatus(obraAtual.status, obraAtual.disponibilidade);
+      toast.success(
+        "Reserva solicitada. Acompanhe a confirmação antes da retirada.",
+      );
+    } catch (erro) {
+      console.error("Não foi possível reservar a obra:", erro);
+      aplicarStatus(obraAtual?.status, obraAtual?.disponibilidade);
+      toast.error(erro?.message || "Não foi possível realizar a reserva.");
+    }
   }
 
   function renderizarErro(mensagem) {
@@ -269,7 +364,7 @@ import {
     if (elementos.categorias) elementos.categorias.replaceChildren();
     if (elementos.disponibilidade) {
       if (elementos.disponibilidadeTexto) {
-        elementos.disponibilidadeTexto.textContent = "Indisponível";
+        elementos.disponibilidadeTexto.textContent = "Obra indisponível";
       }
       elementos.disponibilidade.dataset.status = "DESCONHECIDO";
       elementos.disponibilidade.disabled = true;
@@ -301,9 +396,22 @@ import {
       }
 
       const obra = await resposta.json();
+      obra.reservadaPeloUsuario = await verificarReservaDaSessao(obra.id);
       renderizarObra(obra);
     } catch (erro) {
       renderizarErro(erro instanceof Error ? erro.message : String(erro));
+    }
+  }
+
+  async function verificarReservaDaSessao(obraId) {
+    if (document.body.dataset.usuarioAutenticado !== "true") return false;
+
+    try {
+      const reservas = await listarMinhasReservas();
+      return obterIdsDeObrasReservadas(reservas).has(Number(obraId));
+    } catch (erro) {
+      console.warn("Não foi possível identificar a reserva da sessão:", erro);
+      return false;
     }
   }
 
@@ -317,24 +425,32 @@ import {
     };
 
     try {
-      if (navigator.share) {
-        await navigator.share(dados);
-        return;
-      }
+      const resultado = await compartilharOuCopiar(dados, {
+        compartilhar:
+          typeof navigator.share === "function"
+            ? navigator.share.bind(navigator)
+            : null,
+        copiar:
+          typeof navigator.clipboard?.writeText === "function"
+            ? navigator.clipboard.writeText.bind(navigator.clipboard)
+            : null,
+      });
 
-      await navigator.clipboard.writeText(window.location.href);
-
-      toast.success("Link da obra copiado.");
+      if (resultado === "copiado") toast.success("Link da obra copiado.");
     } catch (erro) {
       // AbortError ocorre quando o próprio usuário fecha o compartilhamento.
       if (erro?.name !== "AbortError") {
         console.error("Não foi possível compartilhar a obra:", erro);
+        toast.error(
+          erro?.message || "Não foi possível compartilhar o link da obra.",
+        );
       }
     }
   }
 
   function iniciarEstante() {
     elementos.compartilhar?.addEventListener("click", compartilharObra);
+    elementos.disponibilidade?.addEventListener("click", reservarObra);
     carregarObra();
   }
 

@@ -39,6 +39,50 @@ function montarIdentificadorEdicao({ edicao, volume } = {}) {
   return partes.join(" · ");
 }
 
+function calcularPaginacao(totalItens, itensPorPagina, paginaSolicitada = 1) {
+  const total = Math.max(0, Math.trunc(Number(totalItens) || 0));
+  const limiteInformado = Math.trunc(Number(itensPorPagina));
+  const limite = limiteInformado > 0 ? limiteInformado : Math.max(total, 1);
+  const totalPaginas = Math.max(1, Math.ceil(total / limite));
+  const paginaInformada = Math.trunc(Number(paginaSolicitada) || 1);
+  const paginaAtual = Math.min(totalPaginas, Math.max(1, paginaInformada));
+  const inicio = (paginaAtual - 1) * limite;
+
+  return {
+    paginaAtual,
+    totalPaginas,
+    inicio,
+    fim: Math.min(inicio + limite, total),
+  };
+}
+
+function listarPaginasVisiveis(paginaAtual, totalPaginas, limite = 5) {
+  const total = Math.max(1, Math.trunc(Number(totalPaginas) || 1));
+  const atual = Math.min(total, Math.max(1, Math.trunc(Number(paginaAtual) || 1)));
+  const quantidade = Math.max(3, Math.trunc(Number(limite) || 5));
+
+  if (total <= quantidade) {
+    return Array.from({ length: total }, (_, indice) => indice + 1);
+  }
+
+  const paginas = new Set([1, total, atual]);
+  let distancia = 1;
+
+  while (paginas.size < quantidade && distancia < total) {
+    const anterior = atual - distancia;
+    const proxima = atual + distancia;
+
+    if (anterior > 1) paginas.add(anterior);
+    if (paginas.size < quantidade && proxima < total) paginas.add(proxima);
+
+    distancia += 1;
+  }
+
+  return [...paginas]
+    .filter((pagina) => pagina >= 1 && pagina <= total)
+    .sort((primeira, segunda) => primeira - segunda);
+}
+
 function listarDadosPrincipais(obra = {}) {
   return [
     { campo: "tipo", valor: formatarTipoObra(obra.tipo) },
@@ -61,12 +105,38 @@ function listarDetalhesEdicao(obra = {}) {
   ].filter((detalhe) => detalhe.valor);
 }
 
+function resumirDisponibilidadeFisica(disponibilidade = {}) {
+  const totalInformado = Number(disponibilidade.totalExemplares);
+  const disponiveisInformados = Number(disponibilidade.exemplaresDisponiveis);
+  const total = Number.isFinite(totalInformado)
+    ? Math.max(0, Math.trunc(totalInformado))
+    : 0;
+  const disponiveis = Number.isFinite(disponiveisInformados)
+    ? Math.min(total, Math.max(0, Math.trunc(disponiveisInformados)))
+    : 0;
+  const rotuloDisponiveis = disponiveis === 1 ? "disponível" : "disponíveis";
+  const localizacoes = Array.isArray(disponibilidade.localizacoes)
+    ? [...new Set(disponibilidade.localizacoes.map(normalizarTexto).filter(Boolean))]
+    : [];
+
+  return {
+    total,
+    disponiveis,
+    podeReservar: Boolean(disponibilidade.podeReservar) && disponiveis > 0,
+    textoExemplares: `${disponiveis} ${rotuloDisponiveis}`,
+    localizacoes,
+  };
+}
+
 export {
+  calcularPaginacao,
   formatarTipoObra,
+  listarPaginasVisiveis,
   listarDadosPrincipais,
   listarDetalhesEdicao,
   montarIdentificadorEdicao,
   normalizarNumeroEdicao,
   normalizarNumeroVolume,
   normalizarTexto,
+  resumirDisponibilidadeFisica,
 };
