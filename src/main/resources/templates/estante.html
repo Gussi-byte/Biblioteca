@@ -52,19 +52,49 @@
                 por <strong id="obraAutor">Carregando...</strong>
               </p>
 
-              <div class="book-meta book-meta-primary">
-                <p data-book-field="tipo">
-                  <strong>Tipo:</strong> <span id="obraTipo"></span>
-                </p>
+              <section
+                class="primary-details"
+                aria-labelledby="dadosBibliograficosTitulo"
+              >
+                <h2 id="dadosBibliograficosTitulo">Dados bibliográficos</h2>
 
-                <p data-book-field="ano">
-                  <strong>Ano:</strong> <span id="obraAno"></span>
-                </p>
+                <div class="book-meta book-meta-primary">
+                  <p data-book-field="tipo">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <span>
+                      <strong>Tipo</strong><span id="obraTipo"></span>
+                    </span>
+                  </p>
 
-                <p data-book-field="isbn">
-                  <strong>ISBN:</strong> <span id="obraIsbn"></span>
-                </p>
-              </div>
+                  <p data-book-field="ano">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span>
+                      <strong>Ano</strong><span id="obraAno"></span>
+                    </span>
+                  </p>
+
+                  <p data-book-field="isbn">
+                    <i class="fa-solid fa-barcode" aria-hidden="true"></i>
+                    <span>
+                      <strong>ISBN</strong><span id="obraIsbn"></span>
+                    </span>
+                  </p>
+
+                  <p data-book-field="paginas">
+                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                    <span>
+                      <strong>Páginas</strong><span id="obraPaginas"></span>
+                    </span>
+                  </p>
+
+                  <p data-book-field="cdu">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>
+                      <strong>CDU</strong><span id="obraCdu"></span>
+                    </span>
+                  </p>
+                </div>
+              </section>
 
               <section id="obraDetalhesEdicao" class="edition-details" hidden>
                 <h2>Detalhes desta edição</h2>
@@ -80,10 +110,6 @@
 
                   <p data-edition-field="idioma">
                     <strong>Idioma:</strong> <span id="obraIdioma"></span>
-                  </p>
-
-                  <p data-edition-field="paginas">
-                    <strong>Páginas:</strong> <span id="obraPaginas"></span>
                   </p>
                 </div>
               </section>
@@ -112,6 +138,28 @@
         </div>
       </section>
 
+      <section
+        class="recommendations-section"
+        aria-labelledby="recomendacoesTitulo"
+      >
+        <div class="recommendations-header">
+          <div>
+            <span class="recommendations-eyebrow">Descubra outras leituras</span>
+            <h2 id="recomendacoesTitulo">Obras recomendadas</h2>
+          </div>
+        </div>
+
+        <div id="obrasRecomendadas" class="recommendations-empty">
+          <i class="fa-regular fa-compass" aria-hidden="true"></i>
+          <div>
+            <strong>Recomendações em preparação</strong>
+            <p>
+              Esta área receberá sugestões relacionadas quando o mecanismo de
+              recomendação do acervo estiver disponível.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
     <th:block th:replace="~{fragments/changelog :: component}"></th:block>

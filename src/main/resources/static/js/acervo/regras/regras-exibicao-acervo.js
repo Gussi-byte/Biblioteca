@@ -26,20 +26,30 @@ function montarIdentificadorEdicao({ edicao, volume } = {}) {
   return partes.join(" · ");
 }
 
+function listarDadosPrincipais(obra = {}) {
+  return [
+    { campo: "tipo", valor: formatarTipoObra(obra.tipo) },
+    { campo: "ano", valor: normalizarTexto(obra.anoPublicacao) },
+    { campo: "isbn", valor: normalizarTexto(obra.isbn) },
+    {
+      campo: "paginas",
+      valor: normalizarTexto(obra.quantidadePaginas),
+    },
+    { campo: "cdu", valor: normalizarTexto(obra.codigoCdu) },
+  ].filter((dado) => dado.valor);
+}
+
 function listarDetalhesEdicao(obra = {}) {
   return [
     { campo: "edicao", valor: normalizarTexto(obra.edicao) },
     { campo: "volume", valor: normalizarTexto(obra.volume) },
     { campo: "idioma", valor: normalizarTexto(obra.idioma) },
-    {
-      campo: "paginas",
-      valor: normalizarTexto(obra.quantidadePaginas),
-    },
   ].filter((detalhe) => detalhe.valor);
 }
 
 export {
   formatarTipoObra,
+  listarDadosPrincipais,
   listarDetalhesEdicao,
   montarIdentificadorEdicao,
   normalizarTexto,

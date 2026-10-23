@@ -1,6 +1,6 @@
 import { toast } from "../compartilhado/componentes/toast.js";
 import {
-  formatarTipoObra,
+  listarDadosPrincipais,
   listarDetalhesEdicao,
   normalizarTexto,
 } from "./regras/regras-exibicao-acervo.js";
@@ -39,6 +39,7 @@ import {
     isbn: document.getElementById("obraIsbn"),
     idioma: document.getElementById("obraIdioma"),
     paginas: document.getElementById("obraPaginas"),
+    cdu: document.getElementById("obraCdu"),
     volume: document.getElementById("obraVolume"),
     detalhesEdicao: document.getElementById("obraDetalhesEdicao"),
     categorias: document.getElementById("obraCategorias"),
@@ -166,15 +167,41 @@ import {
       elementos.idioma,
       valores.get("idioma"),
     );
-    atualizarCampo(
-      '[data-edition-field="paginas"]',
-      elementos.paginas,
-      valores.get("paginas"),
-    );
-
     if (elementos.detalhesEdicao) {
       elementos.detalhesEdicao.hidden = detalhes.length === 0;
     }
+  }
+
+  function renderizarDadosPrincipais(obra) {
+    const valores = new Map(
+      listarDadosPrincipais(obra).map((dado) => [dado.campo, dado.valor]),
+    );
+
+    atualizarCampo(
+      '[data-book-field="tipo"]',
+      elementos.tipo,
+      valores.get("tipo"),
+    );
+    atualizarCampo(
+      '[data-book-field="ano"]',
+      elementos.ano,
+      valores.get("ano"),
+    );
+    atualizarCampo(
+      '[data-book-field="isbn"]',
+      elementos.isbn,
+      valores.get("isbn"),
+    );
+    atualizarCampo(
+      '[data-book-field="paginas"]',
+      elementos.paginas,
+      valores.get("paginas"),
+    );
+    atualizarCampo(
+      '[data-book-field="cdu"]',
+      elementos.cdu,
+      valores.get("cdu"),
+    );
   }
 
   function renderizarObra(obra) {
@@ -189,17 +216,7 @@ import {
         : "Autor não informado";
     }
 
-    atualizarCampo(
-      '[data-book-field="tipo"]',
-      elementos.tipo,
-      formatarTipoObra(obra.tipo),
-    );
-    atualizarCampo(
-      '[data-book-field="ano"]',
-      elementos.ano,
-      obra.anoPublicacao,
-    );
-    atualizarCampo('[data-book-field="isbn"]', elementos.isbn, obra.isbn);
+    renderizarDadosPrincipais(obra);
     renderizarDetalhesEdicao(obra);
 
     if (elementos.descricao) {
