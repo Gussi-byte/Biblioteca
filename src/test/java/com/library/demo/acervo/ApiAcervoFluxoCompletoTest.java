@@ -2,7 +2,6 @@ package com.library.demo.acervo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -140,7 +139,9 @@ class ApiAcervoFluxoCompletoTest {
 
     private Long extrairId(String localizacao) {
         if (localizacao == null || !localizacao.startsWith(ENDPOINT + "/")) {
-            fail("O cabecalho Location da obra criada e invalido: " + localizacao);
+            throw new AssertionError(
+                    "O cabecalho Location da obra criada e invalido: "
+                            + localizacao);
         }
         return Long.valueOf(localizacao.substring(localizacao.lastIndexOf('/') + 1));
     }
