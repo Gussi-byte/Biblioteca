@@ -46,6 +46,7 @@ class AcervoApiTest {
                 256,
                 "dom-casmurro.jpg",
                 "821.134.3(81)",
+                "Editora Nacional",
                 List.of("Machado de Assis"),
                 List.of("Literatura"));
 
@@ -61,6 +62,7 @@ class AcervoApiTest {
         assertEquals("DISPONIVEL", resposta.getBody().getStatus());
         assertEquals("LIVRO", resposta.getBody().getTipo());
         assertEquals("821.134.3(81)", resposta.getBody().getCodigoCdu());
+        assertEquals("Editora Nacional", resposta.getBody().getEditora());
 
         verify(acervoService).buscarPorId(obraId);
     }

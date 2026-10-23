@@ -644,6 +644,7 @@ img {
 
 .book-heading {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
 }
@@ -682,15 +683,22 @@ img {
 }
 
 .availability {
+  width: max-content;
+  max-width: 100%;
   flex-shrink: 0;
+  align-self: flex-start;
   min-height: 28px;
   padding: 0 13px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   border-radius: 20px;
+  border: 1px solid transparent;
   font-size: 12px;
   font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
@@ -701,11 +709,13 @@ img {
 .availability.available {
   color: var(--green-700);
   background: var(--green-100);
+  border-color: var(--green-200);
 }
 
 .availability.unavailable {
   color: var(--orange-600);
   background: var(--orange-100);
+  border-color: #f2c99c;
 }
 
 .book-metadata {

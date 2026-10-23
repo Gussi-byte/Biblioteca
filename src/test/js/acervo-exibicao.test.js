@@ -15,8 +15,8 @@ test("traduz os tipos do domínio para português", () => {
 
 test("identifica edição e volume sem inventar dados ausentes", () => {
   assert.equal(
-    montarIdentificadorEdicao({ edicao: "7ª", volume: "2" }),
-    "Edição: 7ª · Volume: 2",
+    montarIdentificadorEdicao({ edicao: "3º Edição", volume: "Vol. 4" }),
+    "Edição: 3º · Vol. 4",
   );
   assert.equal(montarIdentificadorEdicao({}), "");
 });
@@ -41,5 +41,14 @@ test("oculta a caixa de edição quando os detalhes opcionais faltam", () => {
   assert.deepEqual(
     listarDetalhesEdicao({ idioma: "Português", quantidadePaginas: 256 }),
     [{ campo: "idioma", valor: "Português" }],
+  );
+});
+
+test("mantém a editora entre os detalhes da edição", () => {
+  assert.deepEqual(
+    listarDetalhesEdicao({
+      editora: " Editora Nacional ",
+    }),
+    [{ campo: "editora", valor: "Editora Nacional" }],
   );
 });

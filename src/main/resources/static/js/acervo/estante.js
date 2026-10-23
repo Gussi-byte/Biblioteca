@@ -41,10 +41,14 @@ import {
     paginas: document.getElementById("obraPaginas"),
     cdu: document.getElementById("obraCdu"),
     volume: document.getElementById("obraVolume"),
+    editora: document.getElementById("obraEditora"),
     detalhesEdicao: document.getElementById("obraDetalhesEdicao"),
     categorias: document.getElementById("obraCategorias"),
     descricao: document.getElementById("obraDescricao"),
     disponibilidade: document.querySelector(".book-actions .primary-btn"),
+    disponibilidadeTexto: document.querySelector(
+      ".availability-btn .action-copy strong",
+    ),
     compartilhar: document.querySelector(".book-actions .share-btn"),
   };
 
@@ -103,7 +107,11 @@ import {
     const botao = elementos.disponibilidade;
     if (!botao) return;
 
-    botao.textContent = formatarStatus(status);
+    const statusFormatado = formatarStatus(status);
+
+    if (elementos.disponibilidadeTexto) {
+      elementos.disponibilidadeTexto.textContent = statusFormatado;
+    }
     botao.dataset.status = status || "DESCONHECIDO";
 
     // O botão desta tela é informativo. Reserva continua sendo feita
@@ -111,7 +119,7 @@ import {
     botao.type = "button";
     botao.setAttribute(
       "aria-label",
-      `Situação da obra: ${formatarStatus(status)}`,
+      `Situação da obra: ${statusFormatado}`,
     );
   }
 
@@ -163,10 +171,16 @@ import {
       valores.get("volume"),
     );
     atualizarCampo(
+      '[data-edition-field="editora"]',
+      elementos.editora,
+      valores.get("editora"),
+    );
+    atualizarCampo(
       '[data-edition-field="idioma"]',
       elementos.idioma,
       valores.get("idioma"),
     );
+
     if (elementos.detalhesEdicao) {
       elementos.detalhesEdicao.hidden = detalhes.length === 0;
     }
@@ -254,7 +268,10 @@ import {
     if (elementos.capa) elementos.capa.src = FALLBACK_CAPA;
     if (elementos.categorias) elementos.categorias.replaceChildren();
     if (elementos.disponibilidade) {
-      elementos.disponibilidade.textContent = "Indisponível";
+      if (elementos.disponibilidadeTexto) {
+        elementos.disponibilidadeTexto.textContent = "Indisponível";
+      }
+      elementos.disponibilidade.dataset.status = "DESCONHECIDO";
       elementos.disponibilidade.disabled = true;
     }
   }

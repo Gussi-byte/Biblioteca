@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
@@ -19,12 +20,15 @@ import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 public class ConsultaAcervoService {
 
     private final ObraRepository obraRepository;
+    private final RegistroAcervoRepository registroRepository;
     private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public ConsultaAcervoService(
             ObraRepository obraRepository,
+            RegistroAcervoRepository registroRepository,
             ServicoBibliotecaAtual bibliotecaAtual) {
         this.obraRepository = obraRepository;
+        this.registroRepository = registroRepository;
         this.bibliotecaAtual = bibliotecaAtual;
     }
 
@@ -36,7 +40,7 @@ public class ConsultaAcervoService {
                 bibliotecaAtual.obter().getId());
 
         return obras.stream()
-                .map(this::converterParaDTO)
+                .map(obra -> converterParaDTO(obra, null))
                 .toList();
     }
 
@@ -44,15 +48,27 @@ public class ConsultaAcervoService {
     @Transactional(readOnly = true)
     public ObraAcervoResponse buscarPorId(Long id) {
 
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
         Obra obra = obraRepository.findByIdAndBibliotecaId(
                 id,
-                bibliotecaAtual.obter().getId())
+                bibliotecaId)
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
-        return converterParaDTO(obra);
+        return converterParaDTO(
+                obra,
+                buscarEditora(obra.getId(), bibliotecaId));
     }
 
-    private ObraAcervoResponse converterParaDTO(Obra obra) {
+    private String buscarEditora(Long obraId, Long bibliotecaId) {
+        return registroRepository
+                .findByObraLegadaIdAndBibliotecaId(obraId, bibliotecaId)
+                .map(registro -> registro.getEdicao().getEditora())
+                .orElse(null);
+    }
+
+    private ObraAcervoResponse converterParaDTO(
+            Obra obra,
+            String editora) {
 
         List<String> autores = obra.getAutores()
                 .stream()
@@ -83,6 +99,7 @@ public class ConsultaAcervoService {
                 obra.getQuantidadePaginas(),
                 obra.getNomeArquivoCapa(),
                 obra.getCodigoCdu(),
+                editora,
                 autores,
                 categorias);
     }
