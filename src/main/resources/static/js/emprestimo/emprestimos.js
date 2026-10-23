@@ -55,6 +55,12 @@ const painelEmprestimos = criarPainelEmprestimos({
   aoVisualizar: visualizarEmprestimo,
   aoDevolver: registrarDevolucao,
   aoExcluir: abrirModalExclusao,
+  aoExplicarRestricaoExclusao: (motivo) => {
+    toast.info(
+      motivo || "Este empréstimo precisa ser preservado para auditoria.",
+      { title: "Exclusão indisponível" },
+    );
+  },
 });
 
 function preencherDatasPadrao() {

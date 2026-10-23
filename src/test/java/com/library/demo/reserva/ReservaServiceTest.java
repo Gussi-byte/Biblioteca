@@ -226,8 +226,8 @@ class ReservaServiceTest {
         primeira.aprovar(AGORA.minusDays(4), AGORA.minusHours(2));
         segunda.aprovar(AGORA.minusDays(4), AGORA);
 
-        when(reservas.findByStatusAndExpiraEmLessThanEqual(
-                StatusReserva.APROVADA, AGORA))
+        when(reservas.findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                StatusReserva.APROVADA, 1L, AGORA))
                 .thenReturn(List.of(primeira, segunda));
         when(obras.findByIdAndBibliotecaIdForUpdate(primeiraObra.getId(), 1L))
                 .thenReturn(Optional.of(primeiraObra));
@@ -257,6 +257,26 @@ class ReservaServiceTest {
                 "Reserva não encontrada para o usuário autenticado.",
                 erro.getMessage());
         verify(obras, never()).findByIdAndBibliotecaIdForUpdate(anyLong(), anyLong());
+    }
+
+    @Test
+    void deveCancelarReservaPropriaELiberarExemplar() {
+        Usuario usuario = usuario(2L, true);
+        Obra obra = obra(1L, StatusObra.RESERVADO);
+        Reserva reserva = reservaPendente(10L, obra, usuario);
+        when(reservas.findByIdAndUsuarioIdAndBibliotecaId(10L, 2L, 1L))
+                .thenReturn(Optional.of(reserva));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
+        when(reservas.save(reserva)).thenReturn(reserva);
+
+        service.cancelarDoUsuario(10L, 2L);
+
+        assertEquals(StatusReserva.CANCELADA, reserva.getStatus());
+        assertEquals(StatusObra.DISPONIVEL, obra.getStatus());
+        verify(exemplar).liberarReserva();
+        verify(circulacaoAcervo).salvar(exemplar);
+        verify(obras).save(obra);
     }
 
     @Test

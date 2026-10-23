@@ -207,7 +207,10 @@ public class ReservaService {
         LocalDateTime agora = LocalDateTime.now(clock);
 
         List<Reserva> vencidas = reservaRepository
-                .findByStatusAndExpiraEmLessThanEqual(StatusReserva.APROVADA, agora);
+                .findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                        StatusReserva.APROVADA,
+                        bibliotecaAtual.obter().getId(),
+                        agora);
 
         vencidas.forEach(reserva -> expirar(reserva, agora));
         return vencidas.size();

@@ -5,8 +5,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,10 +105,18 @@ public class EmprestimoService {
     /** Retorna a fila administrativa em ordem de movimentação mais recente. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listar() {
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Set<Long> emprestimosComHistorico = new HashSet<>(
+                solicitacaoRenovacaoRepository
+                        .findEmprestimoIdsComHistoricoByBibliotecaId(bibliotecaId));
+
         return emprestimoRepository
                 .findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(
-                        bibliotecaAtual.obter().getId())
-                .stream().map(this::paraResposta)
+                        bibliotecaId)
+                .stream()
+                .map(emprestimo -> paraResposta(
+                        emprestimo,
+                        !emprestimosComHistorico.contains(emprestimo.getId())))
                 .toList();
     }
 
@@ -272,6 +282,14 @@ public class EmprestimoService {
     }
 
     private Map<String, Object> paraResposta(Emprestimo e) {
+        return paraResposta(
+                e,
+                !solicitacaoRenovacaoRepository.existsByEmprestimoId(e.getId()));
+    }
+
+    private Map<String, Object> paraResposta(
+            Emprestimo e,
+            boolean podeExcluir) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", e.getId());
         m.put("dataEmprestimo", e.getDataEmprestimo());
@@ -283,6 +301,12 @@ public class EmprestimoService {
         String statusVisual = e.getStatus() == StatusEmprestimo.DEVOLVIDO ? "DEVOLVIDO"
                 : (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)) ? "ATRASADO" : "EMPRESTADO");
         m.put("status", statusVisual);
+        m.put("podeExcluir", podeExcluir);
+        if (!podeExcluir) {
+            m.put(
+                    "restricaoExclusao",
+                    "Este empréstimo possui histórico de renovação e deve ser preservado.");
+        }
         if (e.getExemplar() != null) {
             m.put("exemplarId", e.getExemplar().getId());
             m.put("codigoTombo", e.getExemplar().getCodigoTombo());

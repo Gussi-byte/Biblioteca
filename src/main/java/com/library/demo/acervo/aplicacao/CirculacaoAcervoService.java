@@ -5,8 +5,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.compatibilidade.StatusObra;
 import com.library.demo.acervo.dominio.Exemplar;
 import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.dominio.StatusExemplar;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 
@@ -43,7 +45,23 @@ public class CirculacaoAcervoService {
                     "O registro de acervo não possui exemplar para circulação.");
         }
 
-        return new ContextoCirculacao(registro, copias.getFirst());
+        StatusExemplar statusEsperado = obra.getStatus() == StatusObra.RESERVADO
+                ? StatusExemplar.RESERVADO
+                : StatusExemplar.DISPONIVEL;
+
+        Exemplar exemplar = copias.stream()
+                .filter(copia -> copia.getStatus() == statusEsperado)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "O registro de acervo não possui exemplar "
+                                + descricao(statusEsperado)
+                                + " para circulação."));
+
+        return new ContextoCirculacao(registro, exemplar);
+    }
+
+    private String descricao(StatusExemplar status) {
+        return status == StatusExemplar.RESERVADO ? "reservado" : "disponível";
     }
 
     public Exemplar bloquearExemplar(Exemplar exemplar, Long bibliotecaId) {
