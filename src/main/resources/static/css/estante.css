@@ -141,6 +141,13 @@ body {
   margin-top: 4px;
 }
 
+.book-subtitle {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 1.08rem;
+  line-height: 1.45;
+}
+
 .book-meta {
   display: grid;
 
@@ -170,6 +177,37 @@ body {
   font-size: 0.95rem;
 
   line-height: 1.4;
+}
+
+.book-meta-primary {
+  margin-bottom: 26px;
+}
+
+.edition-details {
+  margin: 0 0 30px;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+}
+
+.edition-details[hidden],
+.book-meta p[hidden],
+.book-subtitle[hidden] {
+  display: none;
+}
+
+.edition-details h2 {
+  margin-bottom: 14px;
+  color: var(--green-dark);
+  font-size: 1rem;
+}
+
+.edition-details-grid {
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 12px;
 }
 
 .book-tags {
@@ -225,8 +263,7 @@ body {
   border-top: 1px solid rgba(18, 63, 50, 0.25);
 }
 
-.book-description h2,
-.similar-books h2 {
+.book-description h2 {
   color: var(--green-dark);
   font-size: 1.3rem;
   margin-bottom: 12px;
@@ -295,69 +332,15 @@ body {
   box-shadow: 0 8px 20px rgba(31, 111, 85, 0.18);
 }
 
-.similar-books {
-  width: 90%;
-  max-width: 1260px;
-  margin: 55px auto 70px;
-}
-
-.similar-books h2 {
-  color: var(--green-dark);
-  font-size: 1.35rem;
-  margin-bottom: 34px;
-}
-
-.similar-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 34px;
-  align-items: start;
-}
-
-.similar-book {
-  text-align: center;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  transition: 0.25s ease;
-}
-
-.similar-book:hover {
-  transform: translateY(-6px);
-}
-
-.similar-book img {
-  width: 100%;
-  max-width: 400px;
-  height: 300px;
-  object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 16px;
-  box-shadow: 0 6px 30px rgba(18, 63, 50, 0.16);
-}
-
-.similar-book h3 {
-  color: var(--text-dark);
-  font-size: 0.95rem;
-  line-height: 1.25;
-  margin-bottom: 8px;
-}
-
-.similar-book p {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
 /* =====================================================
    RESPONSIVIDADE DA ESTANTE — revisão para notebooks
 
    Estratégia:
    - >= 1600px: desktop amplo com conteúdo mais bem distribuído.
-   - 1280–1599px: notebook/desktop compacto, 5 recomendações por linha.
-   - 1100–1279px: notebook HD, 4 recomendações por linha.
+   - 1280–1599px: notebook/desktop compacto.
+   - 1100–1279px: notebook HD.
    - 901–1099px: netbook/tablet horizontal, ainda em duas colunas.
-   - <= 900px: composição empilhada e cards de recomendação em lista.
+   - <= 900px: composição empilhada.
 
    O objetivo é evitar dois problemas: a capa “presa” demais à esquerda
    e a área de informações terminando cedo demais, deixando um vazio
@@ -454,30 +437,6 @@ body {
     flex-wrap: wrap;
   }
 
-  /* Não cai para 4 colunas em 1598px: isso era o que fazia
-     cada recomendação inflar demais. */
-  .similar-books {
-    width: calc(100% - 64px);
-    max-width: 1260px;
-    margin-top: 46px;
-  }
-
-  .similar-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: clamp(16px, 1.5vw, 24px);
-    justify-items: center;
-  }
-
-  .similar-book {
-    width: 100%;
-    max-width: 220px;
-  }
-
-  .similar-book img {
-    width: 100%;
-    max-width: 220px;
-    height: 235px;
-  }
 }
 
 /* -----------------------------------------------------
@@ -571,27 +530,6 @@ body {
     flex-wrap: wrap;
   }
 
-  .similar-books {
-    width: calc(100% - 48px);
-    max-width: 1180px;
-  }
-
-  .similar-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    justify-items: center;
-  }
-
-  .similar-book {
-    width: 100%;
-    max-width: 215px;
-  }
-
-  .similar-book img {
-    width: 100%;
-    max-width: 215px;
-    height: 225px;
-  }
 }
 
 /* -----------------------------------------------------
@@ -704,27 +642,6 @@ body {
     height: 46px;
   }
 
-  .similar-books {
-    width: calc(100% - 34px);
-    margin-top: 38px;
-  }
-
-  .similar-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    justify-items: center;
-  }
-
-  .similar-book {
-    width: 100%;
-    max-width: 215px;
-  }
-
-  .similar-book img {
-    width: 100%;
-    max-width: 215px;
-    height: 225px;
-  }
 }
 
 /* -----------------------------------------------------
@@ -804,52 +721,6 @@ body {
     align-items: center;
   }
 
-  .similar-books {
-    width: 90%;
-    margin: 42px auto 52px;
-  }
-
-  .similar-books h2 {
-    font-size: 1.3rem;
-    margin-bottom: 24px;
-  }
-
-  .similar-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .similar-book {
-    width: 100%;
-    max-width: none;
-    display: grid;
-    grid-template-columns: 90px minmax(0, 1fr);
-    column-gap: 16px;
-    row-gap: 4px;
-    align-items: center;
-
-    padding: 14px;
-    text-align: left;
-
-    background: #fff;
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(18, 63, 50, .08);
-  }
-
-  .similar-book img {
-    grid-row: 1 / 3;
-    width: 90px;
-    max-width: 90px;
-    height: 130px;
-    margin: 0;
-    border-radius: 8px;
-  }
-
-  .similar-book h3,
-  .similar-book p {
-    margin: 0;
-  }
 }
 
 /* -----------------------------------------------------
@@ -968,14 +839,6 @@ body {
     font-size: 15px;
   }
 
-  .similar-books {
-    width: calc(100% - 24px);
-    margin-top: 28px;
-  }
-
-  .similar-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* -----------------------------------------------------
@@ -1033,5 +896,21 @@ body {
 
   .book-actions {
     margin-top: 18px;
+  }
+}
+
+/* Mantém a caixa opcional compacta mesmo nas regras responsivas gerais. */
+.edition-details .edition-details-grid {
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .edition-details {
+    padding: 18px;
+  }
+
+  .edition-details .edition-details-grid {
+    grid-template-columns: 1fr;
   }
 }

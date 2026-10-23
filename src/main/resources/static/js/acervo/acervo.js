@@ -8,6 +8,10 @@ import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
 import { notificar } from "../compartilhado/componentes/toast.js";
 import { obterUrlCapa } from "../compartilhado/utilitarios/recursos.js";
 import { escaparHtml } from "../compartilhado/utilitarios/textos.js";
+import {
+  formatarTipoObra,
+  montarIdentificadorEdicao,
+} from "./regras/regras-exibicao-acervo.js";
 
 let obras = [];
 
@@ -21,11 +25,15 @@ function converterObraDaApi(obra) {
       ? obra.autores.join(", ")
       : "Autor não informado",
 
-    tipo: "Livro",
+    tipo: formatarTipoObra(obra.tipo),
 
     ano: obra.anoPublicacao,
 
     isbn: obra.isbn || "Não informado",
+
+    edicao: obra.edicao,
+
+    volume: obra.volume,
 
     descricao: obra.descricao || "Descrição não informada",
 
@@ -149,6 +157,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         .join("");
 
       const obraId = encodeURIComponent(String(obra.id));
+      const identificadorEdicao = montarIdentificadorEdicao(obra);
+      const resumoEdicao = identificadorEdicao
+        ? `<p class="book-edition">${escaparHtml(identificadorEdicao)}</p>`
+        : "";
 
       /* =================================================
          DISPONIBILIDADE
@@ -258,6 +270,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                   <p class="book-author">
                     ${escaparHtml(obra.autor)}
                   </p>
+
+                  ${resumoEdicao}
 
                 </div>
 

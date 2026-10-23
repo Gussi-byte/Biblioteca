@@ -37,6 +37,7 @@ class AcervoApiTest {
                 null,
                 "Descrição de teste",
                 "DISPONIVEL",
+                "LIVRO",
                 1899,
                 "9780000000000",
                 "1ª",
@@ -58,6 +59,7 @@ class AcervoApiTest {
         assertEquals("Dom Casmurro", resposta.getBody().getTitulo());
         assertEquals(List.of("Machado de Assis"), resposta.getBody().getAutores());
         assertEquals("DISPONIVEL", resposta.getBody().getStatus());
+        assertEquals("LIVRO", resposta.getBody().getTipo());
         assertEquals("821.134.3(81)", resposta.getBody().getCodigoCdu());
 
         verify(acervoService).buscarPorId(obraId);

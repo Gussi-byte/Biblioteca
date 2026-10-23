@@ -46,26 +46,50 @@
             <div class="book-info">
               <h1 id="obraTitulo" class="book-title">Carregando...</h1>
 
+              <p id="obraSubtitulo" class="book-subtitle" hidden></p>
+
               <p class="book-author">
                 por <strong id="obraAutor">Carregando...</strong>
               </p>
 
-              <div class="book-meta">
-                <p><strong>Edição:</strong> <span id="obraEdicao">-</span></p>
+              <div class="book-meta book-meta-primary">
+                <p data-book-field="tipo">
+                  <strong>Tipo:</strong> <span id="obraTipo"></span>
+                </p>
 
-                <p><strong>Ano:</strong> <span id="obraAno">-</span></p>
+                <p data-book-field="ano">
+                  <strong>Ano:</strong> <span id="obraAno"></span>
+                </p>
 
-                <p><strong>ISBN:</strong> <span id="obraIsbn">-</span></p>
-
-                <p><strong>Idioma:</strong> <span id="obraIdioma">-</span></p>
-
-                <p><strong>Páginas:</strong> <span id="obraPaginas">-</span></p>
-
-                <p><strong>Volume:</strong> <span id="obraVolume">-</span></p>
+                <p data-book-field="isbn">
+                  <strong>ISBN:</strong> <span id="obraIsbn"></span>
+                </p>
               </div>
 
+              <section id="obraDetalhesEdicao" class="edition-details" hidden>
+                <h2>Detalhes desta edição</h2>
+
+                <div class="book-meta edition-details-grid">
+                  <p data-edition-field="edicao">
+                    <strong>Edição:</strong> <span id="obraEdicao"></span>
+                  </p>
+
+                  <p data-edition-field="volume">
+                    <strong>Volume:</strong> <span id="obraVolume"></span>
+                  </p>
+
+                  <p data-edition-field="idioma">
+                    <strong>Idioma:</strong> <span id="obraIdioma"></span>
+                  </p>
+
+                  <p data-edition-field="paginas">
+                    <strong>Páginas:</strong> <span id="obraPaginas"></span>
+                  </p>
+                </div>
+              </section>
+
               <div class="book-tags">
-                <h3>Assuntos:</h3>
+                <h3>Categorias:</h3>
 
                 <div id="obraCategorias" class="tag-list"></div>
               </div>
@@ -88,61 +112,6 @@
         </div>
       </section>
 
-      <section class="similar-books">
-        <h2>Obras similares</h2>
-
-        <div class="similar-grid">
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Crítica e libertação na psicologia</h3>
-            <p>Ignacio Martín-Baró</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Gestalt e sonhos</h3>
-            <p>Alberto Pereira Lima Filho</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>O brincar na clínica psicanalítica de crianças com autismo</h3>
-            <p>Talita Arruda Tavares</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>As contribuições da noção de normal e patológico</h3>
-            <p>Cleyton Luciano Campos</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Como amam as crianças?</h3>
-            <p>Michele Kamers e outro(s)</p>
-          </article>
-        </div>
-      </section>
     </main>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
     <th:block th:replace="~{fragments/changelog :: component}"></th:block>

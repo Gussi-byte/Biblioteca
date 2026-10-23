@@ -1,5 +1,7 @@
 package com.library.demo.acervo;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
@@ -12,8 +14,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.acervo.persistencia.ObraRepository;
 import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
+import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.catalogo.dominio.TipoObra;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 
 /** Valida as consultas públicas do acervo da biblioteca ativa. */
@@ -33,5 +37,24 @@ class ConsultaAcervoServiceTest {
 
         assertThrows(ExcecaoRecursoNaoEncontrado.class,
                 () -> new ConsultaAcervoService(obras, bibliotecaAtual).buscarPorId(99L));
+    }
+
+    @Test
+    void deveExporTipoRealEPreservarCamposOpcionaisAusentes() {
+        Obra obra = new Obra();
+        obra.setTitulo("Revista municipal");
+        obra.setTipo(TipoObra.REVISTA);
+
+        when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        when(biblioteca.getId()).thenReturn(1L);
+        when(obras.findByIdAndBibliotecaId(7L, 1L))
+                .thenReturn(Optional.of(obra));
+
+        var resposta = new ConsultaAcervoService(obras, bibliotecaAtual)
+                .buscarPorId(7L);
+
+        assertEquals("REVISTA", resposta.getTipo());
+        assertNull(resposta.getEdicao());
+        assertNull(resposta.getVolume());
     }
 }

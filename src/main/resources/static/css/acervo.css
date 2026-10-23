@@ -716,6 +716,18 @@ img {
   margin-top: 12px;
 }
 
+.book-edition {
+  width: fit-content;
+  margin-top: 5px;
+  padding: 4px 9px;
+  color: var(--green-700);
+  background: var(--green-50);
+  border: 1px solid var(--green-200);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .book-metadata span {
   display: inline-flex;
   align-items: center;

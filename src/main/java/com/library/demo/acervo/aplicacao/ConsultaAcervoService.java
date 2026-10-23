@@ -72,6 +72,9 @@ public class ConsultaAcervoService {
                 obra.getStatus() != null
                         ? obra.getStatus().toString()
                         : null,
+                obra.getTipo() != null
+                        ? obra.getTipo().toString()
+                        : null,
                 obra.getAnoPublicacao(),
                 obra.getIsbn(),
                 obra.getEdicao(),

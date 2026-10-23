@@ -1,4 +1,9 @@
 import { toast } from "../compartilhado/componentes/toast.js";
+import {
+  formatarTipoObra,
+  listarDetalhesEdicao,
+  normalizarTexto,
+} from "./regras/regras-exibicao-acervo.js";
 
 (() => {
   "use strict";
@@ -26,13 +31,16 @@ import { toast } from "../compartilhado/componentes/toast.js";
   const elementos = {
     capa: document.getElementById("obraCapa"),
     titulo: document.getElementById("obraTitulo"),
+    subtitulo: document.getElementById("obraSubtitulo"),
     autor: document.getElementById("obraAutor"),
+    tipo: document.getElementById("obraTipo"),
     edicao: document.getElementById("obraEdicao"),
     ano: document.getElementById("obraAno"),
     isbn: document.getElementById("obraIsbn"),
     idioma: document.getElementById("obraIdioma"),
     paginas: document.getElementById("obraPaginas"),
     volume: document.getElementById("obraVolume"),
+    detalhesEdicao: document.getElementById("obraDetalhesEdicao"),
     categorias: document.getElementById("obraCategorias"),
     descricao: document.getElementById("obraDescricao"),
     disponibilidade: document.querySelector(".book-actions .primary-btn"),
@@ -56,11 +64,8 @@ import { toast } from "../compartilhado/componentes/toast.js";
     return Number.isInteger(idQuery) && idQuery > 0 ? idQuery : null;
   }
 
-  function texto(valor, fallback = "-") {
-    if (valor === null || valor === undefined) return fallback;
-
-    const normalizado = String(valor).trim();
-    return normalizado ? normalizado : fallback;
+  function texto(valor, fallback = "") {
+    return normalizarTexto(valor) || fallback;
   }
 
   function listaDeNomes(lista) {
@@ -132,25 +137,70 @@ import { toast } from "../compartilhado/componentes/toast.js";
     });
   }
 
+  function atualizarCampo(seletor, elemento, valor) {
+    const linha = document.querySelector(seletor);
+    const textoCampo = texto(valor);
+
+    if (elemento) elemento.textContent = textoCampo;
+    if (linha) linha.hidden = !textoCampo;
+  }
+
+  function renderizarDetalhesEdicao(obra) {
+    const detalhes = listarDetalhesEdicao(obra);
+    const valores = new Map(
+      detalhes.map((detalhe) => [detalhe.campo, detalhe.valor]),
+    );
+
+    atualizarCampo(
+      '[data-edition-field="edicao"]',
+      elementos.edicao,
+      valores.get("edicao"),
+    );
+    atualizarCampo(
+      '[data-edition-field="volume"]',
+      elementos.volume,
+      valores.get("volume"),
+    );
+    atualizarCampo(
+      '[data-edition-field="idioma"]',
+      elementos.idioma,
+      valores.get("idioma"),
+    );
+    atualizarCampo(
+      '[data-edition-field="paginas"]',
+      elementos.paginas,
+      valores.get("paginas"),
+    );
+
+    if (elementos.detalhesEdicao) {
+      elementos.detalhesEdicao.hidden = detalhes.length === 0;
+    }
+  }
+
   function renderizarObra(obra) {
     const autores = listaDeNomes(obra.autores);
     const titulo = texto(obra.titulo, "Obra sem título");
 
     if (elementos.titulo) elementos.titulo.textContent = titulo;
+    atualizarCampo("#obraSubtitulo", elementos.subtitulo, obra.subtitulo);
     if (elementos.autor) {
       elementos.autor.textContent = autores.length
         ? autores.join(", ")
         : "Autor não informado";
     }
 
-    if (elementos.edicao) elementos.edicao.textContent = texto(obra.edicao);
-    if (elementos.ano) elementos.ano.textContent = texto(obra.anoPublicacao);
-    if (elementos.isbn) elementos.isbn.textContent = texto(obra.isbn);
-    if (elementos.idioma) elementos.idioma.textContent = texto(obra.idioma);
-    if (elementos.paginas) {
-      elementos.paginas.textContent = texto(obra.quantidadePaginas);
-    }
-    if (elementos.volume) elementos.volume.textContent = texto(obra.volume);
+    atualizarCampo(
+      '[data-book-field="tipo"]',
+      elementos.tipo,
+      formatarTipoObra(obra.tipo),
+    );
+    atualizarCampo(
+      '[data-book-field="ano"]',
+      elementos.ano,
+      obra.anoPublicacao,
+    );
+    atualizarCampo('[data-book-field="isbn"]', elementos.isbn, obra.isbn);
+    renderizarDetalhesEdicao(obra);
 
     if (elementos.descricao) {
       elementos.descricao.textContent = texto(

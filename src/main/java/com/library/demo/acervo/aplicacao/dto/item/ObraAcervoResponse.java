@@ -18,6 +18,8 @@ public class ObraAcervoResponse {
 
     private String status;
 
+    private String tipo;
+
     private Integer anoPublicacao;
 
     private String isbn;
@@ -47,6 +49,7 @@ public class ObraAcervoResponse {
             String subtitulo,
             String descricao,
             String status,
+            String tipo,
             Integer anoPublicacao,
             String isbn,
             String edicao,
@@ -63,6 +66,7 @@ public class ObraAcervoResponse {
         this.subtitulo = subtitulo;
         this.descricao = descricao;
         this.status = status;
+        this.tipo = tipo;
         this.anoPublicacao = anoPublicacao;
         this.isbn = isbn;
         this.edicao = edicao;
@@ -113,6 +117,14 @@ public class ObraAcervoResponse {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
     public Integer getAnoPublicacao() {
