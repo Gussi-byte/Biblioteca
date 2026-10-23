@@ -9,7 +9,7 @@
 - A branch ativa é `feature/evolucao-acervo`. As mudanças funcionais e de CI
   estavam commitadas até `821b071` antes da atualização deste documento.
 - A branch foi criada a partir do incremento da Open Library e descende
-  diretamente de `develop`. Com este checkpoint, fica dez commits à frente de
+  diretamente de `develop`. Com a preparação da versão, fica onze commits à frente de
   `develop` e está preparada para publicação e PR.
 - `develop` e `origin/develop` permanecem no commit `4be64a6`, com as migrations
   V1–V9. A V10 está commitada somente na linha de evolução do acervo.
@@ -244,6 +244,9 @@ dependem da resolução institucional por requisição.
   JavaScript e depois valida a aplicação com PostgreSQL 16.
 - O deploy espera agora o Flyway V10, preservando o gatilho de backup quando o
   banco remoto ainda estiver em uma versão anterior.
+- A versão `0.2.0` está preparada no Maven, no changelog da aplicação e na
+  identificação padrão enviada à Open Library. A tag e a GitHub Release ainda
+  não foram criadas.
 - Migrations V1–V10 validadas nos testes H2.
 - Testes de arquitetura e de segurança passaram.
 - Busca, detalhes, confirmação da edição, mapeamento de categorias,
