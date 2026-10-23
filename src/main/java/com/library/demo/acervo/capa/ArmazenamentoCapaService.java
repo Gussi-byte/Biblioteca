@@ -1,5 +1,6 @@
 package com.library.demo.acervo.capa;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -51,6 +52,39 @@ public class ArmazenamentoCapaService {
         return nomeSeguro;
     }
 
+    public String salvarCapaExterna(
+            byte[] conteudo,
+            String nomeOriginal,
+            String tipoConteudo) {
+        if (conteudo == null || conteudo.length == 0
+                || conteudo.length > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException(
+                    "A capa externa deve possuir no máximo 5 MB.");
+        }
+        if (tipoConteudo == null
+                || !tipoConteudo.toLowerCase(Locale.ROOT).equals("image/jpeg")) {
+            throw new IllegalArgumentException(
+                    "A capa externa deve ser uma imagem JPEG.");
+        }
+        String extensao = obterExtensao(nomeOriginal);
+        if (!".jpg".equals(extensao) && !".jpeg".equals(extensao)) {
+            throw new IllegalArgumentException(
+                    "A capa externa deve usar a extensão JPG.");
+        }
+
+        String nomeSeguro = UUID.randomUUID() + ".jpg";
+        Path destino = resolver(nomeSeguro);
+        try (InputStream origem = new ByteArrayInputStream(conteudo)) {
+            Files.createDirectories(diretorioCapas);
+            Files.copy(origem, destino);
+        } catch (IOException erro) {
+            throw new IllegalStateException(
+                    "Erro ao armazenar a capa externa.", erro);
+        }
+        removerEmCasoDeRollback(nomeSeguro);
+        return nomeSeguro;
+    }
+
     public void removerDepoisDoCommit(String nomeArquivo) {
         if (nomeArquivo == null || nomeArquivo.isBlank()) {
             return;
@@ -80,6 +114,10 @@ public class ArmazenamentoCapaService {
     private String obterExtensao(MultipartFile arquivo) {
         String original = Optional.ofNullable(arquivo.getOriginalFilename())
                 .orElse("");
+        return obterExtensao(original);
+    }
+
+    private String obterExtensao(String original) {
         String nomeNormalizado = original.replace('\\', '/');
         String nomeBase = nomeNormalizado.substring(
                 nomeNormalizado.lastIndexOf('/') + 1);

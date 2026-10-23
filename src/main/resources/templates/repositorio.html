@@ -291,7 +291,7 @@
         </div>
 
         <!-- ==============================================
-             Formulário principal vinculado ao objeto 'Obra' 
+             Formulário principal vinculado ao objeto 'Obra'
              Adicionado enctype para lidar com upload de arquivo
         ================================================ -->
         <form
@@ -301,6 +301,112 @@
           method="POST"
           enctype="multipart/form-data"
         >
+          <input type="hidden" id="open-library-obra-id" name="obraExternaId" />
+          <input type="hidden" id="open-library-edicao-id" name="edicaoExternaId" />
+
+          <section
+            class="importador-externo"
+            id="importadorOpenLibrary"
+            aria-label="Importar obra da Open Library"
+            hidden
+          >
+            <header class="importador-externo__cabecalho">
+              <button
+                type="button"
+                class="importador-externo__voltar"
+                id="voltarImportacaoOpenLibrary"
+              >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                Voltar ao cadastro
+              </button>
+              <div>
+                <span>Catálogo externo</span>
+                <h3>Importar da Open Library</h3>
+                <p>Escolha uma obra e uma edição. Apenas um item será importado por vez.</p>
+              </div>
+            </header>
+
+            <div class="importador-externo__busca">
+              <label for="openLibraryBusca">Título, autor ou ISBN</label>
+              <div class="catalogo-busca">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  id="openLibraryBusca"
+                  placeholder="Ex: Dom Casmurro ou 978..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="importador-externo__conteudo">
+              <section class="importador-externo__resultados" aria-labelledby="tituloResultadosOpenLibrary">
+                <div class="importador-externo__titulo-lista">
+                  <h4 id="tituloResultadosOpenLibrary">Obras encontradas</h4>
+                  <small>Selecione uma obra para consultar suas edições.</small>
+                </div>
+                <div id="openLibraryResultados" aria-live="polite"></div>
+              </section>
+
+              <aside class="importador-externo__selecao" id="openLibrarySelecao">
+                <div class="importador-externo__vazio" id="openLibrarySelecaoVazia">
+                  <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                  <strong>Nenhuma obra selecionada</strong>
+                  <span>Os detalhes e as edições aparecerão aqui.</span>
+                </div>
+                <div id="openLibraryDetalhes" hidden>
+                  <div class="importador-externo__obra">
+                    <img id="openLibraryCapa" alt="" referrerpolicy="no-referrer" hidden />
+                    <div>
+                      <span class="importador-externo__origem">Open Library</span>
+                      <h4 id="openLibraryTitulo"></h4>
+                      <p id="openLibraryAutores"></p>
+                    </div>
+                  </div>
+                  <p id="openLibraryDescricao" class="importador-externo__descricao"></p>
+                  <button
+                    type="button"
+                    id="alternarDescricaoOpenLibrary"
+                    class="importador-externo__alternar-descricao"
+                    aria-controls="openLibraryDescricao"
+                    aria-expanded="false"
+                    hidden
+                  >
+                    Mostrar mais
+                  </button>
+                  <div class="importador-externo__controle-edicoes">
+                    <p id="openLibraryInstrucaoEdicoes" class="importador-externo__instrucao" aria-live="polite">
+                      Escolha uma edição para continuar
+                    </p>
+                    <label for="openLibraryOrdenacaoEdicoes">
+                      Ordenar
+                      <select id="openLibraryOrdenacaoEdicoes">
+                        <option value="recentes">Mais recentes</option>
+                        <option value="antigas">Mais antigas</option>
+                        <option value="editora">Editora (A–Z)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div id="openLibraryEdicoes" aria-live="polite"></div>
+                </div>
+              </aside>
+            </div>
+
+            <p class="importador-externo__aviso">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              A Open Library não fornece CDU. Você poderá informar os dados físicos antes de salvar ou editá-los depois.
+            </p>
+
+            <footer class="importador-externo__acoes">
+              <button type="button" class="btn-cancelar" id="cancelarImportacaoOpenLibrary">
+                Cancelar
+              </button>
+              <button type="button" class="btn-salvar" id="confirmarImportacaoOpenLibrary" disabled>
+                Usar esta edição
+              </button>
+            </footer>
+          </section>
+
           <div class="obra-form__scroll">
           <!-- Campo oculto para o ID (necessário para edições) -->
           <input type="hidden" th:field="*{id}" id="obra-id" />
@@ -341,10 +447,10 @@
                   Selecione uma obra e escolha uma edição existente ou cadastre
                   uma nova edição para ela.
                 </p>
-                <button type="button" class="btn-importar-externo" disabled>
+                <button type="button" class="btn-importar-externo" id="abrirImportacaoOpenLibrary">
                   <i class="fa-solid fa-cloud-arrow-down"></i>
                   Importar de fonte externa
-                  <span>Em breve</span>
+                  <span>Open Library</span>
                 </button>
               </div>
 
@@ -780,7 +886,9 @@
               Cancelar
             </button>
 
-            <button type="submit" class="btn-salvar">Adicionar ao acervo</button>
+            <button type="submit" class="btn-salvar" id="salvarObra">
+              Adicionar ao acervo
+            </button>
           </div>
 
           <div class="image-zoom-overlay" id="imageZoomOverlay">

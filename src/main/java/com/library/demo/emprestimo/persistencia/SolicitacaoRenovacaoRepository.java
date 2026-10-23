@@ -18,6 +18,14 @@ import jakarta.persistence.LockModeType;
 public interface SolicitacaoRenovacaoRepository extends JpaRepository<SolicitacaoRenovacao, Long> {
     boolean existsByEmprestimoId(Long emprestimoId);
 
+    @Query("""
+            select distinct s.emprestimo.id
+            from SolicitacaoRenovacao s
+            where s.emprestimo.biblioteca.id = :bibliotecaId
+            """)
+    List<Long> findEmprestimoIdsComHistoricoByBibliotecaId(
+            @Param("bibliotecaId") Long bibliotecaId);
+
     boolean existsByEmprestimoIdAndStatus(Long emprestimoId, StatusSolicitacaoRenovacao status);
 
     List<SolicitacaoRenovacao> findByEmprestimoIdAndStatus(

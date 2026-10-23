@@ -1,6 +1,7 @@
 package com.library.demo.emprestimo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -210,7 +211,8 @@ class EmprestimoServiceTest {
 
         assertEquals("DEVOLVIDO", resposta.get("status"));
         verify(emprestimos, never()).save(any());
-        verifyNoInteractions(renovacoes, notificacoes);
+        verify(renovacoes).existsByEmprestimoId(10L);
+        verifyNoInteractions(notificacoes);
     }
 
     @Test
@@ -263,6 +265,8 @@ class EmprestimoServiceTest {
                 emprestimoComPrazo(5L, LocalDate.of(2026, 9, 20)));
         when(emprestimos.findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(1L))
                 .thenReturn(fila);
+        when(renovacoes.findEmprestimoIdsComHistoricoByBibliotecaId(1L))
+                .thenReturn(List.of(2L));
 
         List<Map<String, Object>> resposta = service.listar();
 
@@ -270,6 +274,10 @@ class EmprestimoServiceTest {
                         "1 dia em atraso", "2 dias em atraso"),
                 resposta.stream().map(item -> item.get("prazo")).toList());
         assertEquals("ATRASADO", resposta.get(4).get("status"));
+        assertFalse((boolean) resposta.get(1).get("podeExcluir"));
+        assertEquals(
+                "Este empréstimo possui histórico de renovação e deve ser preservado.",
+                resposta.get(1).get("restricaoExclusao"));
     }
 
     @Test

@@ -18,6 +18,8 @@ public class ObraAcervoResponse {
 
     private String status;
 
+    private String tipo;
+
     private Integer anoPublicacao;
 
     private String isbn;
@@ -34,6 +36,10 @@ public class ObraAcervoResponse {
 
     private String codigoCdu;
 
+    private String editora;
+
+    private DisponibilidadeObraResponse disponibilidade;
+
     private List<String> autores;
 
     private List<String> categorias;
@@ -47,6 +53,7 @@ public class ObraAcervoResponse {
             String subtitulo,
             String descricao,
             String status,
+            String tipo,
             Integer anoPublicacao,
             String isbn,
             String edicao,
@@ -55,6 +62,8 @@ public class ObraAcervoResponse {
             Integer quantidadePaginas,
             String nomeArquivoCapa,
             String codigoCdu,
+            String editora,
+            DisponibilidadeObraResponse disponibilidade,
             List<String> autores,
             List<String> categorias
     ) {
@@ -63,6 +72,7 @@ public class ObraAcervoResponse {
         this.subtitulo = subtitulo;
         this.descricao = descricao;
         this.status = status;
+        this.tipo = tipo;
         this.anoPublicacao = anoPublicacao;
         this.isbn = isbn;
         this.edicao = edicao;
@@ -71,6 +81,8 @@ public class ObraAcervoResponse {
         this.quantidadePaginas = quantidadePaginas;
         this.nomeArquivoCapa = nomeArquivoCapa;
         this.codigoCdu = codigoCdu;
+        this.editora = editora;
+        this.disponibilidade = disponibilidade;
         this.autores = autores;
         this.categorias = categorias;
     }
@@ -113,6 +125,14 @@ public class ObraAcervoResponse {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
     public Integer getAnoPublicacao() {
@@ -177,6 +197,22 @@ public class ObraAcervoResponse {
 
     public void setCodigoCdu(String codigoCdu) {
         this.codigoCdu = codigoCdu;
+    }
+
+    public String getEditora() {
+        return editora;
+    }
+
+    public void setEditora(String editora) {
+        this.editora = editora;
+    }
+
+    public DisponibilidadeObraResponse getDisponibilidade() {
+        return disponibilidade;
+    }
+
+    public void setDisponibilidade(DisponibilidadeObraResponse disponibilidade) {
+        this.disponibilidade = disponibilidade;
     }
 
     public List<String> getAutores() {

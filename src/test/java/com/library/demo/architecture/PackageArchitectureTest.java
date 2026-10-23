@@ -85,8 +85,8 @@ class PackageArchitectureTest {
             "com.library.demo.acervo.web.dto",
             "com.library.demo.acervo.compatibilidade.persistencia");
 
-    private static final Map<String, Set<String>> PACOTES_POR_MODULO = Map.of(
-            "acervo", Set.of(
+    private static final Map<String, Set<String>> PACOTES_POR_MODULO = Map.ofEntries(
+            Map.entry("acervo", Set.of(
                     "com.library.demo.acervo",
                     "com.library.demo.acervo.aplicacao",
                     "com.library.demo.acervo.aplicacao.dto",
@@ -99,30 +99,32 @@ class PackageArchitectureTest {
                     "com.library.demo.acervo.dominio",
                     "com.library.demo.acervo.persistencia",
                     "com.library.demo.acervo.web",
-                    "com.library.demo.acervo.web.controller"),
-            "biblioteca", Set.of(
+                    "com.library.demo.acervo.web.controller")),
+            Map.entry("biblioteca", Set.of(
                     "com.library.demo.biblioteca",
                     "com.library.demo.biblioteca.aplicacao",
                     "com.library.demo.biblioteca.configuracao",
                     "com.library.demo.biblioteca.dominio",
-                    "com.library.demo.biblioteca.persistencia"),
-            "catalogo", Set.of(
+                    "com.library.demo.biblioteca.persistencia")),
+            Map.entry("catalogo", Set.of(
                     "com.library.demo.catalogo",
                     "com.library.demo.catalogo.aplicacao",
                     "com.library.demo.catalogo.aplicacao.dto",
                     "com.library.demo.catalogo.aplicacao.dto.edicao",
+                    "com.library.demo.catalogo.aplicacao.dto.externo",
                     "com.library.demo.catalogo.aplicacao.dto.obra",
                     "com.library.demo.catalogo.dominio",
+                    "com.library.demo.catalogo.infraestrutura.catalogoexterno.openlibrary",
                     "com.library.demo.catalogo.persistencia",
                     "com.library.demo.catalogo.web",
-                    "com.library.demo.catalogo.web.controller"),
-            "compartilhado", Set.of(
+                    "com.library.demo.catalogo.web.controller")),
+            Map.entry("compartilhado", Set.of(
                     "com.library.demo.compartilhado",
                     "com.library.demo.compartilhado.excecao",
-                    "com.library.demo.compartilhado.web"),
-            "configuracao", Set.of(
-                    "com.library.demo.configuracao"),
-            "emprestimo", Set.of(
+                    "com.library.demo.compartilhado.web")),
+            Map.entry("configuracao", Set.of(
+                    "com.library.demo.configuracao")),
+            Map.entry("emprestimo", Set.of(
                     "com.library.demo.emprestimo",
                     "com.library.demo.emprestimo.aplicacao",
                     "com.library.demo.emprestimo.aplicacao.dto",
@@ -130,8 +132,13 @@ class PackageArchitectureTest {
                     "com.library.demo.emprestimo.dominio",
                     "com.library.demo.emprestimo.persistencia",
                     "com.library.demo.emprestimo.web",
-                    "com.library.demo.emprestimo.web.controller"),
-            "notificacao", Set.of(
+                    "com.library.demo.emprestimo.web.controller")),
+            Map.entry("integracao", Set.of(
+                    "com.library.demo.integracao",
+                    "com.library.demo.integracao.aplicacao",
+                    "com.library.demo.integracao.dominio",
+                    "com.library.demo.integracao.persistencia")),
+            Map.entry("notificacao", Set.of(
                     "com.library.demo.notificacao",
                     "com.library.demo.notificacao.agendamento",
                     "com.library.demo.notificacao.aplicacao",
@@ -140,16 +147,16 @@ class PackageArchitectureTest {
                     "com.library.demo.notificacao.dominio",
                     "com.library.demo.notificacao.persistencia",
                     "com.library.demo.notificacao.web",
-                    "com.library.demo.notificacao.web.controller"),
-            "preferencia", Set.of(
+                    "com.library.demo.notificacao.web.controller")),
+            Map.entry("preferencia", Set.of(
                     "com.library.demo.preferencia",
                     "com.library.demo.preferencia.aplicacao",
                     "com.library.demo.preferencia.aplicacao.dto",
                     "com.library.demo.preferencia.dominio",
                     "com.library.demo.preferencia.persistencia",
                     "com.library.demo.preferencia.web",
-                    "com.library.demo.preferencia.web.controller"),
-            "reserva", Set.of(
+                    "com.library.demo.preferencia.web.controller")),
+            Map.entry("reserva", Set.of(
                     "com.library.demo.reserva",
                     "com.library.demo.reserva.agendamento",
                     "com.library.demo.reserva.aplicacao",
@@ -158,8 +165,8 @@ class PackageArchitectureTest {
                     "com.library.demo.reserva.dominio",
                     "com.library.demo.reserva.persistencia",
                     "com.library.demo.reserva.web",
-                    "com.library.demo.reserva.web.controller"),
-            "usuario", Set.of(
+                    "com.library.demo.reserva.web.controller")),
+            Map.entry("usuario", Set.of(
                     "com.library.demo.usuario",
                     "com.library.demo.usuario.aplicacao",
                     "com.library.demo.usuario.aplicacao.dto",
@@ -167,7 +174,7 @@ class PackageArchitectureTest {
                     "com.library.demo.usuario.persistencia",
                     "com.library.demo.usuario.seguranca",
                     "com.library.demo.usuario.web",
-                    "com.library.demo.usuario.web.controller"));
+                    "com.library.demo.usuario.web.controller")));
 
     @Test
     void naoDeveExistirClasseNosPacotesLegados() throws IOException {

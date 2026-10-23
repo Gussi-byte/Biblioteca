@@ -109,7 +109,7 @@ class ApplicationContextTest {
     private String versaoAplicacao;
 
     @Test
-    void flywayDeveAplicarTodasAsMigracoesAteV9() {
+    void flywayDeveAplicarTodasAsMigracoesAteV10() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
                         + "where \"success\" = true and \"version\" is not null",
@@ -120,8 +120,8 @@ class ApplicationContextTest {
                         + "order by \"installed_rank\" desc limit 1",
                 String.class);
 
-        assertEquals(9, migracoesAplicadas);
-        assertEquals("9", versaoAtual);
+        assertEquals(10, migracoesAplicadas);
+        assertEquals("10", versaoAtual);
     }
 
     @Test
@@ -279,6 +279,8 @@ class ApplicationContextTest {
                             "Obra-base do cadastro atual")))
                     .andExpect(content().string(org.hamcrest.Matchers.containsString(
                             "class=\"obra-form__scroll\"")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "id=\"salvarObra\"")))
                     .andExpect(content().string(org.hamcrest.Matchers.containsString(
                             "Edição: 2ª edição")))
                     .andExpect(content().string(org.hamcrest.Matchers.not(
@@ -757,6 +759,24 @@ class ApplicationContextTest {
                         .header(csrf.getHeaderName(), csrf.getToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void leitorNaoDeveConsultarCatalogoExternoAdministrativo() throws Exception {
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "leitor@biblioteca.test",
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_LEITOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        mvc.perform(get("/api/admin/acervo/catalogo-externo/open-library/obras")
+                        .session(sessao)
+                        .param("termo", "Dom Casmurro"))
                 .andExpect(status().isForbidden());
     }
 

@@ -6,7 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.StatusExemplar;
+import com.library.demo.acervo.aplicacao.dto.item.DisponibilidadeObraResponse;
 import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.persistencia.ExemplarRepository;
+import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
@@ -19,12 +25,18 @@ import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 public class ConsultaAcervoService {
 
     private final ObraRepository obraRepository;
+    private final RegistroAcervoRepository registroRepository;
+    private final ExemplarRepository exemplarRepository;
     private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public ConsultaAcervoService(
             ObraRepository obraRepository,
+            RegistroAcervoRepository registroRepository,
+            ExemplarRepository exemplarRepository,
             ServicoBibliotecaAtual bibliotecaAtual) {
         this.obraRepository = obraRepository;
+        this.registroRepository = registroRepository;
+        this.exemplarRepository = exemplarRepository;
         this.bibliotecaAtual = bibliotecaAtual;
     }
 
@@ -36,7 +48,7 @@ public class ConsultaAcervoService {
                 bibliotecaAtual.obter().getId());
 
         return obras.stream()
-                .map(this::converterParaDTO)
+                .map(obra -> converterParaDTO(obra, DetalhesFisicos.vazios()))
                 .toList();
     }
 
@@ -44,15 +56,53 @@ public class ConsultaAcervoService {
     @Transactional(readOnly = true)
     public ObraAcervoResponse buscarPorId(Long id) {
 
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
         Obra obra = obraRepository.findByIdAndBibliotecaId(
                 id,
-                bibliotecaAtual.obter().getId())
+                bibliotecaId)
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado("Obra não encontrada com ID: " + id));
 
-        return converterParaDTO(obra);
+        return converterParaDTO(
+                obra,
+                buscarDetalhesFisicos(obra, bibliotecaId));
     }
 
-    private ObraAcervoResponse converterParaDTO(Obra obra) {
+    private DetalhesFisicos buscarDetalhesFisicos(Obra obra, Long bibliotecaId) {
+        return registroRepository
+                .findByObraLegadaIdAndBibliotecaId(obra.getId(), bibliotecaId)
+                .map(registro -> {
+                    List<Exemplar> exemplares = exemplarRepository
+                            .findAllByRegistroAcervoIdAndBibliotecaIdOrderByIdAsc(
+                                    registro.getId(),
+                                    bibliotecaId);
+
+                    int disponiveis = (int) exemplares.stream()
+                            .filter(exemplar -> exemplar.getStatus() == StatusExemplar.DISPONIVEL)
+                            .count();
+
+                    List<String> localizacoes = exemplares.stream()
+                            .map(exemplar -> exemplar.getLocalizacao())
+                            .filter(localizacao -> localizacao != null && !localizacao.isBlank())
+                            .map(localizacao -> localizacao.trim())
+                            .distinct()
+                            .toList();
+
+                    DisponibilidadeObraResponse disponibilidade = new DisponibilidadeObraResponse(
+                            exemplares.size(),
+                            disponiveis,
+                            obra.getStatus() == StatusObra.DISPONIVEL && disponiveis > 0,
+                            localizacoes);
+
+                    return new DetalhesFisicos(
+                            registro.getEdicao().getEditora(),
+                            disponibilidade);
+                })
+                .orElseGet(DetalhesFisicos::semRegistro);
+    }
+
+    private ObraAcervoResponse converterParaDTO(
+            Obra obra,
+            DetalhesFisicos detalhesFisicos) {
 
         List<String> autores = obra.getAutores()
                 .stream()
@@ -72,6 +122,9 @@ public class ConsultaAcervoService {
                 obra.getStatus() != null
                         ? obra.getStatus().toString()
                         : null,
+                obra.getTipo() != null
+                        ? obra.getTipo().toString()
+                        : null,
                 obra.getAnoPublicacao(),
                 obra.getIsbn(),
                 obra.getEdicao(),
@@ -80,7 +133,24 @@ public class ConsultaAcervoService {
                 obra.getQuantidadePaginas(),
                 obra.getNomeArquivoCapa(),
                 obra.getCodigoCdu(),
+                detalhesFisicos.editora(),
+                detalhesFisicos.disponibilidade(),
                 autores,
                 categorias);
+    }
+
+    private record DetalhesFisicos(
+            String editora,
+            DisponibilidadeObraResponse disponibilidade) {
+
+        private static DetalhesFisicos vazios() {
+            return new DetalhesFisicos(null, null);
+        }
+
+        private static DetalhesFisicos semRegistro() {
+            return new DetalhesFisicos(
+                    null,
+                    new DisponibilidadeObraResponse(0, 0, false, List.of()));
+        }
     }
 }

@@ -48,8 +48,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         Optional<Reserva> findByIdAndBibliotecaId(Long id, Long bibliotecaId);
 
-        List<Reserva> findByStatusAndExpiraEmLessThanEqual(
+        List<Reserva> findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
                         StatusReserva status,
+                        Long bibliotecaId,
                         LocalDateTime limite);
 
         @EntityGraph(attributePaths = { "obra", "usuario" })
