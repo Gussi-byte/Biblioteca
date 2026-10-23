@@ -1,25 +1,33 @@
 # Contexto atual do projeto
 
-> Checkpoint de 22 de outubro de 2026. Antes de agir, confirme branch,
+> Checkpoint de 23 de outubro de 2026. Antes de agir, confirme branch,
 > worktree, migrations, PRs e ambiente remoto. Este documento registra o ponto
 > de parada e não substitui essas verificações.
 
 ## Visão rápida
 
-- A branch ativa é `develop`, no commit `4be64a6`, sincronizada com
-  `origin/develop` no início deste checkpoint.
-- `develop` contém as migrations V1–V9. A V10 está preparada na worktree, mas
-  ainda não foi commitada nem publicada. Os PRs #28, #29 e #30 introduziram o
-  novo catálogo, a circulação vinculada ao acervo e o cadastro manual adaptado.
+- A branch ativa é `feature/evolucao-acervo`. As mudanças funcionais e de CI
+  estavam commitadas até `821b071` antes da atualização deste documento.
+- A branch foi criada a partir do incremento da Open Library e descende
+  diretamente de `develop`. Com este checkpoint, fica dez commits à frente de
+  `develop` e está preparada para publicação e PR.
+- `develop` e `origin/develop` permanecem no commit `4be64a6`, com as migrations
+  V1–V9. A V10 está commitada somente na linha de evolução do acervo.
+- Os PRs #28, #29 e #30 introduziram o novo catálogo, a circulação vinculada ao
+  acervo e o cadastro manual adaptado.
 - O PR #31 reorganizou o backend por módulos e responsabilidades sem alterar o
   schema.
 - `origin/main` permanece com as migrations V1–V6. A branch `main` local está
   atrás de `origin/main` e não deve ser usada sem sincronização.
 - O estado de produção não foi consultado neste checkpoint. Não presumir que um
   merge em `main` ou um deploy já ocorreu.
-- A worktree contém a integração de consulta à Open Library, a V10, o cadastro
-  geral de integrações externas, ajustes do modal e seus testes. Essas mudanças
-  ainda não possuem commit ou PR.
+- A antiga `feature/integracao-open-library` permanece no commit `7fab245` e é
+  ancestral da branch ativa. Não há mudanças exclusivas nela que faltem na
+  `feature/evolucao-acervo`.
+- Os commits mais recentes são `6ea4c53`, com correções de circulação, e
+  `6d0fe92`, com disponibilidade física, compartilhamento, descrições e
+  paginação do acervo. O commit `821b071` preparou o CI para executar os testes
+  JavaScript e validar a V10 como versão esperada do Flyway.
 
 ## Estado dos planos principais
 
@@ -87,9 +95,14 @@ dependem da resolução institucional por requisição.
 
 #### Ainda falta
 
-- Adaptar `acervo.html` para agrupar obra, edições e disponibilidade de cópias.
+- Evoluir o agrupamento visual para reunir uma obra e suas diferentes edições;
+  a tela atual já diferencia edição e volume, mas ainda apresenta registros
+  como itens independentes.
 - Adaptar `emprestimos.html` para seleção explícita de `exemplarId`.
 - Revisar reservas, perfil e limites quando múltiplas cópias estiverem visíveis.
+- Criar a ação administrativa que transforma uma reserva aprovada em
+  atendimento ou empréstimo. O domínio possui o estado `ATENDIDA`, mas o fluxo
+  ainda não está exposto pela aplicação.
 - Inverter gradualmente o fluxo para o modelo novo ser a fonte principal e
   remover a compatibilidade somente depois de todas as telas migrarem.
 - Tratar volume como entidade própria apenas quando houver necessidade real de
@@ -97,7 +110,7 @@ dependem da resolução institucional por requisição.
 
 ### Catálogo externo — Open Library
 
-#### Implementado na worktree
+#### Implementado na branch ativa
 
 - Foi criada uma porta de aplicação independente do provedor externo.
 - O adaptador Open Library usa Search API, Works API e Editions API. A prévia
@@ -169,11 +182,12 @@ dependem da resolução institucional por requisição.
 - O fluxo foi exercitado manualmente contra a Open Library real no ambiente
   local. Pesquisa, seleção de obra e edição, importação e exibição da capa no
   repositório funcionaram.
+- A falha de persistência da capa importada foi corrigida e o salvamento local
+  foi confirmado manualmente.
 - Depois de uma importação real, conferir diretamente no PostgreSQL a obra, a
   edição, o registro, o exemplar e as duas referências externas.
 - Ainda é necessário confirmar que a capa permanece disponível após reiniciar
-  a aplicação e validar os cenários de indisponibilidade e ausência de
-  resultados.
+  a aplicação e validar os cenários de indisponibilidade da API.
 - A pesquisa de obras continua paginada em blocos de oito. As edições são
   carregadas em blocos de vinte pelo botão de continuidade.
 
@@ -181,7 +195,7 @@ dependem da resolução institucional por requisição.
 
 - As seções expansíveis, rolagem interna, cabeçalho ativo e rodapé fixo continuam
   funcionais.
-- Na worktree, o desktop ganhou largura maior e seções mais compactas.
+- No incremento atual, o desktop ganhou largura maior e seções mais compactas.
 - A importação usa duas visualizações dentro do mesmo modal, sem sobrepor
   diálogos. No desktop, resultados e seleção ficam lado a lado; no mobile,
   permanecem empilhados.
@@ -189,6 +203,27 @@ dependem da resolução institucional por requisição.
   edição foram implementados. Ao carregar a obra, o aviso é ocultado e o foco
   segue para a primeira edição disponível.
 - A mudança visual faz parte do incremento da Open Library.
+
+## Acervo público e circulação
+
+- `estante.html` apresenta capa com maior destaque, dados principais, detalhes
+  opcionais da edição, quantidade disponível e localização física sem expor o
+  tombo dos exemplares.
+- A reserva pode ser solicitada pela estante. O usuário que fez a reserva vê
+  `Obra reservada`; os demais veem a obra como indisponível.
+- `acervo.html` diferencia da mesma forma a reserva pertencente à sessão e
+  mantém os demais usuários sem acesso à ação indisponível.
+- O compartilhamento usa a API nativa do navegador quando disponível e recorre
+  à área de transferência como fallback.
+- Descrições do acervo são limitadas a três linhas. Os controles `Mostrar mais`
+  e `Mostrar menos` aparecem somente quando existe conteúdo realmente oculto.
+- A paginação do acervo agora respeita o limite selecionado, calcula o total de
+  páginas, mantém numeração global e reage a busca, filtros e reservas.
+- O cancelamento de reserva voltou a selecionar o exemplar reservado correto,
+  em vez de procurar somente cópias disponíveis.
+- A expiração de reservas está limitada à biblioteca ativa.
+- Empréstimos com histórico de renovação continuam protegidos contra exclusão.
+  A interface agora apresenta essa restrição antes de abrir uma ação inválida.
 
 ## Arquitetura e qualidade
 
@@ -198,16 +233,17 @@ dependem da resolução institucional por requisição.
 - Testes arquiteturais controlam dependências e pacotes permitidos.
 - Não foi encontrada classe legada abandonada que possa ser removida agora; a
   camada de compatibilidade ainda é usada pelo cadastro e pelas telas atuais.
-- Durante esta revisão, `ApplicationContextTest.java` foi encontrado com
-  bytecode no lugar do fonte. O arquivo foi restaurado do `HEAD`, e somente o
-  teste de autorização da Open Library foi reaplicado.
 
 ## Verificações do incremento atual
 
 - Compilação Java concluída.
-- Suíte Java: 216 testes, nenhuma falha ou erro e 1 teste PostgreSQL ignorado por
+- Suíte Java: 220 testes, nenhuma falha ou erro e 1 teste PostgreSQL ignorado por
   depender do ambiente de integração.
-- Suíte JavaScript: 40 testes aprovados.
+- Suíte JavaScript: 51 testes aprovados.
+- O workflow de PR para `develop` configura Node.js 24, executa a suíte
+  JavaScript e depois valida a aplicação com PostgreSQL 16.
+- O deploy espera agora o Flyway V10, preservando o gatilho de backup quando o
+  banco remoto ainda estiver em uma versão anterior.
 - Migrations V1–V10 validadas nos testes H2.
 - Testes de arquitetura e de segurança passaram.
 - Busca, detalhes, confirmação da edição, mapeamento de categorias,
@@ -228,7 +264,7 @@ incremento. O teste local ignorado não substitui essa validação.
 ## Bloqueios e dificuldades atuais
 
 Não existe bloqueio técnico imediato para continuar o desenvolvimento local.
-Existem três gates de arquitetura:
+Existem quatro gates de arquitetura:
 
 1. **Segunda biblioteca real:** depende do contexto institucional por sessão,
    domínio ou requisição.
@@ -237,10 +273,12 @@ Existem três gates de arquitetura:
    antes de qualquer publicação.
 3. **Múltiplos exemplares na circulação:** depende da seleção explícita do
    exemplar no frontend.
+4. **Atendimento de reserva:** uma reserva aprovada ainda não possui comando
+   administrativo para virar empréstimo ou ser marcada como atendida.
 
 Também permanecem riscos operacionais:
 
-- `origin/main` está em V6, `develop` em V9 e a worktree contém a V10; uma
+- `origin/main` está em V6, `develop` em V9 e a branch ativa contém a V10; uma
   release futura precisa testar V7–V10 sobre uma cópia representativa do banco
   remoto.
 - Backup pré-Flyway, expiração e recuperação continuam obrigatórios antes do
@@ -252,26 +290,33 @@ Também permanecem riscos operacionais:
 
 ## Ponto exato de parada
 
-O backend de consulta e importação da Open Library, a fundação geral de
-integrações externas, a V10 e o modal de seleção estão na branch
-`feature/integracao-open-library`, criada diretamente de `develop`. O fluxo
-manual e os testes automatizados estão aprovados. O próximo ponto é a auditoria
-dos registros produzidos no PostgreSQL e a revisão do PR.
+O backend de consulta e importação da Open Library, a V10, o modal, os ajustes
+de circulação e a evolução das telas públicas estão consolidados em
+`feature/evolucao-acervo`. A worktree estava limpa no commit `6d0fe92` antes
+deste checkpoint, e a preparação do CI foi registrada em `821b071`.
+
+O fluxo manual e os testes automatizados estão aprovados. O próximo ponto é
+validar novamente as telas no ambiente local, auditar os registros produzidos
+no PostgreSQL e acompanhar o CI e a revisão da PR antes de qualquer merge.
 
 Não fazer push, PR, merge, release ou deploy sem nova autorização explícita.
 
 ## Próximos passos priorizados
 
-1. Auditar no banco a organização de obra, edição, registro, exemplar e
+1. Validar localmente paginação, expansão de descrições, compartilhamento,
+   disponibilidade e estados de reserva nas telas `acervo.html` e
+   `estante.html`.
+2. Auditar no banco a organização de obra, edição, registro, exemplar e
    referências externas; repetir a importação para confirmar a idempotência.
-2. Confirmar a permanência da capa depois de reiniciar a aplicação.
-3. Observar quantidade, ordem, latência e falhas das chamadas reais à Open
+3. Confirmar a permanência da capa depois de reiniciar a aplicação.
+4. Observar quantidade, ordem, latência e falhas das chamadas reais à Open
    Library, sem remover os limites atuais.
-4. Concluir a revisão da V10 em PostgreSQL 16 e no diff completo.
-5. Adaptar `acervo.html` para obras, edições e exemplares.
-6. Adaptar empréstimos para escolha explícita do exemplar.
-7. Implementar o contexto institucional dinâmico antes da segunda biblioteca.
-8. Executar CI PostgreSQL 16 e revisão manual antes de qualquer promoção para
+5. Concluir a revisão da V10 em PostgreSQL 16 e no diff completo.
+6. Implementar o atendimento da reserva aprovada e adaptar empréstimos para
+   escolha explícita do exemplar.
+7. Evoluir o agrupamento visual de obras e edições no acervo.
+8. Implementar o contexto institucional dinâmico antes da segunda biblioteca.
+9. Executar CI PostgreSQL 16 e revisão manual antes de qualquer promoção para
    `main`.
 
 ## Limites de operação
