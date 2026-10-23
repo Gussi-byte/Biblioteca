@@ -20,6 +20,29 @@ document.addEventListener("DOMContentLoaded", () => {
   let tipoSelecionado = null;
   let carregando = false;
   let carregado = false;
+  let focoRetornoReserva = null;
+  let focoRetornoRenovacao = null;
+  let focoRetornoRejeicao = null;
+
+  function abrirModal(modal, focoInicial) {
+    if (!modal) return;
+    modal.inert = false;
+    modal.setAttribute("aria-hidden", "false");
+    modal.classList.add("active");
+    requestAnimationFrame(() => focoInicial?.focus());
+  }
+
+  function fecharModal(modal, focoRetorno) {
+    if (!modal) return;
+    const focoAtivo = document.activeElement;
+    if (focoAtivo && modal.contains(focoAtivo)) {
+      if (focoRetorno?.isConnected) focoRetorno.focus();
+      else focoAtivo.blur?.();
+    }
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+    modal.inert = true;
+  }
 
   const fila = criarFilaSolicitacoes({
     aoAbrirReserva: abrirReserva,
@@ -57,6 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function abrirReserva(reserva) {
+    focoRetornoReserva = document.activeElement;
     selecionada = reserva;
     tipoSelecionado = "RESERVA";
     const capa = obter("#solicitacaoCapa");
@@ -81,13 +105,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const elemento = obter(seletor);
       if (elemento) elemento.textContent = valor;
     });
-    modalReserva?.classList.add("active");
-    modalReserva?.setAttribute("aria-hidden", "false");
+    abrirModal(modalReserva, obter("#fecharModalSolicitacao"));
   }
 
   function fecharReserva() {
-    modalReserva?.classList.remove("active");
-    modalReserva?.setAttribute("aria-hidden", "true");
+    fecharModal(modalReserva, focoRetornoReserva);
+    focoRetornoReserva = null;
     if (tipoSelecionado === "RESERVA") {
       selecionada = null;
       tipoSelecionado = null;
@@ -95,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function abrirRenovacao(renovacao) {
+    focoRetornoRenovacao = document.activeElement;
     selecionada = renovacao;
     tipoSelecionado = "RENOVACAO";
     obter("#renovacaoObra").textContent = renovacao.obra || "Obra não informada";
@@ -111,13 +135,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const observacao = obter("#renovacaoObservacao");
     if (observacao) observacao.value = "";
-    modalRenovacao?.classList.add("active");
-    modalRenovacao?.setAttribute("aria-hidden", "false");
+    abrirModal(modalRenovacao, obter("#fecharModalRenovacao"));
   }
 
   function fecharRenovacao() {
-    modalRenovacao?.classList.remove("active");
-    modalRenovacao?.setAttribute("aria-hidden", "true");
+    fecharModal(modalRenovacao, focoRetornoRenovacao);
+    focoRetornoRenovacao = null;
     if (tipoSelecionado === "RENOVACAO") {
       selecionada = null;
       tipoSelecionado = null;
@@ -145,7 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : obter("#confirmarRejeicaoSolicitacao");
     try {
       await executarDecisao(botao, () => decidirReservaNaApi(reserva.id, acao));
-      modalRejeicao?.classList.remove("active");
+      fecharModal(modalRejeicao, focoRetornoRejeicao);
+      focoRetornoRejeicao = null;
       fecharReserva();
       await carregarSolicitacoes({ silencioso: true, forcar: true });
       notificar(
@@ -198,13 +222,15 @@ document.addEventListener("DOMContentLoaded", () => {
   obter("#aprovarSolicitacao")?.addEventListener("click", () => void decidirReserva("aprovar"));
   obter("#rejeitarSolicitacao")?.addEventListener("click", () => {
     if (!selecionada) return;
+    focoRetornoRejeicao = document.activeElement;
     obter("#textoRejeitarSolicitacao").textContent =
       `Deseja rejeitar a reserva de "${selecionada.obra?.titulo || "esta obra"}"?`;
-    modalRejeicao?.classList.add("active");
+    abrirModal(modalRejeicao, obter("#cancelarRejeicaoSolicitacao"));
   });
-  obter("#cancelarRejeicaoSolicitacao")?.addEventListener("click", () =>
-    modalRejeicao?.classList.remove("active"),
-  );
+  obter("#cancelarRejeicaoSolicitacao")?.addEventListener("click", () => {
+    fecharModal(modalRejeicao, focoRetornoRejeicao);
+    focoRetornoRejeicao = null;
+  });
   obter("#confirmarRejeicaoSolicitacao")?.addEventListener("click", () =>
     void decidirReserva("rejeitar"),
   );
@@ -221,7 +247,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (evento) => {
     if (evento.key !== "Escape") return;
     if (modalRenovacao?.classList.contains("active")) fecharRenovacao();
-    else if (modalRejeicao?.classList.contains("active")) modalRejeicao.classList.remove("active");
+    else if (modalRejeicao?.classList.contains("active")) {
+      fecharModal(modalRejeicao, focoRetornoRejeicao);
+      focoRetornoRejeicao = null;
+    }
     else if (modalReserva?.classList.contains("active")) fecharReserva();
   });
 
