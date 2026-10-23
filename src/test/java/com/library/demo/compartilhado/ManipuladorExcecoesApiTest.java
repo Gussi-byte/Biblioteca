@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
-import com.library.demo.compartilhado.excecao.ManipuladorExcecoesApi;
+import com.library.demo.compartilhado.web.ManipuladorExcecoesApi;
 
 class ManipuladorExcecoesApiTest {
 

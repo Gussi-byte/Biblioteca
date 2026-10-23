@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.library.demo.usuario.model.RegrasUsuario;
+import com.library.demo.usuario.dominio.RegrasUsuario;
 
 class RegrasUsuarioTest {
 

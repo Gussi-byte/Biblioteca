@@ -25,18 +25,20 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.Autor;
-import com.library.demo.acervo.model.Categoria;
-import com.library.demo.acervo.repository.AutorRepository;
-import com.library.demo.acervo.repository.CategoriaRepository;
-import com.library.demo.acervo.repository.ObraRepository;
-import com.library.demo.acervo.service.ObraService;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.acervo.capa.ArmazenamentoCapaService;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.catalogo.dominio.Autor;
+import com.library.demo.catalogo.dominio.Categoria;
+import com.library.demo.catalogo.persistencia.AutorRepository;
+import com.library.demo.catalogo.persistencia.CategoriaRepository;
+import com.library.demo.acervo.persistencia.ObraRepository;
+import com.library.demo.acervo.compatibilidade.ObraService;
+import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.configuracao.PropriedadesUpload;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,6 +50,7 @@ class ObraServiceUploadTest {
     @Mock EmprestimoRepository emprestimos;
     @Mock ReservaRepository reservas;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock SincronizadorAcervoLegado estruturaAcervo;
     @Mock Biblioteca biblioteca;
     @TempDir Path temporario;
 
@@ -113,6 +116,7 @@ class ObraServiceUploadTest {
         assertEquals(1, obra.getCategorias().size());
         assertSame(autor, obra.getAutores().getFirst());
         assertSame(categoria, obra.getCategorias().getFirst());
+        verify(estruturaAcervo).criarPara(obra);
     }
 
     @Test
@@ -140,6 +144,7 @@ class ObraServiceUploadTest {
         assertEquals("Título atualizado", resultado.getTitulo());
         assertSame(autor, resultado.getAutores().getFirst());
         assertSame(categoria, resultado.getCategorias().getFirst());
+        verify(estruturaAcervo).sincronizarCom(existente);
     }
 
     @Test
@@ -192,7 +197,8 @@ class ObraServiceUploadTest {
                 categorias,
                 emprestimos,
                 reservas,
-                propriedades,
-                bibliotecaAtual);
+                new ArmazenamentoCapaService(propriedades),
+                bibliotecaAtual,
+                estruturaAcervo);
     }
 }

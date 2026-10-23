@@ -24,13 +24,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 
-import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
-import com.library.demo.usuario.service.GoogleAccountService;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
+import com.library.demo.usuario.aplicacao.GoogleAccountService;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleAccountServiceTest {

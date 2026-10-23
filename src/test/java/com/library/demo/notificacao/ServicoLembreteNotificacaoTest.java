@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,17 +22,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.notificacao.configuracao.PropriedadesNotificacao;
-import com.library.demo.notificacao.servico.ServicoLembreteNotificacao;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.notificacao.aplicacao.ServicoLembreteNotificacao;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaRepository;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoLembreteNotificacaoTest {
@@ -127,8 +130,15 @@ class ServicoLembreteNotificacaoTest {
     }
 
     private Reserva reservaAprovada(LocalDateTime expiraEm) {
+        Biblioteca biblioteca = mock(Biblioteca.class);
+        Obra obra = obra();
+        obra.associarBiblioteca(biblioteca);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        when(registro.getBiblioteca()).thenReturn(biblioteca);
+        when(registro.getObraLegada()).thenReturn(obra);
         Reserva reserva = Reserva.builder()
-                .obra(obra())
+                .obra(obra)
+                .registroAcervo(registro)
                 .usuario(usuario())
                 .criadoEm(AGORA.minusDays(1))
                 .build();

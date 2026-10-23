@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -19,26 +20,31 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.emprestimo.configuracao.PropriedadesRenovacao;
-import com.library.demo.emprestimo.dto.DecisaoRenovacaoDTO;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.emprestimo.model.SolicitacaoRenovacao;
-import com.library.demo.emprestimo.model.StatusEmprestimo;
-import com.library.demo.emprestimo.model.StatusSolicitacaoRenovacao;
-import com.library.demo.emprestimo.repository.EmprestimoRepository;
-import com.library.demo.emprestimo.repository.SolicitacaoRenovacaoRepository;
-import com.library.demo.emprestimo.service.RenovacaoService;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaRepository;
+import com.library.demo.emprestimo.aplicacao.dto.RenovacaoDecisaoRequest;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.SolicitacaoRenovacao;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.dominio.StatusSolicitacaoRenovacao;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
+import com.library.demo.emprestimo.aplicacao.RenovacaoService;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class RenovacaoServiceTest {
@@ -47,9 +53,26 @@ class RenovacaoServiceTest {
     @Mock SolicitacaoRenovacaoRepository pedidos;
     @Mock ReservaRepository reservas;
     @Mock ServicoNotificacao notificacoes;
+    @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock Biblioteca biblioteca;
+    @Mock Exemplar exemplar;
+    @Mock RegistroAcervo registro;
 
     private final Clock clock = Clock.fixed(
             Instant.parse("2026-09-22T15:00:00Z"), ZoneOffset.UTC);
+
+    @BeforeEach
+    void configurarBiblioteca() {
+        lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
+        lenient().when(biblioteca.getId()).thenReturn(1L);
+        lenient().when(exemplar.getBiblioteca()).thenReturn(biblioteca);
+        lenient().when(exemplar.getRegistroAcervo()).thenReturn(registro);
+        lenient().when(registro.getId()).thenReturn(31L);
+        lenient().when(registro.getBiblioteca()).thenReturn(biblioteca);
+        Obra obraLegada = new Obra();
+        obraLegada.setId(1L);
+        lenient().when(registro.getObraLegada()).thenReturn(obraLegada);
+    }
 
     @Test
     void devePersistirObservacaoEInformarLimitesConfigurados() {
@@ -60,12 +83,14 @@ class RenovacaoServiceTest {
         ReflectionTestUtils.setField(pedido, "id", 20L);
 
         emprestimo.registrarAvisoDevolucao(LocalDateTime.of(2026, 9, 22, 11, 0));
-        when(pedidos.findById(20L)).thenReturn(Optional.of(pedido));
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
-        when(pedidos.bloquearPorId(20L)).thenReturn(Optional.of(pedido));
+        when(pedidos.findByIdAndEmprestimoBibliotecaId(20L, 1L))
+                .thenReturn(Optional.of(pedido));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
+        when(pedidos.bloquearPorIdEBiblioteca(20L, 1L))
+                .thenReturn(Optional.of(pedido));
 
         var resposta = service.aprovar(
-                20L, new DecisaoRenovacaoDTO(LocalDate.of(2026, 10, 10), "  Aprovada pela equipe  "));
+                20L, new RenovacaoDecisaoRequest(LocalDate.of(2026, 10, 10), "  Aprovada pela equipe  "));
 
         assertEquals(StatusSolicitacaoRenovacao.APROVADA, pedido.getStatus());
         assertEquals("Aprovada pela equipe", pedido.getObservacao());
@@ -84,7 +109,7 @@ class RenovacaoServiceTest {
     void deveCriarSolicitacaoPendenteParaODonoDoEmprestimo() {
         RenovacaoService service = service(7);
         Emprestimo emprestimo = emprestimo();
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
         when(pedidos.save(any(SolicitacaoRenovacao.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
 
@@ -100,7 +125,9 @@ class RenovacaoServiceTest {
     @Test
     void deveOcultarEmprestimoDeOutroUsuario() {
         RenovacaoService service = service(7);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo()));
+        Emprestimo emprestimo = emprestimo();
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.of(emprestimo));
 
         IllegalArgumentException erro = assertThrows(
                 IllegalArgumentException.class, () -> service.solicitar(10L, 99L));
@@ -112,7 +139,9 @@ class RenovacaoServiceTest {
     @Test
     void deveImpedirSolicitacaoDuplicada() {
         RenovacaoService service = service(7);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo()));
+        Emprestimo emprestimo = emprestimo();
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.of(emprestimo));
         when(pedidos.existsByEmprestimoIdAndStatus(10L, StatusSolicitacaoRenovacao.PENDENTE))
                 .thenReturn(true);
 
@@ -126,7 +155,7 @@ class RenovacaoServiceTest {
         RenovacaoService service = service(7);
         Emprestimo emprestimo = emprestimo();
         emprestimo.setStatus(StatusEmprestimo.DEVOLVIDO);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
 
         ExcecaoConflitoNegocio erro = assertThrows(
                 ExcecaoConflitoNegocio.class, () -> service.solicitar(10L, 2L));
@@ -140,7 +169,7 @@ class RenovacaoServiceTest {
         RenovacaoService service = service(7);
         Emprestimo emprestimo = emprestimo();
         emprestimo.setDataDevolucaoPrevista(LocalDate.of(2026, 9, 21));
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L)).thenReturn(Optional.of(emprestimo));
 
         ExcecaoConflitoNegocio erro = assertThrows(
                 ExcecaoConflitoNegocio.class, () -> service.solicitar(10L, 2L));
@@ -152,8 +181,10 @@ class RenovacaoServiceTest {
     @Test
     void deveImpedirRenovacaoQuandoObraTemReservaAtiva() {
         RenovacaoService service = service(7);
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo()));
-        when(reservas.existsByObraIdAndStatusIn(1L,
+        Emprestimo emprestimo = emprestimo();
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.of(emprestimo));
+        when(reservas.existsByRegistroAcervoIdAndStatusIn(31L,
                 List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA))).thenReturn(true);
 
         ExcecaoConflitoNegocio erro = assertThrows(
@@ -167,9 +198,11 @@ class RenovacaoServiceTest {
     void deveListarPedidosDoUsuarioEAFilaPendente() {
         RenovacaoService service = service(7);
         SolicitacaoRenovacao pedido = pedidoPendente();
-        when(pedidos.findByEmprestimoUsuarioIdOrderBySolicitadoEmDesc(2L))
+        when(pedidos
+                .findByEmprestimoUsuarioIdAndEmprestimoBibliotecaIdOrderBySolicitadoEmDesc(2L, 1L))
                 .thenReturn(List.of(pedido));
-        when(pedidos.findByStatusOrderBySolicitadoEmAsc(StatusSolicitacaoRenovacao.PENDENTE))
+        when(pedidos.findByStatusAndEmprestimoBibliotecaIdOrderBySolicitadoEmAsc(
+                StatusSolicitacaoRenovacao.PENDENTE, 1L))
                 .thenReturn(List.of(pedido));
 
         var meusPedidos = service.meusPedidos(2L);
@@ -201,7 +234,7 @@ class RenovacaoServiceTest {
 
         IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
                 () -> service.aprovar(20L,
-                        new DecisaoRenovacaoDTO(LocalDate.of(2026, 10, 8), null)));
+                        new RenovacaoDecisaoRequest(LocalDate.of(2026, 10, 8), null)));
 
         assertTrue(erro.getMessage().contains("2026-10-01"));
         assertEquals(StatusSolicitacaoRenovacao.PENDENTE, pedido.getStatus());
@@ -223,6 +256,20 @@ class RenovacaoServiceTest {
     }
 
     @Test
+    void deveOcultarSolicitacaoDeOutraBibliotecaNaAnalise() {
+        RenovacaoService service = service(7);
+        when(pedidos.findByIdAndEmprestimoBibliotecaId(20L, 1L))
+                .thenReturn(Optional.empty());
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.aprovar(20L, null));
+
+        assertEquals("Solicitação não encontrada.", erro.getMessage());
+        verify(notificacoes, never()).notificarRenovacaoAprovada(any(), any());
+    }
+
+    @Test
     void naoDeveNotificarNovamentePedidoJaAnalisado() {
         RenovacaoService service = service(7);
         Emprestimo emprestimo = emprestimo();
@@ -240,7 +287,8 @@ class RenovacaoServiceTest {
         PropriedadesRenovacao propriedades = new PropriedadesRenovacao();
         propriedades.setPrazoDias(dias);
         return new RenovacaoService(
-                emprestimos, pedidos, reservas, notificacoes, clock, propriedades);
+                emprestimos, pedidos, reservas, notificacoes, clock, propriedades,
+                bibliotecaAtual);
     }
 
     private SolicitacaoRenovacao pedidoPendente() {
@@ -255,21 +303,25 @@ class RenovacaoServiceTest {
     }
 
     private void prepararAnalise(SolicitacaoRenovacao pedido, Emprestimo emprestimo) {
-        when(pedidos.findById(20L)).thenReturn(Optional.of(pedido));
-        when(emprestimos.bloquearPorId(10L)).thenReturn(Optional.of(emprestimo));
-        when(pedidos.bloquearPorId(20L)).thenReturn(Optional.of(pedido));
+        when(pedidos.findByIdAndEmprestimoBibliotecaId(20L, 1L))
+                .thenReturn(Optional.of(pedido));
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.of(emprestimo));
+        when(pedidos.bloquearPorIdEBiblioteca(20L, 1L))
+                .thenReturn(Optional.of(pedido));
     }
 
     private Emprestimo emprestimo() {
         Obra obra = new Obra();
         obra.setId(1L);
         obra.setTitulo("Dom Casmurro");
+        obra.associarBiblioteca(biblioteca);
         Usuario usuario = new Usuario();
         usuario.setId(2L);
         usuario.setNomeUsuario("Leitor");
         Emprestimo emprestimo = new Emprestimo();
         ReflectionTestUtils.setField(emprestimo, "id", 10L);
-        emprestimo.setObra(obra);
+        emprestimo.vincularAoAcervo(obra, registro, exemplar);
         emprestimo.setUsuario(usuario);
         emprestimo.setDataEmprestimo(LocalDate.of(2026, 9, 1));
         emprestimo.setDataDevolucaoPrevista(LocalDate.of(2026, 9, 30));

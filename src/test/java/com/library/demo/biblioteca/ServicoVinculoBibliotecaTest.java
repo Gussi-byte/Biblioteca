@@ -17,14 +17,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.repository.VinculoUsuarioBibliotecaRepository;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaRepository;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoVinculoBibliotecaTest {

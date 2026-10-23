@@ -14,9 +14,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.library.demo.biblioteca.configuracao.PropriedadesContextoBiblioteca;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.repository.BibliotecaRepository;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.persistencia.BibliotecaRepository;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoBibliotecaAtualTest {

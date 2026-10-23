@@ -25,20 +25,26 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.StatusObra;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.biblioteca.servico.ServicoBibliotecaAtual;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService.ContextoCirculacao;
+import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.configuracao.PropriedadesReserva;
-import com.library.demo.reserva.mapper.ReservaMapper;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.reserva.model.StatusReserva;
-import com.library.demo.reserva.repository.ReservaObraRepository;
-import com.library.demo.reserva.repository.ReservaRepository;
-import com.library.demo.reserva.service.ReservaService;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.reserva.aplicacao.ReservaMapper;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
+import com.library.demo.reserva.persistencia.ReservaObraRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
+import com.library.demo.reserva.aplicacao.ReservaService;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ReservaServiceTest {
@@ -55,6 +61,11 @@ class ReservaServiceTest {
     @Mock private ServicoNotificacao notificacoes;
     @Mock private ServicoBibliotecaAtual bibliotecaAtual;
     @Mock private Biblioteca biblioteca;
+    @Mock private SincronizadorAcervoLegado estruturaAcervo;
+    @Mock private CirculacaoAcervoService circulacaoAcervo;
+    @Mock private ServicoVinculoBiblioteca vinculos;
+    @Mock private RegistroAcervo registro;
+    @Mock private Exemplar exemplar;
 
     private ReservaService service;
 
@@ -65,6 +76,14 @@ class ReservaServiceTest {
         Clock relogio = Clock.fixed(INSTANTE_ATUAL, ZoneOffset.UTC);
         lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         lenient().when(biblioteca.getId()).thenReturn(1L);
+        lenient().when(registro.getId()).thenReturn(31L);
+        lenient().when(registro.getBiblioteca()).thenReturn(biblioteca);
+        Obra obraLegada = obra(1L, StatusObra.DISPONIVEL);
+        lenient().when(registro.getObraLegada()).thenReturn(obraLegada);
+        lenient().when(exemplar.getId()).thenReturn(41L);
+        lenient().when(exemplar.getBiblioteca()).thenReturn(biblioteca);
+        lenient().when(circulacaoAcervo.bloquearPorObra(any()))
+                .thenReturn(new ContextoCirculacao(registro, exemplar));
 
         service = new ReservaService(
                 reservas,
@@ -74,7 +93,10 @@ class ReservaServiceTest {
                 propriedades,
                 notificacoes,
                 relogio,
-                bibliotecaAtual);
+                bibliotecaAtual,
+                estruturaAcervo,
+                circulacaoAcervo,
+                vinculos);
     }
 
     @Test
@@ -92,8 +114,12 @@ class ReservaServiceTest {
         assertEquals(StatusReserva.PENDENTE, criada.getStatus());
         assertEquals(AGORA, criada.getCriadoEm());
         assertEquals(StatusObra.RESERVADO, obra.getStatus());
+        verify(exemplar).reservar();
+        verify(circulacaoAcervo).salvar(exemplar);
+        verify(vinculos).exigirVinculoAtivo(usuario);
         verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         verify(obras).save(obra);
+        verify(estruturaAcervo).sincronizarStatusCom(obra);
     }
 
     @Test
@@ -117,9 +143,9 @@ class ReservaServiceTest {
         when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
         when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
                 .thenReturn(Optional.of(obra));
-        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+        when(reservas.findFirstByRegistroAcervoIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.empty());
-        when(reservas.existsByUsuarioIdAndObraIdAndStatusIn(
+        when(reservas.existsByUsuarioIdAndRegistroAcervoIdAndStatusIn(
                 any(), any(), any())).thenReturn(true);
 
         IllegalArgumentException erro = assertThrows(
@@ -145,7 +171,7 @@ class ReservaServiceTest {
                 .thenReturn(Optional.of(novoUsuario));
         when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
                 .thenReturn(Optional.of(obra));
-        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+        when(reservas.findFirstByRegistroAcervoIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.of(vencida));
         when(reservas.save(any(Reserva.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
@@ -162,7 +188,7 @@ class ReservaServiceTest {
     void deveAprovarComPrazoConfiguradoENotificar() {
         Obra obra = obra(1L, StatusObra.RESERVADO);
         Reserva reserva = reservaPendente(10L, obra, usuario(2L, true));
-        when(reservas.findById(10L)).thenReturn(Optional.of(reserva));
+        when(reservas.findByIdAndBibliotecaId(10L, 1L)).thenReturn(Optional.of(reserva));
         when(reservas.save(reserva)).thenReturn(reserva);
 
         service.aprovarAdministrativa(10L);
@@ -177,7 +203,7 @@ class ReservaServiceTest {
     void deveRejeitarLiberarObraENotificar() {
         Obra obra = obra(1L, StatusObra.RESERVADO);
         Reserva reserva = reservaPendente(10L, obra, usuario(2L, true));
-        when(reservas.findById(10L)).thenReturn(Optional.of(reserva));
+        when(reservas.findByIdAndBibliotecaId(10L, 1L)).thenReturn(Optional.of(reserva));
         when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
                 .thenReturn(Optional.of(obra));
         when(reservas.save(reserva)).thenReturn(reserva);
@@ -187,6 +213,7 @@ class ReservaServiceTest {
         assertEquals(StatusReserva.REJEITADA, reserva.getStatus());
         assertEquals(AGORA, reserva.getRejeitadoEm());
         assertEquals(StatusObra.DISPONIVEL, obra.getStatus());
+        verify(estruturaAcervo).sincronizarStatusCom(obra);
         verify(notificacoes).notificarReservaRejeitada(reserva);
     }
 
@@ -199,8 +226,8 @@ class ReservaServiceTest {
         primeira.aprovar(AGORA.minusDays(4), AGORA.minusHours(2));
         segunda.aprovar(AGORA.minusDays(4), AGORA);
 
-        when(reservas.findByStatusAndExpiraEmLessThanEqual(
-                StatusReserva.APROVADA, AGORA))
+        when(reservas.findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                StatusReserva.APROVADA, 1L, AGORA))
                 .thenReturn(List.of(primeira, segunda));
         when(obras.findByIdAndBibliotecaIdForUpdate(primeiraObra.getId(), 1L))
                 .thenReturn(Optional.of(primeiraObra));
@@ -219,7 +246,7 @@ class ReservaServiceTest {
 
     @Test
     void deveImpedirCancelamentoDeReservaDeOutroUsuario() {
-        when(reservas.findByIdAndUsuarioId(10L, 2L))
+        when(reservas.findByIdAndUsuarioIdAndBibliotecaId(10L, 2L, 1L))
                 .thenReturn(Optional.empty());
 
         IllegalArgumentException erro = assertThrows(
@@ -232,19 +259,56 @@ class ReservaServiceTest {
         verify(obras, never()).findByIdAndBibliotecaIdForUpdate(anyLong(), anyLong());
     }
 
+    @Test
+    void deveCancelarReservaPropriaELiberarExemplar() {
+        Usuario usuario = usuario(2L, true);
+        Obra obra = obra(1L, StatusObra.RESERVADO);
+        Reserva reserva = reservaPendente(10L, obra, usuario);
+        when(reservas.findByIdAndUsuarioIdAndBibliotecaId(10L, 2L, 1L))
+                .thenReturn(Optional.of(reserva));
+        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(obra));
+        when(reservas.save(reserva)).thenReturn(reserva);
+
+        service.cancelarDoUsuario(10L, 2L);
+
+        assertEquals(StatusReserva.CANCELADA, reserva.getStatus());
+        assertEquals(StatusObra.DISPONIVEL, obra.getStatus());
+        verify(exemplar).liberarReserva();
+        verify(circulacaoAcervo).salvar(exemplar);
+        verify(obras).save(obra);
+    }
+
+    @Test
+    void deveOcultarReservaDeOutraBibliotecaNaAprovacao() {
+        when(reservas.findByIdAndBibliotecaId(10L, 1L))
+                .thenReturn(Optional.empty());
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.aprovarAdministrativa(10L));
+
+        assertEquals("Reserva não encontrada.", erro.getMessage());
+        verify(notificacoes, never()).notificarReservaAprovada(any());
+    }
+
     private void prepararCriacao(Usuario usuario, Obra obra) {
         when(usuarios.findById(usuario.getId())).thenReturn(Optional.of(usuario));
         when(obras.findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L))
                 .thenReturn(Optional.of(obra));
-        when(reservas.findFirstByObraIdAndStatusIn(any(), any()))
+        when(reservas.findFirstByRegistroAcervoIdAndStatusIn(any(), any()))
                 .thenReturn(Optional.empty());
         when(reservas.save(any(Reserva.class)))
                 .thenAnswer(chamada -> chamada.getArgument(0));
     }
 
     private Reserva reservaPendente(Long id, Obra obra, Usuario usuario) {
+        RegistroAcervo registroDaObra = org.mockito.Mockito.mock(RegistroAcervo.class);
+        lenient().when(registroDaObra.getBiblioteca()).thenReturn(biblioteca);
+        lenient().when(registroDaObra.getObraLegada()).thenReturn(obra);
         Reserva reserva = Reserva.builder()
                 .obra(obra)
+                .registroAcervo(registroDaObra)
                 .usuario(usuario)
                 .criadoEm(AGORA.minusDays(5))
                 .build();

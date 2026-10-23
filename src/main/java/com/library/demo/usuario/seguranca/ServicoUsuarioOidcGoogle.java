@@ -9,9 +9,9 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.service.GoogleAccountService;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.aplicacao.GoogleAccountService;
 
 /**
  * Converte a identidade OIDC do Google em uma conta local conforme o contexto

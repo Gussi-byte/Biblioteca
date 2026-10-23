@@ -14,15 +14,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
-import com.library.demo.acervo.controller.AcervoRestController;
-import com.library.demo.acervo.dto.ObraAcervoDTO;
-import com.library.demo.acervo.service.AcervoService;
+import com.library.demo.acervo.web.controller.AcervoRestController;
+import com.library.demo.acervo.aplicacao.dto.item.ObraAcervoResponse;
+import com.library.demo.acervo.aplicacao.dto.item.DisponibilidadeObraResponse;
+import com.library.demo.acervo.aplicacao.ConsultaAcervoService;
 
 @ExtendWith(MockitoExtension.class)
 class AcervoApiTest {
 
     @Mock
-    private AcervoService acervoService;
+    private ConsultaAcervoService acervoService;
 
     @InjectMocks
     private AcervoRestController controller;
@@ -31,12 +32,13 @@ class AcervoApiTest {
     void deveRetornarObraIndividualPeloContratoAtual() {
         Long obraId = 7L;
 
-        ObraAcervoDTO obra = new ObraAcervoDTO(
+        ObraAcervoResponse obra = new ObraAcervoResponse(
                 obraId,
                 "Dom Casmurro",
                 null,
                 "Descrição de teste",
                 "DISPONIVEL",
+                "LIVRO",
                 1899,
                 "9780000000000",
                 "1ª",
@@ -44,6 +46,9 @@ class AcervoApiTest {
                 "Português",
                 256,
                 "dom-casmurro.jpg",
+                "821.134.3(81)",
+                "Editora Nacional",
+                new DisponibilidadeObraResponse(3, 2, true, List.of("Setor A")),
                 List.of("Machado de Assis"),
                 List.of("Literatura"));
 
@@ -57,13 +62,17 @@ class AcervoApiTest {
         assertEquals("Dom Casmurro", resposta.getBody().getTitulo());
         assertEquals(List.of("Machado de Assis"), resposta.getBody().getAutores());
         assertEquals("DISPONIVEL", resposta.getBody().getStatus());
+        assertEquals("LIVRO", resposta.getBody().getTipo());
+        assertEquals("821.134.3(81)", resposta.getBody().getCodigoCdu());
+        assertEquals("Editora Nacional", resposta.getBody().getEditora());
+        assertEquals(2, resposta.getBody().getDisponibilidade().exemplaresDisponiveis());
 
         verify(acervoService).buscarPorId(obraId);
     }
 
     @Test
     void deveListarObrasDoAcervo() {
-        ObraAcervoDTO obra = new ObraAcervoDTO();
+        ObraAcervoResponse obra = new ObraAcervoResponse();
         obra.setId(1L);
         obra.setTitulo("Obra de teste");
 

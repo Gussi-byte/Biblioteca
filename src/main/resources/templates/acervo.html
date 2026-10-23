@@ -27,7 +27,7 @@
     <script type="module" th:src="@{/js/acervo/acervo.js}"></script>
   </head>
 
-  <body>
+  <body th:attr="data-usuario-autenticado=${usuarioLogado != null}">
     <!-- ==================================================
          CABEÇALHO
     =================================================== -->
@@ -293,17 +293,29 @@
 
           <!-- Paginação -->
           <nav class="pagination" aria-label="Paginação dos resultados">
-            <button type="button" aria-label="Página anterior">
+            <button
+              type="button"
+              id="paginaAnterior"
+              aria-label="Página anterior"
+            >
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
-            <button type="button" class="active">1</button>
+            <div
+              class="pagination-pages"
+              role="group"
+              aria-label="Páginas disponíveis"
+            ></div>
 
-            <button type="button" aria-label="Próxima página">
+            <button
+              type="button"
+              id="proximaPagina"
+              aria-label="Próxima página"
+            >
               <i class="fa-solid fa-chevron-right"></i>
             </button>
 
-            <span>Página 1 de 1</span>
+            <span id="resumoPaginacao" aria-live="polite">Página 1 de 1</span>
           </nav>
         </section>
       </div>

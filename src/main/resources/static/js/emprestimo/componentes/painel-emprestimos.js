@@ -11,7 +11,12 @@ import {
   resumirEmprestimos,
 } from "../regras/regras-emprestimos.js";
 
-function criarPainelEmprestimos({ aoVisualizar, aoDevolver, aoExcluir }) {
+function criarPainelEmprestimos({
+  aoVisualizar,
+  aoDevolver,
+  aoExcluir,
+  aoExplicarRestricaoExclusao,
+}) {
   const corpoTabela = document.getElementById("tabelaEmprestimosBody");
   const contador = document.getElementById("contadorEmprestimos");
   const busca = document.getElementById("buscaEmprestimos");
@@ -92,6 +97,7 @@ function criarPainelEmprestimos({ aoVisualizar, aoDevolver, aoExcluir }) {
 
   const criarLinha = (emprestimo) => {
     const podeDevolver = emprestimo.status !== "DEVOLVIDO";
+    const podeExcluir = emprestimo.podeExcluir !== false;
     const id = escaparHtml(emprestimo.id);
     const titulo = escaparHtml(
       emprestimo.obra?.titulo || "Obra não informada",
@@ -134,10 +140,16 @@ function criarPainelEmprestimos({ aoVisualizar, aoDevolver, aoExcluir }) {
               <button type="button" title="Registrar devolução" data-acao="devolver" data-id="${id}">
                 <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
               </button>` : ""}
-            <button type="button" class="delete-action" title="Excluir empréstimo"
-              aria-label="Excluir empréstimo" data-acao="excluir" data-id="${id}">
-              <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-            </button>
+            ${podeExcluir ? `
+              <button type="button" class="delete-action" title="Excluir empréstimo"
+                aria-label="Excluir empréstimo" data-acao="excluir" data-id="${id}">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+              </button>` : `
+              <button type="button" title="Registro preservado por histórico de renovação"
+                aria-label="Explicar por que este empréstimo não pode ser excluído"
+                data-acao="restricao-exclusao" data-id="${id}">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+              </button>`}
           </div>
         </td>
       </tr>
@@ -204,6 +216,12 @@ function criarPainelEmprestimos({ aoVisualizar, aoDevolver, aoExcluir }) {
     if (botao.dataset.acao === "visualizar") aoVisualizar(botao.dataset.id);
     if (botao.dataset.acao === "devolver") void aoDevolver(botao.dataset.id);
     if (botao.dataset.acao === "excluir") aoExcluir(botao.dataset.id);
+    if (botao.dataset.acao === "restricao-exclusao") {
+      const emprestimo = emprestimos.find(
+        (item) => String(item.id) === String(botao.dataset.id),
+      );
+      aoExplicarRestricaoExclusao?.(emprestimo?.restricaoExclusao);
+    }
   });
 
   return { atualizar, renderizarErro };

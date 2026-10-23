@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,14 +26,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.notificacao.modelo.Notificacao;
-import com.library.demo.notificacao.modelo.TipoNotificacao;
-import com.library.demo.notificacao.repositorio.RepositorioNotificacao;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.notificacao.dominio.Notificacao;
+import com.library.demo.notificacao.dominio.TipoNotificacao;
+import com.library.demo.notificacao.persistencia.RepositorioNotificacao;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoNotificacaoTest {
@@ -187,8 +190,15 @@ class ServicoNotificacaoTest {
     }
 
     private Reserva reservaAprovada(LocalDateTime expiraEm) {
+        Biblioteca biblioteca = mock(Biblioteca.class);
+        Obra obra = obra();
+        obra.associarBiblioteca(biblioteca);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        when(registro.getBiblioteca()).thenReturn(biblioteca);
+        when(registro.getObraLegada()).thenReturn(obra);
         Reserva reserva = Reserva.builder()
-                .obra(obra())
+                .obra(obra)
+                .registroAcervo(registro)
                 .usuario(usuario(2L))
                 .criadoEm(AGORA.minusDays(1))
                 .build();
