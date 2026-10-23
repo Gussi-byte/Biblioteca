@@ -2,7 +2,7 @@ name: Deploy Automático Biblioteca
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "develop" ]
   pull_request:
     branches: [ "develop" ]
   workflow_dispatch:
@@ -65,7 +65,9 @@ jobs:
         run: ./mvnw --batch-mode test
 
   build-and-push:
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: testes
     runs-on: ubuntu-24.04
     permissions:
