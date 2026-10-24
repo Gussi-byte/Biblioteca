@@ -511,7 +511,7 @@
           </section>
           <section class="side-card quick-card">
             <h2>Mais para voc&ecirc;</h2>
-            <a href="#">
+            <a href="/acervo" th:href="@{/acervo}">
               <span>
                 <strong> Explorar o acervo </strong>
                 <small> Descubra novas leituras no acervo da biblioteca </small>
@@ -527,12 +527,14 @@
               </span>
               <i class="fa-solid fa-chevron-right"> </i>
             </a>
-            <a href="#">
+            <a
+              href="/perfil#dados-pessoais"
+              th:href="@{/perfil#dados-pessoais}"
+            >
               <span>
                 <strong> Configura&ccedil;&otilde;es </strong>
                 <small>
-                  Ajuste sua experi&ecirc;ncia de leitura e
-                  navega&ccedil;&atilde;o
+                  Atualize seus dados e informa&ccedil;&otilde;es da conta
                 </small>
               </span>
               <i class="fa-solid fa-chevron-right"> </i>
