@@ -15,7 +15,10 @@ import {
   formatarTipoObra,
   listarPaginasVisiveis,
   montarIdentificadorEdicao,
+  normalizarModoVisualizacao,
 } from "./regras/regras-exibicao-acervo.js";
+
+const CHAVE_VISUALIZACAO_ACERVO = "acervo:visualizacao";
 
 let obras = [];
 
@@ -109,6 +112,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const previousPageButton = document.querySelector("#paginaAnterior");
   const nextPageButton = document.querySelector("#proximaPagina");
   const paginationSummary = document.querySelector("#resumoPaginacao");
+  const viewButtons = document.querySelectorAll("[data-visualizacao]");
 
   /* =====================================================
      VALIDAÇÃO DOS ELEMENTOS
@@ -138,6 +142,40 @@ document.addEventListener("DOMContentLoaded", async () => {
   let paginaAtual = 1;
 
   const descricoesExpandidas = new Set();
+
+  function lerModoVisualizacao() {
+    try {
+      return normalizarModoVisualizacao(
+        localStorage.getItem(CHAVE_VISUALIZACAO_ACERVO),
+      );
+    } catch {
+      return "lista";
+    }
+  }
+
+  function aplicarModoVisualizacao(modo, { persistir = true } = {}) {
+    const modoSeguro = normalizarModoVisualizacao(modo);
+
+    resultsList.dataset.visualizacao = modoSeguro;
+
+    viewButtons.forEach((botao) => {
+      const ativo = botao.dataset.visualizacao === modoSeguro;
+      botao.classList.toggle("active", ativo);
+      botao.setAttribute("aria-pressed", String(ativo));
+    });
+
+    if (persistir) {
+      try {
+        localStorage.setItem(CHAVE_VISUALIZACAO_ACERVO, modoSeguro);
+      } catch {
+        // O navegador pode bloquear o armazenamento em modo privado.
+      }
+    }
+
+    requestAnimationFrame(atualizarDescricoesLongas);
+  }
+
+  aplicarModoVisualizacao(lerModoVisualizacao(), { persistir: false });
 
   function atualizarPaginacao(paginacao, possuiResultados) {
     if (
@@ -635,6 +673,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   itemsPerPageSelect?.addEventListener("change", () => {
     renderResults(resultadosAtuais, { reiniciarPagina: true });
+  });
+
+  viewButtons.forEach((botao) => {
+    botao.addEventListener("click", () => {
+      aplicarModoVisualizacao(botao.dataset.visualizacao);
+    });
   });
 
   previousPageButton?.addEventListener("click", () => {

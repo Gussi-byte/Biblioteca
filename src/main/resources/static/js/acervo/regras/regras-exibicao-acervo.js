@@ -15,6 +15,10 @@ function formatarTipoObra(tipo) {
   return ROTULOS_TIPO[valor.toUpperCase()] || valor || "Material";
 }
 
+function normalizarModoVisualizacao(modo) {
+  return normalizarTexto(modo).toLowerCase() === "grade" ? "grade" : "lista";
+}
+
 function normalizarNumeroEdicao(edicao) {
   return normalizarTexto(edicao)
     .replace(/^edi(?:ç|c)(?:ão|ao)\s*:?\s*/iu, "")
@@ -135,6 +139,7 @@ export {
   listarDadosPrincipais,
   listarDetalhesEdicao,
   montarIdentificadorEdicao,
+  normalizarModoVisualizacao,
   normalizarNumeroEdicao,
   normalizarNumeroVolume,
   normalizarTexto,

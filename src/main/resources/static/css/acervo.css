@@ -391,6 +391,11 @@ img {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.view-button:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.38);
+  outline-offset: 2px;
+}
+
 .toolbar-control {
   display: flex;
   align-items: center;
@@ -822,6 +827,108 @@ img {
   gap: 9px;
 }
 
+/* =====================================================
+   VISUALIZACAO EM GRADE
+   Mantem texto e acoes essenciais mesmo quando a capa ganha destaque.
+===================================================== */
+
+.results-list[data-visualizacao="grade"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.results-list[data-visualizacao="grade"] .no-results {
+  grid-column: 1 / -1;
+}
+
+.results-list[data-visualizacao="grade"] .book-card {
+  min-height: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.results-list[data-visualizacao="grade"] .result-number {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  left: 22px;
+  margin: 0;
+  box-shadow: 0 3px 10px rgba(15, 42, 24, 0.24);
+}
+
+.results-list[data-visualizacao="grade"] .book-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  align-self: stretch;
+  border-radius: 10px;
+}
+
+.results-list[data-visualizacao="grade"] .book-information {
+  width: 100%;
+  flex: 1;
+}
+
+.results-list[data-visualizacao="grade"] .book-heading {
+  display: block;
+}
+
+.results-list[data-visualizacao="grade"] .book-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1rem;
+}
+
+.results-list[data-visualizacao="grade"] .book-author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results-list[data-visualizacao="grade"] .availability {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  right: 22px;
+  min-height: 24px;
+  padding-inline: 8px;
+  font-size: 10px;
+  box-shadow: 0 3px 10px rgba(15, 42, 24, 0.18);
+}
+
+.results-list[data-visualizacao="grade"] .book-metadata,
+.results-list[data-visualizacao="grade"] .book-description-block,
+.results-list[data-visualizacao="grade"] .book-tags {
+  display: none;
+}
+
+.results-list[data-visualizacao="grade"] .book-footer {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.results-list[data-visualizacao="grade"] .book-actions {
+  width: 100%;
+  margin-left: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.results-list[data-visualizacao="grade"] .button-details,
+.results-list[data-visualizacao="grade"] .button-reserve,
+.results-list[data-visualizacao="grade"] .button-queue {
+  width: 100%;
+  min-width: 0;
+}
+
 .button-details,
 .button-reserve,
 .button-queue {
@@ -1223,7 +1330,31 @@ img {
   }
 
   .view-buttons {
-    display: none;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .results-list[data-visualizacao="grade"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .results-list[data-visualizacao="grade"] .book-card {
+    padding: 10px;
+  }
+
+  .results-list[data-visualizacao="grade"] .result-number {
+    top: 16px;
+    left: 16px;
+  }
+
+  .results-list[data-visualizacao="grade"] .availability {
+    top: 16px;
+    right: 16px;
+    max-width: calc(100% - 58px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .filter-box {

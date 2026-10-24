@@ -8,6 +8,7 @@ import {
   listarDetalhesEdicao,
   montarIdentificadorEdicao,
   listarPaginasVisiveis,
+  normalizarModoVisualizacao,
   resumirDisponibilidadeFisica,
 } from "../../main/resources/static/js/acervo/regras/regras-exibicao-acervo.js";
 
@@ -24,6 +25,12 @@ test("calcula os recortes e corrige páginas fora do intervalo", () => {
     inicio: 0,
     fim: 3,
   });
+});
+
+test("aceita grade e usa lista como visualização segura por padrão", () => {
+  assert.equal(normalizarModoVisualizacao("grade"), "grade");
+  assert.equal(normalizarModoVisualizacao("lista"), "lista");
+  assert.equal(normalizarModoVisualizacao("desconhecida"), "lista");
 });
 
 test("limita os atalhos da paginação sem esconder início e fim", () => {

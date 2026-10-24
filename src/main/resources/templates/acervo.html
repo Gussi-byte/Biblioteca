@@ -141,21 +141,31 @@
             </select>
           </div>
 
-          <div class="view-buttons">
+          <div
+            class="view-buttons"
+            role="group"
+            aria-label="Modo de visualiza&ccedil;&atilde;o do acervo"
+          >
             <button
               type="button"
               class="view-button"
-              aria-label="Visualização em grade"
+              data-visualizacao="grade"
+              aria-label="Exibir acervo em grade"
+              aria-pressed="false"
+              title="Visualiza&ccedil;&atilde;o em grade"
             >
-              <i class="fa-solid fa-grip"></i>
+              <i class="fa-solid fa-grip" aria-hidden="true"></i>
             </button>
 
             <button
               type="button"
               class="view-button active"
-              aria-label="Visualização em lista"
+              data-visualizacao="lista"
+              aria-label="Exibir acervo em lista"
+              aria-pressed="true"
+              title="Visualiza&ccedil;&atilde;o em lista"
             >
-              <i class="fa-solid fa-list"></i>
+              <i class="fa-solid fa-list" aria-hidden="true"></i>
             </button>
           </div>
         </div>
