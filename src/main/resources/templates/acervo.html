@@ -28,6 +28,7 @@
   </head>
 
   <body th:attr="data-usuario-autenticado=${usuarioLogado != null}">
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <!-- ==================================================
          CABEÇALHO
     =================================================== -->
@@ -43,20 +44,6 @@
       <div class="acervo-header-overlay">
         <!-- Caixa principal de pesquisa -->
         <section class="search-box">
-          <nav class="search-tabs" aria-label="Tipos de pesquisa">
-            <button type="button" class="search-tab active">
-              Pesquisa Geral
-            </button>
-
-            <button type="button" class="search-tab">Pesquisa Avançada</button>
-
-            <button type="button" class="search-tab">E-books</button>
-
-            <button type="button" class="search-tab">Artigos</button>
-
-            <button type="button" class="search-tab">Arquivos</button>
-          </nav>
-
           <form class="search-form" th:action="@{/acervo}" method="get">
             <div class="search-input-wrapper">
               <i class="fa-solid fa-magnifying-glass"></i>
@@ -75,10 +62,10 @@
               class="search-filter"
               aria-label="Tipo de pesquisa"
             >
-              <option value="livre">Livre</option>
-              <option value="titulo">Título</option>
-              <option value="autor">Autor</option>
-              <option value="assunto">Assunto</option>
+              <option value="livre">Todos os campos</option>
+              <option value="titulo">Somente no título</option>
+              <option value="autor">Somente no autor</option>
+              <option value="assunto">Somente no assunto</option>
             </select>
 
             <button type="submit" class="search-button">
@@ -102,195 +89,264 @@
       <!-- Barra de informações dos resultados -->
       <section class="results-toolbar">
         <div class="results-summary">
-          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="results-summary__icon" aria-hidden="true">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
 
-          <div>
+          <div class="results-summary__content">
+            <span class="results-summary__eyebrow">Explorar acervo</span>
             <h1>
               Resultados para:
-              <span>Termo livre</span>
+              <span>Todo o acervo</span>
             </h1>
 
-            <p>4 resultados encontrados</p>
+            <p>Carregando resultados...</p>
           </div>
         </div>
 
         <div class="results-actions">
-          <label for="ordenacao">Ordenar por:</label>
+          <button
+            type="button"
+            class="filters-trigger"
+            aria-controls="filtersPanel"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-filter" aria-hidden="true"></i>
+            <span>Filtros</span>
+            <span
+              class="filters-trigger__count"
+              data-filters-count
+              aria-live="polite"
+              hidden
+            >0</span>
+          </button>
 
-          <select id="ordenacao" class="sort-select">
-            <option value="relevancia">Mais relevantes</option>
-            <option value="titulo">Título</option>
-            <option value="autor">Autor</option>
-            <option value="recentes">Mais recentes</option>
-            <option value="antigos">Mais antigos</option>
-          </select>
+          <div class="toolbar-field toolbar-field--sort">
+            <label for="ordenacao">
+              <i
+                class="fa-solid fa-arrow-down-wide-short"
+                aria-hidden="true"
+              ></i>
+              Ordena&ccedil;&atilde;o
+            </label>
 
-          <div class="toolbar-control">
-            <label for="itensPorPagina">Itens por página:</label>
+            <select id="ordenacao" class="sort-select">
+              <option value="titulo" selected>Título: A–Z</option>
+              <option value="autor">Autor: A–Z</option>
+              <option value="recentes">Publicação: mais recentes</option>
+              <option value="antigos">Publicação: mais antigas</option>
+            </select>
+          </div>
+
+          <div class="toolbar-field toolbar-control">
+            <label for="itensPorPagina">Resultados por página</label>
 
             <select
               id="itensPorPagina"
               name="tamanho"
               class="items-per-page-select"
             >
-              <option value="4">4</option>
-              <option value="8" selected>8</option>
-              <option value="12">12</option>
-              <option value="16">16</option>
-              <option value="20">20</option>
+              <option value="8">8</option>
+              <option value="12" selected>12</option>
+              <option value="24">24</option>
+              <option value="36">36</option>
             </select>
           </div>
 
-          <div
-            class="view-buttons"
-            role="group"
-            aria-label="Modo de visualiza&ccedil;&atilde;o do acervo"
-          >
-            <button
-              type="button"
-              class="view-button"
-              data-visualizacao="grade"
-              aria-label="Exibir acervo em grade"
-              aria-pressed="false"
-              title="Visualiza&ccedil;&atilde;o em grade"
-            >
-              <i class="fa-solid fa-grip" aria-hidden="true"></i>
-            </button>
+          <div class="view-switcher">
+            <span class="view-switcher__label">
+              <i class="fa-regular fa-eye" aria-hidden="true"></i>
+              Exibi&ccedil;&atilde;o
+            </span>
 
-            <button
-              type="button"
-              class="view-button active"
-              data-visualizacao="lista"
-              aria-label="Exibir acervo em lista"
-              aria-pressed="true"
-              title="Visualiza&ccedil;&atilde;o em lista"
+            <div
+              class="view-buttons"
+              role="group"
+              aria-label="Modo de visualiza&ccedil;&atilde;o do acervo"
             >
-              <i class="fa-solid fa-list" aria-hidden="true"></i>
-            </button>
+              <button
+                type="button"
+                class="view-button active"
+                data-visualizacao="lista"
+                aria-label="Exibir acervo detalhado"
+                aria-pressed="true"
+                title="Visualiza&ccedil;&atilde;o detalhada"
+              >
+                <i class="fa-solid fa-list" aria-hidden="true"></i>
+              </button>
+
+              <button
+                type="button"
+                class="view-button"
+                data-visualizacao="compacta"
+                aria-label="Exibir acervo em cards compactos"
+                aria-pressed="false"
+                title="Visualiza&ccedil;&atilde;o compacta"
+              >
+                <i
+                  class="fa-solid fa-table-cells-large"
+                  aria-hidden="true"
+                ></i>
+              </button>
+
+              <button
+                type="button"
+                class="view-button"
+                data-visualizacao="grade"
+                aria-label="Exibir acervo com destaque para as capas"
+                aria-pressed="false"
+                title="Grade de capas"
+              >
+                <i class="fa-solid fa-grip" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
         </div>
       </section>
+
+      <div class="filters-overlay" aria-hidden="true"></div>
 
       <div class="results-layout">
         <!-- ==================================================
              FILTROS LATERAIS
         =================================================== -->
-        <aside class="filters-sidebar">
+        <aside
+          class="filters-sidebar"
+          id="filtersPanel"
+          aria-labelledby="filtersTitle"
+          tabindex="-1"
+        >
           <div class="filters-title">
-            <h2>Refine sua busca</h2>
+            <div class="filters-title__copy">
+              <span class="filters-title__eyebrow">Filtros do acervo</span>
+              <h2 id="filtersTitle">Refine sua busca</h2>
+            </div>
 
-            <i class="fa-solid fa-sliders"></i>
-          </div>
-
-          <div class="filter-box">
-            <h3>Tipo de obra</h3>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" value="Livro" checked />
-                Livros
+            <div class="filters-title__actions">
+              <span class="filters-title__icon" aria-hidden="true">
+                <i class="fa-solid fa-sliders"></i>
               </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                Artigos
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                Periódicos
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                E-books
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                Arquivos
-              </span>
-
-              <small>1</small>
-            </label>
-          </div>
-
-          <div class="filter-box">
-            <h3>Ano de publicação</h3>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                2020 ou mais recentes
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                2010 – 2019
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                2000 – 2009
-              </span>
-
-              <small>1</small>
-            </label>
-
-            <label class="filter-option">
-              <span>
-                <input type="checkbox" />
-                Antes de 2000
-              </span>
-
-              <small>1</small>
-            </label>
-          </div>
-
-          <div class="filter-box">
-            <h3>Assunto</h3>
-
-            <div class="filter-search">
-              <input
-                type="text"
-                placeholder="Pesquisar assunto..."
-                aria-label="Pesquisar assunto"
-              />
-
-              <button type="button" aria-label="Pesquisar assunto">
-                <i class="fa-solid fa-magnifying-glass"></i>
+              <button
+                type="button"
+                class="filters-close"
+                aria-label="Fechar filtros"
+              >
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
-          <button type="button" class="clear-filters">
-            <i class="fa-solid fa-rotate-left"></i>
-            Limpar filtros
-          </button>
+          <form class="filters-form" id="filtersForm">
+            <div class="filters-scroll">
+              <fieldset class="filter-box">
+                <legend>Tipo de obra</legend>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="tipo" value="Livro" />
+                    Livros
+                  </span>
+
+                  <small data-filter-count-type="Livro">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="tipo" value="Artigo" />
+                    Artigos
+                  </span>
+
+                  <small data-filter-count-type="Artigo">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="tipo" value="Revista" />
+                    Revistas
+                  </span>
+
+                  <small data-filter-count-type="Revista">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="tipo" value="Jornal" />
+                    Jornais
+                  </span>
+
+                  <small data-filter-count-type="Jornal">0</small>
+                </label>
+              </fieldset>
+
+              <fieldset class="filter-box">
+                <legend>G&ecirc;neros e assuntos</legend>
+                <p class="filter-box__hint">
+                  Selecione uma ou mais categorias do acervo.
+                </p>
+
+                <div
+                  class="filter-categories"
+                  data-filter-categories
+                  aria-live="polite"
+                >
+                  <p class="filter-categories__empty">
+                    Carregando categorias...
+                  </p>
+                </div>
+              </fieldset>
+
+              <fieldset class="filter-box">
+                <legend>Ano de publica&ccedil;&atilde;o</legend>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="periodo" value="2020+" />
+                    2020 ou mais recentes
+                  </span>
+
+                  <small data-filter-count-period="2020+">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="periodo" value="2010-2019" />
+                    2010 &ndash; 2019
+                  </span>
+
+                  <small data-filter-count-period="2010-2019">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="periodo" value="2000-2009" />
+                    2000 &ndash; 2009
+                  </span>
+
+                  <small data-filter-count-period="2000-2009">0</small>
+                </label>
+
+                <label class="filter-option">
+                  <span>
+                    <input type="checkbox" name="periodo" value="antes-2000" />
+                    Antes de 2000
+                  </span>
+
+                  <small data-filter-count-period="antes-2000">0</small>
+                </label>
+              </fieldset>
+
+            </div>
+
+            <div class="filters-footer">
+              <button type="button" class="clear-filters">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                Limpar
+              </button>
+              <button type="submit" class="apply-filters">
+                Aplicar filtros
+              </button>
+            </div>
+          </form>
         </aside>
 
         <!-- ==================================================

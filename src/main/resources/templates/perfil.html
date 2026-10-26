@@ -29,6 +29,7 @@
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
   <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <div th:replace="~{fragments/header :: header}"></div>
     <main class="page-shell">
       <section class="page-title-row">

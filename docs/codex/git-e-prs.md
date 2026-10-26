@@ -43,6 +43,52 @@ Antes do commit:
 3. execute os testes relacionados;
 4. adicione somente os arquivos da entrega;
 5. confirme que não há segredo, dump ou arquivo gerado.
+6. execute a barreira de integridade sobre o conteúdo staged.
+
+## Barreira de integridade
+
+Ative o hook versionado uma vez por clone:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts/git/instalar-hooks.ps1
+```
+
+Depois disso, todo `git commit` executa `.githooks/pre-commit`. Para uma
+verificação manual do conteúdo preparado:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts/git/verificar-integridade.ps1 -Mode Staged
+```
+
+O hook é uma barreira, não um reparador: ele nunca altera arquivos, index ou
+histórico. Se bloquear, preserve o estado e investigue a causa.
+
+`git commit --no-verify` somente pode ser usado depois de inspeção explícita. O
+motivo deve ser registrado na entrega, pois o CI repetirá a verificação do
+repositório.
+
+Nunca prepare para commit `Auth.env`, `.env`, dumps, pacotes de backup,
+`uploads/`, `target/`, logs ou cópias completas do projeto.
+
+## Checkpoints
+
+Crie um checkpoint ao terminar uma unidade lógica e antes de migration,
+refatoração ampla, troca de dependências, manutenção de disco ou comando Git
+destrutivo.
+
+Um checkpoint confiável exige:
+
+1. barreira de integridade aprovada;
+2. testes proporcionais aprovados;
+3. commit pequeno com mensagem identificável;
+4. status e pendências documentados;
+5. cópia remota quando autorizada;
+6. cópia externa validada por hash quando houver trabalho crítico apenas local.
+
+O histórico e as regras originadas de incidentes ficam em
+[incidentes-criticos.md](incidentes-criticos.md).
 
 ## Pull requests
 

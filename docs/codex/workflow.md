@@ -22,6 +22,7 @@
    - execute primeiro os testes próximos da mudança;
    - execute a suíte completa antes de integrar;
    - revise diff, migrations, configuração e arquivos gerados.
+   - execute a barreira de integridade antes do commit;
 
 5. **Entregar**
    - informe arquivos alterados;
@@ -51,3 +52,18 @@ integrada em `develop`.
 
 Se backup, migration ou health check falhar, não improvise correções destrutivas
 no servidor. Preserve o estado, investigue e apresente opções de recuperação.
+
+## Checkpoint de continuidade
+
+Antes de encerrar uma sessão com trabalho relevante:
+
+1. separe mudanças concluídas de experimentos;
+2. valide integridade e testes;
+3. registre o ponto de parada em `contexto-do-projeto.md` quando necessário;
+4. crie um commit de checkpoint somente com autorização;
+5. preserve uma cópia fora da máquina quando o remoto ainda não contiver o
+   trabalho;
+6. registre hash, origem e data de qualquer pacote de recuperação.
+
+Não copie metadados `.git` entre repositórios para fabricar um checkpoint. Em
+uma recuperação, use clone limpo e reaplique conteúdo confirmado.

@@ -9,6 +9,8 @@ import {
   rotuloStatus,
   resumirEmprestimos,
 } from "../../main/resources/static/js/emprestimo/regras/regras-emprestimos.js";
+import { normalizarBusca } from "../../main/resources/static/js/emprestimo/componentes/seletor-origem-emprestimo.js";
+import { filtrarOpcoesPesquisaveis } from "../../main/resources/static/js/emprestimo/componentes/seletor-pesquisavel.js";
 
 const hoje = new Date(2026, 9, 9);
 const emprestimos = [
@@ -102,4 +104,32 @@ test("traduz os estados da API para apresentação", () => {
   assert.equal(rotuloStatus("ATRASADO"), "Atrasado");
   assert.equal(rotuloStatus("DEVOLVIDO"), "Devolvido");
   assert.equal(rotuloStatus("EMPRESTADO"), "Emprestado");
+});
+
+test("normaliza a busca de reservas sem diferenciar acentos ou caixa", () => {
+  assert.equal(normalizarBusca("  Memórias PÓSTUMAS  "), "memorias postumas");
+});
+
+test("busca opções manuais por título, autor, ISBN, nome ou e-mail", () => {
+  const opcoes = [
+    {
+      texto: "Memórias Póstumas",
+      detalhe: "Machado de Assis · ISBN 978000000001",
+    },
+    {
+      texto: "Maria da Silva",
+      detalhe: "maria@biblioteca.com.br",
+    },
+  ];
+
+  assert.deepEqual(
+    filtrarOpcoesPesquisaveis(opcoes, "memorias").map(({ texto }) => texto),
+    ["Memórias Póstumas"],
+  );
+  assert.deepEqual(
+    filtrarOpcoesPesquisaveis(opcoes, "maria@biblioteca").map(
+      ({ texto }) => texto,
+    ),
+    ["Maria da Silva"],
+  );
 });

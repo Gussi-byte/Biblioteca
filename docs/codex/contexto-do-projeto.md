@@ -12,21 +12,24 @@
   commit adicional de merge da release.
 - A branch ativa é `feature/refinamentos-experiencia`, criada diretamente de
   `develop` e publicada em `origin/feature/refinamentos-experiencia`.
-- As alterações funcionais da branch terminam no commit `52c513e`, com dois
-  commits após `develop`:
+- As alterações funcionais da branch terminam no commit local `960c708`. Os
+  commits relevantes do ciclo são:
   - `8ed4453`: adiciona acesso às configurações da conta na navegação;
-  - `52c513e`: adiciona visualização em lista ou grade no acervo.
-- Este checkpoint documental será registrado em commit próprio depois desses
-  dois commits funcionais.
+  - `52c513e`: adiciona visualização em lista ou grade no acervo;
+  - `c77e506`: registra o primeiro checkpoint dos refinamentos;
+  - `960c708`: refina o acervo, fragmenta seus componentes e adiciona o
+    carregamento global das páginas.
+- Este documento registra o checkpoint posterior a `960c708`.
 - Ainda não existe PR da branch de refinamentos para `develop`.
+- Os commits novos ainda não foram enviados ao remoto neste checkpoint.
 - A branch atual não altera banco, migrations nem contratos do backend.
 - A tag Git da versão `0.2.0` ainda não existe no repositório local; o changelog
   e o Maven já identificam a versão como `0.2.0`.
 
 ## Estado da worktree
 
-- Existe uma alteração local e não commitada em
-  `ApplicationContextTest.java`.
+- Após os commits deste checkpoint, deve permanecer somente uma alteração
+  local e não commitada em `ApplicationContextTest.java`.
 - Essa alteração é o teste temporário
   `leitorNaoDeveRejeitarReservaAdministrativa`, usado como evidência de que um
   leitor recebe `403 Forbidden` ao tentar acessar a rejeição administrativa de
@@ -169,14 +172,31 @@ instituições depende da resolução da biblioteca em cada requisição.
 - O menu móvel possui a ação equivalente.
 - O atalho atual direciona para `perfil#dados-pessoais`.
 - O atalho de configurações dentro do perfil deixou de ser um link vazio.
-- `acervo.html` permite alternar entre lista e grade.
-- A escolha lista/grade é preservada no navegador pela chave
+- `acervo.html` permite alternar entre lista detalhada, cards compactos e
+  grade com destaque para as capas.
+- A escolha do modo visual é preservada no navegador pela chave
   `acervo:visualizacao` e valores desconhecidos voltam com segurança para
   `lista`.
-- A grade destaca a capa, mas mantém título, autor, edição, status e ações para
+- Os três modos mantêm título, autor, edição, status e ações essenciais para
   não depender exclusivamente da imagem.
-- Os controles lista/grade expõem estado por `aria-pressed`, foco visível e
-  continuam disponíveis em telas menores.
+- Os controles de visualização expõem estado por `aria-pressed`, foco visível
+  e permanecem disponíveis em telas menores.
+- A busca principal separa pesquisa por título, autor e assunto; o painel de
+  refinamento responde por tipo, gêneros/assuntos e período; a barra de
+  resultados responde por ordenação, paginação e modo de exibição.
+- Os gêneros são derivados das categorias realmente presentes no acervo,
+  exibem contagens e aceitam seleção múltipla no desktop e no mobile.
+- O painel de filtros é uma barra lateral no tablet e um diálogo centralizado,
+  alto e com rolagem interna no celular.
+- A paginação oferece 8, 12, 24 ou 36 resultados e acompanha os filtros e a
+  ordenação efetivamente aplicados.
+- `acervo.js` e `estante.js` foram reduzidos a orquestradores; apresentação,
+  painel de filtros, modos visuais, lista de obras e acesso à API pública foram
+  separados em módulos próprios.
+- Todas as páginas principais possuem um loader compartilhado, com estado de
+  carregamento, latência de resposta e informação de rede quando suportada.
+- O loader é um módulo ES importado explicitamente pelos consumidores, sem
+  publicar APIs internas em `window` ou `globalThis`.
 
 ### Ideias registradas para a sequência
 
@@ -213,18 +233,18 @@ instituições depende da resolução da biblioteca em cada requisição.
 
 ## Validações do checkpoint
 
-- Incremento de navegação:
-  - 4 testes Java direcionados aprovados;
-  - 51 testes JavaScript aprovados.
-- Incremento lista/grade:
-  - 4 testes Java direcionados aprovados;
-  - 52 testes JavaScript aprovados;
-  - verificação de sintaxe JavaScript e `git diff --check` aprovadas.
-- O processamento Thymeleaf e a integridade dos recursos foram validados.
-- A suíte completa Java ainda deve ser executada novamente antes do PR desta
-  branch.
-- A validação visual local da engrenagem e da grade ainda depende da revisão no
-  navegador pelo desenvolvedor.
+- A validação visual dos três modos, filtros e comportamento responsivo do
+  acervo foi concluída pelo desenvolvedor.
+- 58 arquivos JavaScript passaram na verificação de sintaxe.
+- 58 testes JavaScript, distribuídos em 13 arquivos, foram aprovados.
+- A suíte Java executou 222 testes, com 0 falhas, 0 erros e 1 ignorado.
+- O único teste ignorado foi `FlywayPostgresIntegrationTest`, condicionado à
+  variável externa `TEST_POSTGRES_URL` e executado no CI com PostgreSQL real.
+- Testes de arquitetura frontend, integridade dos recursos e renderização
+  Thymeleaf foram aprovados.
+- `git diff --check` foi aprovado.
+- Durante a revisão, a API inicialmente global do loader foi substituída por
+  exports e imports de módulo, preservando a regra arquitetural existente.
 
 ## Riscos e gates atuais
 
@@ -240,7 +260,9 @@ instituições depende da resolução da biblioteca em cada requisição.
    e testes de invalidação; nunca salvar senha em `localStorage`.
 6. **Recomendações:** todas as consultas devem respeitar a biblioteca ativa e
    possuir limites para não carregar o catálogo inteiro.
-7. **Branch de refinamentos:** evitar misturar migrations ou uma refatoração
+7. **Loader e métricas:** a velocidade exibida é uma estimativa baseada nas
+   APIs de desempenho e conexão do navegador, sem chamadas externas de teste.
+8. **Branch de refinamentos:** evitar misturar migrations ou uma refatoração
    ampla do backend nesta linha de trabalho.
 
 ## Ponto exato de parada
@@ -249,26 +271,32 @@ A base `0.2.0 Experimental`, incluindo V1–V10, catálogo externo e circulaçã
 atual, está integrada em `main`. O desenvolvimento voltou a partir de
 `develop` na branch `feature/refinamentos-experiencia`.
 
-Os dois primeiros refinamentos estão commitados e publicados. A revisão visual
-local ainda é necessária. A única alteração fora dos commits é o teste
-temporário de bloqueio do leitor na rejeição administrativa de reservas.
+Os refinamentos de navegação, os três modos do acervo, os filtros responsivos,
+a fragmentação dos módulos e o loader compartilhado estão commitados
+localmente. A revisão visual do acervo foi concluída. A única alteração que
+deve permanecer fora dos commits é o teste temporário de bloqueio do leitor na
+rejeição administrativa de reservas.
 
 O próximo incremento planejado é substituir os seletores extensos do cadastro
-de empréstimo por busca de obra e usuário. Depois vêm o `Lembrar-me` seguro e a
-experiência de atendimento de reserva, respeitando a separação entre interface
-e regra transacional.
+de empréstimo por busca de obra e usuário. Depois vêm a experiência
+transacional de atendimento de reserva, o `Lembrar-me` seguro, o modal de
+configurações e o modo escuro, respeitando a separação entre interface e regra
+de domínio.
 
 ## Próximos passos
 
-1. Validar no navegador a engrenagem, o destino atual e os modos lista/grade em
-   desktop e mobile.
+1. Enviar os commits locais e preparar PR para `develop` somente quando houver
+   autorização explícita.
 2. Decidir se o teste temporário de autorização será preservado definitivamente.
 3. Implementar seletores pesquisáveis para obra e usuário no empréstimo.
-4. Implementar e testar o `Lembrar-me` com configuração segura.
-5. Projetar o atendimento transacional de reservas aprovadas.
-6. Executar as suítes completas Java e JavaScript.
-7. Revisar o diff e somente então preparar PR da branch para `develop`.
-8. Retomar as ideias primárias em incremento separado depois do ciclo de
+4. Projetar e implementar o atendimento transacional de reservas aprovadas,
+   incluindo a seleção explícita do exemplar.
+5. Implementar e testar o `Lembrar-me` com configuração segura.
+6. Criar o modal reutilizável de configurações do usuário.
+7. Implementar modo escuro sobre os tokens semânticos do whitelabel.
+8. Tornar funcionais as recomendações da home e da estante.
+9. Executar novamente as suítes completas antes do próximo PR.
+10. Retomar as ideias primárias em incremento separado depois do ciclo de
    refinamentos aprovado.
 
 ## Limites de operação

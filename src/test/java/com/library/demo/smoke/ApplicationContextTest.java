@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -109,7 +110,7 @@ class ApplicationContextTest {
     private String versaoAplicacao;
 
     @Test
-    void flywayDeveAplicarTodasAsMigracoesAteV10() {
+    void flywayDeveAplicarTodasAsMigracoesAteV11() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
                         + "where \"success\" = true and \"version\" is not null",
@@ -120,8 +121,8 @@ class ApplicationContextTest {
                         + "order by \"installed_rank\" desc limit 1",
                 String.class);
 
-        assertEquals(10, migracoesAplicadas);
-        assertEquals("10", versaoAtual);
+        assertEquals(11, migracoesAplicadas);
+        assertEquals("11", versaoAtual);
     }
 
     @Test
@@ -777,6 +778,30 @@ class ApplicationContextTest {
         mvc.perform(get("/api/admin/acervo/catalogo-externo/open-library/obras")
                         .session(sessao)
                         .param("termo", "Dom Casmurro"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void leitorNaoDeveRejeitarReservaAdministrativa() throws Exception {
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "leitor@biblioteca.test",
+                "senha",
+                List.of(new SimpleGrantedAuthority("ROLE_LEITOR"))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+
+        var carregamento = mvc.perform(get("/perfil").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrf = (CsrfToken) carregamento.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+
+        mvc.perform(patch("/api/admin/reservas/{id}/rejeitar", 1L)
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken()))
                 .andExpect(status().isForbidden());
     }
 

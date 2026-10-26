@@ -273,13 +273,13 @@ body.changelog-open {
 @media (max-width: 560px) {
   .changelog-backdrop {
     padding: 10px;
-    place-items: end center;
+    place-items: center;
   }
 
   .changelog-dialog {
     max-height: calc(100dvh - 20px);
-    border-radius: 14px 14px 10px 10px;
-    transform: translateY(46px);
+    border-radius: 14px;
+    transform: translateY(24px) scale(0.985);
   }
 
   .changelog-titlebar {
