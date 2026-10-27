@@ -95,7 +95,10 @@
             th:classappend="${activePage == 'emprestimos'} ? ' active'"
             >Empréstimos</a
           >
-          <a href="#" th:classappend="${activePage == 'usuarios'} ? ' active'"
+          <a
+          sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+            th:href="@{/usuarios}"
+            th:classappend="${activePage == 'usuarios'} ? ' active'"
             >Usuários</a
           >
           <a href="#" th:classappend="${activePage == 'relatorios'} ? ' active'"

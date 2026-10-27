@@ -1,0 +1,68 @@
+package com.library.demo.usuario.web.controller;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
+import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
+import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
+import com.library.demo.usuario.aplicacao.dto.UsuarioPerfilGestaoRequest;
+import com.library.demo.usuario.aplicacao.dto.UsuarioStatusGestaoRequest;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
+
+import jakarta.validation.Valid;
+
+/** API administrativa de usuários da biblioteca atual. */
+@RestController
+@RequestMapping("/api/gestao/usuarios")
+public class GestaoUsuarioRestController {
+
+    private final GestaoUsuarioService gestao;
+    private final FachadaUsuarioAutenticado autenticado;
+
+    public GestaoUsuarioRestController(
+            GestaoUsuarioService gestao,
+            FachadaUsuarioAutenticado autenticado) {
+        this.gestao = gestao;
+        this.autenticado = autenticado;
+    }
+
+    @GetMapping
+    public List<UsuarioGestaoResponse> listar() {
+        return gestao.listar(autenticado.obter().getId());
+    }
+
+    @GetMapping("/{usuarioId}/historico")
+    public UsuarioHistoricoResponse consultarHistorico(
+            @PathVariable Long usuarioId) {
+        return gestao.consultarHistorico(
+                autenticado.obter().getId(),
+                usuarioId);
+    }
+
+    @PatchMapping("/{usuarioId}/perfil")
+    public UsuarioGestaoResponse alterarPerfil(
+            @PathVariable Long usuarioId,
+            @Valid @RequestBody UsuarioPerfilGestaoRequest dados) {
+        return gestao.alterarPerfil(
+                autenticado.obter().getId(),
+                usuarioId,
+                dados.getPerfil());
+    }
+
+    @PatchMapping("/{usuarioId}/status")
+    public UsuarioGestaoResponse alterarStatus(
+            @PathVariable Long usuarioId,
+            @Valid @RequestBody UsuarioStatusGestaoRequest dados) {
+        return gestao.alterarStatus(
+                autenticado.obter().getId(),
+                usuarioId,
+                Boolean.TRUE.equals(dados.getAtivo()));
+    }
+}

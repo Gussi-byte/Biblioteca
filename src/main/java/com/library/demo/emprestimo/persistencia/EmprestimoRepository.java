@@ -39,6 +39,13 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
                         Long usuarioId,
                         Long bibliotecaId);
 
+        @EntityGraph(attributePaths = { "obra", "obra.autores" })
+        List<Emprestimo> findTop20DistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        Long usuarioId,
+                        Long bibliotecaId);
+
+        long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
+
         boolean existsByObraIdAndStatus(
                         Long obraId,
                         StatusEmprestimo status);

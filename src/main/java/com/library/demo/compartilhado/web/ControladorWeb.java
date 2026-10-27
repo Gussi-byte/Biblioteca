@@ -41,4 +41,9 @@ public class ControladorWeb {
     public String perfil() {
         return "perfil";
     }
+
+    @GetMapping("/usuarios")
+    public String usuarios() {
+        return "usuarios";
+    }
 }

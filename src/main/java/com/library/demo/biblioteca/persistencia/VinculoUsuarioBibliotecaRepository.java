@@ -31,4 +31,9 @@ public interface VinculoUsuarioBibliotecaRepository
     @EntityGraph(attributePaths = "usuario")
     List<VinculoUsuarioBiblioteca> findByBibliotecaIdAndAtivoTrueOrderByUsuarioNomeUsuario(
             Long bibliotecaId);
+
+    @EntityGraph(attributePaths = "usuario")
+    List<VinculoUsuarioBiblioteca> findByBibliotecaIdOrderByUsuarioNomeUsuario(
+            Long bibliotecaId);
+
 }

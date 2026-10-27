@@ -806,6 +806,94 @@ class ApplicationContextTest {
     }
 
     @Test
+    void bibliotecarioDeveAcessarTelaMasNaoAlterarPerfis() throws Exception {
+        var sessao = sessaoComPapel(
+                "bibliotecario@biblioteca.test",
+                "ROLE_BIBLIOTECARIO");
+
+        var pagina = mvc.perform(get("/usuarios").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+        mvc.perform(patch("/api/gestao/usuarios/{id}/perfil", 1L)
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"perfil\":\"LEITOR\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void administradorSemCsrfNaoDeveAlterarGestaoDeUsuarios() throws Exception {
+        var sessao = sessaoComPapel(
+                "admin-csrf@biblioteca.test",
+                "ROLE_ADMINISTRADOR");
+
+        mvc.perform(patch("/api/gestao/usuarios/{id}/status", 1L)
+                        .session(sessao)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ativo\":false}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void administradorDeveListarEAlterarPerfilInstitucional() throws Exception {
+        Usuario administrador = new Usuario();
+        administrador.setNomeUsuario("Administrador da Gestão");
+        administrador.setEmail("admin-gestao@biblioteca.test");
+        administrador.setSenha("senha-codificada-para-teste");
+        administrador.setPerfil(PerfilUsuario.ADMINISTRADOR);
+        administrador.setAtivo(true);
+        administrador = usuarios.saveAndFlush(administrador);
+        vinculos.garantirVinculoAtual(administrador);
+
+        Usuario leitor = new Usuario();
+        leitor.setNomeUsuario("Leitor Gerenciado");
+        leitor.setEmail("leitor-gerenciado@biblioteca.test");
+        leitor.setSenha("senha-codificada-para-teste");
+        leitor.setPerfil(PerfilUsuario.LEITOR);
+        leitor.setAtivo(true);
+        leitor = usuarios.saveAndFlush(leitor);
+        vinculos.garantirVinculoAtual(leitor);
+
+        var sessao = sessaoComPapel(
+                administrador.getEmail(),
+                "ROLE_ADMINISTRADOR");
+        var pagina = mvc.perform(get("/usuarios").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("Gestão de usuários")))
+                .andReturn();
+        var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+
+        mvc.perform(get("/api/gestao/usuarios").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.email == 'leitor-gerenciado@biblioteca.test')]").exists());
+
+        mvc.perform(get("/api/gestao/usuarios/{id}/historico", leitor.getId())
+                        .session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.usuarioId").value(leitor.getId()))
+                .andExpect(jsonPath("$.totalEmprestimos").value(0))
+                .andExpect(jsonPath("$.totalReservas").value(0));
+
+        mvc.perform(patch("/api/gestao/usuarios/{id}/perfil", leitor.getId())
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"perfil\":\"BIBLIOTECARIO\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil").value("BIBLIOTECARIO"));
+
+        assertEquals(
+                PerfilUsuario.BIBLIOTECARIO,
+                vinculos.exigirVinculoAtivo(leitor).getPerfil());
+    }
+
+    @Test
     @Transactional
     void avataresDoPerfilDevemUsarAMesmaFotoResolvida() throws Exception {
         String email = "avatar-sincronizado@biblioteca.test";
@@ -887,6 +975,21 @@ class ApplicationContextTest {
                 true);
 
         return links;
+    }
+
+    private static MockHttpSession sessaoComPapel(
+            String identidade,
+            String papel) {
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                identidade,
+                "senha",
+                List.of(new SimpleGrantedAuthority(papel))));
+        var sessao = new MockHttpSession();
+        sessao.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                contexto);
+        return sessao;
     }
 
     private record LinkRenderizado(String href, String texto) { }

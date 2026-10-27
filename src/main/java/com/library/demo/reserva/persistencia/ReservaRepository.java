@@ -63,6 +63,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
                         Long usuarioId,
                         Long bibliotecaId);
 
+        @EntityGraph(attributePaths = { "obra", "obra.autores" })
+        List<Reserva> findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
+                        Long usuarioId,
+                        Long bibliotecaId);
+
+        long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
+
         @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
         Optional<Reserva> findByIdAndUsuarioIdAndBibliotecaId(
                         Long id,

@@ -101,6 +101,20 @@ public class ConfiguracaoSeguranca {
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/preferencias/**")
                         .hasRole("ADMINISTRADOR")
+                        .requestMatchers("/usuarios")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/gestao/usuarios/**")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/gestao/usuarios/*/perfil")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/gestao/usuarios/*/status")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
                         .requestMatchers(
                                 "/repositorio",
                                 "/repositorio/**",
