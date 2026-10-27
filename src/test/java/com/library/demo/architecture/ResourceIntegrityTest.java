@@ -101,6 +101,29 @@ class ResourceIntegrityTest {
                         + String.join("\n", invalidos));
     }
 
+    @Test
+    void paginasDevemIncluirCarregamentoGlobal() throws IOException {
+        List<String> ausentes = new ArrayList<>();
+
+        try (Stream<Path> stream = Files.list(TEMPLATES)) {
+            for (Path template : stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".html"))
+                    .sorted()
+                    .toList()) {
+                String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+                if (!conteudo.contains("fragments/loading :: pageLoader")) {
+                    ausentes.add(relativo(template));
+                }
+            }
+        }
+
+        assertTrue(
+                ausentes.isEmpty(),
+                () -> "Páginas sem o carregamento global:\n"
+                        + String.join("\n", ausentes));
+    }
+
     private static List<Path> arquivosDeTexto(Path raiz) throws IOException {
         return arquivos(raiz).stream()
                 .filter(path -> {

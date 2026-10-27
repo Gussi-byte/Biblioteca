@@ -9,6 +9,7 @@ import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.dominio.Exemplar;
 import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.reserva.dominio.Reserva;
 import com.library.demo.usuario.dominio.Usuario;
 
 /**
@@ -41,6 +42,10 @@ public class Emprestimo {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reserva_id", unique = true)
+    private Reserva reservaOrigem;
 
     @Column(name = "data_emprestimo", nullable = false)
     private LocalDate dataEmprestimo;
@@ -169,8 +174,38 @@ public class Emprestimo {
         this.usuario = usuario;
     }
 
+    /** Preserva a origem do empréstimo para auditoria e políticas futuras. */
+    public void vincularAReserva(Reserva reserva) {
+        if (reserva == null || reserva.getBiblioteca() == null
+                || reserva.getRegistroAcervo() == null
+                || reserva.getObra() == null
+                || reserva.getUsuario() == null
+                || biblioteca == null || registroAcervo == null
+                || obra == null || usuario == null) {
+            throw new IllegalArgumentException(
+                    "A reserva e o empréstimo precisam estar completamente vinculados.");
+        }
+        if (!mesmaEntidade(biblioteca, reserva.getBiblioteca())
+                || !mesmaEntidade(registroAcervo, reserva.getRegistroAcervo())
+                || !mesmaEntidade(obra, reserva.getObra())
+                || !mesmaEntidade(usuario, reserva.getUsuario())) {
+            throw new IllegalArgumentException(
+                    "A reserva deve corresponder ao acervo e ao usuário do empréstimo.");
+        }
+        this.reservaOrigem = reserva;
+    }
+
+    private boolean mesmaEntidade(Usuario primeiro, Usuario segundo) {
+        return primeiro == segundo || primeiro.getId() != null
+                && primeiro.getId().equals(segundo.getId());
+    }
+
     public LocalDate getDataEmprestimo() {
         return dataEmprestimo;
+    }
+
+    public Reserva getReservaOrigem() {
+        return reservaOrigem;
     }
 
     public void setDataEmprestimo(LocalDate dataEmprestimo) {

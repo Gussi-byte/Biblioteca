@@ -127,6 +127,13 @@ public class Exemplar {
         status = StatusExemplar.EMPRESTADO;
     }
 
+    /** Registra a retirada do exemplar que estava separado por uma reserva. */
+    public void emprestarReserva() {
+        exigirStatus(StatusExemplar.RESERVADO,
+                "Somente exemplares reservados podem concluir uma retirada.");
+        status = StatusExemplar.EMPRESTADO;
+    }
+
     public void liberarReserva() {
         exigirStatus(StatusExemplar.RESERVADO,
                 "Somente exemplares reservados podem ser liberados.");

@@ -16,7 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.library.demo.emprestimo.aplicacao.dto.EmprestimoCriacaoRequest;
 import com.library.demo.emprestimo.aplicacao.dto.EmprestimoPerfilResponse;
+import com.library.demo.emprestimo.aplicacao.dto.AtendimentoReservaRequest;
+import com.library.demo.emprestimo.aplicacao.dto.AtendimentoReservaResponse;
+import com.library.demo.reserva.aplicacao.dto.ReservaResponse;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
+import com.library.demo.emprestimo.aplicacao.AtendimentoReservaService;
 import com.library.demo.emprestimo.aplicacao.EmprestimoService;
 
 /**
@@ -27,10 +31,15 @@ import com.library.demo.emprestimo.aplicacao.EmprestimoService;
 @RequestMapping("/api/emprestimos")
 public class EmprestimoRestController {
     private final EmprestimoService service;
+    private final AtendimentoReservaService atendimentoReservas;
     private final FachadaUsuarioAutenticado autenticado;
 
-    public EmprestimoRestController(EmprestimoService service, FachadaUsuarioAutenticado autenticado) {
+    public EmprestimoRestController(
+            EmprestimoService service,
+            AtendimentoReservaService atendimentoReservas,
+            FachadaUsuarioAutenticado autenticado) {
         this.service = service;
+        this.atendimentoReservas = atendimentoReservas;
         this.autenticado = autenticado;
     }
 
@@ -52,6 +61,19 @@ public class EmprestimoRestController {
     @PostMapping
     public ResponseEntity<Map<String, Object>> criar(@RequestBody EmprestimoCriacaoRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.criar(dto));
+    }
+
+    @GetMapping("/reservas-aprovadas")
+    public List<ReservaResponse> reservasAprovadas() {
+        return atendimentoReservas.listarAprovadas();
+    }
+
+    @PostMapping("/reservas/{reservaId}/atender")
+    public ResponseEntity<AtendimentoReservaResponse> atenderReserva(
+            @PathVariable Long reservaId,
+            @RequestBody AtendimentoReservaRequest dados) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(atendimentoReservas.atender(reservaId, dados));
     }
 
     @PatchMapping("/{id}/devolver")

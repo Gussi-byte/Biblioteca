@@ -35,6 +35,9 @@ build/
 # Arquivos enviados em tempo de execução
 /uploads/
 
+# Cópias de recuperação devem permanecer fora da árvore versionada
+/backups/
+
 # Arquivos de configuração de ambiente
 .env
 .env.*

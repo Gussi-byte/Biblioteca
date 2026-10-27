@@ -41,6 +41,18 @@ public class ServicoVinculoBiblioteca {
                         perfilInicial(usuario))));
     }
 
+    /** Obtém o vínculo atual mesmo quando o acesso institucional está suspenso. */
+    @Transactional(readOnly = true)
+    public VinculoUsuarioBiblioteca obterVinculoAtual(Usuario usuario) {
+        validarUsuarioPersistido(usuario);
+        Biblioteca biblioteca = bibliotecaAtual.obter();
+
+        return vinculos.findByUsuarioIdAndBibliotecaId(
+                usuario.getId(), biblioteca.getId())
+                .orElseThrow(() -> new ExcecaoAcessoBiblioteca(
+                        "A conta não possui vínculo com esta biblioteca."));
+    }
+
     /** Exige um vínculo ativo com a biblioteca configurada para a requisição. */
     @Transactional(readOnly = true)
     public VinculoUsuarioBiblioteca exigirVinculoAtivo(Usuario usuario) {

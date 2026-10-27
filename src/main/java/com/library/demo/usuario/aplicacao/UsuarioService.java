@@ -64,7 +64,7 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPerfil(Usuario usuarioAutenticado) {
         PerfilUsuario perfil = servicoVinculo
-                .exigirVinculoAtivo(usuarioAutenticado)
+                .obterVinculoAtual(usuarioAutenticado)
                 .getPerfil();
         return converterParaResposta(usuarioAutenticado, perfil);
     }
@@ -104,7 +104,7 @@ public class UsuarioService {
 
         Usuario usuarioSalvo = usuarioRepository.saveAndFlush(usuario);
         PerfilUsuario perfil = servicoVinculo
-                .exigirVinculoAtivo(usuarioSalvo)
+                .obterVinculoAtual(usuarioSalvo)
                 .getPerfil();
         return converterParaResposta(usuarioSalvo, perfil);
     }

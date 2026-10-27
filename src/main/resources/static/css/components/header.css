@@ -599,7 +599,7 @@
 .notification-item__open:focus-visible,
 .notification-item__delete:focus-visible,
 .notification-read-all:focus-visible,
-.notification-button:focus-visible {
+.header-action-button:focus-visible {
   outline: 3px solid rgba(18, 185, 79, 0.32);
   outline-offset: 2px;
 }
@@ -875,6 +875,7 @@
 /* Exclusivos do drawer */
 .mobile-menu-button,
 .mobile-account-area,
+.mobile-settings,
 .mobile-admin,
 .mobile-login,
 .mobile-logout,
@@ -995,6 +996,7 @@
   .mobile-menu-button,
   .mobile-menu-overlay,
   .mobile-account-area,
+  .mobile-settings,
   .mobile-admin,
   .mobile-login,
   .mobile-logout,
@@ -1306,6 +1308,7 @@
   }
 
   .authenticated-actions > .admin-panel-button,
+  .authenticated-actions > .settings-button,
   .authenticated-actions > .profile-card,
   .authenticated-actions > .logout-form {
     display: none;
@@ -1425,6 +1428,7 @@
 
   .mobile-home,
   .mobile-account-area,
+  .mobile-settings,
   .mobile-admin,
   .mobile-login,
   .mobile-logout,

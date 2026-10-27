@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "10"
+  EXPECTED_FLYWAY_VERSION: "12"
 
 jobs:
   testes:
@@ -45,6 +45,10 @@ jobs:
     steps:
       - name: Checkout do código
         uses: actions/checkout@v7
+
+      - name: Verificar integridade do repositório
+        shell: pwsh
+        run: ./scripts/git/verificar-integridade.ps1 -Mode Repository
 
       - name: Configurar Java
         uses: actions/setup-java@v6

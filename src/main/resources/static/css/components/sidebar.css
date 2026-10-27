@@ -148,6 +148,7 @@
 }
 
 .admin-sidebar .menu a,
+.admin-sidebar .menu button,
 .admin-sidebar .sidebar-footer a,
 .admin-sidebar .sidebar-footer button {
   width: 100%;
@@ -171,6 +172,7 @@
 }
 
 .admin-sidebar .menu a:hover,
+.admin-sidebar .menu button:not(:disabled):hover,
 .admin-sidebar .sidebar-footer a:hover,
 .admin-sidebar .sidebar-footer button:hover {
   background: var(--theme-nav-hover-bg);
@@ -182,6 +184,22 @@
   color: var(--theme-nav-active-text);
   font-weight: 750;
   box-shadow: 0 8px 18px rgb(var(--theme-shadow-color) / 18%);
+}
+
+.admin-sidebar .menu button.menu-placeholder {
+  justify-content: space-between;
+  cursor: default;
+  opacity: .62;
+}
+
+.admin-sidebar .menu button.menu-placeholder small {
+  padding: 3px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .58rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 
 .admin-sidebar .sidebar-footer form {
@@ -235,6 +253,7 @@
   .admin-sidebar .brand img { width: 205px; height: 118px; }
   .admin-sidebar .profile-card { padding: 12px; margin-bottom: 22px; }
   .admin-sidebar .menu a,
+  .admin-sidebar .menu button,
   .admin-sidebar .sidebar-footer a,
   .admin-sidebar .sidebar-footer button { padding: 11px 12px; font-size: .92rem; }
   .admin-sidebar .sidebar-footer {
@@ -278,6 +297,7 @@
   }
 
   .admin-sidebar .menu a,
+  .admin-sidebar .menu button,
   .admin-sidebar .sidebar-footer a,
   .admin-sidebar .sidebar-footer button {
     padding-top: 9px;
@@ -312,6 +332,7 @@
   }
 
   .admin-sidebar .menu a,
+  .admin-sidebar .menu button,
   .admin-sidebar .sidebar-footer a,
   .admin-sidebar .sidebar-footer button {
     padding-top: 7px;
@@ -419,6 +440,7 @@
   .admin-sidebar { width: min(260px, 84vw) !important; max-width: 84vw !important; padding: 20px 16px; }
   .admin-sidebar .brand img { width: 170px; height: 98px; }
   .admin-sidebar .menu a,
+  .admin-sidebar .menu button,
   .admin-sidebar .sidebar-footer a,
   .admin-sidebar .sidebar-footer button { padding: 10px 12px; }
 }

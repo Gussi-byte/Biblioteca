@@ -9,6 +9,7 @@ Leia conforme a tarefa:
 2. [Nomenclatura](nomenclatura.md)
 3. [Commits e pull requests](git-e-prs.md)
 4. [Workflow de trabalho](workflow.md)
+5. [Incidentes críticos e aprendizados](incidentes-criticos.md)
 
 Para implementar, consulte também o
 [guia do desenvolvedor](../desenvolvedor/Guia_Dev.md).
@@ -27,6 +28,8 @@ Para implementar, consulte também o
 - mantenha controllers, serviços, persistência e regras de negócio separados;
 - escreva comentários curtos somente quando explicarem uma decisão;
 - execute os testes proporcionais à mudança;
+- respeite a barreira de integridade antes de cada commit;
+- preserve checkpoints verificáveis antes de operações de risco;
 - não faça push, merge, switch, release ou deploy sem autorização;
 - informe arquivos alterados, testes executados e pendências ao concluir;
 - crie issues para problemas confirmados, detalhando o contexto, os bugs encontrados

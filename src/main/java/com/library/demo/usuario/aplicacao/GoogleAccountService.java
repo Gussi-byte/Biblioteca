@@ -257,7 +257,7 @@ public class GoogleAccountService {
 
     private void validarAcessoInstitucional(Usuario usuario) {
         try {
-            servicoVinculo.exigirVinculoAtivo(usuario);
+            servicoVinculo.obterVinculoAtual(usuario);
         } catch (ExcecaoAcessoBiblioteca excecao) {
             throw falha("biblioteca_acesso_negado", excecao.getMessage());
         }

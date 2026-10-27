@@ -24,6 +24,7 @@
   </head>
 
   <body th:attr="data-usuario-autenticado=${usuarioLogado != null}">
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <div th:replace="~{fragments/header :: header}"></div>
 
     <main>

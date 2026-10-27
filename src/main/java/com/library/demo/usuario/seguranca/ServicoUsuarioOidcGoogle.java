@@ -55,12 +55,12 @@ public class ServicoUsuarioOidcGoogle {
                     usuarioGoogle.getPicture());
         };
 
+        var vinculo = servicoVinculo.obterVinculoAtual(usuarioLocal);
+        String papel = Boolean.TRUE.equals(vinculo.getAtivo())
+                ? vinculo.getPerfil().name()
+                : "SUSPENSO";
         List<SimpleGrantedAuthority> autoridades = List.of(
-                new SimpleGrantedAuthority(
-                        "ROLE_" + servicoVinculo
-                                .exigirVinculoAtivo(usuarioLocal)
-                                .getPerfil()
-                                .name()));
+                new SimpleGrantedAuthority("ROLE_" + papel));
 
         if (usuarioGoogle.getUserInfo() == null) {
             return new DefaultOidcUser(

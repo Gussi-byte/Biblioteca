@@ -57,7 +57,8 @@ class FlywayPostgresIntegrationTest {
         String banco = jdbc.queryForObject("select current_database()", String.class);
         Integer migracoes = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history "
-                        + "where version in ('1', '2', '3', '4', '5', '6', '7', '8', '9') "
+                        + "where version in ('1', '2', '3', '4', '5', '6', "
+                        + "'7', '8', '9', '10', '11') "
                         + "and success = true",
                 Integer.class);
         String tabelaObras = jdbc.queryForObject(
@@ -96,8 +97,13 @@ class FlywayPostgresIntegrationTest {
                         + "where table_schema = 'public' and table_name = 'reservas' "
                         + "and column_name = 'registro_acervo_id'",
                 String.class);
+        String colunaReservaEmprestimo = jdbc.queryForObject(
+                "select column_name from information_schema.columns "
+                        + "where table_schema = 'public' and table_name = 'emprestimos' "
+                        + "and column_name = 'reserva_id'",
+                String.class);
 
-        assertEquals(9, migracoes);
+        assertEquals(11, migracoes);
         assertEquals("obras", tabelaObras);
         assertEquals("obras_bibliograficas", tabelaObrasBibliograficas);
         assertEquals("edicoes", tabelaEdicoes);
@@ -107,5 +113,6 @@ class FlywayPostgresIntegrationTest {
         assertEquals("exemplar_id", colunaExemplarEmprestimo);
         assertEquals("registro_acervo_id", colunaRegistroEmprestimo);
         assertEquals("registro_acervo_id", colunaRegistroReserva);
+        assertEquals("reserva_id", colunaReservaEmprestimo);
     }
 }

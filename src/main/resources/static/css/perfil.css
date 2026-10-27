@@ -2140,11 +2140,11 @@ body.modal-open {
 @media (max-width: 680px) {
   .modal-backdrop {
     padding: 12px;
-    align-items: end;
+    place-items: center;
   }
   .loan-modal {
-    max-height: 92vh;
-    border-radius: 15px 15px 0 0;
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
   }
   .modal-book {
     grid-template-columns: 88px 1fr;

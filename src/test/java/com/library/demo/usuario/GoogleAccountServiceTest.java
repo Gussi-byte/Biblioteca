@@ -52,7 +52,7 @@ class GoogleAccountServiceTest {
 
     @BeforeEach
     void configurarVinculoInstitucional() {
-        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+        lenient().when(servicoVinculo.obterVinculoAtual(any()))
                 .thenReturn(vinculo);
         lenient().when(servicoVinculo.garantirVinculoAtual(any()))
                 .thenReturn(vinculo);
@@ -197,14 +197,14 @@ class GoogleAccountServiceTest {
     }
 
     @Test
-    void deveRecusarLoginGoogleSemVinculoInstitucionalAtivo() {
+    void deveRecusarLoginGoogleSemVinculoInstitucional() {
         Usuario usuario = usuarioExistente(true);
         usuario.setGoogleSubject("google-sem-vinculo");
         when(usuarios.findByGoogleSubject("google-sem-vinculo"))
                 .thenReturn(Optional.of(usuario));
-        doThrow(new ExcecaoAcessoBiblioteca("Vínculo inativo."))
+        doThrow(new ExcecaoAcessoBiblioteca("Vínculo ausente."))
                 .when(servicoVinculo)
-                .exigirVinculoAtivo(usuario);
+                .obterVinculoAtual(usuario);
 
         OAuth2AuthenticationException erro = assertThrows(
                 OAuth2AuthenticationException.class,

@@ -1084,15 +1084,15 @@
 }
 @media (max-width: 640px) {
   #modalSolicitacaoRenovacao {
-    padding: 0;
-    align-items: flex-start;
+    align-items: center;
+    padding: 12px;
   }
   #modalSolicitacaoRenovacao .renewal-request-modal {
     margin: auto;
     width: 100%;
     min-height: 0;
-    max-height: 100dvh;
-    border-radius: 12px 12px 0 0;
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
   }
   #modalSolicitacaoRenovacao .renewal-request-modal > header {
     padding: 15px 16px;
