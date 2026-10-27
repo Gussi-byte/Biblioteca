@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -27,7 +28,10 @@ import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
 import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
+import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
 import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class GestaoUsuarioServiceTest {
@@ -47,6 +51,12 @@ class GestaoUsuarioServiceTest {
     private ReservaRepository reservas;
 
     @Mock
+    private HistoricoGestaoUsuarioRepository historicoGestao;
+
+    @Mock
+    private HistoricoGestaoUsuario alteracao;
+
+    @Mock
     private Biblioteca biblioteca;
 
     private GestaoUsuarioService service;
@@ -57,6 +67,7 @@ class GestaoUsuarioServiceTest {
                 vinculos,
                 emprestimos,
                 reservas,
+                historicoGestao,
                 bibliotecaAtual);
         lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         lenient().when(biblioteca.getId()).thenReturn(BIBLIOTECA_ID);
@@ -205,6 +216,34 @@ class GestaoUsuarioServiceTest {
         assertEquals(3L, resposta.totalEmprestimos());
         assertEquals(2L, resposta.totalReservas());
         assertTrue(resposta.itens().isEmpty());
+    }
+
+    @Test
+    void administradorDeveReverterUltimaSuspensaoCompativel() {
+        Usuario leitor = usuario(11L, "Leitor", true);
+        var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
+        vinculoLeitor.desativar();
+        when(vinculos.findByUsuarioIdAndBibliotecaId(11L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculoLeitor));
+        when(historicoGestao.findByIdAndUsuarioIdAndBibliotecaId(
+                90L,
+                11L,
+                BIBLIOTECA_ID)).thenReturn(Optional.of(alteracao));
+        when(historicoGestao
+                .findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDescIdDesc(
+                        11L,
+                        BIBLIOTECA_ID)).thenReturn(List.of(alteracao));
+        when(alteracao.getId()).thenReturn(90L);
+        when(alteracao.getTipo()).thenReturn(TipoAlteracaoGestaoUsuario.STATUS);
+        when(alteracao.getValorAnterior()).thenReturn("true");
+        when(alteracao.getValorNovo()).thenReturn("false");
+        when(vinculos.saveAndFlush(vinculoLeitor)).thenReturn(vinculoLeitor);
+
+        var resposta = service.reverterAlteracao(10L, 11L, 90L);
+
+        assertTrue(resposta.isAtivo());
+        verify(alteracao).marcarRevertidoPor(any(Usuario.class));
+        verify(historicoGestao).saveAndFlush(alteracao);
     }
 
     @Test

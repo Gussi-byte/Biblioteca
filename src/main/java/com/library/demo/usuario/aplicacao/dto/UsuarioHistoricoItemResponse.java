@@ -10,5 +10,8 @@ public record UsuarioHistoricoItemResponse(
         String titulo,
         String status,
         LocalDateTime ocorridoEm,
-        LocalDate dataLimite) {
+        LocalDate dataLimite,
+        String operador,
+        boolean revertido,
+        boolean reversivel) {
 }

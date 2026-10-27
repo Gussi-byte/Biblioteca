@@ -1,3 +1,5 @@
+import { deveExibirLoaderParaLink } from "./regras-navegacao-loader.js";
+
   const raiz = document.documentElement;
   const inicio = performance.now();
   const tarefas = new Set();
@@ -217,14 +219,11 @@
     if (!link || evento.defaultPrevented || evento.button !== 0) return;
     if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
     if (link.target === "_blank" || link.hasAttribute("download")) return;
-
-    const destino = new URL(link.href, window.location.href);
-    if (destino.origin !== window.location.origin) return;
-    if (
-      destino.pathname === window.location.pathname
-      && destino.search === window.location.search
-      && destino.hash
-    ) return;
+    if (link.getAttribute("aria-disabled") === "true") return;
+    if (!deveExibirLoaderParaLink(
+      link.getAttribute("href"),
+      window.location.href,
+    )) return;
 
     exibirParaNavegacao("Abrindo página...");
   });

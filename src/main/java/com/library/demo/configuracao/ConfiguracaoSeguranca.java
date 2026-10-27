@@ -95,8 +95,12 @@ public class ConfiguracaoSeguranca {
                         .authenticated()
                         .requestMatchers("/api/usuarios/me/**")
                         .authenticated()
-                        .requestMatchers("/api/renovacoes/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/renovacoes/**")
                         .authenticated()
+                        .requestMatchers("/api/renovacoes/**")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
                         .requestMatchers("/actuator/**")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/preferencias/**")
@@ -110,6 +114,10 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/gestao/usuarios/*/perfil")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/gestao/usuarios/*/historico/*/reverter")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers(
                                 HttpMethod.PATCH,
@@ -128,8 +136,12 @@ public class ConfiguracaoSeguranca {
                                 "/api/admin/reservas/**",
                                 "/api/admin/renovacoes/**")
                         .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
-                        .requestMatchers("/api/reservas/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/reservas/**")
                         .authenticated()
+                        .requestMatchers("/api/reservas/**")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
                         .anyRequest()
                         .authenticated())
                 .formLogin(formulario -> formulario

@@ -45,7 +45,7 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
 
         VinculoUsuarioBiblioteca vinculo;
         try {
-            vinculo = servicoVinculo.exigirVinculoAtivo(usuario);
+            vinculo = servicoVinculo.obterVinculoAtual(usuario);
         } catch (ExcecaoAcessoBiblioteca excecao) {
             throw new UsernameNotFoundException(
                     "Usuário não encontrado",
@@ -55,7 +55,9 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(vinculo.getPerfil().name())
+                .roles(Boolean.TRUE.equals(vinculo.getAtivo())
+                        ? vinculo.getPerfil().name()
+                        : "SUSPENSO")
                 .disabled(!usuario.getAtivo())
                 .build();
     }

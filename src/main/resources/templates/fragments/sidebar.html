@@ -101,13 +101,23 @@
             th:classappend="${activePage == 'usuarios'} ? ' active'"
             >Usuários</a
           >
-          <a href="#" th:classappend="${activePage == 'relatorios'} ? ' active'"
-            >Relatórios</a
+          <button
+            class="menu-placeholder"
+            type="button"
+            disabled
+            aria-disabled="true"
+            title="Relatórios estarão disponíveis em uma próxima versão"
+            th:classappend="${activePage == 'relatorios'} ? ' active'"
+            >Relatórios <small>Em breve</small></button
           >
-          <a
-            href="#"
+          <button
+            class="menu-placeholder"
+            type="button"
+            disabled
+            aria-disabled="true"
+            title="Configurações estarão disponíveis em uma próxima versão"
             th:classappend="${activePage == 'configuracoes'} ? ' active'"
-            >Configurações</a
+            >Configurações <small>Em breve</small></button
           >
         </nav>
 
@@ -123,9 +133,9 @@
             <i class="fa-solid fa-sliders"></i>
             <span>Preferências</span>
           </button>
-          <a href="#"
-            ><i class="fa-solid fa-circle-info"></i><span>Ajuda</span></a
-          >
+          <button type="button" disabled aria-disabled="true" title="Central de ajuda em desenvolvimento">
+            <i class="fa-solid fa-circle-info"></i><span>Ajuda</span>
+          </button>
           <form th:action="@{/logout}" method="post">
             <button type="submit">
               <i class="fa-solid fa-arrow-right-from-bracket"></i>

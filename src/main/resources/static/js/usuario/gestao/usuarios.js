@@ -67,7 +67,10 @@ function criarIdentidade(usuario) {
   email.textContent = usuario.email;
   const origem = document.createElement("small");
   origem.className = "user-origin";
-  origem.textContent = usuario.googleVinculado ? "Conta Google vinculada" : "Conta local";
+  const origemTexto = usuario.googleVinculado ? "Google vinculado" : "Conta local";
+  origem.textContent = usuario.telefone
+    ? `${origemTexto} · ${usuario.telefone}`
+    : origemTexto;
   copia.append(nome, email, origem);
   identidade.append(criarAvatar(usuario), copia);
   return identidade;
@@ -78,9 +81,26 @@ function criarPerfil(usuario) {
   const rotulo = document.createElement("span");
   rotulo.className = "user-field-label";
   rotulo.textContent = "Perfil institucional";
+  if (!usuario.podeAlterarPerfil) {
+    const perfil = document.createElement("span");
+    perfil.className = "role-badge";
+    const icone = document.createElement("i");
+    icone.className = usuario.perfil === "ADMINISTRADOR"
+      ? "fa-solid fa-crown"
+      : usuario.perfil === "BIBLIOTECARIO"
+        ? "fa-solid fa-book-open-reader"
+        : "fa-solid fa-user";
+    icone.setAttribute("aria-hidden", "true");
+    const texto = document.createElement("span");
+    texto.textContent = rotuloPerfil(usuario.perfil);
+    perfil.append(icone, texto);
+    campo.append(rotulo, perfil);
+    return campo;
+  }
+
   const seletor = document.createElement("select");
   seletor.className = "user-role-select";
-  seletor.disabled = !usuario.podeAlterarPerfil || !usuario.contaAtiva;
+  seletor.disabled = !usuario.contaAtiva;
   ["LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR"].forEach((perfil) => {
     const opcao = document.createElement("option");
     opcao.value = perfil;
@@ -103,9 +123,11 @@ function criarStatus(usuario) {
   badge.textContent = usuario.ativo ? "Ativo" : "Suspenso";
   const detalhe = document.createElement("small");
   detalhe.className = "status-detail";
-  detalhe.textContent = usuario.contaAtiva
-    ? "Acesso nesta unidade"
-    : "Conta global inativa";
+  detalhe.textContent = !usuario.contaAtiva
+    ? "Conta desativada no sistema"
+    : usuario.ativo
+      ? "Circulação liberada"
+      : "Reservas e empréstimos bloqueados";
   campo.append(rotulo, badge, detalhe);
   return campo;
 }
@@ -173,23 +195,63 @@ function renderizarHistorico(painel, historico) {
   cabecalho.className = "history-summary";
   const titulo = document.createElement("strong");
   titulo.textContent = `Histórico de ${historico.nomeUsuario}`;
-  const totais = document.createElement("span");
-  totais.textContent = `${historico.totalEmprestimos} empréstimo(s) · ${historico.totalReservas} reserva(s)`;
+  const totais = document.createElement("div");
+  totais.className = "history-totals";
+  const totalEmprestimos = document.createElement("span");
+  totalEmprestimos.textContent = `${historico.totalEmprestimos} empréstimo(s)`;
+  const totalReservas = document.createElement("span");
+  totalReservas.textContent = `${historico.totalReservas} reserva(s)`;
+  const totalAlteracoes = document.createElement("span");
+  totalAlteracoes.textContent = `${historico.totalAlteracoes} alteração(ões)`;
+  totais.append(totalEmprestimos, totalReservas, totalAlteracoes);
   cabecalho.append(titulo, totais);
 
   const lista = document.createElement("div");
   lista.className = "history-list";
   historico.itens.forEach((item) => {
     const linha = document.createElement("div");
-    linha.className = "history-item";
-    const tipo = document.createElement("span");
-    tipo.className = "history-type";
-    tipo.textContent = item.tipo === "EMPRESTIMO" ? "Empréstimo" : "Reserva";
+    const emprestimo = item.tipo === "EMPRESTIMO";
+    const gestao = item.tipo.startsWith("GESTAO_");
+    const classeTipo = gestao ? "management" : emprestimo ? "loan" : "reservation";
+    linha.className = `history-item history-item--${classeTipo}`;
+    const icone = document.createElement("span");
+    icone.className = "history-icon";
+    const desenho = document.createElement("i");
+    desenho.className = gestao
+      ? "fa-solid fa-user-gear"
+      : emprestimo
+        ? "fa-solid fa-book-arrow-right"
+        : "fa-solid fa-bookmark";
+    desenho.setAttribute("aria-hidden", "true");
+    icone.append(desenho);
+    const conteudo = document.createElement("div");
+    conteudo.className = "history-content";
     const obra = document.createElement("strong");
     obra.textContent = item.titulo;
     const detalhe = document.createElement("small");
-    detalhe.textContent = `${item.status} · ${formatarData(item.ocorridoEm)}`;
-    linha.append(tipo, obra, detalhe);
+    detalhe.textContent = gestao
+      ? `Alteração por ${item.operador ?? "administrador"} · ${formatarData(item.ocorridoEm)}`
+      : `${emprestimo ? "Empréstimo" : "Reserva"} em ${formatarData(item.ocorridoEm)}`;
+    conteudo.append(obra, detalhe);
+    const estado = document.createElement("span");
+    estado.className = "history-status";
+    estado.textContent = item.status.replaceAll("_", " ");
+    const acoes = document.createElement("div");
+    acoes.className = "history-item-actions";
+    acoes.append(estado);
+    if (item.reversivel) {
+      const reverter = document.createElement("button");
+      reverter.type = "button";
+      reverter.className = "history-revert";
+      reverter.textContent = "Reverter";
+      reverter.addEventListener("click", () => reverterAlteracao(
+        historico.usuarioId,
+        item,
+        reverter,
+      ));
+      acoes.append(reverter);
+    }
+    linha.append(icone, conteudo, acoes);
     lista.append(linha);
   });
   if (!historico.itens.length) {
@@ -199,6 +261,25 @@ function renderizarHistorico(painel, historico) {
     lista.append(vazio);
   }
   painel.replaceChildren(cabecalho, lista);
+}
+
+async function reverterAlteracao(usuarioId, item, botao) {
+  if (!window.confirm(`Reverter esta alteração?\n\n${item.titulo}`)) return;
+  botao.disabled = true;
+  try {
+    const resposta = await requisicaoComCsrf(
+      `${endpoint}/${usuarioId}/historico/${item.id}/reverter`,
+      { method: "POST" },
+    );
+    await lerRespostaHttp(resposta);
+    notificar("success", "A alteração administrativa foi revertida.", {
+      title: "Estado restaurado",
+    });
+    await carregarUsuarios();
+  } catch (erro) {
+    botao.disabled = false;
+    notificar("error", erro.message, { title: "Reversão não concluída" });
+  }
 }
 
 async function alternarHistorico(usuario, botao) {

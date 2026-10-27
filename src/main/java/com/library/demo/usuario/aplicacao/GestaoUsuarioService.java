@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -22,8 +24,11 @@ import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoItemResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
+import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
 import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
 import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
 
 /** Gerencia perfis e acessos dos usuários dentro da biblioteca atual. */
 @Service
@@ -34,16 +39,19 @@ public class GestaoUsuarioService {
     private final VinculoUsuarioBibliotecaRepository vinculos;
     private final EmprestimoRepository emprestimos;
     private final ReservaRepository reservas;
+    private final HistoricoGestaoUsuarioRepository historicoGestao;
     private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public GestaoUsuarioService(
             VinculoUsuarioBibliotecaRepository vinculos,
             EmprestimoRepository emprestimos,
             ReservaRepository reservas,
+            HistoricoGestaoUsuarioRepository historicoGestao,
             ServicoBibliotecaAtual bibliotecaAtual) {
         this.vinculos = vinculos;
         this.emprestimos = emprestimos;
         this.reservas = reservas;
+        this.historicoGestao = historicoGestao;
         this.bibliotecaAtual = bibliotecaAtual;
     }
 
@@ -65,7 +73,9 @@ public class GestaoUsuarioService {
             Long usuarioId) {
         validarId(usuarioId, "usuário");
         Biblioteca unidade = bibliotecaAtual.obter();
-        exigirOperador(operadorId, unidade.getId());
+        VinculoUsuarioBiblioteca operador = exigirOperador(
+                operadorId,
+                unidade.getId());
         VinculoUsuarioBiblioteca alvo = buscarVinculo(usuarioId, unidade.getId());
 
         List<UsuarioHistoricoItemResponse> itensEmprestimos = emprestimos
@@ -82,9 +92,25 @@ public class GestaoUsuarioService {
                 .stream()
                 .map(this::converterReserva)
                 .toList();
+        List<HistoricoGestaoUsuario> alteracoes = historicoGestao
+                .findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDescIdDesc(
+                        usuarioId,
+                        unidade.getId());
+        Set<TipoAlteracaoGestaoUsuario> tiposEncontrados = new HashSet<>();
+        List<UsuarioHistoricoItemResponse> itensGestao = alteracoes.stream()
+                .map(alteracao -> converterAlteracao(
+                        alteracao,
+                        alvo,
+                        operador,
+                        tiposEncontrados.add(alteracao.getTipo())))
+                .toList();
 
         List<UsuarioHistoricoItemResponse> itens = Stream
-                .concat(itensEmprestimos.stream(), itensReservas.stream())
+                .concat(
+                        Stream.concat(
+                                itensEmprestimos.stream(),
+                                itensReservas.stream()),
+                        itensGestao.stream())
                 .sorted(this::compararHistoricoMaisRecente)
                 .limit(LIMITE_HISTORICO)
                 .toList();
@@ -96,6 +122,9 @@ public class GestaoUsuarioService {
                         usuarioId,
                         unidade.getId()),
                 reservas.countByUsuarioIdAndBibliotecaId(
+                        usuarioId,
+                        unidade.getId()),
+                historicoGestao.countByUsuarioIdAndBibliotecaId(
                         usuarioId,
                         unidade.getId()),
                 itens);
@@ -111,7 +140,8 @@ public class GestaoUsuarioService {
             throw new IllegalArgumentException("O perfil é obrigatório.");
         }
 
-        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Biblioteca unidade = bibliotecaAtual.obter();
+        Long bibliotecaId = unidade.getId();
         VinculoUsuarioBiblioteca operador = exigirOperador(
                 operadorId,
                 bibliotecaId);
@@ -122,8 +152,17 @@ public class GestaoUsuarioService {
             return converter(alvo, operador);
         }
 
+        PerfilUsuario perfilAnterior = alvo.getPerfil();
         alvo.alterarPerfil(novoPerfil);
-        return converter(vinculos.saveAndFlush(alvo), operador);
+        alvo = vinculos.saveAndFlush(alvo);
+        historicoGestao.save(new HistoricoGestaoUsuario(
+                unidade,
+                alvo.getUsuario(),
+                operador.getUsuario(),
+                TipoAlteracaoGestaoUsuario.PERFIL,
+                perfilAnterior.name(),
+                novoPerfil.name()));
+        return converter(alvo, operador);
     }
 
     @Transactional
@@ -132,7 +171,8 @@ public class GestaoUsuarioService {
             Long usuarioId,
             boolean ativo) {
         validarAlteracao(operadorId, usuarioId);
-        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Biblioteca unidade = bibliotecaAtual.obter();
+        Long bibliotecaId = unidade.getId();
         VinculoUsuarioBiblioteca operador = exigirOperador(
                 operadorId,
                 bibliotecaId);
@@ -147,12 +187,69 @@ public class GestaoUsuarioService {
             return converter(alvo, operador);
         }
 
+        boolean estadoAnterior = Boolean.TRUE.equals(alvo.getAtivo());
         if (ativo) {
             alvo.ativar();
         } else {
             alvo.desativar();
         }
-        return converter(vinculos.saveAndFlush(alvo), operador);
+        alvo = vinculos.saveAndFlush(alvo);
+        historicoGestao.save(new HistoricoGestaoUsuario(
+                unidade,
+                alvo.getUsuario(),
+                operador.getUsuario(),
+                TipoAlteracaoGestaoUsuario.STATUS,
+                Boolean.toString(estadoAnterior),
+                Boolean.toString(ativo)));
+        return converter(alvo, operador);
+    }
+
+    @Transactional
+    public UsuarioGestaoResponse reverterAlteracao(
+            Long operadorId,
+            Long usuarioId,
+            Long alteracaoId) {
+        validarAlteracao(operadorId, usuarioId);
+        validarId(alteracaoId, "alteração");
+        Biblioteca unidade = bibliotecaAtual.obter();
+        VinculoUsuarioBiblioteca operador = exigirOperador(
+                operadorId,
+                unidade.getId());
+        exigirAdministrador(operador);
+        VinculoUsuarioBiblioteca alvo = buscarVinculo(
+                usuarioId,
+                unidade.getId());
+        protegerAdministrador(alvo);
+        HistoricoGestaoUsuario alteracao = historicoGestao
+                .findByIdAndUsuarioIdAndBibliotecaId(
+                        alteracaoId,
+                        usuarioId,
+                        unidade.getId())
+                .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
+                        "Alteração não encontrada para este usuário."));
+
+        HistoricoGestaoUsuario maisRecente = historicoGestao
+                .findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDescIdDesc(
+                        usuarioId,
+                        unidade.getId())
+                .stream()
+                .filter(item -> item.getTipo() == alteracao.getTipo())
+                .findFirst()
+                .orElseThrow(() -> new ExcecaoConflitoNegocio(
+                        "A alteração não está mais disponível para reversão."));
+        if (!Objects.equals(maisRecente.getId(), alteracao.getId())
+                || alteracao.getRevertidoEm() != null
+                || !estadoAtual(alvo, alteracao.getTipo())
+                        .equals(alteracao.getValorNovo())) {
+            throw new ExcecaoConflitoNegocio(
+                    "Somente a alteração vigente mais recente pode ser revertida.");
+        }
+
+        aplicarValorAnterior(alvo, alteracao);
+        alvo = vinculos.saveAndFlush(alvo);
+        alteracao.marcarRevertidoPor(operador.getUsuario());
+        historicoGestao.saveAndFlush(alteracao);
+        return converter(alvo, operador);
     }
 
     private VinculoUsuarioBiblioteca exigirOperador(
@@ -252,7 +349,10 @@ public class GestaoUsuarioService {
                 emprestimo.getObra().getTitulo(),
                 emprestimo.getStatus().name(),
                 data == null ? emprestimo.getCriadoEm() : data.atStartOfDay(),
-                emprestimo.getDataDevolucaoPrevista());
+                emprestimo.getDataDevolucaoPrevista(),
+                null,
+                false,
+                false);
     }
 
     private UsuarioHistoricoItemResponse converterReserva(Reserva reserva) {
@@ -266,7 +366,69 @@ public class GestaoUsuarioService {
                 reserva.getObra().getTitulo(),
                 reserva.getStatus().name(),
                 ocorridoEm,
-                limite);
+                limite,
+                null,
+                false,
+                false);
+    }
+
+    private UsuarioHistoricoItemResponse converterAlteracao(
+            HistoricoGestaoUsuario alteracao,
+            VinculoUsuarioBiblioteca alvo,
+            VinculoUsuarioBiblioteca operador,
+            boolean maisRecenteDoTipo) {
+        boolean revertido = alteracao.getRevertidoEm() != null;
+        boolean administrador = operador.getPerfil() == PerfilUsuario.ADMINISTRADOR;
+        boolean alvoProtegido = alvo.getPerfil() == PerfilUsuario.ADMINISTRADOR;
+        boolean estadoCompativel = estadoAtual(alvo, alteracao.getTipo())
+                .equals(alteracao.getValorNovo());
+        boolean reversivel = administrador
+                && maisRecenteDoTipo
+                && !revertido
+                && !alvoProtegido
+                && estadoCompativel;
+        String titulo = alteracao.getTipo() == TipoAlteracaoGestaoUsuario.PERFIL
+                ? "Perfil alterado de " + alteracao.getValorAnterior()
+                        + " para " + alteracao.getValorNovo()
+                : (Boolean.parseBoolean(alteracao.getValorNovo())
+                        ? "Acesso institucional reativado"
+                        : "Acesso institucional suspenso");
+        return new UsuarioHistoricoItemResponse(
+                "GESTAO_" + alteracao.getTipo().name(),
+                alteracao.getId(),
+                titulo,
+                revertido ? "REVERTIDA" : "APLICADA",
+                alteracao.getCriadoEm(),
+                null,
+                alteracao.getOperador().getNomeUsuario(),
+                revertido,
+                reversivel);
+    }
+
+    private String estadoAtual(
+            VinculoUsuarioBiblioteca alvo,
+            TipoAlteracaoGestaoUsuario tipo) {
+        return tipo == TipoAlteracaoGestaoUsuario.PERFIL
+                ? alvo.getPerfil().name()
+                : Boolean.toString(Boolean.TRUE.equals(alvo.getAtivo()));
+    }
+
+    private void aplicarValorAnterior(
+            VinculoUsuarioBiblioteca alvo,
+            HistoricoGestaoUsuario alteracao) {
+        if (alteracao.getTipo() == TipoAlteracaoGestaoUsuario.PERFIL) {
+            alvo.alterarPerfil(PerfilUsuario.valueOf(alteracao.getValorAnterior()));
+            return;
+        }
+        if (Boolean.parseBoolean(alteracao.getValorAnterior())) {
+            if (!Boolean.TRUE.equals(alvo.getUsuario().getAtivo())) {
+                throw new ExcecaoConflitoNegocio(
+                        "A conta global está inativa e não pode ser reativada.");
+            }
+            alvo.ativar();
+        } else {
+            alvo.desativar();
+        }
     }
 
     private int compararHistoricoMaisRecente(

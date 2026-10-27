@@ -53,7 +53,7 @@ class UsuarioServiceTest {
     void configurarVinculoInstitucional() {
         lenient().when(servicoVinculo.garantirVinculoAtual(any()))
                 .thenReturn(vinculo);
-        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+        lenient().when(servicoVinculo.obterVinculoAtual(any()))
                 .thenReturn(vinculo);
         lenient().when(vinculo.getPerfil())
                 .thenReturn(PerfilUsuario.LEITOR);

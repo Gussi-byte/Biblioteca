@@ -8,5 +8,6 @@ public record UsuarioHistoricoResponse(
         String nomeUsuario,
         long totalEmprestimos,
         long totalReservas,
+        long totalAlteracoes,
         List<UsuarioHistoricoItemResponse> itens) {
 }
