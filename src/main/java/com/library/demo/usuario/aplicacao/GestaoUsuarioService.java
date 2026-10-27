@@ -2,7 +2,6 @@ package com.library.demo.usuario.aplicacao;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -86,9 +85,7 @@ public class GestaoUsuarioService {
 
         List<UsuarioHistoricoItemResponse> itens = Stream
                 .concat(itensEmprestimos.stream(), itensReservas.stream())
-                .sorted(Comparator.comparing(
-                        UsuarioHistoricoItemResponse::ocorridoEm,
-                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .sorted(this::compararHistoricoMaisRecente)
                 .limit(LIMITE_HISTORICO)
                 .toList();
 
@@ -270,5 +267,19 @@ public class GestaoUsuarioService {
                 reserva.getStatus().name(),
                 ocorridoEm,
                 limite);
+    }
+
+    private int compararHistoricoMaisRecente(
+            UsuarioHistoricoItemResponse primeiro,
+            UsuarioHistoricoItemResponse segundo) {
+        LocalDateTime dataPrimeiro = primeiro.ocorridoEm();
+        LocalDateTime dataSegundo = segundo.ocorridoEm();
+        if (dataPrimeiro == null) {
+            return dataSegundo == null ? 0 : 1;
+        }
+        if (dataSegundo == null) {
+            return -1;
+        }
+        return dataSegundo.compareTo(dataPrimeiro);
     }
 }
