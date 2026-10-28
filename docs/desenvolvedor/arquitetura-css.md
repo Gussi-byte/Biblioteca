@@ -6,14 +6,21 @@ Organizar os estilos por responsabilidade, reduzir arquivos monolíticos e torna
 a cascata previsível. O Lightning CSS reúne os módulos de cada página em um
 bundle minificado durante o build, sem alterar os nomes de classes.
 
-O projeto adota uma combinação pragmática de:
+## Responsabilidades das ferramentas e convenções
 
-- **SMACSS/ITCSS** para separar responsabilidades e ordenar a cascata;
-- **BEM** para nomear partes internas de componentes novos;
-- **CSS custom properties** para preservar o whitelabel definido pelo tema.
+O projeto mantém responsabilidades distintas e pragmáticas:
 
-Essa combinação é uma convenção arquitetural, não uma exigência de reescrever
-imediatamente os seletores legados.
+1. **Lightning CSS** é a ferramenta oficial de compilação. Responde por
+   bundling, minificação e transformações de compatibilidade.
+2. **BEM** é a convenção preferencial para componentes novos. Classes legadas
+   não precisam ser renomeadas apenas para aderir ao padrão.
+3. **SMACSS** é a referência para separar responsabilidades entre estilos
+   globais, componentes, estados e identidade visual institucional.
+4. **ITCSS** orienta a organização e a previsibilidade da cascata, sem impor uma
+   estrutura de sete camadas quando ela não trouxer benefício concreto.
+
+CSS custom properties preservam os tokens e o whitelabel definido pelo tema.
+Essas convenções não exigem a reescrita imediata dos seletores legados.
 
 ## Camadas
 
@@ -39,16 +46,28 @@ static/css/
 ├── entries/                 # Ordem declarativa dos módulos de cada página
 │   ├── emprestimos.css
 │   ├── repositorio.css
+│   ├── acervo.css
 │   └── usuarios.css
 ├── bundles/                 # Artefatos gerados; não editar ou versionar
 │   ├── emprestimos.min.css
 │   ├── repositorio.min.css
+│   ├── acervo.min.css
 │   └── usuarios.min.css
 ├── components/              # Componentes compartilhados e independentes
 │   ├── header.css
 │   ├── sidebar.css
 │   └── theme.css
 └── pages/                   # Estilos pertencentes a uma página
+    ├── acervo/
+    │   ├── foundation.css
+    │   ├── header-search.css
+    │   ├── results.css
+    │   ├── filters.css
+    │   ├── books.css
+    │   ├── pagination-empty.css
+    │   ├── responsive.css
+    │   ├── card-actions-responsive.css
+    │   └── filters-responsive.css
     ├── usuarios/
     │   ├── foundation.css
     │   ├── metrics.css
@@ -164,6 +183,8 @@ Cada página passa por duas etapas independentes:
 ### 1. Separação física
 
 - mover blocos sem alterar seletores ou declarações;
+- rebasing de `url()` relativo só é permitido para preservar o mesmo recurso
+  após a mudança do diretório de saída do bundle, com validação automática;
 - preservar a ordem original;
 - não deduplicar regras;
 - validar que todos os recursos são encontrados;

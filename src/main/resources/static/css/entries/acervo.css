@@ -1,0 +1,9 @@
+@import "../pages/acervo/foundation.css";
+@import "../pages/acervo/header-search.css";
+@import "../pages/acervo/results.css";
+@import "../pages/acervo/filters.css";
+@import "../pages/acervo/books.css";
+@import "../pages/acervo/pagination-empty.css";
+@import "../pages/acervo/responsive.css";
+@import "../pages/acervo/card-actions-responsive.css";
+@import "../pages/acervo/filters-responsive.css";

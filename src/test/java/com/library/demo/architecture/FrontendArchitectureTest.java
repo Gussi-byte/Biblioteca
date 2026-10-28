@@ -68,6 +68,17 @@ class FrontendArchitectureTest {
             "css/pages/repositorio/categories.css",
             "css/pages/repositorio/responsive.css");
 
+    private static final List<String> MODULOS_CSS_ACERVO = List.of(
+            "css/pages/acervo/foundation.css",
+            "css/pages/acervo/header-search.css",
+            "css/pages/acervo/results.css",
+            "css/pages/acervo/filters.css",
+            "css/pages/acervo/books.css",
+            "css/pages/acervo/pagination-empty.css",
+            "css/pages/acervo/responsive.css",
+            "css/pages/acervo/card-actions-responsive.css",
+            "css/pages/acervo/filters-responsive.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -135,7 +146,9 @@ class FrontendArchitectureTest {
         assertEntradaCssEConsumoDoBundle(
                 "usuarios",
                 "usuarios.html",
-                MODULOS_CSS_USUARIOS);
+                MODULOS_CSS_USUARIOS,
+                "css/components/sidebar.css",
+                true);
     }
 
     @Test
@@ -148,7 +161,9 @@ class FrontendArchitectureTest {
         assertEntradaCssEConsumoDoBundle(
                 "emprestimos",
                 "emprestimos.html",
-                modulos);
+                modulos,
+                "css/components/sidebar.css",
+                true);
     }
 
     @Test
@@ -158,13 +173,29 @@ class FrontendArchitectureTest {
         assertEntradaCssEConsumoDoBundle(
                 "repositorio",
                 "repositorio.html",
-                MODULOS_CSS_REPOSITORIO);
+                MODULOS_CSS_REPOSITORIO,
+                "css/components/sidebar.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDeAcervoDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "acervo",
+                "acervo.html",
+                MODULOS_CSS_ACERVO,
+                "css/components/header.css",
+                false);
     }
 
     private static void assertEntradaCssEConsumoDoBundle(
             String pagina,
             String nomeTemplate,
-            List<String> modulos) throws IOException {
+            List<String> modulos,
+            String estiloCompartilhado,
+            boolean compartilhadoDepoisDoBundle) throws IOException {
 
         Path entrada = CSS.resolve("entries").resolve(pagina + ".css");
         String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
@@ -193,17 +224,20 @@ class FrontendArchitectureTest {
         Path template = TEMPLATES.resolve(nomeTemplate);
         String conteudoTemplate = Files.readString(template, StandardCharsets.UTF_8);
         String bundle = "@{/css/bundles/" + pagina + ".min.css}";
-        String sidebar = "@{/css/components/sidebar.css}";
+        String referenciaCompartilhada = "@{/" + estiloCompartilhado + "}";
         int posicaoBundle = conteudoTemplate.indexOf(bundle);
-        int posicaoSidebar = conteudoTemplate.indexOf(sidebar);
+        int posicaoCompartilhado = conteudoTemplate.indexOf(referenciaCompartilhada);
 
         assertTrue(
                 posicaoBundle >= 0,
                 () -> "Bundle CSS ausente em " + relativo(template) + ": " + bundle);
+        boolean ordemCompartilhadaCorreta = compartilhadoDepoisDoBundle
+                ? posicaoCompartilhado > posicaoBundle
+                : posicaoCompartilhado >= 0 && posicaoCompartilhado < posicaoBundle;
         assertTrue(
-                posicaoSidebar > posicaoBundle,
-                () -> "Sidebar compartilhada deve permanecer externa e carregar depois do bundle em "
-                        + relativo(template));
+                ordemCompartilhadaCorreta,
+                () -> "Estilo compartilhado deve permanecer externo e preservar sua ordem em "
+                        + relativo(template) + ": " + referenciaCompartilhada);
 
         for (String modulo : modulos) {
             String referenciaDireta = "@{/" + modulo + "}";

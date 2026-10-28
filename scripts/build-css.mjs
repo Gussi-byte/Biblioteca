@@ -30,6 +30,11 @@ const entries = [
     input: path.join(cssRoot, "entries", "repositorio.css"),
     output: path.join(cssRoot, "bundles", "repositorio.min.css"),
   },
+  {
+    name: "acervo",
+    input: path.join(cssRoot, "entries", "acervo.css"),
+    output: path.join(cssRoot, "bundles", "acervo.min.css"),
+  },
 ];
 
 const checkOnly = process.argv.includes("--check");
@@ -144,6 +149,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error.message);
+  console.error(error);
   process.exitCode = 1;
 });

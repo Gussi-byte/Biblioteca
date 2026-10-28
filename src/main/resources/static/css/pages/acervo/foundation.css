@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap");
+
+/* =====================================================
+   VARIÁVEIS
+===================================================== */
+
+:root {
+  --green-900: #174d24;
+  --green-800: #21682d;
+  --green-700: #2e7d32;
+  --green-600: #3b9140;
+  --green-500: #4cae50;
+  --green-200: #cfe8d1;
+  --green-100: #e8f5e9;
+  --green-50: #f4faf4;
+
+  --orange-600: #e76f00;
+  --orange-100: #fff1e5;
+
+  --text-primary: #263238;
+  --text-secondary: #616b66;
+  --text-light: #7c8781;
+
+  --border-color: #dce5de;
+  --background-page: #f7faf7;
+  --white: #ffffff;
+
+  --shadow-small: 0 3px 12px rgba(34, 72, 42, 0.08);
+  --shadow-medium: 0 8px 26px rgba(34, 72, 42, 0.12);
+}
+
+/* =====================================================
+   CONFIGURAÇÕES GERAIS
+===================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Google Sans Flex", sans-serif;
+  color: var(--text-primary);
+  background: var(--background-page);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
