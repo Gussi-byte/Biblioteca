@@ -1,6 +1,6 @@
 package com.library.demo.compartilhado.web;
 
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 import org.springframework.security.core.Authentication;

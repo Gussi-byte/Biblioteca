@@ -1,0 +1,162 @@
+
+/* ==========================================================
+   AJUSTES V2 — ABA SOLICITAÇÕES
+   ========================================================== */
+
+/*
+ * A aba já contextualiza a área, então não repetimos título/descrição.
+ * A toolbar existe apenas para a ação discreta de atualização.
+ */
+.requests-panel__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 14px;
+}
+
+/* Atualizar: ação secundária, compacta e visualmente discreta. */
+.requests-panel__toolbar .requests-refresh-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gray-600);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.requests-panel__toolbar .requests-refresh-btn:hover {
+  border-color: #dfe8e2;
+  background: #f5f8f6;
+  color: var(--green-700);
+}
+
+.requests-panel__toolbar .requests-refresh-btn i {
+  font-size: 0.78rem;
+}
+
+/*
+ * O contador original pertence ao painel de empréstimos.
+ * O JS complementar passa a ocultá-lo quando Solicitações estiver ativa.
+ */
+#contadorEmprestimosOriginal[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .requests-panel__toolbar {
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+
+  .requests-panel__toolbar .requests-refresh-btn {
+    width: auto;
+    min-height: 30px;
+    padding: 0 8px;
+    justify-content: center;
+    font-size: 0.74rem;
+  }
+}
+
+/* ==========================================================
+   V3 — ATUALIZAÇÃO GLOBAL NA BARRA DE ABAS
+   ========================================================== */
+
+/*
+ * A barra exclusiva de Solicitações foi removida do HTML.
+ * Assim, a tabela de reservas começa na mesma altura das
+ * tabelas de empréstimos.
+ */
+.requests-panel__toolbar {
+  display: none !important;
+}
+
+/*
+ * Botão global de atualização.
+ * Não possui data-status, portanto não participa da seleção
+ * das abas no emprestimos.js.
+ */
+.status-tabs .status-tabs__refresh {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+
+  margin-left: auto;
+  margin-bottom: 9px;
+  padding: 0;
+
+  display: inline-grid;
+  place-items: center;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--gray-500);
+
+  cursor: pointer;
+}
+
+.status-tabs .status-tabs__refresh:hover:not(:disabled) {
+  background: #f3f7f4;
+  border-color: #dfe8e2;
+  color: var(--green-700);
+}
+
+.status-tabs .status-tabs__refresh:focus-visible {
+  outline: 3px solid rgba(31, 155, 101, 0.16);
+  outline-offset: 2px;
+}
+
+.status-tabs .status-tabs__refresh:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+/*
+ * O botão de atualização nunca recebe o sublinhado de aba ativa.
+ */
+.status-tabs .status-tabs__refresh::after {
+  display: none !important;
+}
+
+/*
+ * Estado visual enquanto os dados da aba atual são recarregados.
+ */
+.status-tabs .status-tabs__refresh.is-loading i {
+  animation: requests-refresh-spin 0.75s linear infinite;
+}
+
+@keyframes requests-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * O contador correto volta a ser #contadorEmprestimos,
+ * exatamente como o emprestimos.js original espera.
+ */
+#contadorEmprestimos[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  /*
+   * Em telas pequenas as abas continuam roláveis.
+   * O botão permanece compacto e não cria uma linha extra.
+   */
+  .status-tabs .status-tabs__refresh {
+    margin-left: 4px;
+    margin-bottom: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-tabs .status-tabs__refresh.is-loading i {
+    animation: none;
+  }
+}

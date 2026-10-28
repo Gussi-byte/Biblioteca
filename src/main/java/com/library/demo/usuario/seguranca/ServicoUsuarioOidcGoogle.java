@@ -9,9 +9,9 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.service.GoogleAccountService;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.aplicacao.GoogleAccountService;
 
 /**
  * Converte a identidade OIDC do Google em uma conta local conforme o contexto
@@ -55,12 +55,12 @@ public class ServicoUsuarioOidcGoogle {
                     usuarioGoogle.getPicture());
         };
 
+        var vinculo = servicoVinculo.obterVinculoAtual(usuarioLocal);
+        String papel = Boolean.TRUE.equals(vinculo.getAtivo())
+                ? vinculo.getPerfil().name()
+                : "SUSPENSO";
         List<SimpleGrantedAuthority> autoridades = List.of(
-                new SimpleGrantedAuthority(
-                        "ROLE_" + servicoVinculo
-                                .exigirVinculoAtivo(usuarioLocal)
-                                .getPerfil()
-                                .name()));
+                new SimpleGrantedAuthority("ROLE_" + papel));
 
         if (usuarioGoogle.getUserInfo() == null) {
             return new DefaultOidcUser(

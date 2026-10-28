@@ -9,6 +9,7 @@ mesma aplicação.
 - Java 26 e Spring Boot
 - PostgreSQL e Flyway
 - Thymeleaf e JavaScript
+- Lightning CSS para empacotamento dos estilos
 - Spring Security, login local e Google
 - Maven Wrapper
 
@@ -16,6 +17,13 @@ mesma aplicação.
 
 É necessário ter Java 26 e PostgreSQL. As credenciais ficam em variáveis de
 ambiente e nunca devem ser adicionadas ao Git.
+
+Instale as dependências e gere os bundles CSS ao preparar a worktree:
+
+```powershell
+npm.cmd ci
+npm.cmd run build:css
+```
 
 No PowerShell, carregue seu `Auth.env` local e inicie a aplicação:
 
@@ -47,8 +55,9 @@ O login Google é opcional no ambiente local. Para habilitá-lo, configure
 ## Verificações antes de enviar uma mudança
 
 ```powershell
+npm.cmd run check:css
+npm.cmd run test:js
 .\mvnw.cmd clean verify
-npm run test:js
 ```
 
 ## Documentação

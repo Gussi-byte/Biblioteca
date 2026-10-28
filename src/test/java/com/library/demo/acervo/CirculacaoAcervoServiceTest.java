@@ -15,13 +15,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.library.demo.acervo.model.Exemplar;
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.acervo.repository.ExemplarRepository;
-import com.library.demo.acervo.repository.RegistroAcervoRepository;
-import com.library.demo.acervo.service.CirculacaoAcervoService;
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.compatibilidade.StatusObra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.dominio.StatusExemplar;
+import com.library.demo.acervo.persistencia.ExemplarRepository;
+import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
+import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 
 @ExtendWith(MockitoExtension.class)
 class CirculacaoAcervoServiceTest {
@@ -37,20 +39,23 @@ class CirculacaoAcervoServiceTest {
     }
 
     @Test
-    void deveBloquearRegistroEPrimeiroExemplarDaBiblioteca() {
+    void deveBloquearRegistroEPrimeiroExemplarDisponivelDaBiblioteca() {
         Obra obra = obra(21L, 7L);
         RegistroAcervo registro = mock(RegistroAcervo.class);
-        Exemplar exemplar = mock(Exemplar.class);
+        Exemplar emprestado = mock(Exemplar.class);
+        Exemplar disponivel = mock(Exemplar.class);
         when(registro.getId()).thenReturn(31L);
+        when(emprestado.getStatus()).thenReturn(StatusExemplar.EMPRESTADO);
+        when(disponivel.getStatus()).thenReturn(StatusExemplar.DISPONIVEL);
         when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
                 .thenReturn(Optional.of(registro));
         when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
-                .thenReturn(List.of(exemplar));
+                .thenReturn(List.of(emprestado, disponivel));
 
         var contexto = service.bloquearPorObra(obra);
 
         assertEquals(registro, contexto.registro());
-        assertEquals(exemplar, contexto.exemplar());
+        assertEquals(disponivel, contexto.exemplar());
     }
 
     @Test
@@ -83,6 +88,47 @@ class CirculacaoAcervoServiceTest {
         assertEquals(
                 "O registro de acervo não possui exemplar para circulação.",
                 erro.getMessage());
+    }
+
+    @Test
+    void deveRecusarRegistroSemExemplarDisponivel() {
+        Obra obra = obra(21L, 7L);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        Exemplar reservado = mock(Exemplar.class);
+        when(registro.getId()).thenReturn(31L);
+        when(reservado.getStatus()).thenReturn(StatusExemplar.RESERVADO);
+        when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
+                .thenReturn(Optional.of(registro));
+        when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
+                .thenReturn(List.of(reservado));
+
+        IllegalStateException erro = assertThrows(
+                IllegalStateException.class,
+                () -> service.bloquearPorObra(obra));
+
+        assertEquals(
+                "O registro de acervo não possui exemplar disponível para circulação.",
+                erro.getMessage());
+    }
+
+    @Test
+    void deveBloquearExemplarReservadoParaLiberarReserva() {
+        Obra obra = obra(21L, 7L);
+        obra.setStatus(StatusObra.RESERVADO);
+        RegistroAcervo registro = mock(RegistroAcervo.class);
+        Exemplar disponivel = mock(Exemplar.class);
+        Exemplar reservado = mock(Exemplar.class);
+        when(registro.getId()).thenReturn(31L);
+        when(disponivel.getStatus()).thenReturn(StatusExemplar.DISPONIVEL);
+        when(reservado.getStatus()).thenReturn(StatusExemplar.RESERVADO);
+        when(registros.bloquearPorObraLegadaEBiblioteca(21L, 7L))
+                .thenReturn(Optional.of(registro));
+        when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
+                .thenReturn(List.of(disponivel, reservado));
+
+        var contexto = service.bloquearPorObra(obra);
+
+        assertEquals(reservado, contexto.exemplar());
     }
 
     @Test

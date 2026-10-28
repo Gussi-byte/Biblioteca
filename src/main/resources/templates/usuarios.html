@@ -1,0 +1,231 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Biblioteca Digital | Gestão de usuários</title>
+    <th:block th:replace="~{fragments/head :: favicon}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bundles/usuarios.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
+    <th:block
+      th:replace="~{fragments/sidebar :: adminSidebar('usuarios')}"
+    ></th:block>
+
+    <main class="users-content">
+      <header class="users-hero">
+        <div>
+          <span class="users-eyebrow">Gestão da unidade atual</span>
+          <h1>Gestão de usuários</h1>
+          <p>
+            Consulte pessoas vinculadas, acompanhe a circulação e controle o
+            acesso institucional de acordo com o seu papel.
+          </p>
+        </div>
+        <button class="refresh-button" id="refreshUsers" type="button">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+          Atualizar dados
+        </button>
+      </header>
+
+      <section class="access-policy" aria-label="Política de acesso">
+        <span class="access-policy__icon">
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+        </span>
+        <div>
+          <strong>Controle por vínculo institucional</strong>
+          <p>
+            A suspensão preserva o login e os dados pessoais, mas bloqueia
+            reservas, renovações e novos empréstimos até a reativação.
+          </p>
+        </div>
+      </section>
+
+      <section class="users-metrics summary-grid" aria-label="Indicadores de usuários">
+        <article class="metric-card summary-card">
+          <span class="metric-icon metric-icon--green summary-icon">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+          </span>
+          <div><span>Total vinculado</span><strong id="metricTotal">—</strong></div>
+        </article>
+        <article class="metric-card summary-card">
+          <span class="metric-icon metric-icon--blue summary-icon">
+            <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+          </span>
+          <div><span>Acessos ativos</span><strong id="metricActive">—</strong></div>
+        </article>
+        <article class="metric-card summary-card">
+          <span class="metric-icon metric-icon--purple summary-icon">
+            <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+          </span>
+          <div><span>Equipe interna</span><strong id="metricStaff">—</strong></div>
+        </article>
+        <article class="metric-card summary-card">
+          <span class="metric-icon metric-icon--amber summary-icon">
+            <i class="fa-solid fa-user-lock" aria-hidden="true"></i>
+          </span>
+          <div><span>Acessos suspensos</span><strong id="metricSuspended">—</strong></div>
+        </article>
+      </section>
+
+      <section class="users-workspace" aria-labelledby="usersListTitle">
+        <div class="workspace-heading">
+          <div>
+            <h2 id="usersListTitle">Usuários cadastrados</h2>
+            <p>Gerencie perfis, status de acesso e o histórico dos usuários vinculados à unidade.</p>
+          </div>
+          <span class="result-count" aria-live="polite">
+            <span class="result-count__label">Usuários registrados</span>
+            <strong id="resultCount">0</strong>
+          </span>
+        </div>
+
+        <div class="users-filters">
+          <label class="search-field" for="userSearch">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              id="userSearch"
+              type="search"
+              placeholder="Buscar por nome, e-mail ou telefone"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span>Perfil</span>
+            <select id="profileFilter">
+              <option value="">Todos os perfis</option>
+              <option value="LEITOR">Leitor</option>
+              <option value="BIBLIOTECARIO">Bibliotecário</option>
+              <option value="ADMINISTRADOR">Administrador</option>
+            </select>
+          </label>
+          <label>
+            <span>Acesso</span>
+            <select id="statusFilter">
+              <option value="">Todos os estados</option>
+              <option value="ativo">Ativo</option>
+              <option value="suspenso">Suspenso</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="users-loading" id="usersLoading" role="status">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          Consultando usuários…
+        </div>
+
+        <div class="users-list" id="usersList" aria-live="polite"></div>
+
+        <div class="users-empty" id="usersEmpty" hidden>
+          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+          <h3>Nenhum usuário encontrado</h3>
+          <p>Ajuste os filtros ou atualize os dados para tentar novamente.</p>
+          <button id="clearUserFilters" type="button">Limpar filtros</button>
+        </div>
+
+        <div class="users-error" id="usersError" hidden role="alert">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <div><strong>Não foi possível carregar os usuários</strong><p></p></div>
+          <button id="retryUsers" type="button">Tentar novamente</button>
+        </div>
+
+        <footer class="users-pagination" aria-label="Paginação de usuários">
+          <span id="usersPaginationSummary">Exibindo 0 de 0 usuários</span>
+          <nav class="users-pagination__controls" aria-label="Páginas de usuários">
+            <button id="previousUsersPage" type="button">Anterior</button>
+            <span id="usersPageIndicator" aria-live="polite">Página 1 de 1</span>
+            <button id="nextUsersPage" type="button">Próxima</button>
+          </nav>
+        </footer>
+      </section>
+    </main>
+
+    <dialog
+      class="message-dialog"
+      id="messageUserDialog"
+      aria-labelledby="messageUserTitle"
+      aria-describedby="messageUserHelp"
+    >
+      <form class="message-form" id="messageUserForm">
+        <header class="message-dialog__header">
+          <span class="message-dialog__icon" aria-hidden="true">
+            <i class="fa-regular fa-message"></i>
+          </span>
+          <div>
+            <span class="users-eyebrow">Contato direto</span>
+            <h2 id="messageUserTitle">Enviar mensagem</h2>
+          </div>
+          <button
+            class="message-dialog__close"
+            id="closeMessageUserDialog"
+            type="button"
+            aria-label="Fechar janela de mensagem"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="message-recipient">
+          <span class="message-recipient__avatar" id="messageUserAvatar">U</span>
+          <div>
+            <strong id="messageUserName">Usuário</strong>
+            <span id="messageUserEmail"></span>
+          </div>
+        </div>
+
+        <label class="message-field" for="messageUserText">
+          <span>Mensagem</span>
+          <textarea
+            id="messageUserText"
+            name="mensagem"
+            maxlength="240"
+            rows="5"
+            placeholder="Escreva uma orientação breve para este usuário."
+            required
+          ></textarea>
+        </label>
+        <div class="message-field__support">
+          <small id="messageUserHelp">
+            A mensagem aparecerá na central de notificações do usuário.
+          </small>
+          <output id="messageUserCount" for="messageUserText">0/240</output>
+        </div>
+
+        <footer class="message-dialog__actions">
+          <button class="message-button message-button--secondary" id="cancelMessageUser" type="button">
+            Cancelar
+          </button>
+          <button class="message-button message-button--primary" id="sendMessageUser" type="submit">
+            <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+            Enviar mensagem
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <th:block th:replace="~{fragments/toast :: component}"></th:block>
+    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
+    <script type="module" th:src="@{/js/usuario/gestao/usuarios.js}"></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/sidebar.js}"></script>
+  </body>
+</html>

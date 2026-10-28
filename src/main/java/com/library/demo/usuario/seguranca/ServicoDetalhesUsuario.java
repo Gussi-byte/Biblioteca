@@ -1,10 +1,10 @@
 package com.library.demo.usuario.seguranca;
 
-import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -45,7 +45,7 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
 
         VinculoUsuarioBiblioteca vinculo;
         try {
-            vinculo = servicoVinculo.exigirVinculoAtivo(usuario);
+            vinculo = servicoVinculo.obterVinculoAtual(usuario);
         } catch (ExcecaoAcessoBiblioteca excecao) {
             throw new UsernameNotFoundException(
                     "Usuário não encontrado",
@@ -55,7 +55,9 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(vinculo.getPerfil().name())
+                .roles(Boolean.TRUE.equals(vinculo.getAtivo())
+                        ? vinculo.getPerfil().name()
+                        : "SUSPENSO")
                 .disabled(!usuario.getAtivo())
                 .build();
     }

@@ -1,0 +1,92 @@
+/* Destaque institucional da lateral ------------------------------------------------ */
+.library-promo {
+  position: relative;
+  min-height: 238px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-sm);
+  isolation: isolate;
+}
+.library-promo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+  transition: transform 0.35s ease;
+}
+.library-promo:hover > img {
+  transform: scale(1.025);
+}
+.library-promo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 52, 33, 0.08) 0%,
+    rgba(11, 55, 34, 0.48) 46%,
+    rgba(8, 49, 30, 0.92) 100%
+  );
+}
+.library-promo-content {
+  min-height: 238px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  color: #fff;
+}
+.promo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: #e7f6e9;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.library-promo h2 {
+  max-width: 300px;
+  color: #fff;
+  font-size: 1.18rem;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+.library-promo p {
+  max-width: 310px;
+  margin-top: 7px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.promo-button {
+  min-height: 36px;
+  margin-top: 14px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(3px);
+  font-size: 0.73rem;
+  font-weight: 700;
+  transition: 0.18s ease;
+}
+.promo-button:hover {
+  color: var(--color-primary-dark);
+  background: #fff;
+  border-color: #fff;
+}
+
+/* O antigo quote-card não é mais usado no protótipo atual. */

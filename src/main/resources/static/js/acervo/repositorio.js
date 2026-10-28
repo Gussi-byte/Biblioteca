@@ -8,13 +8,21 @@ import {
   listarEdicoesCatalogo,
   pesquisarObrasBibliograficas,
 } from "./api/api-catalogo.js";
+import {
+  detalharEdicaoOpenLibrary,
+  detalharObraOpenLibrary,
+  listarEdicoesOpenLibrary,
+  pesquisarOpenLibrary,
+} from "./api/api-catalogo-externo.js";
 import { iniciarPainelObras } from "./componentes/painel-obras.js";
 import { criarFormularioObra } from "./componentes/formulario-obra.js";
 import { criarModalExclusaoObra } from "./componentes/modal-exclusao-obra.js";
 import { criarSeletorCatalogo } from "./componentes/seletor-catalogo.js";
+import { criarImportadorOpenLibrary } from "./componentes/importador-open-library.js";
 
 let obraParaExcluir = null;
 let seletorCatalogo;
+let importadorOpenLibrary;
 
 const feedback = document.getElementById("feedbackRepositorio");
 if (feedback?.dataset.sucesso) {
@@ -29,8 +37,22 @@ if (feedback?.dataset.sucesso) {
 const formularioObra = criarFormularioObra({
   aoEditar: salvarEdicao,
   aoSolicitarExclusao: abrirConfirmacaoExclusao,
-  aoAbrirCadastro: () => seletorCatalogo?.resetar(),
-  aoFechar: () => seletorCatalogo?.resetar(),
+  aoAbrirCadastro: () => {
+    seletorCatalogo?.resetar();
+    importadorOpenLibrary?.resetar();
+  },
+  aoFechar: () => {
+    seletorCatalogo?.resetar();
+    importadorOpenLibrary?.fechar({ restaurarFoco: false });
+    importadorOpenLibrary?.resetar();
+  },
+});
+importadorOpenLibrary = criarImportadorOpenLibrary({
+  pesquisar: pesquisarOpenLibrary,
+  detalharObra: detalharObraOpenLibrary,
+  listarEdicoes: listarEdicoesOpenLibrary,
+  detalharEdicao: detalharEdicaoOpenLibrary,
+  aoSelecionar: formularioObra.preencherImportacaoExterna,
 });
 seletorCatalogo = criarSeletorCatalogo({
   pesquisarObras: pesquisarObrasBibliograficas,
@@ -140,6 +162,8 @@ document.addEventListener("keydown", (evento) => {
 
   if (modalExclusao.estaAberto()) {
     modalExclusao.fechar();
+  } else if (importadorOpenLibrary.estaAberto()) {
+    importadorOpenLibrary.fechar();
   } else if (formularioObra.zoomEstaAberto()) {
     formularioObra.fecharZoom();
   } else if (formularioObra.estaAberto()) {

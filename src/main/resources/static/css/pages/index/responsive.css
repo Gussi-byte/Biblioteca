@@ -1,0 +1,294 @@
+/* =====================================================
+   NOTEBOOK / DESKTOP MENOR
+   Mantém os elementos em zonas estáveis e reduz apenas o necessário.
+===================================================== */
+@media (max-width: 1350px) and (min-width: 961px) {
+  .header-container {
+    width: calc(100% - 36px);
+    grid-template-columns: minmax(270px, 1fr) auto minmax(280px, 1fr);
+    column-gap: 18px;
+  }
+
+  .brand img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .brand-name {
+    font-size: 1.35rem;
+    white-space: nowrap;
+  }
+
+  .main-nav {
+    gap: 27px;
+  }
+
+  .nav-link {
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .admin-area summary {
+    padding: 10px 13px;
+    font-size: 0.88rem;
+  }
+
+  .login-btn {
+    padding: 11px 18px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1180px) {
+  .hero-section {
+    grid-template-columns: 1fr 0.9fr;
+    gap: 45px;
+    min-height: 560px;
+  }
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .books-grid {
+    gap: 18px;
+  }
+  .culture-section,
+  .about-section {
+    gap: 45px;
+  }
+}
+
+@media (max-width: 960px) {
+  .header-container {
+    width: 92%;
+    min-height: 80px;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .brand img {
+    width: 58px;
+    height: 58px;
+  }
+  .brand-name {
+    display: none !important;
+  }
+  .main-nav,
+  .header-actions {
+    display: none !important;
+  }
+  .mobile-menu-toggle {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-white);
+    font-size: 1.75rem;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background 0.2s ease;
+  }
+  .mobile-menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .hero-section {
+    grid-template-columns: 1fr;
+    padding: 55px 0;
+  }
+  .hero-content {
+    text-align: center;
+  }
+  .hero-content > p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+  .hero-visual {
+    min-height: 390px;
+  }
+  .hero-slide img {
+    min-height: 390px;
+  }
+  .books-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .culture-section,
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 65px 0;
+  }
+  .culture-copy,
+  .about-copy {
+    max-width: none;
+  }
+  .about-image {
+    order: 2;
+  }
+  .about-copy {
+    order: 1;
+  }
+  .location-card {
+    grid-template-columns: 1fr;
+    max-width: 700px;
+  }
+  .map-container,
+  .map-container iframe {
+    min-height: 340px;
+  }
+  .footer-container {
+    grid-template-columns: 1fr 1fr;
+    padding: 30px 0;
+  }
+  .footer-container .municipal-logo {
+    max-width: 220px;
+    justify-self: end;
+  }
+  .footer-links {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+@media (max-width: 680px) {
+  .header-container {
+    width: 90%;
+    min-height: 76px;
+  }
+  .brand img {
+    width: 56px;
+    height: 56px;
+  }
+  .mobile-menu-toggle {
+    right: 5%;
+    width: 46px;
+    height: 46px;
+    font-size: 1.65rem;
+  }
+  .mobile-menu {
+    width: min(330px, 88vw);
+    padding: 20px 24px 24px;
+  }
+  .mobile-menu-header img {
+    width: 58px;
+    height: 58px;
+  }
+  .mobile-menu-nav a {
+    min-height: 54px;
+    font-size: 1rem;
+  }
+  .hero-section {
+    width: 90%;
+    padding: 44px 0;
+    gap: 34px;
+  }
+  .hero-content h1 {
+    font-size: clamp(2.25rem, 11vw, 3.2rem);
+  }
+  .hero-content > p {
+    font-size: 1rem;
+  }
+  .hero-actions {
+    flex-direction: column;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .hero-visual {
+    min-height: 320px;
+    border-radius: 20px;
+  }
+  .hero-slide img {
+    min-height: 320px;
+  }
+  .hero-slide-caption {
+    left: 18px;
+    right: 58px;
+    bottom: 20px;
+  }
+  .hero-slide-caption strong {
+    font-size: 0.98rem;
+  }
+  .carousel-control {
+    width: 38px;
+    height: 38px;
+  }
+  .carousel-prev {
+    left: 12px;
+  }
+  .carousel-next {
+    right: 12px;
+  }
+  .carousel-status {
+    right: 18px;
+    bottom: 18px;
+  }
+  .services-section,
+  .collection-section,
+  .location-section {
+    padding: 56px 5%;
+  }
+  .services-grid,
+  .books-grid {
+    grid-template-columns: 1fr;
+  }
+  .section-heading-inline {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .book-cover {
+    height: 320px;
+  }
+  .culture-section,
+  .about-section {
+    width: 90%;
+  }
+  .culture-image,
+  .about-image,
+  .culture-image img,
+  .about-image img {
+    min-height: 300px;
+  }
+  .location-info {
+    padding: 24px 18px;
+  }
+  .location-actions {
+    flex-direction: column;
+  }
+  .location-actions .btn {
+    width: 100%;
+  }
+  .footer-container {
+    width: 90%;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .footer-brand {
+    justify-content: center;
+  }
+  .footer-container .municipal-logo {
+    justify-self: center;
+  }
+  .footer-links {
+    grid-column: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}

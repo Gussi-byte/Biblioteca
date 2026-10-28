@@ -24,7 +24,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
 
-    <link rel="stylesheet" th:href="@{/css/login.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/login.min.css}" />
     <link
       rel="stylesheet"
       th:href="@{/css/components/oauth-login.css}"
@@ -33,6 +33,7 @@
   </head>
 
   <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <main class="login-page">
       <section class="brand-panel">
         <div class="brand-content">

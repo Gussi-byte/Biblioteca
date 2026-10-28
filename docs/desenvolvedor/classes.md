@@ -12,6 +12,7 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `ServicoBibliotecaAtual` | Resolve o contexto institucional usado pelo caso de uso |
 | `ServicoVinculoBiblioteca` | Cria e valida o vínculo com a biblioteca ativa |
 | `Usuario` | Conta global usada na autenticação |
+| `GestaoUsuarioService` | Coordena status, perfil, histórico e ações administrativas |
 | `FachadaUsuarioAutenticado` | Localiza a conta da sessão atual |
 | `ServicoDetalhesUsuario` | Adapta login local ao Spring Security |
 | `ServicoUsuarioOidcGoogle` | Adapta a identidade Google ao usuário local |
@@ -26,21 +27,24 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `RegistroAcervo` | Vínculo de uma edição com a biblioteca e seus dados locais |
 | `Exemplar` | Cópia física identificada por tombo, condição e biblioteca |
 | `Autor` e `Categoria` | Classificação bibliográfica atual |
-| `AcervoService` | Consultas públicas do catálogo |
-| `AcervoAdministrativoService` | Cadastra edições, vínculos e exemplares na biblioteca ativa |
-| `ObraService` | Cadastro, alteração, exclusão e upload de capa |
-| `EstruturaAcervoService` | Mantém catálogo e acervo novos compatíveis com os fluxos legados |
+| `CadastroCatalogoService` | Cria obras bibliográficas no catálogo compartilhado |
+| `ConsultaCatalogoService` | Pesquisa obras e edições sem expor entidades JPA |
+| `ConsultaAcervoService` | Consultas públicas do acervo da biblioteca ativa |
+| `CadastroAcervoService` | Cria edições e vínculos institucionais |
+| `GestaoExemplarService` | Cadastra e valida cópias físicas |
+| `GestaoRegistroService` | Consulta, publica e inativa registros institucionais |
+| `ObraService` | Mantém o cadastro legado enquanto as telas são migradas |
+| `SincronizadorAcervoLegado` | Sincroniza temporariamente `Obra` com catálogo e acervo |
+| `ArmazenamentoCapaService` | Valida, grava e remove capas de forma transacional |
 | `CirculacaoAcervoService` | Resolve e bloqueia registro e exemplar da biblioteca durante a circulação |
 | `ObraRepository` | Consultas de obra, incluindo filtros por biblioteca |
 | `AcervoRestController` | API pública de consulta |
 | `ObraRestController` | Operações administrativas de obra |
 | `AcervoAdministrativoRestController` | API backend do novo cadastro de acervo |
 
-Após a integração da V7 em `develop`, `Obra` ainda mantém os campos antigos
-usados pelas telas e APIs. A V8 em desenvolvimento adiciona os novos vínculos
-de circulação, mas não remove essa compatibilidade. Os campos legados só podem
-ser retirados depois que leitura, cadastro e interface utilizarem as novas
-entidades diretamente.
+`Obra` e o sincronizador legado permanecem enquanto telas ou contratos ainda
+dependem do modelo anterior. Remova compatibilidade somente depois de localizar
+e migrar todos os consumidores.
 
 ## Circulação
 
@@ -51,9 +55,9 @@ entidades diretamente.
 | `ReservaService` | Cria, aprova, cancela e expira reservas |
 | `TarefaExpiracaoReserva` | Executa a expiração automática |
 
-Na V8, esses serviços filtram ações interativas pela biblioteca ativa.
-Processamentos agendados podem percorrer todas as bibliotecas, mas cada item
-carrega seu próprio vínculo institucional e só altera o acervo correspondente.
+Esses serviços filtram ações interativas pela biblioteca ativa. Processamentos
+agendados podem percorrer instituições, mas cada item deve carregar e preservar
+seu vínculo institucional.
 
 ## Preferências e notificações
 
@@ -71,11 +75,20 @@ de ativar o whitelabel para mais de uma instituição.
 
 ## Onde colocar código novo
 
-- Entrada ou resposta da API: `dto` do domínio.
-- Regra de um caso de uso: `service` ou `servico` do domínio.
-- Regra própria de uma entidade: classe de `model` ou `modelo`.
-- Consulta ao banco: `repository` ou `repositorio`.
+- Controller HTTP: `web/controller`.
+- Entrada ou saída de um caso de uso: `aplicacao/dto`, usando `Request` ou
+  `Response`.
+- Regra de um caso de uso: `aplicacao`, sem criar `servico` ou `casodeuso`
+  enquanto a quantidade de classes não exigir essa separação.
+- Regra própria de uma entidade: `dominio`.
+- Consulta ao banco: `persistencia`.
+- Integração externa: `integracao` ou `infraestrutura` do módulo, com contratos
+  próprios do fornecedor.
 - Tratamento comum a vários domínios: `compartilhado`, somente quando houver uso
   real em mais de um lugar.
 
-Não crie uma classe genérica de utilidades para esconder regras de negócio.
+Não crie uma classe genérica de utilidades para esconder regras de negócio. Os
+módulos ficam diretamente em `com.library.demo`; não crie um pacote
+intermediário `modulo`. Um novo subpacote exige responsabilidade estável, e uma
+classe extensa só deve ser separada quando mistura regras ou colaboradores
+distintos.

@@ -12,7 +12,7 @@ import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
 import org.junit.jupiter.api.Test;
 
-import com.library.demo.biblioteca.model.Biblioteca;
+import com.library.demo.biblioteca.dominio.Biblioteca;
 
 /** Verifica a adoção da identidade municipal sem romper os vínculos da V2. */
 class FlywayV3MigrationTest {

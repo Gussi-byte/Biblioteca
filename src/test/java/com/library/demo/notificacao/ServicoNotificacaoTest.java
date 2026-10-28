@@ -26,16 +26,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.library.demo.acervo.model.Obra;
-import com.library.demo.acervo.model.RegistroAcervo;
-import com.library.demo.biblioteca.model.Biblioteca;
-import com.library.demo.emprestimo.model.Emprestimo;
-import com.library.demo.notificacao.modelo.Notificacao;
-import com.library.demo.notificacao.modelo.TipoNotificacao;
-import com.library.demo.notificacao.repositorio.RepositorioNotificacao;
-import com.library.demo.notificacao.servico.ServicoNotificacao;
-import com.library.demo.reserva.model.Reserva;
-import com.library.demo.usuario.model.Usuario;
+import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.notificacao.dominio.Notificacao;
+import com.library.demo.notificacao.dominio.TipoNotificacao;
+import com.library.demo.notificacao.persistencia.RepositorioNotificacao;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.usuario.dominio.Usuario;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoNotificacaoTest {
@@ -74,6 +74,59 @@ class ServicoNotificacaoTest {
         assertEquals("/perfil#reservas", criada.getLink());
         assertEquals(AGORA, criada.getCriadoEm());
         assertFalse(resposta.lida());
+    }
+
+    @Test
+    void deveRegistrarAvisoAdministrativoComRemetenteELimiteVisual() {
+        Usuario destinatario = usuario(2L);
+        Usuario remetente = usuario(3L);
+        remetente.setNomeUsuario("Bibliotecária Ana");
+        permitirPersistencia();
+
+        servico.notificarAvisoAdministrativo(
+                destinatario,
+                remetente,
+                "  Sua reserva está disponível no balcão.  ");
+
+        ArgumentCaptor<Notificacao> captor =
+                ArgumentCaptor.forClass(Notificacao.class);
+        verify(notificacoes).save(captor.capture());
+        Notificacao criada = captor.getValue();
+        assertEquals(TipoNotificacao.AVISO_ADMINISTRATIVO, criada.getTipo());
+        assertEquals("Mensagem de Bibliotecária Ana", criada.getTitulo());
+        assertEquals("Sua reserva está disponível no balcão.", criada.getMensagem());
+        assertEquals("/perfil", criada.getLink());
+    }
+
+    @Test
+    void deveRecusarAvisoAdministrativoVazioOuAcimaDe240Caracteres() {
+        Usuario destinatario = usuario(2L);
+        Usuario remetente = usuario(3L);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.notificarAvisoAdministrativo(
+                        destinatario,
+                        remetente,
+                        "   "));
+        IllegalArgumentException excedente = assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.notificarAvisoAdministrativo(
+                        destinatario,
+                        remetente,
+                        "a".repeat(241)));
+
+        assertEquals(
+                "A mensagem deve ter no máximo 240 caracteres.",
+                excedente.getMessage());
+        verify(notificacoes, never()).save(any());
+    }
+
+    @Test
+    void deveExcluirCaixaPessoalAntesDaExclusaoDaConta() {
+        servico.excluirTodasDoUsuario(2L);
+
+        verify(notificacoes).deleteByUsuarioId(2L);
     }
 
     @Test

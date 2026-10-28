@@ -9,14 +9,26 @@ import {
 } from "../compartilhado/utilitarios/datas.js";
 import { toast } from "../compartilhado/componentes/toast.js";
 import {
+  atualizarStatusCarregamento,
+  manterCarregamentoPagina,
+} from "../compartilhado/componentes/page-loader.js";
+import {
+  atenderReserva,
   criarEmprestimo,
   devolverEmprestimo,
   excluirEmprestimo as excluirEmprestimoNaApi,
   listarEmprestimos,
+  listarReservasAprovadas,
   obterOpcoesEmprestimo,
 } from "./api/api-emprestimos.js";
 import { criarPainelEmprestimos } from "./componentes/painel-emprestimos.js";
+import { criarSeletorOrigemEmprestimo } from "./componentes/seletor-origem-emprestimo.js";
+import { criarSeletorPesquisavel } from "./componentes/seletor-pesquisavel.js";
 import { rotuloStatus } from "./regras/regras-emprestimos.js";
+
+const liberarCarregamentoEmprestimos = manterCarregamentoPagina(
+  "gestao-de-emprestimos",
+);
 
 let emprestimos = [];
 let emprestimoPendenteExclusao = null;
@@ -51,11 +63,26 @@ const campoObservacoes = document.getElementById("observacoesEmprestimo");
 
 const filtroUsuario = document.getElementById("filtroUsuario");
 
+const seletorObra = criarSeletorPesquisavel({
+  raiz: document.querySelector("[data-loan-work-picker]"),
+});
+const seletorUsuario = criarSeletorPesquisavel({
+  raiz: document.querySelector("[data-loan-user-picker]"),
+});
+
 const painelEmprestimos = criarPainelEmprestimos({
   aoVisualizar: visualizarEmprestimo,
   aoDevolver: registrarDevolucao,
   aoExcluir: abrirModalExclusao,
+  aoExplicarRestricaoExclusao: (motivo) => {
+    toast.info(
+      motivo || "Este empréstimo precisa ser preservado para auditoria.",
+      { title: "Exclusão indisponível" },
+    );
+  },
 });
+
+const seletorOrigem = criarSeletorOrigemEmprestimo();
 
 function preencherDatasPadrao() {
   const hoje = new Date();
@@ -88,10 +115,15 @@ async function carregarOpcoes() {
     const option = document.createElement("option");
 
     option.value = obra.id;
-
-    option.textContent =
-      `${obra.titulo} — ${obra.autor}` +
-      `${obra.isbn ? ` — ISBN ${obra.isbn}` : ""}`;
+    option.dataset.primary = obra.titulo || "Obra sem título";
+    option.dataset.secondary = [
+      obra.autor || "Autor não informado",
+      obra.isbn ? `ISBN ${obra.isbn}` : null,
+    ].filter(Boolean).join(" · ");
+    option.dataset.search = [obra.titulo, obra.autor, obra.isbn]
+      .filter(Boolean)
+      .join(" ");
+    option.textContent = `${option.dataset.primary} — ${option.dataset.secondary}`;
 
     campoObra.appendChild(option);
   });
@@ -108,7 +140,13 @@ async function carregarOpcoes() {
     const modalOption = document.createElement("option");
 
     modalOption.value = usuario.id;
-    modalOption.textContent = `${usuario.nome} — ${usuario.email}`;
+    modalOption.dataset.primary = usuario.nome || "Usuário sem nome";
+    modalOption.dataset.secondary = usuario.email || "E-mail não informado";
+    modalOption.dataset.search = [usuario.nome, usuario.email]
+      .filter(Boolean)
+      .join(" ");
+    modalOption.textContent =
+      `${modalOption.dataset.primary} — ${modalOption.dataset.secondary}`;
 
     campoUsuario.appendChild(modalOption);
 
@@ -119,6 +157,9 @@ async function carregarOpcoes() {
 
     filtroUsuario?.appendChild(filtroOption);
   });
+
+  seletorObra.atualizar();
+  seletorUsuario.atualizar();
 }
 
 async function carregarEmprestimos() {
@@ -127,14 +168,22 @@ async function carregarEmprestimos() {
   painelEmprestimos.atualizar(emprestimos);
 }
 
+async function carregarReservasAprovadas() {
+  const reservas = await listarReservasAprovadas();
+  seletorOrigem.atualizarReservas(reservas);
+}
+
 async function abrirModalEmprestimo() {
   // Atualiza opções no momento da abertura para não oferecer dados obsoletos.
   try {
-    await carregarOpcoes();
+    await Promise.all([carregarOpcoes(), carregarReservasAprovadas()]);
 
     preencherDatasPadrao();
 
     campoObservacoes.value = "";
+    seletorObra.limpar();
+    seletorUsuario.limpar();
+    seletorOrigem.reiniciar();
 
     modalEmprestimo.classList.add("active");
 
@@ -143,7 +192,7 @@ async function abrirModalEmprestimo() {
     document.body.classList.add("modal-open");
 
     setTimeout(() => {
-      campoObra?.focus();
+      seletorObra.focar();
     }, 100);
   } catch (erro) {
     toast.error(
@@ -242,7 +291,11 @@ async function excluirEmprestimo() {
      * 4. lista de obras disponíveis;
      * 5. usuários dos filtros.
      */
-    await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
+    await Promise.all([
+      carregarEmprestimos(),
+      carregarOpcoes(),
+      carregarReservasAprovadas(),
+    ]);
 
     toast.success("Empréstimo excluído com sucesso.", {
       title: "Exclusão concluída",
@@ -275,30 +328,60 @@ async function registrarEmprestimo(event) {
   // existe apenas para oferecer retorno imediato.
   event.preventDefault();
 
-  const payload = {
-    obraId: Number(campoObra.value),
-
-    usuarioId: Number(campoUsuario.value),
-
+  const dadosOperacionais = {
     dataEmprestimo: campoDataEmprestimo.value,
-
     dataDevolucaoPrevista: campoDataDevolucao.value,
-
     observacoes: campoObservacoes.value.trim() || null,
   };
 
   try {
-    await criarEmprestimo(payload);
+    const usaReserva = seletorOrigem.obterModo() === "reserva";
+    if (usaReserva) {
+      const reserva = seletorOrigem.obterReservaSelecionada();
+      if (!reserva) {
+        toast.warning("Selecione uma reserva aprovada para continuar.", {
+          title: "Reserva necessária",
+        });
+        return;
+      }
+      await atenderReserva(reserva.id, dadosOperacionais);
+    } else {
+      const obraId = seletorObra.obterValor();
+      const usuarioId = seletorUsuario.obterValor();
+      if (!obraId || !usuarioId) {
+        toast.warning("Selecione uma obra e um usuário para continuar.", {
+          title: "Dados obrigatórios",
+        });
+        (!obraId ? seletorObra : seletorUsuario).focar();
+        return;
+      }
+      await criarEmprestimo({
+        obraId: Number(obraId),
+        usuarioId: Number(usuarioId),
+        ...dadosOperacionais,
+      });
+    }
 
     fecharModalEmprestimo();
 
     formularioEmprestimo.reset();
+    seletorObra.limpar();
+    seletorUsuario.limpar();
 
-    await carregarEmprestimos();
+    await Promise.all([
+      carregarEmprestimos(),
+      carregarOpcoes(),
+      carregarReservasAprovadas(),
+    ]);
 
-    toast.success("Empréstimo registrado com sucesso.", {
-      title: "Empréstimo cadastrado",
-    });
+    toast.success(
+      usaReserva
+        ? "A retirada foi registrada e a reserva foi atendida."
+        : "Empréstimo registrado com sucesso.",
+      {
+        title: usaReserva ? "Reserva atendida" : "Empréstimo cadastrado",
+      },
+    );
   } catch (erro) {
     toast.error(
       `Não foi possível registrar o empréstimo: ${erro.message}`,
@@ -318,7 +401,11 @@ async function registrarDevolucao(id) {
   try {
     await devolverEmprestimo(id);
 
-    await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
+    await Promise.all([
+      carregarEmprestimos(),
+      carregarOpcoes(),
+      carregarReservasAprovadas(),
+    ]);
 
     toast.success(
       "A devolução foi registrada e a obra está disponível novamente.",
@@ -437,12 +524,19 @@ campoDataEmprestimo?.addEventListener("change", () => {
 // Inicialização: define datas, carrega filtros/opções e só então mostra a lista.
 document.addEventListener("DOMContentLoaded", async () => {
   try {
-    await Promise.all([carregarEmprestimos(), carregarOpcoes()]);
+    atualizarStatusCarregamento("Carregando empréstimos e opções...");
+    await Promise.all([
+      carregarEmprestimos(),
+      carregarOpcoes(),
+      carregarReservasAprovadas(),
+    ]);
   } catch {
     toast.error("Não foi possível carregar os dados dos empréstimos.", {
       title: "Erro ao carregar página",
       duration: 6000,
     });
     painelEmprestimos.renderizarErro();
+  } finally {
+    liberarCarregamentoEmprestimos();
   }
 });

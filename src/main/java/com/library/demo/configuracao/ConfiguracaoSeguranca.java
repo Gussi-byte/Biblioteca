@@ -3,9 +3,7 @@ package com.library.demo.configuracao;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +14,6 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
-import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 
 /**
@@ -26,32 +23,17 @@ import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 @Configuration
 public class ConfiguracaoSeguranca {
 
-    private final ServicoDetalhesUsuario servicoDetalhesUsuario;
     private final ServicoUsuarioOidcGoogle servicoUsuarioOidcGoogle;
     private final ManipuladorFalhaOAuthGoogle manipuladorFalhaOAuthGoogle;
     private final ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle;
-    private final PasswordEncoder codificadorSenha;
 
     public ConfiguracaoSeguranca(
-            ServicoDetalhesUsuario servicoDetalhesUsuario,
             ServicoUsuarioOidcGoogle servicoUsuarioOidcGoogle,
             ManipuladorFalhaOAuthGoogle manipuladorFalhaOAuthGoogle,
-            ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle,
-            PasswordEncoder codificadorSenha) {
-        this.servicoDetalhesUsuario = servicoDetalhesUsuario;
+            ManipuladorSucessoOAuthGoogle manipuladorSucessoOAuthGoogle) {
         this.servicoUsuarioOidcGoogle = servicoUsuarioOidcGoogle;
         this.manipuladorFalhaOAuthGoogle = manipuladorFalhaOAuthGoogle;
         this.manipuladorSucessoOAuthGoogle = manipuladorSucessoOAuthGoogle;
-        this.codificadorSenha = codificadorSenha;
-    }
-
-    /** Adapta o serviço de usuários e o BCrypt ao provedor de login local. */
-    @Bean
-    public DaoAuthenticationProvider provedorAutenticacao() {
-        DaoAuthenticationProvider provedor =
-                new DaoAuthenticationProvider(servicoDetalhesUsuario);
-        provedor.setPasswordEncoder(codificadorSenha);
-        return provedor;
     }
 
     /**
@@ -80,7 +62,6 @@ public class ConfiguracaoSeguranca {
     public SecurityFilterChain cadeiaFiltrosSeguranca(HttpSecurity segurancaHttp)
             throws Exception {
         segurancaHttp
-                .authenticationProvider(provedorAutenticacao())
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(
                                 "/",
@@ -114,12 +95,42 @@ public class ConfiguracaoSeguranca {
                         .authenticated()
                         .requestMatchers("/api/usuarios/me/**")
                         .authenticated()
-                        .requestMatchers("/api/renovacoes/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/renovacoes/**")
                         .authenticated()
+                        .requestMatchers("/api/renovacoes/**")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
                         .requestMatchers("/actuator/**")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/preferencias/**")
                         .hasRole("ADMINISTRADOR")
+                        .requestMatchers("/usuarios")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/gestao/usuarios/**")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/gestao/usuarios/*/perfil")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/gestao/usuarios/*")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/gestao/usuarios/*/notificacoes")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/gestao/usuarios/*/historico/*/reverter")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/gestao/usuarios/*/status")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
                         .requestMatchers(
                                 "/repositorio",
                                 "/repositorio/**",
@@ -133,8 +144,12 @@ public class ConfiguracaoSeguranca {
                                 "/api/admin/reservas/**",
                                 "/api/admin/renovacoes/**")
                         .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
-                        .requestMatchers("/api/reservas/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/reservas/**")
                         .authenticated()
+                        .requestMatchers("/api/reservas/**")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
                         .anyRequest()
                         .authenticated())
                 .formLogin(formulario -> formulario

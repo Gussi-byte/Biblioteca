@@ -24,13 +24,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 
-import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
-import com.library.demo.usuario.service.GoogleAccountService;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
+import com.library.demo.usuario.aplicacao.GoogleAccountService;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleAccountServiceTest {
@@ -52,7 +52,7 @@ class GoogleAccountServiceTest {
 
     @BeforeEach
     void configurarVinculoInstitucional() {
-        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+        lenient().when(servicoVinculo.obterVinculoAtual(any()))
                 .thenReturn(vinculo);
         lenient().when(servicoVinculo.garantirVinculoAtual(any()))
                 .thenReturn(vinculo);
@@ -197,14 +197,14 @@ class GoogleAccountServiceTest {
     }
 
     @Test
-    void deveRecusarLoginGoogleSemVinculoInstitucionalAtivo() {
+    void deveRecusarLoginGoogleSemVinculoInstitucional() {
         Usuario usuario = usuarioExistente(true);
         usuario.setGoogleSubject("google-sem-vinculo");
         when(usuarios.findByGoogleSubject("google-sem-vinculo"))
                 .thenReturn(Optional.of(usuario));
-        doThrow(new ExcecaoAcessoBiblioteca("Vínculo inativo."))
+        doThrow(new ExcecaoAcessoBiblioteca("Vínculo ausente."))
                 .when(servicoVinculo)
-                .exigirVinculoAtivo(usuario);
+                .obterVinculoAtual(usuario);
 
         OAuth2AuthenticationException erro = assertThrows(
                 OAuth2AuthenticationException.class,

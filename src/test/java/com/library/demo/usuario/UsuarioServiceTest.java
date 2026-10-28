@@ -21,15 +21,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
-import com.library.demo.usuario.dto.AtualizacaoPerfilDTO;
-import com.library.demo.usuario.dto.CadastroUsuarioDTO;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
-import com.library.demo.usuario.service.UsuarioService;
+import com.library.demo.usuario.aplicacao.dto.PerfilAtualizacaoRequest;
+import com.library.demo.usuario.aplicacao.dto.UsuarioCriacaoRequest;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
+import com.library.demo.usuario.aplicacao.UsuarioService;
 
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
@@ -53,7 +53,7 @@ class UsuarioServiceTest {
     void configurarVinculoInstitucional() {
         lenient().when(servicoVinculo.garantirVinculoAtual(any()))
                 .thenReturn(vinculo);
-        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+        lenient().when(servicoVinculo.obterVinculoAtual(any()))
                 .thenReturn(vinculo);
         lenient().when(vinculo.getPerfil())
                 .thenReturn(PerfilUsuario.LEITOR);
@@ -61,7 +61,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveAceitarTelefoneVazio() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setTelefone("");
 
         when(codificadorSenha.encode("senha-segura"))
@@ -78,7 +78,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveNormalizarTelefoneValido() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setTelefone("(64) 91234-5678");
 
         when(codificadorSenha.encode("senha-segura"))
@@ -95,7 +95,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarTelefoneIncompleto() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setTelefone("(64) 1234");
 
         IllegalArgumentException erro = assertThrows(
@@ -108,7 +108,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarEmailInvalido() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setEmail("email-sem-dominio");
 
         IllegalArgumentException erro = assertThrows(
@@ -121,7 +121,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarEmailRepetido() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         when(usuarios.existsByEmailIgnoreCase("leitor@example.com"))
                 .thenReturn(true);
 
@@ -137,7 +137,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarNomeRepetidoIgnorandoEspacosExtras() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setNomeUsuario("Maria   Silva");
         when(usuarios.existsByNomeUsuarioIgnoreCase("Maria Silva"))
                 .thenReturn(true);
@@ -152,7 +152,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarSenhaComMenosDeOitoCaracteres() {
-        CadastroUsuarioDTO dados = dadosValidos();
+        UsuarioCriacaoRequest dados = dadosValidos();
         dados.setSenha("1234567");
 
         IllegalArgumentException erro = assertThrows(
@@ -169,7 +169,7 @@ class UsuarioServiceTest {
     void deveAtualizarENormalizarOsDadosDoPerfil() {
         Usuario usuario = usuarioExistente();
         usuario.setGoogleSubject("google-123");
-        AtualizacaoPerfilDTO dados = atualizacaoValida();
+        PerfilAtualizacaoRequest dados = atualizacaoValida();
 
         when(usuarios.findById(15L)).thenReturn(Optional.of(usuario));
         when(usuarios.saveAndFlush(usuario)).thenReturn(usuario);
@@ -201,7 +201,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarEmailDeOutroUsuarioAoAtualizarPerfil() {
-        AtualizacaoPerfilDTO dados = atualizacaoValida();
+        PerfilAtualizacaoRequest dados = atualizacaoValida();
         when(usuarios.findById(15L))
                 .thenReturn(Optional.of(usuarioExistente()));
         when(usuarios.existsByEmailIgnoreCaseAndIdNot(
@@ -219,7 +219,7 @@ class UsuarioServiceTest {
 
     @Test
     void deveRecusarTelefoneInvalidoAoAtualizarPerfil() {
-        AtualizacaoPerfilDTO dados = atualizacaoValida();
+        PerfilAtualizacaoRequest dados = atualizacaoValida();
         dados.setTelefone("1234");
 
         IllegalArgumentException erro = assertThrows(
@@ -230,8 +230,8 @@ class UsuarioServiceTest {
         verify(usuarios, never()).findById(any());
     }
 
-    private CadastroUsuarioDTO dadosValidos() {
-        CadastroUsuarioDTO dados = new CadastroUsuarioDTO();
+    private UsuarioCriacaoRequest dadosValidos() {
+        UsuarioCriacaoRequest dados = new UsuarioCriacaoRequest();
         dados.setNomeUsuario("Leitor Exemplo");
         dados.setEmail("leitor@example.com");
         dados.setTelefone(null);
@@ -239,8 +239,8 @@ class UsuarioServiceTest {
         return dados;
     }
 
-    private AtualizacaoPerfilDTO atualizacaoValida() {
-        AtualizacaoPerfilDTO dados = new AtualizacaoPerfilDTO();
+    private PerfilAtualizacaoRequest atualizacaoValida() {
+        PerfilAtualizacaoRequest dados = new PerfilAtualizacaoRequest();
         dados.setNomeUsuario("  Maria   da Silva  ");
         dados.setEmail(" NOVO@EXAMPLE.COM ");
         dados.setTelefone("(64) 91234-5678");

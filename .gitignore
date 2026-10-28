@@ -29,11 +29,18 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+### Node / CSS build ###
+node_modules/
+/src/main/resources/static/css/bundles/
+
 ### VS Code ###
 .vscode/
 
 # Arquivos enviados em tempo de execução
 /uploads/
+
+# Cópias de recuperação devem permanecer fora da árvore versionada
+/backups/
 
 # Arquivos de configuração de ambiente
 .env

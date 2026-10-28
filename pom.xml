@@ -5,12 +5,12 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
     <groupId>com.mcnz.spring</groupId>
     <artifactId>library-demo</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <name/>
     <description/>
     <url/>
@@ -28,6 +28,7 @@
     </scm>
     <properties>
         <java.version>26</java.version>
+        <h2.version>2.3.232</h2.version>
         <argLine></argLine>
     </properties>
     <dependencies>
@@ -51,6 +52,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

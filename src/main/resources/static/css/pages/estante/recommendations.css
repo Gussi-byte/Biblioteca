@@ -1,0 +1,63 @@
+
+.recommendations-section {
+  width: 90%;
+  max-width: 1260px;
+  margin: 48px auto 70px;
+}
+
+.recommendations-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.recommendations-eyebrow {
+  color: var(--green-main);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.recommendations-header h2 {
+  margin-top: 5px;
+  color: var(--green-dark);
+  font-size: 1.45rem;
+}
+
+.recommendations-empty {
+  min-height: 130px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--text-muted);
+  background: var(--white);
+  border: 1px dashed #9dbcae;
+  border-radius: 16px;
+}
+
+.recommendations-empty > i {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--green-main);
+  background: var(--green-light);
+  border-radius: 50%;
+  font-size: 1.2rem;
+}
+
+.recommendations-empty strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-dark);
+}
+
+.recommendations-empty p {
+  line-height: 1.55;
+}

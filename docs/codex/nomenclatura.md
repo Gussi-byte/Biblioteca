@@ -44,3 +44,28 @@ testes e referências, sem alterar rotas, JSON ou schema por acidente.
 
 Comente decisões, riscos ou motivos. Não descreva literalmente a linha seguinte.
 Prefira JavaDoc curto na classe quando a responsabilidade não for óbvia.
+
+## CSS e frontend
+
+Use BEM como convenção preferencial para componentes novos:
+
+```text
+bloco
+bloco__elemento
+bloco--modificador
+is-estado / has-estado
+```
+
+SMACSS orienta o nome dos arquivos por responsabilidade: `foundation`,
+`layout`, nome do componente, estado ou `responsive`. ITCSS orienta a ordem da
+cascata, do genérico para o específico. Nenhum dos dois exige prefixos nas
+classes.
+
+Evite nomes de aparência ou cronologia, como `azul`, `novo`, `v2`, `final` e
+`ajuste-final`. Prefira `message-dialog`, `loan-form`, `availability` ou outro
+termo que explique a responsabilidade. Entradas e bundles usam o nome da página:
+`entries/usuarios.css` e `bundles/usuarios.min.css`.
+
+Arquivos gerados usam `.min.css` e nunca são editados. Tokens institucionais
+usam custom properties semânticas; valores específicos de marca pertencem ao
+tema, não ao componente.

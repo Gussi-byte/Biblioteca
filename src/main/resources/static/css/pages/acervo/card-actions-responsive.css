@@ -1,0 +1,65 @@
+
+
+/* =====================================================
+   AJUSTE FINAL — ALINHAMENTO DOS BOTÕES DOS CARDS
+   Mantém Detalhes + Reservar/Entrar na fila alinhados.
+===================================================== */
+
+@media (min-width: 701px) {
+  .book-actions {
+    margin-left: auto;
+    display: grid;
+    grid-template-columns: 118px 150px;
+    align-items: center;
+    justify-content: end;
+    gap: 9px;
+  }
+
+  .button-details,
+  .button-reserve,
+  .button-queue {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* Em telas intermediárias, preserva as duas colunas sem
+   deixar o bloco de ações variar conforme o texto. */
+@media (min-width: 701px) and (max-width: 1150px) {
+  .book-actions {
+    width: auto;
+    align-self: flex-end;
+    grid-template-columns: 118px 150px;
+  }
+}
+
+/* Mobile: dois botões proporcionais e alinhados lado a lado. */
+@media (max-width: 700px) {
+  .book-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .button-details,
+  .button-reserve,
+  .button-queue {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* Celulares muito estreitos: evita compressão excessiva. */
+@media (max-width: 420px) {
+  .book-actions {
+    grid-template-columns: 1fr;
+  }
+}

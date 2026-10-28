@@ -2,7 +2,7 @@ name: Deploy Automático Biblioteca
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "develop" ]
   pull_request:
     branches: [ "develop" ]
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "9"
+  EXPECTED_FLYWAY_VERSION: "12"
 
 jobs:
   testes:
@@ -46,6 +46,10 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v7
 
+      - name: Verificar integridade do repositório
+        shell: pwsh
+        run: ./scripts/git/verificar-integridade.ps1 -Mode Repository
+
       - name: Configurar Java
         uses: actions/setup-java@v6
         with:
@@ -53,11 +57,28 @@ jobs:
           java-version: "26"
           cache: maven
 
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Instalar dependências do frontend
+        run: npm ci
+
+      - name: Compilar e verificar estilos
+        run: npm run build:css && npm run check:css
+
+      - name: Executar testes JavaScript
+        run: npm run test:js
+
       - name: Executar testes com PostgreSQL
         run: ./mvnw --batch-mode test
 
   build-and-push:
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: testes
     runs-on: ubuntu-24.04
     permissions:

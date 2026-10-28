@@ -13,12 +13,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import com.library.demo.biblioteca.excecao.ExcecaoAcessoBiblioteca;
-import com.library.demo.biblioteca.model.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.servico.ServicoVinculoBiblioteca;
-import com.library.demo.usuario.model.PerfilUsuario;
-import com.library.demo.usuario.model.Usuario;
-import com.library.demo.usuario.repository.UsuarioRepository;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,8 +45,9 @@ class ServicoDetalhesUsuarioTest {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.exigirVinculoAtivo(usuario)).thenReturn(vinculo);
+        when(servicoVinculo.obterVinculoAtual(usuario)).thenReturn(vinculo);
         when(vinculo.getPerfil()).thenReturn(PerfilUsuario.ADMINISTRADOR);
+        when(vinculo.getAtivo()).thenReturn(true);
 
         var detalhes = service.loadUserByUsername(usuario.getEmail());
 
@@ -56,11 +57,26 @@ class ServicoDetalhesUsuarioTest {
     }
 
     @Test
-    void deveNegarLoginSemVinculoAtivo() {
+    void devePermitirLoginComAutoridadeRestritaQuandoVinculoEstaSuspenso() {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.exigirVinculoAtivo(usuario))
+        when(servicoVinculo.obterVinculoAtual(usuario)).thenReturn(vinculo);
+        when(vinculo.getAtivo()).thenReturn(false);
+
+        var detalhes = service.loadUserByUsername(usuario.getEmail());
+
+        assertEquals(
+                "ROLE_SUSPENSO",
+                detalhes.getAuthorities().iterator().next().getAuthority());
+    }
+
+    @Test
+    void deveNegarLoginSemVinculoInstitucional() {
+        Usuario usuario = usuarioAtivo();
+        when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
+                .thenReturn(Optional.of(usuario));
+        when(servicoVinculo.obterVinculoAtual(usuario))
                 .thenThrow(new ExcecaoAcessoBiblioteca("Vínculo inativo."));
 
         assertThrows(

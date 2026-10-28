@@ -9,8 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Detalhes da Obra</title>
     <th:block th:replace="~{fragments/head :: favicon}"></th:block>
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/header.css}" />
-    <link rel="stylesheet" th:href="@{/css/estante.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/estante.min.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
     <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
@@ -22,7 +23,8 @@
     <script type="module" th:src="@{/js/acervo/estante.js}"></script>
   </head>
 
-  <body>
+  <body th:attr="data-usuario-autenticado=${usuarioLogado != null}">
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <div th:replace="~{fragments/header :: header}"></div>
 
     <main>
@@ -46,26 +48,147 @@
             <div class="book-info">
               <h1 id="obraTitulo" class="book-title">Carregando...</h1>
 
+              <p id="obraSubtitulo" class="book-subtitle" hidden></p>
+
               <p class="book-author">
                 por <strong id="obraAutor">Carregando...</strong>
               </p>
 
-              <div class="book-meta">
-                <p><strong>Edição:</strong> <span id="obraEdicao">-</span></p>
+              <section
+                class="primary-details"
+                aria-labelledby="dadosBibliograficosTitulo"
+              >
+                <h2 id="dadosBibliograficosTitulo">Dados bibliográficos</h2>
 
-                <p><strong>Ano:</strong> <span id="obraAno">-</span></p>
+                <div class="book-meta book-meta-primary">
+                  <p data-book-field="tipo">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <span>
+                      <strong>Tipo</strong><span id="obraTipo"></span>
+                    </span>
+                  </p>
 
-                <p><strong>ISBN:</strong> <span id="obraIsbn">-</span></p>
+                  <p data-book-field="ano">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <span>
+                      <strong>Ano</strong><span id="obraAno"></span>
+                    </span>
+                  </p>
 
-                <p><strong>Idioma:</strong> <span id="obraIdioma">-</span></p>
+                  <p data-book-field="isbn">
+                    <i class="fa-solid fa-barcode" aria-hidden="true"></i>
+                    <span>
+                      <strong>ISBN</strong><span id="obraIsbn"></span>
+                    </span>
+                  </p>
 
-                <p><strong>Páginas:</strong> <span id="obraPaginas">-</span></p>
+                  <p data-book-field="paginas">
+                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                    <span>
+                      <strong>Páginas</strong><span id="obraPaginas"></span>
+                    </span>
+                  </p>
 
-                <p><strong>Volume:</strong> <span id="obraVolume">-</span></p>
-              </div>
+                  <p data-book-field="cdu">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>
+                      <strong>CDU</strong><span id="obraCdu"></span>
+                    </span>
+                  </p>
+                </div>
+              </section>
+
+              <section id="obraDetalhesEdicao" class="edition-details" hidden>
+                <div class="edition-details-header">
+                  <span class="edition-details-icon" aria-hidden="true">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                  </span>
+                  <div>
+                    <h2>Detalhes desta edição</h2>
+                    <p>Informações específicas desta publicação.</p>
+                  </div>
+                </div>
+
+                <div class="book-meta edition-details-grid">
+                  <p data-edition-field="edicao">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>
+                      <strong>Edição</strong><span id="obraEdicao"></span>
+                    </span>
+                  </p>
+
+                  <p data-edition-field="volume">
+                    <i class="fa-solid fa-book" aria-hidden="true"></i>
+                    <span>
+                      <strong>Volume</strong><span id="obraVolume"></span>
+                    </span>
+                  </p>
+
+                  <p data-edition-field="editora">
+                    <i class="fa-solid fa-building" aria-hidden="true"></i>
+                    <span>
+                      <strong>Editora</strong><span id="obraEditora"></span>
+                    </span>
+                  </p>
+
+                  <p data-edition-field="idioma">
+                    <i class="fa-solid fa-language" aria-hidden="true"></i>
+                    <span>
+                      <strong>Idioma</strong><span id="obraIdioma"></span>
+                    </span>
+                  </p>
+
+                </div>
+              </section>
+
+              <section
+                id="obraDisponibilidadeFisica"
+                class="physical-availability"
+                aria-labelledby="disponibilidadeFisicaTitulo"
+                hidden
+              >
+                <div class="physical-availability-header">
+                  <span class="physical-availability-icon" aria-hidden="true">
+                    <i class="fa-solid fa-location-dot"></i>
+                  </span>
+                  <div>
+                    <h2 id="disponibilidadeFisicaTitulo">
+                      Disponibilidade na biblioteca
+                    </h2>
+                    <p>Consulte as cópias e onde encontrá-las.</p>
+                  </div>
+                </div>
+
+                <div class="physical-availability-grid">
+                  <div class="physical-availability-item">
+                    <i class="fa-solid fa-book" aria-hidden="true"></i>
+                    <span>
+                      <small>Exemplares</small>
+                      <strong id="obraQuantidadeExemplares"></strong>
+                    </span>
+                  </div>
+
+                  <div class="physical-availability-item">
+                    <i
+                      class="fa-solid fa-map-location-dot"
+                      aria-hidden="true"
+                    ></i>
+                    <span>
+                      <small>Localização física</small>
+                      <strong id="obraLocalizacoes"></strong>
+                    </span>
+                  </div>
+                </div>
+
+                <p class="pickup-guidance">
+                  <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                  Após reservar, acompanhe a confirmação antes da retirada
+                  presencial.
+                </p>
+              </section>
 
               <div class="book-tags">
-                <h3>Assuntos:</h3>
+                <h3>Categorias:</h3>
 
                 <div id="obraCategorias" class="tag-list"></div>
               </div>
@@ -77,10 +200,16 @@
               </div>
 
               <div class="book-actions">
-                <button class="primary-btn">Ver disponibilidade</button>
+                <button type="button" class="primary-btn availability-btn">
+                  <span class="availability-dot" aria-hidden="true"></span>
+                  <span class="action-copy">
+                    <strong>Consultando...</strong>
+                  </span>
+                </button>
 
-                <button class="share-btn">
+                <button type="button" class="share-btn">
                   <i class="fa-solid fa-share-nodes"></i>
+                  <span>Compartilhar</span>
                 </button>
               </div>
             </div>
@@ -88,59 +217,26 @@
         </div>
       </section>
 
-      <section class="similar-books">
-        <h2>Obras similares</h2>
+      <section
+        class="recommendations-section"
+        aria-labelledby="recomendacoesTitulo"
+      >
+        <div class="recommendations-header">
+          <div>
+            <span class="recommendations-eyebrow">Descubra outras leituras</span>
+            <h2 id="recomendacoesTitulo">Obras recomendadas</h2>
+          </div>
+        </div>
 
-        <div class="similar-grid">
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Crítica e libertação na psicologia</h3>
-            <p>Ignacio Martín-Baró</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Gestalt e sonhos</h3>
-            <p>Alberto Pereira Lima Filho</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>O brincar na clínica psicanalítica de crianças com autismo</h3>
-            <p>Talita Arruda Tavares</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>As contribuições da noção de normal e patológico</h3>
-            <p>Cleyton Luciano Campos</p>
-          </article>
-
-          <article class="similar-book">
-            <img
-              src="https://placehold.co/180x260/e8f5ee/1f5d44?text=Livro"
-              alt="Capa da obra"
-            />
-
-            <h3>Como amam as crianças?</h3>
-            <p>Michele Kamers e outro(s)</p>
-          </article>
+        <div id="obrasRecomendadas" class="recommendations-empty">
+          <i class="fa-regular fa-compass" aria-hidden="true"></i>
+          <div>
+            <strong>Recomendações em preparação</strong>
+            <p>
+              Esta área receberá sugestões relacionadas quando o mecanismo de
+              recomendação do acervo estiver disponível.
+            </p>
+          </div>
         </div>
       </section>
     </main>
