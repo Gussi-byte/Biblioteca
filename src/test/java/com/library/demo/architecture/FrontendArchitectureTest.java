@@ -79,6 +79,15 @@ class FrontendArchitectureTest {
             "css/pages/acervo/card-actions-responsive.css",
             "css/pages/acervo/filters-responsive.css");
 
+    private static final List<String> MODULOS_CSS_ESTANTE = List.of(
+            "css/pages/estante/foundation.css",
+            "css/pages/estante/book-hero.css",
+            "css/pages/estante/metadata.css",
+            "css/pages/estante/availability.css",
+            "css/pages/estante/description-actions.css",
+            "css/pages/estante/recommendations.css",
+            "css/pages/estante/responsive.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -186,6 +195,18 @@ class FrontendArchitectureTest {
                 "acervo",
                 "acervo.html",
                 MODULOS_CSS_ACERVO,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void entradaCssDeEstanteDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "estante",
+                "estante.html",
+                MODULOS_CSS_ESTANTE,
                 "css/components/header.css",
                 false);
     }

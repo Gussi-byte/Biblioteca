@@ -47,11 +47,13 @@ static/css/
 │   ├── emprestimos.css
 │   ├── repositorio.css
 │   ├── acervo.css
+│   ├── estante.css
 │   └── usuarios.css
 ├── bundles/                 # Artefatos gerados; não editar ou versionar
 │   ├── emprestimos.min.css
 │   ├── repositorio.min.css
 │   ├── acervo.min.css
+│   ├── estante.min.css
 │   └── usuarios.min.css
 ├── components/              # Componentes compartilhados e independentes
 │   ├── header.css
@@ -74,6 +76,14 @@ static/css/
     │   ├── directory.css
     │   ├── message-dialog.css
     │   ├── motion.css
+    │   └── responsive.css
+    ├── estante/
+    │   ├── foundation.css
+    │   ├── book-hero.css
+    │   ├── metadata.css
+    │   ├── availability.css
+    │   ├── description-actions.css
+    │   ├── recommendations.css
     │   └── responsive.css
     ├── emprestimos/
         ├── foundation.css
