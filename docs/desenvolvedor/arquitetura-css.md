@@ -3,7 +3,8 @@
 ## Objetivo
 
 Organizar os estilos por responsabilidade, reduzir arquivos monolíticos e tornar
-a cascata previsível sem introduzir uma etapa obrigatória de build no frontend.
+a cascata previsível. O Lightning CSS reúne os módulos de cada página em um
+bundle minificado durante o build, sem alterar os nomes de classes.
 
 O projeto adota uma combinação pragmática de:
 
@@ -35,6 +36,12 @@ interface mesmo sem mudança nos valores.
 
 ```text
 static/css/
+├── entries/                 # Ordem declarativa dos módulos de cada página
+│   ├── emprestimos.css
+│   └── usuarios.css
+├── bundles/                 # Artefatos gerados; não editar ou versionar
+│   ├── emprestimos.min.css
+│   └── usuarios.min.css
 ├── components/              # Componentes compartilhados e independentes
 │   ├── header.css
 │   ├── sidebar.css
@@ -67,13 +74,47 @@ Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.
 Quando um bloco possuir a mesma semântica em pelo menos duas páginas, ele pode
 ser promovido para `components/` em uma alteração separada e testada.
 
-## Ordem de carregamento
+## Ordem de carregamento e bundles
 
-Os módulos são ligados diretamente pelo template na ordem necessária. Evitamos
-`@import`, pois ele esconde dependências e pode criar carregamento sequencial.
+Cada arquivo em `entries/` declara seus módulos com `@import` na ordem exata da
+cascata. Esses imports são resolvidos pelo Lightning CSS durante o build e não
+chegam ao navegador como requisições sequenciais. O template consome somente o
+bundle correspondente à página.
 
-A ordem dos `<link>` faz parte do contrato da página. Uma migração deve preservar
-a ordem relativa dos blocos presentes no arquivo original.
+A ordem dos imports faz parte do contrato arquitetural e é protegida por
+`FrontendArchitectureTest`. Uma migração deve preservar a ordem relativa dos
+blocos presentes no arquivo original.
+
+Estilos compartilhados, como `components/sidebar.css`, tema e fragments, não
+entram nos bundles de página. Eles continuam sendo carregados separadamente para
+preservar reutilização, whitelabel e a ordem relativa atual.
+
+CSS Modules permanece explicitamente desabilitado. Ativá-lo exigiria uma decisão
+arquitetural própria, pois a transformação dos nomes de classes afetaria HTML e
+JavaScript.
+
+## Build dos estilos
+
+Depois de instalar as dependências com `npm.cmd ci`, use:
+
+```powershell
+npm.cmd run build:css
+npm.cmd run check:css
+```
+
+`build:css` compila e minifica todas as entradas. `check:css` recompila em memória
+e falha se um bundle estiver ausente ou diferente do resultado esperado. Durante
+os dois comandos, cada `url()` local emitido também deve resolver para um arquivo
+existente. Os bundles ficam ignorados pelo Git e nunca devem ser editados
+manualmente.
+
+O GitHub Actions executa o build antes dos testes Java. O Dockerfile possui um
+estágio Node isolado e copia somente os bundles resultantes para o estágio Java.
+
+Ao introduzir um `url()` local para imagem ou fonte, seu caminho deve ser
+validado no bundle gerado e no navegador. Atualmente os módulos empacotados não
+possuem URLs locais; o único import externo é a fonte Google da página de
+empréstimos e permanece externo.
 
 ## Convenção de nomes
 
@@ -133,6 +174,9 @@ Uma modularização está pronta quando:
 - a página mantém a mesma apresentação e comportamento;
 - nenhum seletor ou valor foi alterado na etapa de separação física;
 - os arquivos são carregados em ordem explícita;
+- o bundle é reproduzível e `npm.cmd run check:css` passa;
+- CSS Modules permanece desabilitado;
+- caminhos relativos usados por `url()` continuam válidos após a compilação;
 - os testes de arquitetura e integridade de recursos passam;
 - a suíte funcional relacionada passa;
 - a barreira de integridade e, antes do commit, o Verifly aprovam o estado.

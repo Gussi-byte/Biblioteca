@@ -20,6 +20,7 @@ class FrontendArchitectureTest {
     private static final Path RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEMPLATES = RESOURCES.resolve("templates");
     private static final Path JAVASCRIPT = RESOURCES.resolve("static", "js");
+    private static final Path CSS = RESOURCES.resolve("static", "css");
 
     private static final Pattern HANDLER_INLINE = Pattern.compile(
             "(?i)\\son(?:click|change|input|submit|keydown|keyup|load)\\s*=");
@@ -116,65 +117,79 @@ class FrontendArchitectureTest {
     }
 
     @Test
-    void paginaUsuariosDeveCarregarModulosCssNaOrdemArquitetural()
+    void entradaCssDeUsuariosDevePreservarOrdemArquitetural()
             throws IOException {
 
-        Path template = TEMPLATES.resolve("usuarios.html");
-        String conteudo = Files.readString(template, StandardCharsets.UTF_8);
-        int posicaoAnterior = -1;
-
-        for (String modulo : MODULOS_CSS_USUARIOS) {
-            String referencia = "@{/" + modulo + "}";
-            int posicaoAtual = conteudo.indexOf(referencia);
-
-            assertTrue(
-                    posicaoAtual > posicaoAnterior,
-                    () -> "Modulo CSS ausente ou fora de ordem em "
-                            + relativo(template) + ": " + referencia);
-            posicaoAnterior = posicaoAtual;
-        }
-
-        assertTrue(
-                !conteudo.contains("@{/css/usuarios.css}"),
-                "A pagina de usuarios nao deve voltar ao CSS monolitico.");
+        assertEntradaCssEConsumoDoBundle(
+                "usuarios",
+                "usuarios.html",
+                MODULOS_CSS_USUARIOS);
     }
 
     @Test
-    void paginaEmprestimosDeveCarregarModulosCssNaOrdemArquitetural()
+    void entradaCssDeEmprestimosDevePreservarOrdemArquitetural()
             throws IOException {
 
-        Path template = TEMPLATES.resolve("emprestimos.html");
-        String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+        List<String> modulos = new ArrayList<>(MODULOS_CSS_EMPRESTIMOS);
+        modulos.addAll(MODULOS_CSS_RESERVAS_EMPRESTIMOS);
+
+        assertEntradaCssEConsumoDoBundle(
+                "emprestimos",
+                "emprestimos.html",
+                modulos);
+    }
+
+    private static void assertEntradaCssEConsumoDoBundle(
+            String pagina,
+            String nomeTemplate,
+            List<String> modulos) throws IOException {
+
+        Path entrada = CSS.resolve("entries").resolve(pagina + ".css");
+        String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
         int posicaoAnterior = -1;
 
-        for (String modulo : MODULOS_CSS_EMPRESTIMOS) {
-            String referencia = "@{/" + modulo + "}";
-            int posicaoAtual = conteudo.indexOf(referencia);
+        for (String modulo : modulos) {
+            String caminhoRelativo = modulo.substring("css/".length());
+            String importacao = "@import \"../" + caminhoRelativo + "\";";
+            int posicaoAtual = conteudoEntrada.indexOf(importacao);
 
             assertTrue(
                     posicaoAtual > posicaoAnterior,
-                    () -> "Modulo CSS ausente ou fora de ordem em "
-                            + relativo(template) + ": " + referencia);
+                    () -> "Import CSS ausente ou fora de ordem em "
+                            + relativo(entrada) + ": " + importacao);
             posicaoAnterior = posicaoAtual;
         }
 
-        for (String modulo : MODULOS_CSS_RESERVAS_EMPRESTIMOS) {
-            String referencia = "@{/" + modulo + "}";
-            int posicaoAtual = conteudo.indexOf(referencia);
+        long totalImports = conteudoEntrada.lines()
+                .filter(linha -> linha.stripLeading().startsWith("@import "))
+                .count();
+        assertTrue(
+                totalImports == modulos.size(),
+                () -> "A entrada deve importar somente modulos da pagina: "
+                        + relativo(entrada));
 
+        Path template = TEMPLATES.resolve(nomeTemplate);
+        String conteudoTemplate = Files.readString(template, StandardCharsets.UTF_8);
+        String bundle = "@{/css/bundles/" + pagina + ".min.css}";
+        String sidebar = "@{/css/components/sidebar.css}";
+        int posicaoBundle = conteudoTemplate.indexOf(bundle);
+        int posicaoSidebar = conteudoTemplate.indexOf(sidebar);
+
+        assertTrue(
+                posicaoBundle >= 0,
+                () -> "Bundle CSS ausente em " + relativo(template) + ": " + bundle);
+        assertTrue(
+                posicaoSidebar > posicaoBundle,
+                () -> "Sidebar compartilhada deve permanecer externa e carregar depois do bundle em "
+                        + relativo(template));
+
+        for (String modulo : modulos) {
+            String referenciaDireta = "@{/" + modulo + "}";
             assertTrue(
-                    posicaoAtual > posicaoAnterior,
-                    () -> "Modulo CSS de reservas ausente ou fora de ordem em "
-                            + relativo(template) + ": " + referencia);
-            posicaoAnterior = posicaoAtual;
+                    !conteudoTemplate.contains(referenciaDireta),
+                    () -> "Template nao deve carregar modulo CSS diretamente: "
+                            + referenciaDireta);
         }
-
-        assertTrue(
-                !conteudo.contains("@{/css/emprestimos.css}"),
-                "A pagina de emprestimos nao deve voltar ao CSS monolitico.");
-        assertTrue(
-                !conteudo.contains("@{/css/emprestimos-reservas.css}"),
-                "A pagina de emprestimos nao deve voltar ao complemento monolitico.");
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)

@@ -1,4 +1,15 @@
-# --- Estágio 1: Build ---
+# --- Estágio 1: Build dos estilos ---
+FROM node:24-alpine AS frontend-build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY scripts/build-css.mjs ./scripts/build-css.mjs
+COPY src/main/resources/static/css ./src/main/resources/static/css
+RUN npm run build:css
+
+# --- Estágio 2: Build Java ---
 FROM eclipse-temurin:26-jdk-alpine AS build
 WORKDIR /app
 
@@ -9,9 +20,10 @@ RUN chmod +x mvnw && ./mvnw dependency:go-offline -B || true
 
 # Copia o código fonte e compila o pacote (ignora testes no build da imagem)
 COPY src ./src
+COPY --from=frontend-build /app/src/main/resources/static/css/bundles ./src/main/resources/static/css/bundles
 RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
 
-# --- Estágio 2: Execução ---
+# --- Estágio 3: Execução ---
 FROM eclipse-temurin:26-jre-alpine
 WORKDIR /app
 
