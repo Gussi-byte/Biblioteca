@@ -1,0 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+
+:root {
+  --green-900: #11a174;
+  --green-800: #11744f;
+  --green-700: #0d8b31;
+  --green-600: #28e757;
+  --green-300: #529e60;
+  --green-100: #45ca66;
+  --green-50: #f7fbf8;
+
+  --white: #ffffff;
+  --gray-50: #f8faf8;
+  --gray-100: #e7eee9;
+  --gray-300: #cbd8d0;
+  --gray-600: #617168;
+  --gray-900: #0f2418;
+
+  --shadow: 0 10px 28px rgba(12, 78, 51, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  list-style: none;
+  font-family: "Google Sans Flex", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  color: var(--gray-900);
+  background: var(--theme-canvas);
+}

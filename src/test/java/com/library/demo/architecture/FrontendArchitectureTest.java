@@ -56,6 +56,18 @@ class FrontendArchitectureTest {
             "css/pages/emprestimos/requests-responsive.css",
             "css/pages/emprestimos/renewal-requests.css");
 
+    private static final List<String> MODULOS_CSS_REPOSITORIO = List.of(
+            "css/pages/repositorio/foundation.css",
+            "css/pages/repositorio/legacy-sidebar.css",
+            "css/pages/repositorio/layout.css",
+            "css/pages/repositorio/controls.css",
+            "css/pages/repositorio/catalog.css",
+            "css/pages/repositorio/dialog-shell.css",
+            "css/pages/repositorio/work-form.css",
+            "css/pages/repositorio/cover-editor.css",
+            "css/pages/repositorio/categories.css",
+            "css/pages/repositorio/responsive.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -137,6 +149,16 @@ class FrontendArchitectureTest {
                 "emprestimos",
                 "emprestimos.html",
                 modulos);
+    }
+
+    @Test
+    void entradaCssDeRepositorioDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "repositorio",
+                "repositorio.html",
+                MODULOS_CSS_REPOSITORIO);
     }
 
     private static void assertEntradaCssEConsumoDoBundle(

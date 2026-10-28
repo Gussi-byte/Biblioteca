@@ -38,9 +38,11 @@ interface mesmo sem mudança nos valores.
 static/css/
 ├── entries/                 # Ordem declarativa dos módulos de cada página
 │   ├── emprestimos.css
+│   ├── repositorio.css
 │   └── usuarios.css
 ├── bundles/                 # Artefatos gerados; não editar ou versionar
 │   ├── emprestimos.min.css
+│   ├── repositorio.min.css
 │   └── usuarios.min.css
 ├── components/              # Componentes compartilhados e independentes
 │   ├── header.css
@@ -54,7 +56,7 @@ static/css/
     │   ├── message-dialog.css
     │   ├── motion.css
     │   └── responsive.css
-    └── emprestimos/
+    ├── emprestimos/
         ├── foundation.css
         ├── controls.css
         ├── metrics.css
@@ -68,6 +70,17 @@ static/css/
         ├── tabs-refresh.css
         ├── requests-responsive.css
         └── renewal-requests.css
+    └── repositorio/
+        ├── foundation.css
+        ├── legacy-sidebar.css
+        ├── layout.css
+        ├── controls.css
+        ├── catalog.css
+        ├── dialog-shell.css
+        ├── work-form.css
+        ├── cover-editor.css
+        ├── categories.css
+        └── responsive.css
 ```
 
 Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.

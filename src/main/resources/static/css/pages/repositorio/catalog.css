@@ -1,0 +1,275 @@
+/* =====================================================
+ CABEÇALHO DA LISTAGEM
+ Título do acervo e contador total armazenado
+===================================================== */
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin: 24px 0 18px;
+}
+
+.section-title h3 {
+  font-size: 1.3rem;
+  color: var(--green-900);
+}
+
+.section-title span {
+  color: var(--gray-600);
+  font-weight: 650;
+}
+
+/* =====================================================
+ GRADE DE LIVROS
+ Espaço reservado para os cards do acervo
+===================================================== */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 190px));
+  gap: 32px 24px;
+  width: 100%;
+  justify-content: start;
+  align-items: start;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+  transition: transform 0.2s ease;
+}
+
+.book-card:hover {
+  transform: none;
+}
+
+.selected-card {
+  transform: translateY(-4px);
+}
+
+/* Capa dos livros e card de adição */
+
+.cover {
+  background: var(--green-50);
+}
+
+.cover,
+.add-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.book-cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cover i,
+.add-cover i {
+  font-size: 2.6rem;
+}
+
+.cover {
+  transition: 0.25s ease;
+}
+
+.book-card .cover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
+}
+
+.cover.green {
+  background: linear-gradient(180deg, var(--green-800), var(--green-600));
+}
+
+.cover.light {
+  background: var(--green-100);
+  color: var(--green-900);
+}
+
+.cover.dark {
+  background: linear-gradient(180deg, var(--green-900), var(--green-800));
+}
+
+.cover.white {
+  background: #fafafa;
+  color: var(--green-800);
+  border: 1px solid var(--gray-100);
+}
+
+.cover.placeholder {
+  background: #fbfbfb;
+  color: var(--gray-600);
+  border: 1px dashed var(--gray-300);
+  gap: 10px;
+}
+
+.cover.placeholder small {
+  display: block;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.add-cover {
+  background: var(--green-50);
+  color: var(--green-900);
+  border: 1.5px dashed var(--green-300);
+  box-shadow: none;
+}
+
+.add-card {
+  cursor: pointer;
+}
+
+.book-card h4 {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--green-900);
+  margin-bottom: 8px;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+.book-card p {
+  font-size: 0.78rem;
+  color: var(--gray-600);
+  line-height: 1.25;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+/* Badge de status: disponível, emprestado, revisão ou rascunho */
+.status {
+  width: fit-content;
+  min-width: 118px;
+
+  align-self: center;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 12px;
+
+  padding: 7px 16px;
+  border-radius: 999px;
+
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 18px rgb(var(--theme-shadow-color) / 14%);
+}
+
+.book-edition {
+  width: fit-content;
+  max-width: 100%;
+  margin: -2px auto 9px;
+  padding: 4px 9px;
+  border: 1px solid var(--green-200);
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-800);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Overlay de edição exibido ao passar o mouse sobre a capa */
+.book-card:not(.add-card) .cover {
+  position: relative;
+  cursor: pointer;
+}
+
+.book-card:not(.add-card) .cover::after {
+  content: "Editar";
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgb(var(--theme-shadow-color) / 72%);
+  color: #ffffff;
+
+  font-size: 1rem;
+  font-weight: 850;
+
+  opacity: 0;
+  transition: 0.2s ease;
+}
+
+.book-card:not(.add-card) .cover:hover::after {
+  opacity: 1;
+}
+
+/* Botão destrutivo usado no modo de edição */
+.btn-deletar-modal {
+  margin-right: auto;
+
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+
+  background: #fff1f1;
+  color: #b42318;
+
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-deletar-modal:hover {
+  background: #ffe1e1;
+}
+
+.modal-box.edit-mode .btn-cancelar {
+  display: none;
+}
+
+.available {
+  color: #ffffff;
+  background: #3299d4;
+}
+
+.borrowed {
+  color: #ffffff;
+  background: #7a5f4a;
+}
+
+.maintenance {
+  color: #ffffff;
+  background: #33a85a;
+}
+
+.draft {
+  color: #ffffff;
+  background: #bb5656;
+}
