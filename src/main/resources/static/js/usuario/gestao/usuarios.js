@@ -379,7 +379,7 @@ async function enviarMensagem(evento) {
   }
 }
 
-function renderizarHistorico(painel, historico) {
+function renderizarHistorico(painel, historico, botaoAlternancia) {
   const cabecalho = document.createElement("div");
   cabecalho.className = "history-summary";
   const identidade = document.createElement("div");
@@ -412,7 +412,22 @@ function renderizarHistorico(painel, historico) {
     total.append(numero, texto);
     totais.append(total);
   });
-  cabecalho.append(identidade, totais);
+  const controles = document.createElement("div");
+  controles.className = "history-summary__controls";
+  const ocultar = document.createElement("button");
+  ocultar.type = "button";
+  ocultar.className = "history-collapse-button";
+  ocultar.textContent = "Ocultar histórico";
+  ocultar.setAttribute("aria-controls", painel.id);
+  ocultar.addEventListener("click", () => {
+    ocultarHistorico(painel, botaoAlternancia);
+    botaoAlternancia
+      .closest(".user-actions-menu")
+      ?.querySelector(".user-actions-menu__trigger")
+      ?.focus();
+  });
+  controles.append(totais, ocultar);
+  cabecalho.append(identidade, controles);
 
   const lista = document.createElement("div");
   lista.className = "history-list";
@@ -482,6 +497,12 @@ function renderizarHistorico(painel, historico) {
   painel.replaceChildren(cabecalho, lista);
 }
 
+function ocultarHistorico(painel, botao) {
+  painel.hidden = true;
+  botao.textContent = "Ver histórico";
+  botao.setAttribute("aria-expanded", "false");
+}
+
 async function reverterAlteracao(usuarioId, item, botao) {
   if (!window.confirm(`Reverter esta alteração?\n\n${item.titulo}`)) return;
   botao.disabled = true;
@@ -504,9 +525,7 @@ async function reverterAlteracao(usuarioId, item, botao) {
 async function alternarHistorico(usuario, botao) {
   const painel = document.getElementById(`user-history-${usuario.id}`);
   if (!painel.hidden) {
-    painel.hidden = true;
-    botao.textContent = "Ver histórico";
-    botao.setAttribute("aria-expanded", "false");
+    ocultarHistorico(painel, botao);
     return;
   }
   painel.hidden = false;
@@ -520,6 +539,7 @@ async function alternarHistorico(usuario, botao) {
     renderizarHistorico(
       painel,
       await lerRespostaHttp(resposta, { redirecionarParaLogin: true }),
+      botao,
     );
     botao.textContent = "Ocultar histórico";
   } catch (erro) {
