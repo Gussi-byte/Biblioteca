@@ -33,6 +33,27 @@ function calcularMetricas(usuarios) {
   };
 }
 
+function paginarUsuarios(usuarios, paginaSolicitada = 1, porPagina = 10) {
+  const tamanhoPagina = Number.isInteger(porPagina) && porPagina > 0
+    ? porPagina
+    : 10;
+  const total = usuarios.length;
+  const totalPaginas = Math.max(1, Math.ceil(total / tamanhoPagina));
+  const paginaNumerica = Number.isFinite(Number(paginaSolicitada))
+    ? Math.trunc(Number(paginaSolicitada))
+    : 1;
+  const pagina = Math.min(Math.max(1, paginaNumerica), totalPaginas);
+  const inicio = (pagina - 1) * tamanhoPagina;
+  const itens = usuarios.slice(inicio, inicio + tamanhoPagina);
+  return {
+    itens,
+    pagina,
+    total,
+    totalPaginas,
+    quantidadeVisivel: itens.length,
+  };
+}
+
 function rotuloPerfil(perfil) {
   return {
     LEITOR: "Leitor",
@@ -41,4 +62,10 @@ function rotuloPerfil(perfil) {
   }[perfil] ?? perfil;
 }
 
-export { calcularMetricas, filtrarUsuarios, normalizarTexto, rotuloPerfil };
+export {
+  calcularMetricas,
+  filtrarUsuarios,
+  normalizarTexto,
+  paginarUsuarios,
+  rotuloPerfil,
+};

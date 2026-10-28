@@ -77,6 +77,59 @@ class ServicoNotificacaoTest {
     }
 
     @Test
+    void deveRegistrarAvisoAdministrativoComRemetenteELimiteVisual() {
+        Usuario destinatario = usuario(2L);
+        Usuario remetente = usuario(3L);
+        remetente.setNomeUsuario("Bibliotecária Ana");
+        permitirPersistencia();
+
+        servico.notificarAvisoAdministrativo(
+                destinatario,
+                remetente,
+                "  Sua reserva está disponível no balcão.  ");
+
+        ArgumentCaptor<Notificacao> captor =
+                ArgumentCaptor.forClass(Notificacao.class);
+        verify(notificacoes).save(captor.capture());
+        Notificacao criada = captor.getValue();
+        assertEquals(TipoNotificacao.AVISO_ADMINISTRATIVO, criada.getTipo());
+        assertEquals("Mensagem de Bibliotecária Ana", criada.getTitulo());
+        assertEquals("Sua reserva está disponível no balcão.", criada.getMensagem());
+        assertEquals("/perfil", criada.getLink());
+    }
+
+    @Test
+    void deveRecusarAvisoAdministrativoVazioOuAcimaDe240Caracteres() {
+        Usuario destinatario = usuario(2L);
+        Usuario remetente = usuario(3L);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.notificarAvisoAdministrativo(
+                        destinatario,
+                        remetente,
+                        "   "));
+        IllegalArgumentException excedente = assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.notificarAvisoAdministrativo(
+                        destinatario,
+                        remetente,
+                        "a".repeat(241)));
+
+        assertEquals(
+                "A mensagem deve ter no máximo 240 caracteres.",
+                excedente.getMessage());
+        verify(notificacoes, never()).save(any());
+    }
+
+    @Test
+    void deveExcluirCaixaPessoalAntesDaExclusaoDaConta() {
+        servico.excluirTodasDoUsuario(2L);
+
+        verify(notificacoes).deleteByUsuarioId(2L);
+    }
+
+    @Test
     void deveRecusarAvisoDeReservaQueJaExpirou() {
         Reserva reserva = reservaAprovada(AGORA);
 

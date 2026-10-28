@@ -19,6 +19,7 @@ public class UsuarioGestaoResponse {
     private final boolean googleVinculado;
     private final boolean podeAlterarPerfil;
     private final boolean podeAlterarStatus;
+    private final boolean podeExcluir;
 
     public UsuarioGestaoResponse(
             Long id,
@@ -34,7 +35,8 @@ public class UsuarioGestaoResponse {
             String fotoPerfilUrl,
             boolean googleVinculado,
             boolean podeAlterarPerfil,
-            boolean podeAlterarStatus) {
+            boolean podeAlterarStatus,
+            boolean podeExcluir) {
         this.id = id;
         this.nomeUsuario = nomeUsuario;
         this.email = email;
@@ -49,6 +51,7 @@ public class UsuarioGestaoResponse {
         this.googleVinculado = googleVinculado;
         this.podeAlterarPerfil = podeAlterarPerfil;
         this.podeAlterarStatus = podeAlterarStatus;
+        this.podeExcluir = podeExcluir;
     }
 
     public Long getId() { return id; }
@@ -65,4 +68,5 @@ public class UsuarioGestaoResponse {
     public boolean isGoogleVinculado() { return googleVinculado; }
     public boolean isPodeAlterarPerfil() { return podeAlterarPerfil; }
     public boolean isPodeAlterarStatus() { return podeAlterarStatus; }
+    public boolean isPodeExcluir() { return podeExcluir; }
 }

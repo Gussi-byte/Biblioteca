@@ -25,13 +25,16 @@ import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
+import com.library.demo.usuario.aplicacao.FotoPerfilService;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
 import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class GestaoUsuarioServiceTest {
@@ -54,6 +57,15 @@ class GestaoUsuarioServiceTest {
     private HistoricoGestaoUsuarioRepository historicoGestao;
 
     @Mock
+    private ServicoNotificacao notificacoes;
+
+    @Mock
+    private UsuarioRepository usuarios;
+
+    @Mock
+    private FotoPerfilService fotos;
+
+    @Mock
     private HistoricoGestaoUsuario alteracao;
 
     @Mock
@@ -68,7 +80,10 @@ class GestaoUsuarioServiceTest {
                 emprestimos,
                 reservas,
                 historicoGestao,
-                bibliotecaAtual);
+                bibliotecaAtual,
+                notificacoes,
+                usuarios,
+                fotos);
         lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         lenient().when(biblioteca.getId()).thenReturn(BIBLIOTECA_ID);
         Usuario administrador = usuario(10L, "Administrador", true);
@@ -191,6 +206,82 @@ class GestaoUsuarioServiceTest {
                         21L,
                         PerfilUsuario.BIBLIOTECARIO));
         assertEquals("Somente administradores podem alterar perfis.", erro.getMessage());
+    }
+
+    @Test
+    void bibliotecarioDeveEnviarMensagemAoUsuarioDaBibliotecaAtual() {
+        Usuario bibliotecario = usuario(20L, "Bibliotecario", true);
+        Usuario leitor = usuario(21L, "Leitor", true);
+        when(vinculos.findByUsuarioIdAndBibliotecaIdAndAtivoTrue(
+                20L,
+                BIBLIOTECA_ID)).thenReturn(Optional.of(
+                        vinculo(bibliotecario, PerfilUsuario.BIBLIOTECARIO)));
+        when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculo(leitor, PerfilUsuario.LEITOR)));
+
+        service.enviarMensagem(20L, 21L, "A obra reservada já está disponível.");
+
+        verify(notificacoes).notificarAvisoAdministrativo(
+                leitor,
+                bibliotecario,
+                "A obra reservada já está disponível.");
+    }
+
+    @Test
+    void deveRecusarMensagemParaContaGlobalmenteInativa() {
+        Usuario leitor = usuario(21L, "Leitor inativo", false);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculo(leitor, PerfilUsuario.LEITOR)));
+
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
+                () -> service.enviarMensagem(10L, 21L, "Mensagem"));
+
+        assertEquals(
+                "A conta está desativada e não pode receber mensagens no sistema.",
+                erro.getMessage());
+        verify(notificacoes, never()).notificarAvisoAdministrativo(
+                any(),
+                any(),
+                any());
+    }
+
+    @Test
+    void administradorDeveExcluirContaSemHistoricoEComVinculoUnico() {
+        Usuario leitor = usuario(21L, "Conta descartavel", true);
+        var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculoLeitor));
+        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
+        when(fotos.remover(21L)).thenReturn(leitor);
+
+        service.excluirConta(10L, 21L);
+
+        verify(notificacoes).excluirTodasDoUsuario(21L);
+        verify(vinculos).delete(vinculoLeitor);
+        verify(vinculos).flush();
+        verify(usuarios).delete(leitor);
+        verify(usuarios).flush();
+    }
+
+    @Test
+    void devePreservarContaQuePossuiHistoricoInstitucional() {
+        Usuario leitor = usuario(21L, "Conta com historico", true);
+        var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculoLeitor));
+        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
+        when(emprestimos.existsByUsuarioId(21L)).thenReturn(true);
+
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
+                () -> service.excluirConta(10L, 21L));
+
+        assertEquals(
+                "A conta possui histórico institucional e não pode ser excluída. Suspenda o acesso para preservar a auditoria.",
+                erro.getMessage());
+        verify(fotos, never()).remover(21L);
+        verify(usuarios, never()).delete(any());
     }
 
     @Test

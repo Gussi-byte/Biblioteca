@@ -881,6 +881,30 @@ class ApplicationContextTest {
     }
 
     @Test
+    void leitorNaoDeveEnviarMensagemPelaGestaoDeUsuarios() throws Exception {
+        var sessao = sessaoComPapel(
+                "leitor-mensagem@biblioteca.test",
+                "ROLE_LEITOR");
+        var pagina = mvc.perform(get("/perfil").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
+        assertNotNull(csrf);
+
+        mvc.perform(post("/api/gestao/usuarios/{id}/notificacoes", 1L)
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"Aviso indevido\"}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(delete("/api/gestao/usuarios/{id}", 1L)
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void administradorSemCsrfNaoDeveAlterarGestaoDeUsuarios() throws Exception {
         var sessao = sessaoComPapel(
                 "admin-csrf@biblioteca.test",
@@ -914,6 +938,15 @@ class ApplicationContextTest {
         leitor = usuarios.saveAndFlush(leitor);
         vinculos.garantirVinculoAtual(leitor);
 
+        Usuario descartavel = new Usuario();
+        descartavel.setNomeUsuario("Conta sem histórico");
+        descartavel.setEmail("conta-sem-historico@biblioteca.test");
+        descartavel.setSenha("senha-codificada-para-teste");
+        descartavel.setPerfil(PerfilUsuario.LEITOR);
+        descartavel.setAtivo(true);
+        descartavel = usuarios.saveAndFlush(descartavel);
+        vinculos.garantirVinculoAtual(descartavel);
+
         var sessao = sessaoComPapel(
                 administrador.getEmail(),
                 "ROLE_ADMINISTRADOR");
@@ -935,6 +968,30 @@ class ApplicationContextTest {
                 .andExpect(jsonPath("$.usuarioId").value(leitor.getId()))
                 .andExpect(jsonPath("$.totalEmprestimos").value(0))
                 .andExpect(jsonPath("$.totalReservas").value(0));
+
+        mvc.perform(delete("/api/gestao/usuarios/{id}", descartavel.getId())
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken()))
+                .andExpect(status().isNoContent());
+        assertFalse(usuarios.findById(descartavel.getId()).isPresent());
+
+        mvc.perform(post("/api/gestao/usuarios/{id}/notificacoes", leitor.getId())
+                        .session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mensagem\":\"Compareça ao balcão de atendimento.\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tipo").value("AVISO_ADMINISTRATIVO"))
+                .andExpect(jsonPath("$.mensagem").value(
+                        "Compareça ao balcão de atendimento."));
+
+        assertEquals(1, jdbc.queryForObject("""
+                select count(*)
+                from notificacoes
+                where usuario_id = ?
+                  and tipo = 'AVISO_ADMINISTRATIVO'
+                  and mensagem = 'Compareça ao balcão de atendimento.'
+                """, Integer.class, leitor.getId()));
 
         mvc.perform(patch("/api/gestao/usuarios/{id}/perfil", leitor.getId())
                         .session(sessao)

@@ -5,6 +5,7 @@ import {
   calcularMetricas,
   filtrarUsuarios,
   normalizarTexto,
+  paginarUsuarios,
   rotuloPerfil,
 } from "../../main/resources/static/js/usuario/gestao/regras-gestao-usuarios.js";
 
@@ -35,4 +36,26 @@ test("calcula os indicadores administrativos", () => {
 
 test("traduz os perfis institucionais", () => {
   assert.equal(rotuloPerfil("BIBLIOTECARIO"), "Bibliotecário");
+});
+
+test("pagina usuários e informa somente a quantidade visível", () => {
+  const lista = Array.from({ length: 23 }, (_, indice) => ({ id: indice + 1 }));
+
+  const primeira = paginarUsuarios(lista, 1, 10);
+  const ultima = paginarUsuarios(lista, 3, 10);
+
+  assert.equal(primeira.quantidadeVisivel, 10);
+  assert.equal(primeira.total, 23);
+  assert.deepEqual(primeira.itens.map((item) => item.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(ultima.quantidadeVisivel, 3);
+  assert.deepEqual(ultima.itens.map((item) => item.id), [21, 22, 23]);
+});
+
+test("reajusta a página quando a lista fica menor após uma exclusão", () => {
+  const resultado = paginarUsuarios([{ id: 1 }, { id: 2 }], 4, 10);
+
+  assert.equal(resultado.pagina, 1);
+  assert.equal(resultado.totalPaginas, 1);
+  assert.equal(resultado.quantidadeVisivel, 2);
+  assert.deepEqual(paginarUsuarios([], 1, 10).itens, []);
 });
