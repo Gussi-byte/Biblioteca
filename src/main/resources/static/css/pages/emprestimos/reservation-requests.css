@@ -1,0 +1,437 @@
+/* ==========================================================
+   EMPRÉSTIMOS — SOLICITAÇÕES DE RESERVA
+   Complementa emprestimos.css sem substituir os estilos atuais.
+   ========================================================== */
+
+.requests-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.requests-tab__count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #eef7f1;
+  color: var(--green-700);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.requests-tab.active .requests-tab__count {
+  background: var(--green-600);
+  color: #fff;
+}
+
+.requests-panel[hidden] {
+  display: none !important;
+}
+
+.requests-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px 14px;
+}
+
+.requests-panel__heading h2 {
+  margin: 0 0 4px;
+  color: var(--gray-900);
+  font-size: 1.05rem;
+}
+
+.requests-panel__heading p {
+  margin: 0;
+  color: var(--gray-600);
+  font-size: 0.9rem;
+}
+
+.requests-refresh-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--green-700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.requests-refresh-btn:hover {
+  background: #eff8f2;
+  border-color: #d9e9df;
+}
+
+.requests-table-wrapper {
+  overflow-x: auto;
+}
+
+.requests-table {
+  min-width: 900px;
+}
+
+.requests-table__state {
+  padding: 38px 20px !important;
+  text-align: center;
+  color: var(--gray-600);
+}
+
+.requests-book,
+.requests-reader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.requests-book__cover {
+  width: 38px;
+  height: 52px;
+  flex: 0 0 38px;
+  object-fit: cover;
+  border: 1px solid var(--gray-200);
+  border-radius: 5px;
+  background: #f3f5f3;
+}
+
+.requests-book strong,
+.requests-reader strong {
+  display: block;
+  color: var(--gray-900);
+  line-height: 1.35;
+}
+
+.requests-book small,
+.requests-reader small {
+  display: block;
+  margin-top: 3px;
+  color: var(--gray-600);
+}
+
+.requests-reader__avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #43b77a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* Data da solicitação */
+.requests-table__date-cell {
+  white-space: nowrap;
+}
+
+.request-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 150px;
+}
+
+.request-date__icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+
+  display: grid;
+  place-items: center;
+
+  color: #237a49;
+  background: #edf8f1;
+  border: 1px solid #dceee2;
+  border-radius: 9px;
+
+  font-size: 0.78rem;
+}
+
+.request-date__text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.request-date__day {
+  color: var(--gray-900);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.request-date__time {
+  color: var(--gray-600);
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.request-pending-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #f1d899;
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #875d08;
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.request-pending-badge i {
+  font-size: 0.45rem;
+}
+
+.request-view-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d7e1da;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green-700);
+  cursor: pointer;
+}
+
+.request-view-btn:hover {
+  background: #eff8f2;
+}
+
+.requests-footer {
+  border-top: 1px solid var(--gray-100);
+}
+
+.reservation-request-modal {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.reservation-request-modal__body {
+  padding: 22px;
+}
+
+.reservation-request-book {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.reservation-request-book img {
+  width: 96px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  background: #f3f5f3;
+}
+
+.reservation-request-book h3 {
+  margin: 12px 0 5px;
+  color: var(--gray-900);
+  font-size: 1.2rem;
+}
+
+.reservation-request-book p {
+  margin: 0 0 7px;
+  color: var(--gray-700);
+}
+
+.reservation-request-book > div > span:last-child {
+  color: var(--gray-600);
+  font-size: 0.86rem;
+}
+
+.reservation-request-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid #f1d899;
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #875d08;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.reservation-request-status i {
+  font-size: 0.45rem;
+}
+
+.reservation-request-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.reservation-request-detail {
+  padding: 14px;
+  border: 1px solid var(--gray-100);
+  border-radius: 10px;
+  background: #fafcfb;
+}
+
+.reservation-request-detail > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--gray-600);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.reservation-request-detail strong {
+  display: block;
+  color: var(--gray-900);
+}
+
+.reservation-request-detail small {
+  display: block;
+  margin-top: 4px;
+  color: var(--gray-600);
+}
+
+.reservation-request-info {
+  display: flex;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #eef7f1;
+  color: var(--green-800);
+}
+
+.reservation-request-info p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.reservation-request-actions {
+  flex-wrap: wrap;
+}
+
+.reservation-reject-btn {
+  min-height: 42px;
+  margin-right: auto;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d9aaaa;
+  border-radius: 9px;
+  background: #fff;
+  color: #a33131;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-reject-btn:hover {
+  background: #fff3f3;
+  border-color: #c98282;
+}
+
+.requests-refresh-btn:focus-visible,
+.request-view-btn:focus-visible,
+.reservation-reject-btn:focus-visible {
+  outline: 3px solid rgba(31, 155, 101, 0.16);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .requests-panel__heading {
+    align-items: flex-start;
+  }
+
+  .reservation-request-modal {
+    width: min(620px, calc(100vw - 24px));
+  }
+}
+
+@media (max-width: 640px) {
+  .requests-panel__heading {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .requests-refresh-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .reservation-request-modal__body {
+    padding: 16px;
+  }
+
+  .reservation-request-book {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .reservation-request-book img {
+    width: 72px;
+  }
+
+  .reservation-request-book h3 {
+    margin-top: 9px;
+    font-size: 1.05rem;
+  }
+
+  .reservation-request-details {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-request-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .reservation-reject-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .reservation-request-actions .loan-cancel-btn,
+  .reservation-request-actions .loan-save-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .reservation-request-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-request-actions .loan-cancel-btn,
+  .reservation-request-actions .loan-save-btn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .requests-refresh-btn,
+  .request-view-btn,
+  .reservation-reject-btn {
+    transition: none;
+  }
+}

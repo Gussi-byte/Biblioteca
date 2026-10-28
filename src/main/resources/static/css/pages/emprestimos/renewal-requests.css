@@ -1,0 +1,175 @@
+
+/* ===== Solicitações de renovação — etapa 2B ===== */
+.request-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.request-kind-badge--renewal {
+  background: #eef3ff;
+  color: #294d9b;
+}
+.request-kind-badge--reservation {
+  background: #edf8f1;
+  color: #27633e;
+}
+.renewal-request-modal {
+  width: min(720px, calc(100vw - 32px));
+}
+.renewal-request-summary {
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+.renewal-request-summary h3 {
+  margin: 0.65rem 0 0.25rem;
+}
+.renewal-request-summary p {
+  margin: 0;
+}
+.renewal-observation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.renewal-observation-field label {
+  font-weight: 700;
+}
+.renewal-observation-field label span {
+  font-weight: 400;
+}
+.renewal-observation-field textarea,
+#renovacaoNovaData {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d7dce2;
+  border-radius: 9px;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  background: #fff;
+}
+.renewal-observation-field textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+@media (max-width: 640px) {
+  .renewal-request-modal {
+    width: calc(100vw - 20px);
+  }
+}
+
+/* BDMP — modal de análise de renovação: evita ações cortadas em mobile. */
+#modalSolicitacaoRenovacao {
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#modalSolicitacaoRenovacao .renewal-request-modal {
+  box-sizing: border-box;
+  width: min(720px, 100%);
+  max-width: 100%;
+  max-height: min(92dvh, 920px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+#modalSolicitacaoRenovacao .renewal-request-modal > header {
+  flex-shrink: 0;
+  padding: 20px 22px;
+}
+#modalSolicitacaoRenovacao .reservation-request-modal__body {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+#modalSolicitacaoRenovacao .reservation-request-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#modalSolicitacaoRenovacao .reservation-request-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modalSolicitacaoRenovacao .renewal-observation-field {
+  margin-top: 12px;
+}
+#modalSolicitacaoRenovacao .reservation-request-info {
+  margin-top: 14px;
+}
+#modalSolicitacaoRenovacao .reservation-request-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 14px 22px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e1eae4;
+  background: #fff;
+}
+#modalSolicitacaoRenovacao .reservation-request-actions button {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 14px;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#modalSolicitacaoRenovacao .reservation-request-actions button:focus-visible,
+#modalSolicitacaoRenovacao input:focus-visible,
+#modalSolicitacaoRenovacao textarea:focus-visible {
+  outline: 3px solid #70ad90;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  #modalSolicitacaoRenovacao {
+    align-items: center;
+    padding: 12px;
+  }
+  #modalSolicitacaoRenovacao .renewal-request-modal {
+    margin: auto;
+    width: 100%;
+    min-height: 0;
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+  #modalSolicitacaoRenovacao .renewal-request-modal > header {
+    padding: 15px 16px;
+  }
+  #modalSolicitacaoRenovacao .reservation-request-modal__body {
+    padding: 16px;
+  }
+  #modalSolicitacaoRenovacao .reservation-request-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #modalSolicitacaoRenovacao .reservation-request-actions {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px max(18px, env(safe-area-inset-bottom));
+  }
+  #modalSolicitacaoRenovacao .reservation-request-actions button {
+    width: 100%;
+  }
+  #modalSolicitacaoRenovacao #rejeitarRenovacao {
+    order: 1;
+  }
+  #modalSolicitacaoRenovacao #voltarRenovacao {
+    order: 2;
+  }
+  #modalSolicitacaoRenovacao #aprovarRenovacao {
+    order: 3;
+  }
+}

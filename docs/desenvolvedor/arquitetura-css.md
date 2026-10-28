@@ -56,7 +56,11 @@ static/css/
         ├── dialog-shell.css
         ├── loan-form.css
         ├── responsive.css
-        └── empty-state.css
+        ├── empty-state.css
+        ├── reservation-requests.css
+        ├── tabs-refresh.css
+        ├── requests-responsive.css
+        └── renewal-requests.css
 ```
 
 Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.

@@ -49,6 +49,12 @@ class FrontendArchitectureTest {
             "css/pages/emprestimos/responsive.css",
             "css/pages/emprestimos/empty-state.css");
 
+    private static final List<String> MODULOS_CSS_RESERVAS_EMPRESTIMOS = List.of(
+            "css/pages/emprestimos/reservation-requests.css",
+            "css/pages/emprestimos/tabs-refresh.css",
+            "css/pages/emprestimos/requests-responsive.css",
+            "css/pages/emprestimos/renewal-requests.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -152,13 +158,23 @@ class FrontendArchitectureTest {
             posicaoAnterior = posicaoAtual;
         }
 
-        int posicaoReservas = conteudo.indexOf("@{/css/emprestimos-reservas.css}");
-        assertTrue(
-                posicaoReservas > posicaoAnterior,
-                "O complemento de reservas deve carregar depois dos modulos de emprestimos.");
+        for (String modulo : MODULOS_CSS_RESERVAS_EMPRESTIMOS) {
+            String referencia = "@{/" + modulo + "}";
+            int posicaoAtual = conteudo.indexOf(referencia);
+
+            assertTrue(
+                    posicaoAtual > posicaoAnterior,
+                    () -> "Modulo CSS de reservas ausente ou fora de ordem em "
+                            + relativo(template) + ": " + referencia);
+            posicaoAnterior = posicaoAtual;
+        }
+
         assertTrue(
                 !conteudo.contains("@{/css/emprestimos.css}"),
                 "A pagina de emprestimos nao deve voltar ao CSS monolitico.");
+        assertTrue(
+                !conteudo.contains("@{/css/emprestimos-reservas.css}"),
+                "A pagina de emprestimos nao deve voltar ao complemento monolitico.");
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)
