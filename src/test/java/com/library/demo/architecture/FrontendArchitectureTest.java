@@ -30,6 +30,14 @@ class FrontendArchitectureTest {
     private static final Pattern IMPORT_JAVASCRIPT = Pattern.compile(
             "(?s)import\\s+(?:[^;]*?\\s+from\\s+)?[\"'](\\.{1,2}/[^\"']+)[\"']");
 
+    private static final List<String> MODULOS_CSS_USUARIOS = List.of(
+            "css/pages/usuarios/foundation.css",
+            "css/pages/usuarios/metrics.css",
+            "css/pages/usuarios/directory.css",
+            "css/pages/usuarios/message-dialog.css",
+            "css/pages/usuarios/motion.css",
+            "css/pages/usuarios/responsive.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -88,6 +96,30 @@ class FrontendArchitectureTest {
                 violacoes.isEmpty(),
                 () -> "Módulos compartilhados dependem de módulos de domínio:\n"
                         + String.join("\n", violacoes));
+    }
+
+    @Test
+    void paginaUsuariosDeveCarregarModulosCssNaOrdemArquitetural()
+            throws IOException {
+
+        Path template = TEMPLATES.resolve("usuarios.html");
+        String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+        int posicaoAnterior = -1;
+
+        for (String modulo : MODULOS_CSS_USUARIOS) {
+            String referencia = "@{/" + modulo + "}";
+            int posicaoAtual = conteudo.indexOf(referencia);
+
+            assertTrue(
+                    posicaoAtual > posicaoAnterior,
+                    () -> "Modulo CSS ausente ou fora de ordem em "
+                            + relativo(template) + ": " + referencia);
+            posicaoAnterior = posicaoAtual;
+        }
+
+        assertTrue(
+                !conteudo.contains("@{/css/usuarios.css}"),
+                "A pagina de usuarios nao deve voltar ao CSS monolitico.");
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)
