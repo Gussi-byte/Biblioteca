@@ -23,4 +23,6 @@ public interface RepositorioNotificacao
 
         List<Notificacao> findByUsuarioIdAndLidaFalseOrderByCriadoEmDesc(
                         Long usuarioId);
+
+        void deleteByUsuarioId(Long usuarioId);
 }

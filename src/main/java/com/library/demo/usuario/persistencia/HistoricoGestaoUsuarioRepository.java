@@ -23,4 +23,9 @@ public interface HistoricoGestaoUsuarioRepository
             Long bibliotecaId);
 
     long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
+
+    boolean existsByUsuarioIdOrOperadorIdOrRevertidoPorId(
+            Long usuarioId,
+            Long operadorId,
+            Long revertidoPorId);
 }

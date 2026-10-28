@@ -22,6 +22,8 @@ import jakarta.persistence.LockModeType;
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         boolean existsByObraId(Long obraId);
 
+        boolean existsByUsuarioId(Long usuarioId);
+
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""
                         select e from Emprestimo e

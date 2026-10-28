@@ -4,24 +4,20 @@
 
 Não crie uma nova branch sem autorização explícita antecipada.
 
-Enquanto a iniciativa multibiblioteca estiver ativa, use uma única branch de
-trabalho ligada diretamente a `develop`:
+O fluxo normal é:
 
 ```text
-feature/multibiblioteca → develop → main
+feature/* ou fix/* → develop → main
 ```
 
-- Mantenha `feature/multibiblioteca` sincronizada com `develop` antes de cada
-  novo checkpoint.
-- Envie as entregas dessa iniciativa por PR diretamente para `develop`.
-- Não crie subbranches para cada ajuste quando não houver outra pessoa ou
-  responsabilidade independente que justifique a separação.
-- Depois de cada merge, sincronize a branch antes de reutilizá-la.
-- Funcionalidades sem relação com multibiblioteca usam `feature/*` ou `fix/*`,
-  também criadas diretamente a partir de `develop`.
+- `refactor/*` é usado para mudanças estruturais sem mudança funcional
+  planejada.
+- Antes de sincronizar, use `git fetch` e compare histórico e worktree; não faça
+  `pull` automático sobre alterações locais.
+- Não reutilize branch já concluída sem confirmar base, objetivo e remoto.
+- Não crie subbranches sem responsabilidade independente que as justifique.
 
-Correções sem relação com essa iniciativa seguem por `fix/* → develop`. Hotfix
-de produção segue por `hotfix/* → main` e depois retorna a `develop`.
+Hotfix de produção segue por `hotfix/* → main` e depois retorna a `develop`.
 
 ## Commits
 
@@ -42,8 +38,9 @@ Antes do commit:
 2. revise o diff;
 3. execute os testes relacionados;
 4. adicione somente os arquivos da entrega;
-5. confirme que não há segredo, dump ou arquivo gerado.
-6. execute a barreira de integridade sobre o conteúdo staged.
+5. confirme que não há segredo, dump, bundle ou arquivo gerado;
+6. execute a barreira de integridade sobre o conteúdo staged;
+7. registre a validação visual quando a interface mudou.
 
 ## Barreira de integridade
 
@@ -70,7 +67,22 @@ motivo deve ser registrado na entrega, pois o CI repetirá a verificação do
 repositório.
 
 Nunca prepare para commit `Auth.env`, `.env`, dumps, pacotes de backup,
-`uploads/`, `target/`, logs ou cópias completas do projeto.
+`uploads/`, `target/`, `node_modules/`, bundles CSS, logs ou cópias completas do
+projeto.
+
+## Verifly
+
+O Verifly aprova um SHA, não uma worktree em edição. O fluxo é:
+
+1. testes e barreira local;
+2. commit autorizado;
+3. worktree limpa;
+4. inspeção do SHA pelo Verifly;
+5. correção rastreável se houver reprovação;
+6. push somente com autorização.
+
+Não gere backup aprovado a partir de commit que não corresponda à worktree
+validada. Não trate o dashboard como substituto do log do CI ou dos testes.
 
 ## Checkpoints
 

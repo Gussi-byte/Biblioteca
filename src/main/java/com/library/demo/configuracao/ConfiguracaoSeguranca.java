@@ -116,6 +116,14 @@ public class ConfiguracaoSeguranca {
                                 "/api/gestao/usuarios/*/perfil")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/gestao/usuarios/*")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/gestao/usuarios/*/notificacoes")
+                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/gestao/usuarios/*/historico/*/reverter")
                         .hasRole("ADMINISTRADOR")

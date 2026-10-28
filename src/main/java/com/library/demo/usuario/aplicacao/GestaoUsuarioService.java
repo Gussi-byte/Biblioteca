@@ -19,6 +19,8 @@ import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.emprestimo.dominio.Emprestimo;
 import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.reserva.dominio.Reserva;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
@@ -29,6 +31,7 @@ import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 /** Gerencia perfis e acessos dos usuários dentro da biblioteca atual. */
 @Service
@@ -41,18 +44,27 @@ public class GestaoUsuarioService {
     private final ReservaRepository reservas;
     private final HistoricoGestaoUsuarioRepository historicoGestao;
     private final ServicoBibliotecaAtual bibliotecaAtual;
+    private final ServicoNotificacao notificacoes;
+    private final UsuarioRepository usuarios;
+    private final FotoPerfilService fotos;
 
     public GestaoUsuarioService(
             VinculoUsuarioBibliotecaRepository vinculos,
             EmprestimoRepository emprestimos,
             ReservaRepository reservas,
             HistoricoGestaoUsuarioRepository historicoGestao,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            ServicoNotificacao notificacoes,
+            UsuarioRepository usuarios,
+            FotoPerfilService fotos) {
         this.vinculos = vinculos;
         this.emprestimos = emprestimos;
         this.reservas = reservas;
         this.historicoGestao = historicoGestao;
         this.bibliotecaAtual = bibliotecaAtual;
+        this.notificacoes = notificacoes;
+        this.usuarios = usuarios;
+        this.fotos = fotos;
     }
 
     @Transactional(readOnly = true)
@@ -205,6 +217,65 @@ public class GestaoUsuarioService {
     }
 
     @Transactional
+    public NotificacaoResponse enviarMensagem(
+            Long operadorId,
+            Long usuarioId,
+            String mensagem) {
+        validarId(usuarioId, "usuário");
+        Biblioteca unidade = bibliotecaAtual.obter();
+        VinculoUsuarioBiblioteca operador = exigirOperador(
+                operadorId,
+                unidade.getId());
+        VinculoUsuarioBiblioteca alvo = buscarVinculo(
+                usuarioId,
+                unidade.getId());
+        if (!Boolean.TRUE.equals(alvo.getUsuario().getAtivo())) {
+            throw new ExcecaoConflitoNegocio(
+                    "A conta está desativada e não pode receber mensagens no sistema.");
+        }
+        return notificacoes.notificarAvisoAdministrativo(
+                alvo.getUsuario(),
+                operador.getUsuario(),
+                mensagem);
+    }
+
+    @Transactional
+    public void excluirConta(Long operadorId, Long usuarioId) {
+        validarAlteracao(operadorId, usuarioId);
+        Biblioteca unidade = bibliotecaAtual.obter();
+        VinculoUsuarioBiblioteca operador = exigirOperador(
+                operadorId,
+                unidade.getId());
+        exigirAdministrador(operador);
+        VinculoUsuarioBiblioteca alvo = buscarVinculo(
+                usuarioId,
+                unidade.getId());
+        protegerAdministrador(alvo);
+
+        if (vinculos.countByUsuarioId(usuarioId) != 1L) {
+            throw new ExcecaoConflitoNegocio(
+                    "A conta possui vínculos com outras bibliotecas e não pode ser excluída por esta unidade.");
+        }
+        boolean possuiHistorico = emprestimos.existsByUsuarioId(usuarioId)
+                || reservas.existsByUsuarioId(usuarioId)
+                || historicoGestao.existsByUsuarioIdOrOperadorIdOrRevertidoPorId(
+                        usuarioId,
+                        usuarioId,
+                        usuarioId);
+        if (possuiHistorico) {
+            throw new ExcecaoConflitoNegocio(
+                    "A conta possui histórico institucional e não pode ser excluída. Suspenda o acesso para preservar a auditoria.");
+        }
+
+        Usuario usuario = fotos.remover(usuarioId);
+        notificacoes.excluirTodasDoUsuario(usuarioId);
+        vinculos.delete(alvo);
+        vinculos.flush();
+        usuarios.delete(usuario);
+        usuarios.flush();
+    }
+
+    @Transactional
     public UsuarioGestaoResponse reverterAlteracao(
             Long operadorId,
             Long usuarioId,
@@ -337,7 +408,10 @@ public class GestaoUsuarioService {
                 operadorAdministrador
                         && !proprioUsuario
                         && !administradorProtegido,
-                !proprioUsuario && !administradorProtegido);
+                !proprioUsuario && !administradorProtegido,
+                operadorAdministrador
+                        && !proprioUsuario
+                        && !administradorProtegido);
     }
 
     private UsuarioHistoricoItemResponse converterEmprestimo(

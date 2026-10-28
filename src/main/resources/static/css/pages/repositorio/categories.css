@@ -1,0 +1,109 @@
+
+/* =====================================================
+ CATEGORIAS / CHIPS
+ Tags selecionáveis no modal e exibidas nos cards
+===================================================== */
+.tags-header {
+  margin-bottom: 5px;
+  margin-top: 25px;
+}
+
+.tags-header label {
+  display: block;
+  color: var(--green-800);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.tags-header small {
+  color: var(--gray-600);
+  font-size: 0.76rem;
+}
+
+.tag-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-chip {
+  border: 1px solid var(--green-200);
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: var(--green-50);
+  color: var(--green-800);
+  font-size: 0.82rem;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tag-chip:hover {
+  background: var(--green-100);
+  border-color: var(--green-800);
+}
+
+.tag-chip.active {
+  background: var(--green-800);
+  color: var(--white);
+  border-color: var(--green-800);
+}
+
+.book-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 20px;
+  max-height: 42px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.book-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 3px 7px;
+  border-radius: 999px;
+
+  background: var(--green-100);
+  color: var(--green-800);
+
+  font-size: 0.58rem;
+  font-weight: 850;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.more-tags {
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+
+.tags-popover {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+
+  width: 180px;
+  padding: 10px;
+  margin-top: 8px;
+
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  background: white;
+  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgb(var(--theme-shadow-color) / 14%);
+}
+
+.book-tags:hover .tags-popover {
+  display: flex;
+}

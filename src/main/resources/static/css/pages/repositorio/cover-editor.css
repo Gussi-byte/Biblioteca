@@ -1,0 +1,230 @@
+
+/* =====================================================
+ UPLOAD E PRÉ-VISUALIZAÇÃO DE CAPA
+ Campo de arquivo customizado, preview e zoom da imagem
+===================================================== */
+.obra-capa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.capa-preview {
+  max-height: 120px;
+  max-width: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--gray-100);
+  margin-top: 5px;
+}
+
+.file-upload {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  border: 1px dashed var(--green-300);
+  border-radius: 12px;
+  background: var(--green-50);
+
+  color: var(--green-800);
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.file-upload:hover {
+  background: var(--green-100);
+  border-color: var(--green-800);
+}
+
+.file-upload i {
+  font-size: 1.2rem;
+}
+
+.file-upload input {
+  display: none;
+}
+
+.file-name {
+  display: block;
+  margin-top: 4px;
+  color: var(--gray-600);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.cover-preview-box {
+  min-height: 260px;
+  padding: 18px;
+  border: 2px dashed var(--green-300);
+  border-radius: 18px;
+  background: var(--green-50);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-empty {
+  color: var(--gray-600);
+  font-size: 0.9rem;
+  font-weight: 650;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.cover-empty i {
+  font-size: 2rem;
+  color: var(--green-800);
+}
+
+.capa-preview {
+  display: none;
+  max-height: 320px;
+  max-width: 220px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgb(var(--theme-shadow-color) / 16%);
+}
+
+.cover-preview-box.has-image .cover-empty {
+  display: none;
+}
+
+.cover-preview-box.has-image .capa-preview {
+  display: block;
+}
+
+.zoom-cover-btn {
+  display: none;
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--green-800);
+  color: #e6e9f0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.zoom-cover-btn:hover {
+  background: var(--green-700);
+}
+
+.cover-preview-box.has-image .zoom-cover-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgb(var(--theme-shadow-color) / 72%);
+  backdrop-filter: blur(5px);
+}
+
+.image-zoom-overlay.active {
+  display: flex;
+}
+
+.image-zoom-overlay img {
+  max-width: 90vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+}
+
+.image-zoom-close {
+  position: absolute;
+  top: 26px;
+  right: 30px;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 14px;
+  background: white;
+  color: var(--green-800);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Campo de sinopse / descrição */
+.form-group textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--green-200);
+  outline: none;
+  background: white;
+  color: var(--gray-900);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  transition: 0.2s;
+}
+
+.form-group textarea:focus {
+  border-color: var(--green-800);
+  box-shadow: 0 0 0 3px rgb(var(--theme-shadow-color) / 12%);
+}
+
+.field-hint {
+  margin-top: 4px;
+  color: var(--gray-600);
+  font-size: 0.76rem;
+  margin-bottom: 4px;
+}
+
+.preview-header {
+  margin-bottom: 12px;
+}
+
+.preview-header label {
+  margin-top: 25px;
+  display: block;
+  color: var(--green-800);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.preview-header small {
+  color: var(--gray-600);
+  font-size: 0.76rem;
+}
+
+.image-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.empty-state {
+  color: var(--gray-600);
+  font-weight: 650;
+}

@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+
+:root {
+  --green-dark: #123f32;
+  --green-main: #1f6f55;
+  --green-light: #dff3ea;
+  --green-soft: #f4fbf7;
+  --text-dark: #102820;
+  --text-muted: #5f746b;
+  --white: #ffffff;
+  --border-soft: #d8ebe2;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Google Sans Flex", sans-serif;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf7 100%);
+  color: var(--text-dark);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--green-main);
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 50px;
+  margin-bottom: 50px;
+}
+
+.back-link span {
+  text-decoration: underline;
+}
+
+.back-link:hover {
+  color: var(--green-dark);
+}
+
+.book-section {
+  background: #ebebeb;
+  padding: 60px 0 90px;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.book-section::before {
+  content: "";
+  position: absolute;
+  left: -320px;
+  top: -120px;
+  width: 650px;
+  height: 140%;
+
+  background: #123f32;
+
+  border-radius: 0 55% 55% 0;
+}

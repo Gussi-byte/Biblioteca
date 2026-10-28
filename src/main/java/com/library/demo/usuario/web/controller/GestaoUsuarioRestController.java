@@ -2,17 +2,22 @@ package com.library.demo.usuario.web.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
+import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
+import com.library.demo.usuario.aplicacao.dto.UsuarioMensagemRequest;
 import com.library.demo.usuario.aplicacao.dto.UsuarioPerfilGestaoRequest;
 import com.library.demo.usuario.aplicacao.dto.UsuarioStatusGestaoRequest;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
@@ -65,6 +70,25 @@ public class GestaoUsuarioRestController {
                 autenticado.obter().getId(),
                 usuarioId,
                 Boolean.TRUE.equals(dados.getAtivo()));
+    }
+
+    @PostMapping("/{usuarioId}/notificacoes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public NotificacaoResponse enviarMensagem(
+            @PathVariable Long usuarioId,
+            @Valid @RequestBody UsuarioMensagemRequest dados) {
+        return gestao.enviarMensagem(
+                autenticado.obter().getId(),
+                usuarioId,
+                dados.getMensagem());
+    }
+
+    @DeleteMapping("/{usuarioId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirConta(@PathVariable Long usuarioId) {
+        gestao.excluirConta(
+                autenticado.obter().getId(),
+                usuarioId);
     }
 
     @PostMapping("/{usuarioId}/historico/{alteracaoId}/reverter")

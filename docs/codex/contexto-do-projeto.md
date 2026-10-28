@@ -1,44 +1,50 @@
 # Contexto atual do projeto
 
-> Checkpoint de 24 de outubro de 2026. Antes de agir, confirme branch,
-> worktree, migrations, PRs e ambiente remoto. Este arquivo registra o ponto de
-> parada para continuidade por pessoas e assistentes de IA.
+> Checkpoint local de 28 de outubro de 2026. Branch, worktree, remoto e banco
+> continuam voláteis: confirme-os antes de qualquer operação.
 
 ## Visão rápida
 
-- A versão `0.2.0 Experimental` foi integrada em `main` no commit `f4ed90a`.
-- `develop` e `origin/develop` estão no commit `e992362`. Antes do novo
-  incremento, o conteúdo de `main` e `develop` era equivalente; `main` possui o
-  commit adicional de merge da release.
-- A branch ativa é `feature/refinamentos-experiencia`, criada diretamente de
-  `develop` e publicada em `origin/feature/refinamentos-experiencia`.
-- As alterações funcionais da branch terminam no commit local `960c708`. Os
-  commits relevantes do ciclo são:
-  - `8ed4453`: adiciona acesso às configurações da conta na navegação;
-  - `52c513e`: adiciona visualização em lista ou grade no acervo;
-  - `c77e506`: registra o primeiro checkpoint dos refinamentos;
-  - `960c708`: refina o acervo, fragmenta seus componentes e adiciona o
-    carregamento global das páginas.
-- Este documento registra o checkpoint posterior a `960c708`.
-- Ainda não existe PR da branch de refinamentos para `develop`.
-- Os commits novos ainda não foram enviados ao remoto neste checkpoint.
-- A branch atual não altera banco, migrations nem contratos do backend.
-- A tag Git da versão `0.2.0` ainda não existe no repositório local; o changelog
-  e o Maven já identificam a versão como `0.2.0`.
+- A versão Maven é `0.2.0` e o schema versionado contém Flyway V1–V12.
+- A branch ativa é `refactor/modulariza-css`.
+- O `HEAD` deste checkpoint é `5f8e8a8d5777` (`refactor: modulariza estilos do login`).
+- A iniciativa atual reorganiza CSS sem mudança visual planejada.
+- Lightning CSS é o compilador oficial; BEM, SMACSS e ITCSS orientam nomes,
+  responsabilidades e cascata.
+- Nenhum push, PR, merge ou deploy foi autorizado neste checkpoint.
 
 ## Estado da worktree
 
-- Após os commits deste checkpoint, deve permanecer somente uma alteração
-  local e não commitada em `ApplicationContextTest.java`.
-- Essa alteração é o teste temporário
-  `leitorNaoDeveRejeitarReservaAdministrativa`, usado como evidência de que um
-  leitor recebe `403 Forbidden` ao tentar acessar a rejeição administrativa de
-  reservas.
-- O teste foi executado isoladamente com resultado:
-  `1 teste, 0 falhas, 0 erros, 0 ignorados`.
-- O teste temporário não entrou nos commits nem no push da branch atual. Antes
-  do próximo PR, decidir explicitamente entre preservá-lo como regressão
-  permanente ou removê-lo.
+- A worktree não está limpa.
+- O cadastro, a página inicial e o perfil foram modularizados e conectados aos
+  bundles, mas ainda não foram commitados.
+- A revisão de todos os documentos em `docs/` pertence ao mesmo checkpoint de
+  encerramento e também está local.
+- Não descarte nem misture essas alterações com outra tarefa.
+
+## Estado da modularização CSS
+
+Todas as folhas específicas de página estão no pipeline: usuários, empréstimos,
+reservas administrativas, repositório, acervo, estante, login, cadastro, página
+inicial e perfil. Não resta CSS monolítico de página pendente.
+
+Invariantes atuais:
+
+- bundles são gerados e ignorados pelo Git;
+- CSS Modules permanece desabilitado;
+- componentes compartilhados permanecem externos quando necessário;
+- `theme.css` é carregado depois dos bundles;
+- cada entrada e sua posição no template são protegidas por teste arquitetural.
+
+A separação preservou todas as regras, declarações e sua ordem nos cinco
+arquivos-fonte `cadastro.css`, `style.css`, `perfil.css`, `perfil-abas.css` e
+`perfil-reservas.css`; somente linhas vazias de fronteira foram normalizadas.
+Os nove bundles são reproduzíveis; 70 testes JavaScript,
+17 testes focados e 262 testes Java passaram, com um teste PostgreSQL ignorado
+localmente por ausência de `TEST_POSTGRES_URL`. O gate PostgreSQL foi atualizado
+para exigir a V12, que também recebeu um teste local dedicado. A validação visual
+de cadastro, página inicial e perfil foi confirmada; a barreira de integridade
+aprovou 589 arquivos.
 
 ## Separação dos focos
 
@@ -68,9 +74,9 @@ finalidade da branch de refinamentos.
 5. Personalização do usuário, modo escuro e preferências locais.
 6. Recomendações e descoberta de obras dentro do acervo da biblioteca.
 
-A branch `feature/refinamentos-experiencia` pertence a esta segunda fila. Uma
-melhoria secundária que introduza regra crítica de domínio deve ser tratada
-como incremento primário antes da implementação.
+Refinamentos de experiência pertencem a esta segunda fila. Uma melhoria
+secundária que introduza regra crítica de domínio deve virar incremento primário
+antes da implementação.
 
 ## Estado das ideias primárias
 
@@ -165,7 +171,7 @@ instituições depende da resolução da biblioteca em cada requisição.
 
 ## Estado das ideias secundárias
 
-### Implementado na branch atual
+### Funcionalidades consolidadas no código
 
 - O cabeçalho desktop possui uma engrenagem autenticada para acessar as
   configurações da conta.
@@ -231,7 +237,10 @@ instituições depende da resolução da biblioteca em cada requisição.
 - Um framework visual não será adicionado sem ganho concreto que justifique
   custo, conflitos de estilo e aumento do bundle.
 
-## Validações do checkpoint
+## Evidências do ciclo funcional anterior
+
+Os números abaixo registram o ciclo que implementou os refinamentos funcionais;
+não substituem a validação da worktree atual.
 
 - A validação visual dos três modos, filtros e comportamento responsivo do
   acervo foi concluída pelo desenvolvedor.
@@ -262,42 +271,24 @@ instituições depende da resolução da biblioteca em cada requisição.
    possuir limites para não carregar o catálogo inteiro.
 7. **Loader e métricas:** a velocidade exibida é uma estimativa baseada nas
    APIs de desempenho e conexão do navegador, sem chamadas externas de teste.
-8. **Branch de refinamentos:** evitar misturar migrations ou uma refatoração
-   ampla do backend nesta linha de trabalho.
 
 ## Ponto exato de parada
 
-A base `0.2.0 Experimental`, incluindo V1–V10, catálogo externo e circulação
-atual, está integrada em `main`. O desenvolvimento voltou a partir de
-`develop` na branch `feature/refinamentos-experiencia`.
+O último commit aprovado pelo Verifly é `5f8e8a8`, correspondente à
+modularização do login. A worktree contém a conclusão local da iniciativa CSS:
+cadastro, página inicial, perfil, testes e documentação. A validação automatizada
+está aprovada, mas o checkpoint ainda não existe em commit nem no remoto.
 
-Os refinamentos de navegação, os três modos do acervo, os filtros responsivos,
-a fragmentação dos módulos e o loader compartilhado estão commitados
-localmente. A revisão visual do acervo foi concluída. A única alteração que
-deve permanecer fora dos commits é o teste temporário de bloqueio do leitor na
-rejeição administrativa de reservas.
-
-O próximo incremento planejado é substituir os seletores extensos do cadastro
-de empréstimo por busca de obra e usuário. Depois vêm a experiência
-transacional de atendimento de reserva, o `Lembrar-me` seguro, o modal de
-configurações e o modo escuro, respeitando a separação entre interface e regra
-de domínio.
+Não presuma que a worktree está limpa ou que o remoto contém essa refatoração.
 
 ## Próximos passos
 
-1. Enviar os commits locais e preparar PR para `develop` somente quando houver
-   autorização explícita.
-2. Decidir se o teste temporário de autorização será preservado definitivamente.
-3. Implementar seletores pesquisáveis para obra e usuário no empréstimo.
-4. Projetar e implementar o atendimento transacional de reservas aprovadas,
-   incluindo a seleção explícita do exemplar.
-5. Implementar e testar o `Lembrar-me` com configuração segura.
-6. Criar o modal reutilizável de configurações do usuário.
-7. Implementar modo escuro sobre os tokens semânticos do whitelabel.
-8. Tornar funcionais as recomendações da home e da estante.
-9. Executar novamente as suítes completas antes do próximo PR.
-10. Retomar as ideias primárias em incremento separado depois do ciclo de
-   refinamentos aprovado.
+1. Revisar `git status` e o diff completo do checkpoint.
+2. Executar a barreira staged antes do commit.
+3. Criar o commit da refatoração e da documentação.
+4. Inspecionar o SHA com o Verifly usando worktree limpa.
+5. Publicar a branch e abrir PR para `develop` somente após confirmação.
+6. Planejar deduplicação e refinamentos apenas em mudança posterior.
 
 ## Limites de operação
 
@@ -309,3 +300,5 @@ de domínio.
 - Não remover classes de compatibilidade antes da migração de todos os fluxos.
 - Não misturar segredos, tokens ou senhas em preferências do navegador.
 - Não promover migrations sem backup, recuperação e validação em PostgreSQL.
+- Não editar bundles CSS nem alterar ordem de cascata sem teste e validação visual.
+- Não usar codificação padrão do PowerShell para regravar fontes textuais.

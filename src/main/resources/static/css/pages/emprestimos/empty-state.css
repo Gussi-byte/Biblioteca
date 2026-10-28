@@ -1,0 +1,76 @@
+
+/* ==========================================================================
+   ESTADO VAZIO DOS EMPRÉSTIMOS
+   ========================================================================== */
+
+.loans-empty-cell {
+  padding: 34px 20px !important;
+  text-align: center;
+}
+
+.loans-empty-state {
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--gray-600);
+}
+
+.loans-empty-state i {
+  color: var(--green-500);
+  font-size: 1.35rem;
+}
+
+.loans-empty-state span {
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+/*
+ * O estado vazio não deve herdar o formato "campo : valor"
+ * usado pelos cards de empréstimo no mobile.
+ */
+@media (max-width: 640px) {
+  tbody tr.loans-empty-row {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  tbody tr.loans-empty-row .loans-empty-cell {
+    display: block;
+    width: 100%;
+    padding: 12px !important;
+    border: 0;
+  }
+
+  tbody tr.loans-empty-row .loans-empty-cell::before {
+    content: none;
+    display: none;
+  }
+
+  .loans-empty-state {
+    width: 100%;
+    min-height: 150px;
+    padding: 24px 18px;
+    border: 1px solid var(--gray-100);
+    border-radius: 14px;
+    background: var(--white);
+    text-align: center;
+  }
+
+  .loans-empty-state span {
+    max-width: 210px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .loans-empty-state {
+    min-height: 138px;
+    padding: 20px 14px;
+  }
+}

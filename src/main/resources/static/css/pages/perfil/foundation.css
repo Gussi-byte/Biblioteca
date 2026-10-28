@@ -1,0 +1,102 @@
+:root {
+  --color-primary: #2e7d32;
+  --color-primary-strong: #236527;
+  --color-primary-dark: #174d24;
+  --color-primary-soft: #eaf5eb;
+  --color-primary-pale: #f4faf4;
+  --color-accent: #78b83c;
+  --color-background: #f7faf7;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f7f7f7;
+  --color-text: #263238;
+  --color-text-soft: #5f6f64;
+  --color-text-muted: #7c8781;
+  --color-border: #dce5de;
+  --color-blue: #2875d8;
+  --color-blue-soft: #edf5ff;
+  --color-orange: #e76f00;
+  --color-orange-soft: #fff3df;
+  --color-red: #d32f2f;
+  --color-red-soft: #ffe9e9;
+  --color-violet: #4856e8;
+  --color-violet-soft: #f0efff;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 3px 12px rgba(34, 72, 42, 0.08);
+  --shadow-md: 0 10px 30px rgba(34, 72, 42, 0.1);
+  --page-width: 1450px;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fbfdfb 0%, var(--color-background) 100%);
+  color: var(--color-text);
+  font-family: "Google Sans Flex", Arial, sans-serif;
+  font-size: 16px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  border: 0;
+}
+.page-shell img {
+  display: block;
+  max-width: 100%;
+}
+.page-shell {
+  width: min(var(--page-width), calc(100% - 64px));
+  margin: 0 auto;
+  padding: 24px 0 38px;
+}
+.page-title-row {
+  min-height: 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.page-title-row h1 {
+  color: #10223b;
+  font-size: 1.85rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.page-title-row p {
+  margin-top: 4px;
+  color: #708097;
+  font-size: 0.92rem;
+}
+.outline-action {
+  min-height: 41px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-strong);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgba(34, 72, 42, 0.03);
+}
+.outline-action:hover {
+  background: var(--color-primary-pale);
+}

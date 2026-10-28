@@ -22,6 +22,8 @@ import jakarta.persistence.LockModeType;
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
+        boolean existsByUsuarioId(Long usuarioId);
+
         boolean existsByObraId(Long obraId);
 
         boolean existsByRegistroAcervoIdAndStatusIn(

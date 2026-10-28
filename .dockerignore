@@ -1,0 +1,15 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+target
+build
+dist
+uploads
+backups
+src/main/resources/static/css/bundles
+Auth.env
+.env
+.env.*
+*.log
