@@ -40,13 +40,23 @@ static/css/
 │   ├── sidebar.css
 │   └── theme.css
 └── pages/                   # Estilos pertencentes a uma página
-    └── usuarios/
+    ├── usuarios/
+    │   ├── foundation.css
+    │   ├── metrics.css
+    │   ├── directory.css
+    │   ├── message-dialog.css
+    │   ├── motion.css
+    │   └── responsive.css
+    └── emprestimos/
         ├── foundation.css
+        ├── controls.css
         ├── metrics.css
-        ├── directory.css
-        ├── message-dialog.css
-        ├── motion.css
-        └── responsive.css
+        ├── filters.css
+        ├── table.css
+        ├── dialog-shell.css
+        ├── loan-form.css
+        ├── responsive.css
+        └── empty-state.css
 ```
 
 Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.

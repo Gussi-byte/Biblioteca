@@ -1,0 +1,705 @@
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 640px) {
+  .loan-modal-overlay {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .loan-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+
+    padding: 23px 20px 26px;
+
+    border-radius: 20px;
+  }
+
+  .loan-form,
+  .loan-form-row,
+  .loan-origin-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .loan-origin-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .loan-reservations__intro {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .loan-reservations__search {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .loan-reservation-card__top {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .loan-reservation-card {
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .loan-search-select__options {
+    max-height: min(205px, 28vh);
+  }
+
+  .loan-modal-actions {
+    display: grid;
+
+    grid-template-columns: 1fr;
+  }
+
+  .loan-cancel-btn,
+  .loan-save-btn {
+    width: 100%;
+  }
+}
+
+.mobile-header,
+.sidebar-close,
+.sidebar-overlay {
+  display: none;
+}
+
+/* ==========================================================================
+   9. MEDIA QUERIES (RESPONSIVIDADE)
+   ========================================================================== */
+@media (max-width: 1260px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Header Mobile */
+  .mobile-header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--gray-100);
+    background: var(--white);
+    color: var(--gray-600);
+  }
+
+  .mobile-menu-btn,
+  .sidebar-close {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    color: var(--green-800);
+    background: var(--green-50);
+    cursor: pointer;
+  }
+
+  .mobile-avatar {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  /* Sidebar adaptada para mobile */
+  .sidebar {
+    width: min(320px, 85vw);
+    height: 100dvh;
+    min-height: 0;
+    padding: 24px 22px;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.28s ease;
+    box-shadow: 14px 0 36px rgba(6, 77, 54, 0.18);
+  }
+
+  .sidebar-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    visibility: hidden;
+    opacity: 0;
+    background: rgba(6, 36, 25, 0.38);
+    transition: 0.28s ease;
+  }
+
+  .menu-toggle:checked ~ .sidebar {
+    transform: translateX(0);
+  }
+
+  .menu-toggle:checked ~ .sidebar-overlay {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .brand {
+    margin-top: 20px;
+    margin-bottom: 32px;
+  }
+
+  .brand img {
+    width: 190px;
+    height: 110px;
+  }
+
+  .sidebar-footer {
+    position: static;
+    margin-top: 40px;
+  }
+
+  .content {
+    width: 100%;
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .hero-panel {
+    align-items: flex-start;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 16px;
+  }
+
+  .hero-panel {
+    flex-direction: column;
+  }
+
+  .primary-btn {
+    width: 100%;
+  }
+
+  .summary-grid,
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    min-height: 106px;
+  }
+
+  .filter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions .filter-btn {
+    grid-column: 1 / -1;
+  }
+
+  .status-tabs {
+    overflow-x: auto;
+    gap: 22px;
+  }
+
+  .status-tabs button {
+    flex: 0 0 auto;
+  }
+
+  /* Adaptação de Tabelas para Mobile */
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  table {
+    min-width: 0;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    padding: 10px;
+  }
+
+  tbody tr {
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--gray-100);
+    border-radius: 14px;
+    background: var(--white);
+  }
+
+  tbody td {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--gray-100);
+  }
+
+  tbody td:last-child {
+    border-bottom: none;
+  }
+
+  tbody td::before {
+    content: attr(data-label);
+    color: var(--gray-600);
+    font-size: 0.72rem;
+    font-weight: 750;
+  }
+
+  .table-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination {
+    overflow-x: auto;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE — NOTEBOOKS
+   Mantém sidebar e tabela desktop, reduzindo a ocupação horizontal.
+   ========================================================================== */
+@media (min-width: 1261px) and (max-width: 1440px) {
+  .sidebar {
+    width: 225px;
+    padding: 24px 18px;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+  margin-left: var(--admin-sidebar-width);
+    padding: 22px 40px 36px;
+  }
+
+  .brand {
+    margin-bottom: 26px;
+  }
+
+  .brand img {
+    width: 205px;
+    height: 118px;
+  }
+
+  .profile-card {
+    padding: 12px;
+    margin-bottom: 22px;
+  }
+
+  .menu a,
+  .sidebar-footer a {
+    padding: 11px 12px;
+    font-size: 0.92rem;
+  }
+
+  .summary-grid {
+    gap: 12px;
+  }
+
+  .summary-card {
+    min-height: 102px;
+    gap: 12px;
+    padding: 15px 16px;
+  }
+
+  .summary-card > .summary-icon {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+    font-size: 1.35rem;
+  }
+
+  .summary-card strong {
+    font-size: 1.6rem;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1.15fr 1fr 1fr 1fr auto 1.5fr;
+    gap: 10px;
+  }
+
+  table {
+    min-width: 980px;
+  }
+
+  th,
+  td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1260px) {
+  .sidebar {
+    width: 215px;
+    padding: 22px 16px;
+  }
+
+  .content {
+    width: calc(100% - 215px);
+    margin-left: 215px;
+    padding: 20px 22px 34px;
+  }
+
+  .brand img {
+    width: 190px;
+    height: 110px;
+  }
+
+  .menu a,
+  .sidebar-footer a {
+    padding: 10px 11px;
+    font-size: 0.9rem;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+  }
+
+  table {
+    min-width: 960px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .sidebar {
+    width: 205px;
+    padding: 20px 14px;
+  }
+
+  .content {
+    width: calc(100% - 205px);
+    margin-left: 205px;
+    padding: 18px 18px 30px;
+  }
+
+  .brand img {
+    width: 178px;
+    height: 102px;
+  }
+
+  .profile-card {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .menu a,
+  .sidebar-footer a {
+    padding: 10px;
+    font-size: 0.86rem;
+  }
+
+  .hero-panel {
+    gap: 16px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summary-card {
+    min-height: 96px;
+    padding: 14px;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .status-tabs {
+    gap: 18px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  table {
+    min-width: 930px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 850px) {
+  .sidebar {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+
+  .brand {
+    margin-bottom: 20px;
+  }
+
+  .brand img {
+    height: 96px;
+  }
+
+  .profile-card {
+    margin-bottom: 18px;
+  }
+
+  .content {
+    padding-top: 18px;
+  }
+
+  .summary-card {
+    min-height: 92px;
+  }
+}
+
+
+
+/* ==========================================================================\n   AJUSTE SELETIVO DE ESPAÇAMENTO — TÍTULOS E MÉTRICAS\n   Mantém filtros/tabela próximos à sidebar e aplica recuo visual somente\n   ao cabeçalho e aos cards de resumo.\n   ========================================================================== */
+
+@media (min-width: 901px) {
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .hero-panel,
+  .summary-grid {
+    margin-left: 48px;
+    margin-right: 34px;
+  }
+
+  .filter-panel,
+  .loans-panel {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Laptops / notebooks: reduz o recuo para preservar área útil */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .hero-panel,
+  .summary-grid {
+    margin-left: 32px;
+    margin-right: 26px;
+  }
+}
+
+/* Tablets e mobile: remove o recuo seletivo e volta ao fluxo responsivo */
+@media (max-width: 900px) {
+  .content {
+    width: 100%;
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .hero-panel,
+  .summary-grid,
+  .filter-panel,
+  .loans-panel {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 16px;
+  }
+
+  .hero-panel,
+  .summary-grid {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* ==========================================================================
+   AJUSTES FINAIS DE RESPONSIVIDADE — LAPTOP / TABLET / MOBILE
+   Sincroniza a largura real da sidebar com o deslocamento do conteúdo,
+   reorganiza os filtros em telas menores e habilita rolagem horizontal
+   nas abas de status no mobile.
+   ========================================================================== */
+
+/* Notebook grande: 1261px até 1440px */
+@media (min-width: 1261px) and (max-width: 1440px) {
+  :root {
+    --admin-sidebar-width: 225px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+/* Notebook médio: 1101px até 1260px */
+@media (min-width: 1101px) and (max-width: 1260px) {
+  :root {
+    --admin-sidebar-width: 215px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* Notebook compacto / tablet horizontal: 901px até 1100px */
+@media (min-width: 901px) and (max-width: 1100px) {
+  :root {
+    --admin-sidebar-width: 205px !important;
+  }
+
+  .sidebar {
+    width: var(--admin-sidebar-width) !important;
+    min-width: var(--admin-sidebar-width) !important;
+    max-width: var(--admin-sidebar-width) !important;
+  }
+
+  .content {
+    width: calc(100% - var(--admin-sidebar-width));
+    margin-left: var(--admin-sidebar-width);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Tablet e mobile: sidebar vira painel deslizante e conteúdo ocupa 100% */
+@media (max-width: 900px) {
+  .content {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Mobile: abas de status realmente roláveis horizontalmente */
+@media (max-width: 640px) {
+  .status-tabs {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 22px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 18px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .status-tabs button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .status-tabs::after {
+    content: "";
+    flex: 0 0 8px;
+  }
+}

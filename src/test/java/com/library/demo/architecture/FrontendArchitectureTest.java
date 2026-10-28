@@ -38,6 +38,17 @@ class FrontendArchitectureTest {
             "css/pages/usuarios/motion.css",
             "css/pages/usuarios/responsive.css");
 
+    private static final List<String> MODULOS_CSS_EMPRESTIMOS = List.of(
+            "css/pages/emprestimos/foundation.css",
+            "css/pages/emprestimos/controls.css",
+            "css/pages/emprestimos/metrics.css",
+            "css/pages/emprestimos/filters.css",
+            "css/pages/emprestimos/table.css",
+            "css/pages/emprestimos/dialog-shell.css",
+            "css/pages/emprestimos/loan-form.css",
+            "css/pages/emprestimos/responsive.css",
+            "css/pages/emprestimos/empty-state.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -120,6 +131,34 @@ class FrontendArchitectureTest {
         assertTrue(
                 !conteudo.contains("@{/css/usuarios.css}"),
                 "A pagina de usuarios nao deve voltar ao CSS monolitico.");
+    }
+
+    @Test
+    void paginaEmprestimosDeveCarregarModulosCssNaOrdemArquitetural()
+            throws IOException {
+
+        Path template = TEMPLATES.resolve("emprestimos.html");
+        String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+        int posicaoAnterior = -1;
+
+        for (String modulo : MODULOS_CSS_EMPRESTIMOS) {
+            String referencia = "@{/" + modulo + "}";
+            int posicaoAtual = conteudo.indexOf(referencia);
+
+            assertTrue(
+                    posicaoAtual > posicaoAnterior,
+                    () -> "Modulo CSS ausente ou fora de ordem em "
+                            + relativo(template) + ": " + referencia);
+            posicaoAnterior = posicaoAtual;
+        }
+
+        int posicaoReservas = conteudo.indexOf("@{/css/emprestimos-reservas.css}");
+        assertTrue(
+                posicaoReservas > posicaoAnterior,
+                "O complemento de reservas deve carregar depois dos modulos de emprestimos.");
+        assertTrue(
+                !conteudo.contains("@{/css/emprestimos.css}"),
+                "A pagina de emprestimos nao deve voltar ao CSS monolitico.");
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)
