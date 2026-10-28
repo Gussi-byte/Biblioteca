@@ -88,6 +88,13 @@ class FrontendArchitectureTest {
             "css/pages/estante/recommendations.css",
             "css/pages/estante/responsive.css");
 
+    private static final List<String> MODULOS_CSS_LOGIN = List.of(
+            "css/pages/login/foundation.css",
+            "css/pages/login/institutional-panel.css",
+            "css/pages/login/form-shell.css",
+            "css/pages/login/form-controls.css",
+            "css/pages/login/responsive.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -209,6 +216,18 @@ class FrontendArchitectureTest {
                 MODULOS_CSS_ESTANTE,
                 "css/components/header.css",
                 false);
+    }
+
+    @Test
+    void entradaCssDeLoginDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "login",
+                "login.html",
+                MODULOS_CSS_LOGIN,
+                "css/components/oauth-login.css",
+                true);
     }
 
     private static void assertEntradaCssEConsumoDoBundle(

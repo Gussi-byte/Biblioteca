@@ -40,6 +40,11 @@ const entries = [
     input: path.join(cssRoot, "entries", "estante.css"),
     output: path.join(cssRoot, "bundles", "estante.min.css"),
   },
+  {
+    name: "login",
+    input: path.join(cssRoot, "entries", "login.css"),
+    output: path.join(cssRoot, "bundles", "login.min.css"),
+  },
 ];
 
 const checkOnly = process.argv.includes("--check");
