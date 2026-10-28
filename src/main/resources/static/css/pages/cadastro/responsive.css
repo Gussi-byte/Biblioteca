@@ -1,0 +1,365 @@
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 1050px) {
+  .login-page {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand-panel {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .brand-content h1 {
+    font-size: 46px;
+  }
+
+  .login-card {
+    padding: 45px 38px 34px;
+  }
+}
+
+@media (max-width: 820px) {
+  body {
+    background: var(--green-primary);
+  }
+
+  .login-page {
+    min-height: 100vh;
+    display: block;
+    padding: 34px 22px;
+
+    background:
+      radial-gradient(
+        circle at 12% 9%,
+        rgba(255, 255, 255, 0.1),
+        transparent 21%
+      ),
+      linear-gradient(155deg, #2e7d32 0%, #1d6f2b 55%, #123c2a 100%);
+  }
+
+  .brand-panel {
+    min-height: auto;
+    padding: 16px 0 38px;
+
+    display: block;
+
+    background: transparent;
+  }
+
+  .brand-panel::before,
+  .brand-panel::after,
+  .decorative-books,
+  .back-link {
+    display: none;
+  }
+
+  .brand-content {
+    max-width: 540px;
+    text-align: center;
+  }
+
+  .brand-mark {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 22px;
+    border-radius: 20px;
+  }
+
+  .brand-mark i {
+    font-size: 28px;
+  }
+
+  .brand-eyebrow {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .brand-content h1 {
+    font-size: 30px;
+    line-height: 1.12;
+  }
+
+  .brand-content h1 strong {
+    margin-top: 4px;
+  }
+
+  .brand-content p {
+    display: none;
+  }
+
+  .brand-badge {
+    margin-top: 22px;
+    padding: 11px 18px;
+    font-size: 13px;
+  }
+
+  .form-panel {
+    min-height: auto;
+    padding: 0;
+
+    display: block;
+
+    background: transparent;
+  }
+
+  .login-card {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 42px 34px 32px;
+
+    border-radius: 25px;
+
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22);
+  }
+
+  .login-kicker {
+    font-size: 12px;
+  }
+
+  .login-header h2 {
+    font-size: 34px;
+  }
+
+  .copyright {
+    position: static;
+    margin: 22px auto 0;
+
+    color: rgba(255, 255, 255, 0.64);
+  }
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 28px 16px;
+  }
+
+  .brand-panel {
+    padding-bottom: 30px;
+  }
+
+  .brand-mark {
+    width: 62px;
+    height: 62px;
+  }
+
+  .brand-content h1 {
+    font-size: 25px;
+  }
+
+  .brand-badge {
+    margin-top: 18px;
+  }
+
+  .login-card {
+    padding: 36px 22px 28px;
+    border-radius: 22px;
+  }
+
+  .login-header {
+    margin-bottom: 30px;
+  }
+
+  .login-header h2 {
+    font-size: 30px;
+  }
+
+  .login-header p {
+    font-size: 15px;
+  }
+
+  .label-row {
+    align-items: flex-end;
+  }
+
+  .forgot-link {
+    font-size: 12px;
+  }
+
+  .input-wrapper,
+  .submit-button {
+    height: 55px;
+  }
+
+  .input-wrapper > i {
+    width: 48px;
+  }
+
+  .password-toggle {
+    width: 48px;
+  }
+
+  .login-footer {
+    font-size: 12px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE — NOTEBOOKS
+   Mantém os dois painéis lado a lado e reduz altura/largura visual.
+===================================================== */
+@media (min-width: 1051px) and (max-width: 1440px) {
+  .login-page {
+    grid-template-columns: 48% 52%;
+  }
+
+  .brand-panel {
+    padding: 40px;
+  }
+
+  .brand-content {
+    max-width: 520px;
+  }
+
+  .library-logo img {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 14px;
+  }
+
+  .brand-content h1 {
+    max-width: 520px;
+    font-size: 34px;
+  }
+
+  .brand-divider {
+    margin: 24px 0;
+  }
+
+  .brand-description {
+    margin-bottom: 34px;
+    font-size: 18px;
+  }
+
+  .brand-badge {
+    max-width: 360px;
+    min-height: 68px;
+    padding: 16px 24px;
+    font-size: 18px;
+  }
+
+  .brand-badge i {
+    font-size: 22px;
+  }
+
+  .form-panel {
+    padding: 30px;
+  }
+
+  .login-card {
+    max-width: 480px;
+    padding: 34px 36px;
+    border-radius: 24px;
+  }
+
+  .login-header {
+    margin-bottom: 28px;
+  }
+
+  .login-header h2 {
+    font-size: 30px;
+  }
+
+  .login-form {
+    gap: 18px;
+  }
+
+  .input-wrapper {
+    height: 54px;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1050px) {
+  .login-page {
+    grid-template-columns: 44% 56%;
+  }
+
+  .brand-panel {
+    padding: 30px 24px;
+  }
+
+  .library-logo img {
+    width: 120px;
+    height: 120px;
+  }
+
+  .brand-content h1 {
+    font-size: 30px;
+  }
+
+  .brand-divider {
+    margin: 20px 0;
+  }
+
+  .brand-description {
+    margin-bottom: 26px;
+    font-size: 16px;
+  }
+
+  .brand-badge {
+    max-width: 320px;
+    min-height: 62px;
+    padding: 14px 18px;
+    gap: 12px;
+    font-size: 16px;
+  }
+
+  .form-panel {
+    padding: 24px;
+  }
+
+  .login-card {
+    max-width: 460px;
+    padding: 30px;
+    border-radius: 22px;
+  }
+
+  .login-header {
+    margin-bottom: 24px;
+  }
+
+  .login-header h2 {
+    font-size: 28px;
+  }
+
+  .login-header p {
+    font-size: 14px;
+  }
+
+  .login-form {
+    gap: 16px;
+  }
+
+  .input-wrapper {
+    height: 52px;
+  }
+}
+
+@media (min-width: 821px) and (max-height: 850px) {
+  .brand-panel,
+  .form-panel {
+    min-height: 100vh;
+  }
+
+  .library-logo img {
+    width: 112px;
+    height: 112px;
+  }
+
+  .brand-divider {
+    margin-top: 18px;
+    margin-bottom: 18px;
+  }
+
+  .brand-description {
+    margin-bottom: 22px;
+  }
+
+  .login-card {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+}

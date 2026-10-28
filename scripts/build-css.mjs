@@ -45,6 +45,21 @@ const entries = [
     input: path.join(cssRoot, "entries", "login.css"),
     output: path.join(cssRoot, "bundles", "login.min.css"),
   },
+  {
+    name: "cadastro",
+    input: path.join(cssRoot, "entries", "cadastro.css"),
+    output: path.join(cssRoot, "bundles", "cadastro.min.css"),
+  },
+  {
+    name: "index",
+    input: path.join(cssRoot, "entries", "index.css"),
+    output: path.join(cssRoot, "bundles", "index.min.css"),
+  },
+  {
+    name: "perfil",
+    input: path.join(cssRoot, "entries", "perfil.css"),
+    output: path.join(cssRoot, "bundles", "perfil.min.css"),
+  },
 ];
 
 const checkOnly = process.argv.includes("--check");

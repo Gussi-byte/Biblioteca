@@ -1,0 +1,183 @@
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--color-primary);
+  box-shadow: 0 4px 18px rgba(18, 63, 50, 0.15);
+}
+
+.header-container {
+  width: min(1500px, calc(100% - 64px));
+  min-height: 92px;
+  margin: 0 auto;
+
+  /*
+   * A navbar passa a trabalhar em três zonas independentes:
+   * marca | navegação | ações.
+   * Dessa forma o menu permanece realmente centralizado e as laterais
+   * não "puxam" os links quando a resolução muda.
+   */
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) auto minmax(330px, 1fr);
+  align-items: center;
+  column-gap: 32px;
+}
+
+.brand {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  color: #ffffff;
+  font-family: "Google Sans Flex", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: var(--color-white);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.main-nav {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  white-space: nowrap;
+}
+
+.header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.nav-link {
+  color: var(--color-white);
+  font-size: 0.96rem;
+  font-weight: 560;
+  opacity: 0.92;
+  transition: 0.2s ease;
+}
+
+.nav-link:hover {
+  opacity: 1;
+  color: #dff3ea;
+}
+.nav-link-primary {
+  font-weight: 650;
+}
+
+.header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.admin-area {
+  position: relative;
+}
+.admin-area summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: var(--radius-pill);
+  color: var(--color-white);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 650;
+  user-select: none;
+  transition: 0.2s ease;
+}
+.admin-area summary::-webkit-details-marker {
+  display: none;
+}
+.admin-area summary:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.admin-area[open] summary {
+  background: rgba(255, 255, 255, 0.12);
+}
+.admin-area .chevron {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+.admin-area[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.admin-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 260px;
+  padding: 10px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.admin-menu-label {
+  display: block;
+  padding: 8px 10px 9px;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 10px;
+  border-radius: 10px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 580;
+}
+.admin-menu a i {
+  width: 20px;
+  color: var(--color-primary);
+}
+.admin-menu a:hover {
+  background: var(--color-primary-soft);
+}
+
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--header-action-bg, var(--theme-accent));
+  color: var(--header-action-text, var(--theme-on-accent));
+  font-weight: 720;
+  transition: 0.2s ease;
+}
+.login-btn:hover {
+  background: var(--header-action-hover-bg, var(--theme-accent-strong));
+  color: var(--header-action-text, var(--theme-on-accent));
+  transform: translateY(-1px);
+}

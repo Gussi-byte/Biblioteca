@@ -1,0 +1,55 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+
+:root {
+  --color-primary: #2e7d32;
+  --color-primary-strong: #236527;
+  --color-primary-soft: #eaf5eb;
+  --color-accent: #9db97e;
+  --color-accent-strong: #78b83c;
+  --color-background: #ffffff;
+  --color-surface: #f7f7f7;
+  --color-surface-alt: #ebebeb;
+  --color-text: #263238;
+  --color-text-soft: #5f6f64;
+  --color-text-muted: #6c7a70;
+  --color-border: rgba(46, 125, 50, 0.12);
+  --color-white: #ffffff;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 8px 24px rgba(31, 72, 45, 0.08);
+  --shadow-md: 0 18px 45px rgba(31, 72, 45, 0.12);
+  --shadow-lg: 0 24px 60px rgba(18, 63, 50, 0.16);
+  --container: 1240px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: "Google Sans Flex", sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+button,
+summary {
+  font: inherit;
+}

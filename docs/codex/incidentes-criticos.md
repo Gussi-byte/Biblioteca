@@ -152,6 +152,22 @@ o cache Maven ou a instalação Node tenham sido a origem.
 - Banco oficial validado estruturalmente sem receber os dados descartáveis dos
   testes.
 
+### Quase incidente de codificação em 28 de outubro de 2026
+
+Durante a separação mecânica de `cadastro.css`, a primeira gravação dos módulos
+usou a codificação padrão do PowerShell. Oito comentários acentuados foram
+convertidos para mojibake. Nenhum seletor ou valor CSS foi alterado.
+
+A comparação linha a linha com o blob íntegro de `HEAD` detectou a divergência
+antes do commit. Os seis módulos foram reconstruídos com UTF-8 sem BOM e a nova
+comparação confirmou 1.023 linhas úteis e zero diferenças. Build, bundles,
+testes de arquitetura, varredura de codificação e barreira foram aprovados.
+
+Controle permanente: scripts que regravem texto no Windows devem declarar
+`UTF8Encoding(false)` e comprovar equivalência de conteúdo. Contagem de linhas,
+tamanho do arquivo e inspeção visual isoladamente não são suficientes. O
+procedimento completo está em [css-e-pipeline.md](css-e-pipeline.md).
+
 ### Controles preventivos adotados
 
 #### Barreira de pré-commit
@@ -168,6 +184,9 @@ O hook versionado `.githooks/pre-commit` executa
 
 A mesma verificação deve rodar no CI para que `git commit --no-verify` não seja
 uma forma silenciosa de contornar a proteção.
+
+Para CSS, a barreira é complementada por build reproduzível, teste da ordem da
+cascata e validação visual. Consulte [css-e-pipeline.md](css-e-pipeline.md).
 
 #### Checkpoints
 

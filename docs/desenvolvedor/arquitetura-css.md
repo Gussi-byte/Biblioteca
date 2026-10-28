@@ -43,86 +43,21 @@ interface mesmo sem mudança nos valores.
 
 ```text
 static/css/
-├── entries/                 # Ordem declarativa dos módulos de cada página
-│   ├── emprestimos.css
-│   ├── repositorio.css
-│   ├── acervo.css
-│   ├── estante.css
-│   ├── login.css
-│   └── usuarios.css
-├── bundles/                 # Artefatos gerados; não editar ou versionar
-│   ├── emprestimos.min.css
-│   ├── repositorio.min.css
-│   ├── acervo.min.css
-│   ├── estante.min.css
-│   ├── login.min.css
-│   └── usuarios.min.css
-├── components/              # Componentes compartilhados e independentes
-│   ├── header.css
-│   ├── sidebar.css
-│   └── theme.css
-└── pages/                   # Estilos pertencentes a uma página
-    ├── acervo/
-    │   ├── foundation.css
-    │   ├── header-search.css
-    │   ├── results.css
-    │   ├── filters.css
-    │   ├── books.css
-    │   ├── pagination-empty.css
-    │   ├── responsive.css
-    │   ├── card-actions-responsive.css
-    │   └── filters-responsive.css
-    ├── usuarios/
-    │   ├── foundation.css
-    │   ├── metrics.css
-    │   ├── directory.css
-    │   ├── message-dialog.css
-    │   ├── motion.css
-    │   └── responsive.css
-    ├── estante/
-    │   ├── foundation.css
-    │   ├── book-hero.css
-    │   ├── metadata.css
-    │   ├── availability.css
-    │   ├── description-actions.css
-    │   ├── recommendations.css
-    │   └── responsive.css
-    ├── login/
-    │   ├── foundation.css
-    │   ├── institutional-panel.css
-    │   ├── form-shell.css
-    │   ├── form-controls.css
-    │   └── responsive.css
-    ├── emprestimos/
-        ├── foundation.css
-        ├── controls.css
-        ├── metrics.css
-        ├── filters.css
-        ├── table.css
-        ├── dialog-shell.css
-        ├── loan-form.css
-        ├── responsive.css
-        ├── empty-state.css
-        ├── reservation-requests.css
-        ├── tabs-refresh.css
-        ├── requests-responsive.css
-        └── renewal-requests.css
-    └── repositorio/
-        ├── foundation.css
-        ├── legacy-sidebar.css
-        ├── layout.css
-        ├── controls.css
-        ├── catalog.css
-        ├── dialog-shell.css
-        ├── work-form.css
-        ├── cover-editor.css
-        ├── categories.css
-        └── responsive.css
+├── entries/       ordem declarativa dos módulos de cada página
+├── pages/         estilos pertencentes a uma página
+├── components/    estilos compartilhados e independentes
+└── bundles/       saída gerada e ignorada pelo Git
 ```
 
 Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.
 Quando um bloco possuir a mesma semântica em pelo menos duas páginas, ele pode
 ser promovido para `components/` em uma alteração separada e testada.
+
+Todas as folhas específicas de página estão no pipeline: usuários, empréstimos,
+reservas administrativas, repositório, acervo, estante, login, cadastro, página
+inicial e perfil. Os antigos monólitos `style.css`, `cadastro.css` e
+`perfil*.css` foram substituídos por módulos; estilos realmente compartilhados
+continuam em `components/`.
 
 ## Ordem de carregamento e bundles
 
@@ -135,9 +70,12 @@ A ordem dos imports faz parte do contrato arquitetural e é protegida por
 `FrontendArchitectureTest`. Uma migração deve preservar a ordem relativa dos
 blocos presentes no arquivo original.
 
-Estilos compartilhados, como `components/sidebar.css`, tema e fragments, não
-entram nos bundles de página. Eles continuam sendo carregados separadamente para
-preservar reutilização, whitelabel e a ordem relativa atual.
+Estilos compartilhados, como `header.css`, `sidebar.css` e `oauth-login.css`,
+continuam separados para preservar reutilização e ordem relativa.
+
+`theme.css` é carregado depois do bundle. Ele aplica aliases semânticos do
+whitelabel sobre valores legados; antecipá-lo pode permitir que a página
+sobrescreva o tema institucional. Não coloque layout estrutural nesse arquivo.
 
 CSS Modules permanece explicitamente desabilitado. Ativá-lo exigiria uma decisão
 arquitetural própria, pois a transformação dos nomes de classes afetaria HTML e
@@ -161,10 +99,8 @@ manualmente.
 O GitHub Actions executa o build antes dos testes Java. O Dockerfile possui um
 estágio Node isolado e copia somente os bundles resultantes para o estágio Java.
 
-Ao introduzir um `url()` local para imagem ou fonte, seu caminho deve ser
-validado no bundle gerado e no navegador. Atualmente os módulos empacotados não
-possuem URLs locais; o único import externo é a fonte Google da página de
-empréstimos e permanece externo.
+Ao introduzir um `url()` local para imagem ou fonte, valide o recurso no bundle
+e no navegador.
 
 ## Convenção de nomes
 
@@ -196,28 +132,12 @@ de um `responsive.css` legado deve acontecer somente após equivalência visual.
 
 ## Processo de migração
 
-Cada página passa por duas etapas independentes:
+1. Separe fisicamente sem alterar seletores, valores ou ordem.
+2. Registre os imports, o build, o template e o teste arquitetural.
+3. Compile, compare a saída e valide recursos e breakpoints.
+4. Faça deduplicação ou mudança visual somente em refinamento posterior.
 
-### 1. Separação física
-
-- mover blocos sem alterar seletores ou declarações;
-- rebasing de `url()` relativo só é permitido para preservar o mesmo recurso
-  após a mudança do diretório de saída do bundle, com validação automática;
-- preservar a ordem original;
-- não deduplicar regras;
-- validar que todos os recursos são encontrados;
-- comparar a interface nos breakpoints relevantes.
-
-### 2. Refinamento
-
-- consolidar seletores repetidos;
-- reduzir especificidade e `!important`;
-- aproximar media queries dos componentes;
-- promover componentes realmente compartilhados;
-- remover regras obsoletas somente com evidência de que não são utilizadas.
-
-Misturar as duas etapas dificulta identificar se uma regressão veio da cascata
-ou de uma mudança visual.
+Separação e refinamento em commits diferentes tornam regressões rastreáveis.
 
 ## Critérios de conclusão
 

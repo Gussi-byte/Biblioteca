@@ -1,0 +1,231 @@
+
+/* =====================================================
+   FORMULÁRIO
+===================================================== */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label,
+.label-row label {
+  color: #34463b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.optional-label {
+  margin-left: 5px;
+  color: #829087;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.forgot-link {
+  color: var(--green-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.input-wrapper {
+  position: relative;
+
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+
+  background: #f7faf7;
+  border: 1px solid rgba(46, 125, 50, 0.14);
+  border-radius: 15px;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.input-wrapper:focus-within {
+  background: #ffffff;
+  border-color: rgba(46, 125, 50, 0.56);
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.09);
+}
+
+.input-wrapper > i {
+  width: 54px;
+  flex-shrink: 0;
+
+  text-align: center;
+
+  color: #839189;
+  font-size: 17px;
+}
+
+.input-wrapper input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+
+  padding: 0 16px 0 0;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: var(--text);
+  font-size: 15px;
+}
+
+.input-wrapper input::placeholder {
+  color: #99a49d;
+}
+
+.password-toggle {
+  width: 54px;
+  height: 100%;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+
+  color: #718078;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--green-primary);
+}
+
+.remember-option {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  accent-color: var(--green-primary);
+  cursor: pointer;
+}
+
+.submit-button {
+  height: 58px;
+  margin-top: 2px;
+  padding: 0 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: var(--green-primary);
+  border: none;
+  border-radius: 15px;
+
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 750;
+
+  box-shadow: 0 12px 28px rgba(46, 125, 50, 0.22);
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.submit-button:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(46, 125, 50, 0.28);
+}
+
+.submit-button i {
+  font-size: 14px;
+  transition: transform 0.25s ease;
+}
+
+.submit-button:hover i {
+  transform: translateX(3px);
+}
+
+.login-footer {
+  margin-top: 32px;
+  padding-top: 24px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+
+  border-top: 1px solid rgba(46, 125, 50, 0.1);
+
+  color: #758279;
+  font-size: 13px;
+}
+
+.login-footer i {
+  color: var(--green-primary);
+}
+
+.copyright {
+  position: absolute;
+  bottom: 22px;
+
+  color: #8a968e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.register-prompt {
+  margin-top: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.register-prompt a {
+  color: var(--green-primary);
+  font-weight: 700;
+  transition: color 0.25s ease;
+}
+
+.register-prompt a:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}

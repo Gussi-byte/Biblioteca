@@ -1,61 +1,57 @@
-# Testes
+# Testes e verificações
 
 ## Verificação completa
 
-No PowerShell:
-
 ```powershell
+npm.cmd ci
+npm.cmd run build:css
+npm.cmd run check:css
+npm.cmd run test:js
 .\mvnw.cmd clean verify
-npm run test:js
 ```
 
-`clean verify` compila, executa os testes Java e gera cobertura em
-`target/site/jacoco/index.html`. A cobertura ajuda a encontrar áreas frágeis,
-mas não substitui testes de comportamento.
+O relatório JaCoCo fica em `target/site/jacoco/index.html`. Cobertura indica
+áreas não exercitadas, mas não substitui testes de comportamento.
 
-## Durante o desenvolvimento
-
-Executar todos os testes Java:
+## Execução focada
 
 ```powershell
+# Todos os testes Java
 .\mvnw.cmd test
-```
 
-Executar uma classe:
-
-```powershell
+# Uma classe
 .\mvnw.cmd "-Dtest=ReservaServiceTest" test
-```
 
-Executar um método:
-
-```powershell
+# Um método
 .\mvnw.cmd "-Dtest=ReservaServiceTest#nomeDoTeste" test
+
+# Arquitetura e recursos frontend
+.\mvnw.cmd "-Dtest=FrontendArchitectureTest,ResourceIntegrityTest" test
 ```
 
-## PostgreSQL real
+## Escolha do teste
 
-A maior parte da suíte roda sem preparar um banco manualmente. O teste de
-integração PostgreSQL só é habilitado quando estas variáveis existem:
+| Mudança | Evidência mínima |
+| --- | --- |
+| Regra de domínio | Teste da entidade ou service |
+| Endpoint ou autorização | Teste do controller e casos permitido/negado |
+| JavaScript | Teste em `src/test/js` e sintaxe válida |
+| CSS | `build:css`, `check:css`, arquitetura e validação visual |
+| Migration | Transição da versão anterior em PostgreSQL |
+| Isolamento institucional | Duas bibliotecas e tentativa de acesso cruzado |
+
+O teste PostgreSQL é habilitado por `TEST_POSTGRES_URL`,
+`TEST_POSTGRES_USERNAME` e `TEST_POSTGRES_PASSWORD`. Use somente banco
+descartável; Flyway aplicará as migrations nele.
+
+## Antes do commit
+
+Revise o diff, execute os testes proporcionais e rode:
 
 ```powershell
-$env:TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5432/biblioteca_test"
-$env:TEST_POSTGRES_USERNAME = "biblioteca_test"
-$env:TEST_POSTGRES_PASSWORD = "biblioteca_test"
-.\mvnw.cmd test
+powershell.exe -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\git\verificar-integridade.ps1 -Mode Staged
 ```
 
-Use um banco descartável: o Flyway aplicará as migrations nele. O CI já executa
-esse cenário com PostgreSQL 16.
-
-## Que teste criar
-
-- Regra de negócio: teste do service ou da entidade.
-- Contrato HTTP: teste do controller/API.
-- Migration: teste partindo da versão anterior e conferindo o backfill.
-- Mudança visual ou de comportamento JS: teste em `src/test/js`.
-- Dependência entre pacotes ou recursos: teste de arquitetura.
-- Isolamento institucional: use duas bibliotecas e inclua um caso de acesso
-  negado.
-
-Um teste deve descrever comportamento, não detalhes internos da implementação.
+Mudanças visuais precisam de validação manual nos breakpoints afetados. Um teste
+automatizado aprovado não prova, sozinho, equivalência de layout.

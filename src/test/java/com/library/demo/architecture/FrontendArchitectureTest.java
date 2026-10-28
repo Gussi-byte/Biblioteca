@@ -95,6 +95,49 @@ class FrontendArchitectureTest {
             "css/pages/login/form-controls.css",
             "css/pages/login/responsive.css");
 
+    private static final List<String> MODULOS_CSS_CADASTRO = List.of(
+            "css/pages/cadastro/foundation.css",
+            "css/pages/cadastro/institutional-panel.css",
+            "css/pages/cadastro/form-shell.css",
+            "css/pages/cadastro/form-controls.css",
+            "css/pages/cadastro/registration.css",
+            "css/pages/cadastro/responsive.css");
+
+    private static final List<String> MODULOS_CSS_INDEX = List.of(
+            "css/pages/index/foundation.css",
+            "css/pages/index/header.css",
+            "css/pages/index/hero.css",
+            "css/pages/index/sections.css",
+            "css/pages/index/location-footer.css",
+            "css/pages/index/mobile-menu.css",
+            "css/pages/index/responsive.css",
+            "css/pages/index/refinements.css",
+            "css/pages/index/final-responsive.css");
+
+    private static final List<String> MODULOS_CSS_PERFIL = List.of(
+            "css/pages/perfil/personal-data.css",
+            "css/pages/perfil/foundation.css",
+            "css/pages/perfil/identity.css",
+            "css/pages/perfil/loans.css",
+            "css/pages/perfil/responsive.css",
+            "css/pages/perfil/institutional-promo.css",
+            "css/pages/perfil/visual-refinements.css",
+            "css/pages/perfil/account-summary.css",
+            "css/pages/perfil/loan-dialog.css",
+            "css/pages/perfil/avatar-editor.css",
+            "css/pages/perfil/loan-empty-state.css",
+            "css/pages/perfil/typography.css",
+            "css/pages/perfil/renewal-actions.css",
+            "css/pages/perfil/tabs.css",
+            "css/pages/perfil/reservations.css");
+
+    private static final List<String> FOLHAS_CSS_LEGADAS_REMOVIDAS = List.of(
+            "style.css",
+            "perfil.css",
+            "perfil-abas.css",
+            "perfil-reservas.css",
+            "cadastro.css");
+
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
         List<String> violacoes = new ArrayList<>();
@@ -230,6 +273,56 @@ class FrontendArchitectureTest {
                 true);
     }
 
+    @Test
+    void entradaCssDeCadastroDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "cadastro",
+                "cadastro.html",
+                MODULOS_CSS_CADASTRO,
+                "css/components/oauth-login.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDaPaginaInicialDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "index",
+                "index.html",
+                MODULOS_CSS_INDEX,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void entradaCssDePerfilDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "perfil",
+                "perfil.html",
+                MODULOS_CSS_PERFIL,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void folhasCssMonoliticasMigradasNaoDevemRetornar() {
+        List<String> existentes = FOLHAS_CSS_LEGADAS_REMOVIDAS.stream()
+                .map(CSS::resolve)
+                .filter(Files::exists)
+                .map(FrontendArchitectureTest::relativo)
+                .toList();
+
+        assertTrue(
+                existentes.isEmpty(),
+                () -> "Folhas CSS monoliticas migradas voltaram ao projeto:\n"
+                        + String.join("\n", existentes));
+    }
+
     private static void assertEntradaCssEConsumoDoBundle(
             String pagina,
             String nomeTemplate,
@@ -265,8 +358,10 @@ class FrontendArchitectureTest {
         String conteudoTemplate = Files.readString(template, StandardCharsets.UTF_8);
         String bundle = "@{/css/bundles/" + pagina + ".min.css}";
         String referenciaCompartilhada = "@{/" + estiloCompartilhado + "}";
+        String referenciaTema = "@{/css/components/theme.css}";
         int posicaoBundle = conteudoTemplate.indexOf(bundle);
         int posicaoCompartilhado = conteudoTemplate.indexOf(referenciaCompartilhada);
+        int posicaoTema = conteudoTemplate.indexOf(referenciaTema);
 
         assertTrue(
                 posicaoBundle >= 0,
@@ -278,6 +373,10 @@ class FrontendArchitectureTest {
                 ordemCompartilhadaCorreta,
                 () -> "Estilo compartilhado deve permanecer externo e preservar sua ordem em "
                         + relativo(template) + ": " + referenciaCompartilhada);
+        assertTrue(
+                posicaoTema > posicaoBundle,
+                () -> "Tema whitelabel deve permanecer depois do bundle em "
+                        + relativo(template) + ": " + referenciaTema);
 
         for (String modulo : modulos) {
             String referenciaDireta = "@{/" + modulo + "}";

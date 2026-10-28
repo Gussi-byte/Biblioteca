@@ -12,6 +12,7 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `ServicoBibliotecaAtual` | Resolve o contexto institucional usado pelo caso de uso |
 | `ServicoVinculoBiblioteca` | Cria e valida o vínculo com a biblioteca ativa |
 | `Usuario` | Conta global usada na autenticação |
+| `GestaoUsuarioService` | Coordena status, perfil, histórico e ações administrativas |
 | `FachadaUsuarioAutenticado` | Localiza a conta da sessão atual |
 | `ServicoDetalhesUsuario` | Adapta login local ao Spring Security |
 | `ServicoUsuarioOidcGoogle` | Adapta a identidade Google ao usuário local |
@@ -41,11 +42,9 @@ entender cada fluxo. Para detalhes de implementação, abra a classe e seus test
 | `ObraRestController` | Operações administrativas de obra |
 | `AcervoAdministrativoRestController` | API backend do novo cadastro de acervo |
 
-Após a integração da V7 em `develop`, `Obra` ainda mantém os campos antigos
-usados pelas telas e APIs. A V8 em desenvolvimento adiciona os novos vínculos
-de circulação, mas não remove essa compatibilidade. Os campos legados só podem
-ser retirados depois que leitura, cadastro e interface utilizarem as novas
-entidades diretamente.
+`Obra` e o sincronizador legado permanecem enquanto telas ou contratos ainda
+dependem do modelo anterior. Remova compatibilidade somente depois de localizar
+e migrar todos os consumidores.
 
 ## Circulação
 
@@ -56,9 +55,9 @@ entidades diretamente.
 | `ReservaService` | Cria, aprova, cancela e expira reservas |
 | `TarefaExpiracaoReserva` | Executa a expiração automática |
 
-Na V8, esses serviços filtram ações interativas pela biblioteca ativa.
-Processamentos agendados podem percorrer todas as bibliotecas, mas cada item
-carrega seu próprio vínculo institucional e só altera o acervo correspondente.
+Esses serviços filtram ações interativas pela biblioteca ativa. Processamentos
+agendados podem percorrer instituições, mas cada item deve carregar e preservar
+seu vínculo institucional.
 
 ## Preferências e notificações
 
@@ -83,21 +82,13 @@ de ativar o whitelabel para mais de uma instituição.
   enquanto a quantidade de classes não exigir essa separação.
 - Regra própria de uma entidade: `dominio`.
 - Consulta ao banco: `persistencia`.
-- Integração externa: `infraestrutura`, com contratos próprios do fornecedor.
+- Integração externa: `integracao` ou `infraestrutura` do módulo, com contratos
+  próprios do fornecedor.
 - Tratamento comum a vários domínios: `compartilhado`, somente quando houver uso
   real em mais de um lugar.
 
-Não crie uma classe genérica de utilidades para esconder regras de negócio.
-Pacotes usam nomes minúsculos e cada arquivo possui no máximo uma classe pública
-principal, com nome correspondente ao arquivo. Cada pacote estrutural deve
-explicar sua responsabilidade em `package-info.java`.
-
-Os módulos ficam diretamente em `com.library.demo`; não crie um pacote
-intermediário `modulo`. Essa organização permite localizar uma funcionalidade
-pela raiz do projeto e mantém curtos os nomes usados nos imports.
-
-Antes de criar um novo subpacote, confirme que há uma responsabilidade estável
-para nomeá-lo. Quantidade de classes, sozinha, não justifica uma nova camada.
-Da mesma forma, uma classe extensa deve ser separada quando mistura regras ou
-colaboradores diferentes, e não apenas por ter atingido um número arbitrário de
-linhas.
+Não crie uma classe genérica de utilidades para esconder regras de negócio. Os
+módulos ficam diretamente em `com.library.demo`; não crie um pacote
+intermediário `modulo`. Um novo subpacote exige responsabilidade estável, e uma
+classe extensa só deve ser separada quando mistura regras ou colaboradores
+distintos.

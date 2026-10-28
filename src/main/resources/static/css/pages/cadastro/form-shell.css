@@ -1,0 +1,79 @@
+/* =====================================================
+   ÁREA DO FORMULÁRIO
+===================================================== */
+
+.form-panel {
+  min-height: 100vh;
+  padding: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(46, 125, 50, 0.08),
+      transparent 35%
+    ),
+    #f6f9f6;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 520px;
+
+  padding: 48px;
+
+  background: rgba(255, 255, 255, 0.92);
+
+  border: 1px solid rgba(46, 125, 50, 0.1);
+  border-radius: 28px;
+
+  box-shadow:
+    0 24px 60px rgba(18, 60, 42, 0.08),
+    0 4px 18px rgba(18, 60, 42, 0.05);
+
+  backdrop-filter: blur(12px);
+}
+
+.login-header {
+  margin-bottom: 36px;
+}
+
+.login-kicker {
+  display: inline-block;
+
+  margin-bottom: 12px;
+
+  color: var(--green-primary);
+
+  font-size: 12px;
+  font-weight: 750;
+
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.login-header h2 {
+  color: #17231c;
+
+  font-size: 36px;
+  font-weight: 750;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.04em;
+}
+
+.login-header p {
+  max-width: 390px;
+
+  margin-top: 10px;
+
+  color: #708078;
+
+  font-size: 15px;
+
+  line-height: 1.55;
+}

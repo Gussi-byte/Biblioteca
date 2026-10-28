@@ -1,0 +1,91 @@
+@media (max-width: 1180px) {
+  .hero-slide-caption {
+    left: 68px;
+    width: min(460px, calc(100% - 190px));
+  }
+}
+
+@media (max-width: 960px) {
+  .brand-name {
+    display: none;
+  }
+
+  .hero-slide-caption {
+    left: 68px;
+    right: auto;
+    width: min(500px, calc(100% - 180px));
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-slide-caption {
+    left: 18px;
+    right: 18px;
+    bottom: 66px;
+    width: auto;
+    padding: 12px 13px;
+  }
+
+  .hero-slide-caption strong {
+    font-size: 0.94rem;
+  }
+
+  .carousel-status {
+    right: 50%;
+    bottom: 16px;
+    transform: translateX(50%);
+  }
+
+  .carousel-control {
+    top: 44%;
+  }
+
+  .section-transition {
+    height: 40px;
+  }
+
+  .footer-container {
+    min-height: auto;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .footer-container .municipal-logo {
+    max-height: 46px;
+  }
+
+  .back-to-top {
+    right: 14px;
+    bottom: 14px;
+    width: 43px;
+    height: 43px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-container {
+    min-height: 72px;
+  }
+
+  .brand img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mobile-menu {
+    width: 88vw;
+    padding-inline: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu-overlay,
+  .mobile-menu-toggle,
+  .mobile-menu-close,
+  .mobile-menu-nav a,
+  .mobile-admin-link,
+  .mobile-login-btn {
+    transition: none;
+  }
+}
