@@ -8,21 +8,20 @@
 ## Leitura rápida
 
 - Projeto: Biblioteca Digital whitelabel e multibiblioteca.
-- Versão Maven em preparação: `0.3.0`.
+- Release candidata Maven: `0.3.0`.
 - Schema do incremento em homologação: Flyway V1–V15.
 - Branch ativa: `feature/multibiblioteca`.
-- Checkpoint atual: `a4c7c0c4f792657834270204ad67cfaee0d55bec`.
-- Commit: merge do PR #36, `feat: estabelece baseline de seguranca`.
-- A branch local acompanha `origin/feature/multibiblioteca` e a worktree estava
-  limpa no encerramento deste checkpoint.
-- O lote foi integrado somente em `feature/multibiblioteca`; não houve promoção
-  para `develop` ou `main`, release nem deploy.
-- A worktree contém um protótipo funcional ainda não commitado do portal global,
-  com V14–V15, visibilidade segura por padrão, listagem pública, ficha expansível
-  e atalhos validados para login/cadastro da Biblioteca Municipal.
+- Checkpoint funcional: `cf3b31e42cdf6f9a96304f9b18ed6987f0043c43`.
+- Commit: `feat(biblioteca): entrega portal multibiblioteca 0.3.0`.
+- A branch local está à frente de `origin/feature/multibiblioteca` enquanto o
+  commit aguarda push e PR para `develop`.
+- O lote foi commitado somente em `feature/multibiblioteca`; não houve promoção
+  para `develop` ou `main`, tag nem deploy.
+- O portal global inclui V14–V15, visibilidade segura por padrão, listagem
+  pública, ficha expansível e atalhos validados para login/cadastro da
+  Biblioteca Municipal.
 - A preparação da release `0.3.0` atualizou Maven, changelog, User-Agent,
-  expectativa do Flyway e tag versionada da imagem. Ainda não houve commit,
-  push, PR, tag nem deploy desse lote.
+  expectativa do Flyway e tag versionada da imagem.
 - Os secrets exigidos pelo workflow, incluindo `REMEMBER_ME_KEY`, foram
   confirmados no repositório em 29 de outubro de 2026, sem leitura de valores.
 
@@ -37,6 +36,7 @@
 - `security/baseline-hardening` foi excluída localmente e no remoto somente após
   essa comprovação.
 - `feature/multibiblioteca` local recebeu fast-forward até o mesmo SHA remoto.
+- A release candidata foi consolidada no SHA `cf3b31e42cdf6f9a96304f9b18ed6987f0043c43`.
 - Antes de editar, sempre executar `git status --short --branch` e confirmar que
   não surgiram mudanças do usuário.
 
