@@ -8,48 +8,61 @@
 ## Leitura rápida
 
 - Projeto: Biblioteca Digital whitelabel e multibiblioteca.
-- Versão Maven: `0.2.0`.
-- Schema atual: Flyway V1–V13.
-- Branch ativa: `security/baseline-hardening`.
-- Checkpoint-base: `0e25c1bb5dd4e24e3c38002df30a5fd814724866`.
-- Commit: `feat: torna autenticacao persistente e valida telefones`.
-- Objetivo da branch: estabelecer uma baseline de segurança mensurável, de baixo
-  impacto operacional e coberta por testes.
-- Nenhum push, PR, merge, release ou deploy deste checkpoint foi realizado.
+- Versão Maven em preparação: `0.3.0`.
+- Schema do incremento em homologação: Flyway V1–V15.
+- Branch ativa: `feature/multibiblioteca`.
+- Checkpoint atual: `a4c7c0c4f792657834270204ad67cfaee0d55bec`.
+- Commit: merge do PR #36, `feat: estabelece baseline de seguranca`.
+- A branch local acompanha `origin/feature/multibiblioteca` e a worktree estava
+  limpa no encerramento deste checkpoint.
+- O lote foi integrado somente em `feature/multibiblioteca`; não houve promoção
+  para `develop` ou `main`, release nem deploy.
+- A worktree contém um protótipo funcional ainda não commitado do portal global,
+  com V14–V15, visibilidade segura por padrão, listagem pública, ficha expansível
+  e atalhos validados para login/cadastro da Biblioteca Municipal.
+- A preparação da release `0.3.0` atualizou Maven, changelog, User-Agent,
+  expectativa do Flyway e tag versionada da imagem. Ainda não houve commit,
+  push, PR, tag nem deploy desse lote.
+- Os secrets exigidos pelo workflow, incluindo `REMEMBER_ME_KEY`, foram
+  confirmados no repositório em 29 de outubro de 2026, sem leitura de valores.
 
 ## Estado Git confirmado
 
-- `feature/autenticacao-confiavel` foi removida localmente depois de preservar
-  seu commit.
-- `refinement/usuarios-auth-mobile` aponta localmente para `0e25c1b` e está um
-  commit à frente de `origin/refinement/usuarios-auth-mobile`.
-- `security/baseline-hardening` nasceu de `0e25c1b` e ainda não possui upstream.
-- Existe um arquivo não rastreado fora do escopo desta documentação:
-  `docs/desenvolvedor/teste-gestao-usuarios.md`. Preservá-lo até que o usuário
-  decida seu destino; não incluí-lo automaticamente em commits de segurança.
+- O commit temático de segurança é
+  `f13ad7a7dee6259062ceb8f74982b030946f6e09`.
+- O PR #36 foi integrado em `feature/multibiblioteca` pelo merge
+  `a4c7c0c4f792657834270204ad67cfaee0d55bec`.
+- A presença de `f13ad7a` no histórico remoto de destino foi comprovada com
+  `git merge-base --is-ancestor` antes da limpeza.
+- `security/baseline-hardening` foi excluída localmente e no remoto somente após
+  essa comprovação.
+- `feature/multibiblioteca` local recebeu fast-forward até o mesmo SHA remoto.
 - Antes de editar, sempre executar `git status --short --branch` e confirmar que
   não surgiram mudanças do usuário.
 
-## Evidências do checkpoint-base
+## Evidências do checkpoint integrado
 
-O commit `0e25c1b` foi criado somente depois das seguintes verificações:
+O lote de autenticação e segurança foi integrado somente depois das seguintes
+verificações:
 
-- barreira de integridade do repositório: 590 arquivos aprovados;
-- barreira staged: 27 arquivos aprovados;
+- barreira de integridade do repositório: 605 arquivos aprovados;
+- barreira staged: 37 arquivos aprovados;
 - `git diff --check`: aprovado;
-- Maven `clean verify`: 265 testes, 0 falhas, 0 erros e 1 ignorado;
+- Maven `verify`: 277 testes, 0 falhas, 0 erros e 1 ignorado;
 - o teste ignorado foi `FlywayPostgresIntegrationTest`, condicionado a um
   PostgreSQL externo por `TEST_POSTGRES_URL`;
-- JavaScript: 70 testes aprovados;
-- todos os bundles Lightning CSS foram reproduzidos e comparados com sucesso;
-- JAR Spring Boot empacotado com sucesso.
+- JavaScript: 71 testes aprovados;
+- Lightning CSS: 9 bundles reproduzidos e aprovados;
+- suíte dirigida de segurança, arquitetura e contexto Spring aprovada;
+- JaCoCo: 82,68% de linhas, 81,91% de instruções e 55,89% de branches;
+- varredura local não encontrou segredo real no conteúdo integrado.
 
 Esses resultados comprovam o checkpoint, mas não dispensam nova validação após
 qualquer mudança.
 
 ## Situação do Verifly
 
-A inspeção do SHA `0e25c1b` não chegou ao pipeline do projeto. O Verifly registrou
+A inspeção anterior do SHA `0e25c1b` não chegou ao pipeline do projeto. O Verifly registrou
 `infrastructure-error` com `failureKind: configuration` porque projeto e destino
 de backup estão no mesmo volume `C:`. O próprio repositório do Verifly também
 possui uma alteração local preexistente em `AGENTS.md`.
@@ -57,7 +70,7 @@ possui uma alteração local preexistente em `AGENTS.md`.
 Consequências:
 
 - a falha não representa reprovação do código da Biblioteca;
-- o SHA ainda não possui aprovação formal do Verifly;
+- o checkpoint integrado `a4c7c0c` ainda não possui aprovação formal do Verifly;
 - nenhum backup foi criado;
 - o servidor local iniciado durante a tentativa foi encerrado;
 - não alterar silenciosamente a política de volume nem o arquivo do usuário no
@@ -71,6 +84,10 @@ Consequências:
 - Spring Boot, Spring Security, Spring Data JPA, Thymeleaf e Flyway.
 - PostgreSQL é o banco de produção; H2 apoia testes isolados.
 - Migrations aplicadas são imutáveis. Toda evolução usa uma nova versão Flyway.
+- Migrations comuns usam `db/migration`; divergências reais de dialeto usam
+  `db/migration-{vendor}`. A V15 PostgreSQL preserva o checksum aplicado
+  `-1716825469`, enquanto testes H2 carregam uma variante sintaticamente
+  equivalente em `src/test/resources/db/migration-h2`.
 - Consultas devem permanecer parametrizadas por JPA ou APIs JDBC equivalentes.
 - Usuário é identidade global; papel, estado e acesso institucional pertencem a
   `VinculoUsuarioBiblioteca`.
@@ -137,27 +154,40 @@ ausência. Foram confirmadas lacunas de defesa, detecção e configuração.
   e gestão de usuários.
 - Avatar passa por limite, decodificação real, dimensões, recorte e
   recodificação PNG antes do armazenamento.
+- Capas novas aceitam somente PNG/JPEG coerentes, são decodificadas, limitadas
+  por dimensão e pixels e reencodadas antes do armazenamento.
+- Login local possui limitação conservadora em memória por conta/origem e
+  origem, com resposta `429`, expiração e testes de recuperação.
+- Sucesso, falha e limitação do login geram eventos pseudonimizados e
+  correlacionáveis, sem e-mail, IP, senha ou token em texto.
+- Cookies de sessão possuem atributos explícitos; a política de headers inclui
+  CSP em `Report-Only`, proteção de framing e `nosniff`.
+- GitHub Actions dos workflows versionados estão fixadas por SHA completo.
 - Open Library usa bases configuradas, timeouts e redirecionamento desabilitado;
   não aceita uma URL arbitrária fornecida pelo usuário.
 - Actuator exige perfil administrativo.
 
 ### Lacunas prioritárias confirmadas
 
-1. **Logs e alertas de segurança:** não há trilha central de autenticação,
-   negação de acesso, limitação, upload suspeito e eventos administrativos.
-2. **Abuso e força bruta:** login, cadastro, upload e endpoints custosos não
-   possuem rate limiting explícito.
-3. **Cookies e headers:** atributos de sessão não estão uniformemente explícitos
-   em produção e não existe Content Security Policy controlada.
-4. **Upload de capas:** valida apenas tipo declarado e extensão e preserva os
-   bytes originais em área pública; falta decodificar, limitar pixels, remover
-   metadados e recodificar.
+1. **Logs e alertas de segurança:** autenticação local possui eventos mínimos,
+   mas faltam acesso negado, ações administrativas, armazenamento central,
+   retenção, métricas e alertas.
+2. **Abuso e força bruta:** o login está limitado em uma única instância;
+   cadastro, upload e endpoints custosos ainda não possuem política equivalente,
+   e múltiplas réplicas exigem estado distribuído.
+3. **Cookies e headers:** a baseline está explícita e a CSP está em
+   `Report-Only`; falta observar violações legítimas antes de promover o bloqueio
+   e confirmar a configuração HTTPS do ambiente real.
+4. **Upload de capas:** o fluxo PNG/JPEG novo foi mitigado; arquivos legados,
+   retenção, consumo de armazenamento e publicação pública ainda exigem revisão
+   operacional.
 5. **Container e exposição:** imagem não declara usuário não-root; faltam limites
    de CPU, memória e PIDs, redução de capabilities, filesystem somente leitura e
    rotação explícita de logs. Publicação de portas pode alcançar todas as
    interfaces dependendo do host.
-6. **Supply chain:** Dependabot/SBOM não estão operacionais, ações e imagens não
-   estão presas a SHA/digest e `appleboy/scp-action@master` é referência mutável.
+6. **Supply chain:** Actions estão fixadas por SHA, mas Dependabot/SBOM, SCA Java,
+   attestations, atualização controlada dos SHAs e imagens por digest ainda não
+   estão operacionais.
 7. **Monitoramento:** faltam métricas e alertas para CPU, memória, reinícios,
    latência, erros, tentativas de login e espaço em disco.
 8. **Exceções:** algumas respostas propagam `getMessage()` e precisam de contrato
@@ -310,13 +340,57 @@ Cada incremento de segurança deve cumprir, conforme o escopo:
 
 ## Ponto exato de continuação
 
-O código de autenticação está commitado e validado no SHA `0e25c1b`. A branch
-ativa contém um primeiro lote de segurança ainda não commitado: política
-explícita de sessão e cookies, headers de segurança, CSP em `Report-Only`,
-rotação de sessão, endurecimento do Remember-Me, validação defensiva do nome de
-usuário e respostas genéricas para identificadores de URL inválidos. O arquivo
-`InjectionSecurityTest` executa payloads reais contra Spring Security,
-controllers, JPA e banco H2 descartável, sem atingir produção.
+### Incremento urgente em homologação local
+
+O portal neutro passou a responder em `/`, e a página institucional existente
+foi preservada em `/inicio`. A listagem é alimentada pelo banco e inclui somente
+bibliotecas `PUBLICA` e ativas. V14 publica a Biblioteca Municipal e deixa novas
+instituições privadas por padrão. V15 acrescenta descrição, localização, cidade
+e país. Os cards exibem uma ficha expansível e calculam a quantidade de registros
+ativos do acervo, além de encaminhar para login ou cadastro por rotas validadas;
+um slug privado, inativo ou inexistente recebe 404.
+
+O parâmetro `biblioteca` ainda não altera `ServicoBibliotecaAtual`, que continua
+usando `BIBLIOTECA_SLUG_PADRAO`. Portanto, o protótipo atende a instituição
+Municipal atual, mas a seleção multibiblioteca persistida por sessão/domínio e o
+fluxo de convites privados permanecem pendentes.
+
+Validação focada já concluída:
+
+- 43 testes Java de migration, portal, contexto e arquitetura aprovados;
+- 74 testes JavaScript aprovados;
+- 10 bundles Lightning CSS gerados, incluindo `portal.min.css`;
+- biblioteca privada ausente da listagem e rejeitada com 404 nos atalhos;
+- login local e Google redirecionados para `/inicio` após autenticação.
+
+Regressão completa posterior: 283 testes Java, 0 falhas, 0 erros e 1 integração
+PostgreSQL opcional ignorada; JAR empacotado e os 10 bundles CSS reproduzidos.
+A rodada de release abaixo repetiu a barreira e incorporou a validação visual
+confirmada pelo usuário.
+
+Preparação da release `0.3.0` validada em 29 de outubro de 2026:
+
+- validação visual do portal confirmada pelo usuário;
+- 285 testes Java, 0 falhas, 0 erros e 1 integração PostgreSQL opcional
+  ignorada;
+- 74 testes JavaScript aprovados;
+- 10 bundles Lightning CSS gerados e reproduzidos;
+- barreira de integridade aprovada para 629 arquivos;
+- `git diff --check` aprovado;
+- JAR `library-demo-0.3.0.jar` gerado;
+- build local da imagem não executado porque Docker/Podman não estão
+  instalados no PATH; o build permanece coberto pelo GitHub Actions antes do
+  deploy.
+
+### Checkpoint integrado anterior
+
+O refinamento de autenticação e o primeiro baseline de segurança estão
+commitados, publicados e integrados em `feature/multibiblioteca` pelo PR #36.
+O lote inclui Remember-Me persistente, validação de telefone, limitação local de
+tentativas de login, eventos mínimos de autenticação, validação defensiva de
+entradas, endurecimento do upload de capas e GitHub Actions fixadas por SHA.
+`InjectionSecurityTest` executa payloads controlados contra Spring Security,
+controllers, JPA e H2 descartável, sem atingir produção.
 
 Validação mais recente deste lote:
 
@@ -326,22 +400,29 @@ Validação mais recente deste lote:
   entrada agora é rejeitada pelo contrato, serviço e domínio;
 - path traversal no upload de capa: nome externo não controla o destino final;
 - detalhes internos de conversão de URL: não são mais devolvidos ao cliente;
-- Maven: `274` testes, `0` falhas, `0` erros e `1` teste de PostgreSQL ignorado
+- Maven: `277` testes, `0` falhas, `0` erros e `1` teste de PostgreSQL ignorado
   por depender de infraestrutura opcional;
-- JavaScript: `70` testes aprovados;
+- JavaScript: `71` testes aprovados;
 - Lightning CSS: `9` bundles aprovados;
-- `git diff --check`: aprovado.
+- barreira staged: `37` arquivos aprovados;
+- `git diff --check`: aprovado;
+- PR #36: integrado, com absorção do SHA `f13ad7a` comprovada no destino;
+- branch temporária de segurança: removida localmente e no remoto;
+- worktree: limpa no merge `a4c7c0c`.
 
 Ordem recomendada para a próxima sessão:
 
-1. revisar o diff do primeiro lote e confirmar seu escopo;
-2. decidir com o usuário o destino de
-   `docs/desenvolvedor/teste-gestao-usuarios.md` sem apagá-lo automaticamente;
-3. avaliar a telemetria da CSP em `Report-Only` antes de torná-la bloqueante;
-4. iniciar o formato de eventos de segurança e a política de retenção;
-5. planejar rate limiting por risco, começando por login e recuperação;
-6. preparar DAST autenticado somente em ambiente local isolado, com escopo e
-   limites explícitos, antes de considerar ZAP, Nikto ou enumeração de rotas.
+1. reconfirmar branch, remoto e worktree antes de criar novo incremento;
+2. escolher com o usuário uma responsabilidade única para a próxima branch;
+3. priorizar entre container/rede, SCA/SBOM e ampliação dos eventos e alertas;
+4. manter o rate limiter local enquanto houver uma única instância e planejar
+   estado distribuído antes de escalar horizontalmente;
+5. avaliar CSP `Report-Only`, enumeração no cadastro e minimização dos contratos
+   de dados sem misturar esses temas em um único commit;
+6. preparar DAST autenticado somente em ambiente efêmero isolado, com escopo,
+   taxa e critérios de interrupção explícitos;
+7. submeter o novo SHA ao Verifly quando o modo de inspeção sem backup estiver
+   operacional, sem enfraquecer a política de separação de volumes.
 
 ## Limites de operação
 

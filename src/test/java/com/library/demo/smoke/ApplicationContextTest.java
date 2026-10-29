@@ -127,7 +127,7 @@ class ApplicationContextTest {
     private String versaoAplicacao;
 
     @Test
-    void flywayDeveAplicarTodasAsMigracoesAteV13() {
+    void flywayDeveAplicarTodasAsMigracoesAteV15() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
                         + "where \"success\" = true and \"version\" is not null",
@@ -138,8 +138,8 @@ class ApplicationContextTest {
                         + "order by \"installed_rank\" desc limit 1",
                 String.class);
 
-        assertEquals(13, migracoesAplicadas);
-        assertEquals("13", versaoAtual);
+        assertEquals(15, migracoesAplicadas);
+        assertEquals("15", versaoAtual);
     }
 
     @Test
@@ -221,7 +221,7 @@ class ApplicationContextTest {
                         .param("username", email)
                         .param("password", senha))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/inicio"))
                 .andReturn();
 
         assertNotEquals(identificadorSessaoAntesDoLogin, sessao.getId());
@@ -272,7 +272,7 @@ class ApplicationContextTest {
                         .param("password", senha)
                         .param("remember-me", "true"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/inicio"))
                 .andReturn();
 
         var cookie = resultado.getResponse().getCookie("BIBLIOTECA_LEMBRAR");
@@ -382,7 +382,7 @@ class ApplicationContextTest {
                         .param("username", email)
                         .param("password", senha))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/inicio"));
 
         var contexto = (org.springframework.security.core.context.SecurityContext)
                 sessao.getAttribute(
@@ -409,8 +409,46 @@ class ApplicationContextTest {
     }
 
     @Test
-    void paginasComIdentidadeVisualDevemRenderizar() throws Exception {
+    @Transactional
+    void portalDeveListarSomenteBibliotecasPublicasEValidarAcesso() throws Exception {
+        jdbc.update("""
+                INSERT INTO bibliotecas (
+                    nome, slug, ativa, visibilidade, criado_em, atualizado_em
+                ) VALUES (?, ?, TRUE, 'PRIVADA', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """,
+                "Biblioteca Reservada",
+                "biblioteca-reservada");
+
         mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Portal de Bibliotecas")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Biblioteca Municipal")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Pires do Rio - GO")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Expandir")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Biblioteca Reservada"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("theme.css"))));
+
+        mvc.perform(get("/bibliotecas/biblioteca-municipal/login"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/login?biblioteca=biblioteca-municipal"));
+        mvc.perform(get("/bibliotecas/biblioteca-municipal/cadastro"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/cadastro?biblioteca=biblioteca-municipal"));
+        mvc.perform(get("/bibliotecas/biblioteca-reservada/login"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void paginasComIdentidadeVisualDevemRenderizar() throws Exception {
+        mvc.perform(get("/inicio"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
                         org.hamcrest.Matchers.containsString("/img/logo_generica.png")));
@@ -445,7 +483,7 @@ class ApplicationContextTest {
 
     @Test
     void visitanteDeveSerConvidadoAoCadastroNoCabecalho() throws Exception {
-        String html = mvc.perform(get("/"))
+        String html = mvc.perform(get("/inicio"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -464,7 +502,7 @@ class ApplicationContextTest {
 
     @Test
     void changelogDaVersaoAtualDeveSerRenderizado() throws Exception {
-        mvc.perform(get("/"))
+        mvc.perform(get("/inicio"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "id=\"releaseChangelog\"")))

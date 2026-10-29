@@ -125,6 +125,9 @@ public class ConfiguracaoSeguranca {
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(
                                 "/",
+                                "/portal",
+                                "/bibliotecas/**",
+                                "/inicio",
                                 "/login",
                                 "/login/",
                                 "/oauth2/**",

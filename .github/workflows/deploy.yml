@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "13"
+  EXPECTED_FLYWAY_VERSION: "15"
 
 jobs:
   testes:
@@ -77,7 +77,7 @@ jobs:
 
   build-and-push:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: testes
     runs-on: ubuntu-24.04
@@ -93,6 +93,13 @@ jobs:
         id: nome-imagem
         run: |
           echo "valor=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Ler versão do projeto
+        id: versao-projeto
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content pom.xml
+          "valor=$($pom.project.version)" >> $env:GITHUB_OUTPUT
 
       - name: Login no GitHub Container Registry
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4
@@ -111,6 +118,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
           tags: |
             type=raw,value=latest
+            type=raw,value=${{ steps.versao-projeto.outputs.valor }}
             type=sha,format=long
 
       - name: Build e Push da imagem Docker

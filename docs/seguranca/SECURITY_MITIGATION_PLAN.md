@@ -3,6 +3,10 @@
 O plano registra tanto o primeiro diagnóstico quanto o estado das correções em
 29/10/2026. Itens parciais não devem ser tratados como encerrados.
 
+Checkpoint de integração: o primeiro lote foi validado no commit `f13ad7a` e
+integrado em `feature/multibiblioteca` pelo PR #36, merge `a4c7c0c`. Não houve
+promoção para `develop` ou `main` nem deploy.
+
 ## P0 — Antes de ampliar exposição
 
 ### 1. Fixar a cadeia de entrega

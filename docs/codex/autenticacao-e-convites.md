@@ -34,6 +34,18 @@ pela libphonenumber. Essa validação confirma apenas compatibilidade com o plan
 de numeração; não comprova existência nem posse. Comprovação futura exige OTP
 por SMS ou chamada e deve ser uma capacidade separada.
 
+O portal global em `/` lista somente bibliotecas `PUBLICA` e ativas. A migration
+V14 tornou a Biblioteca Municipal pública e definiu `PRIVADA` como padrão seguro
+para novas instituições. Os atalhos validados
+`/bibliotecas/{slug}/login` e `/bibliotecas/{slug}/cadastro` encaminham o slug
+para as telas de acesso; slugs privados ou inativos recebem 404.
+
+Esse encaminhamento ainda não seleciona a instituição no backend. Enquanto
+`ServicoBibliotecaAtual` usar `BIBLIOTECA_SLUG_PADRAO`, o slug serve apenas como
+preparação do fluxo e coincide com a Biblioteca Municipal. A próxima evolução
+deve persistir a seleção no servidor e validá-la em autenticação, vínculo,
+whitelabel e autorização; não usar `localStorage` como fonte de confiança.
+
 ## Fluxo futuro de convite
 
 1. Um administrador informa um e-mail e a biblioteca de destino.

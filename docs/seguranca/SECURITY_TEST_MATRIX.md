@@ -13,6 +13,9 @@
 
 ## Evidências executadas
 
+Estas evidências sustentam o commit `f13ad7a`, integrado pelo PR #36 no merge
+`a4c7c0c` de `feature/multibiblioteca`.
+
 - `InjectionSecurityTest` e testes da política de login: aprovados, incluindo
   bloqueio temporário, expiração e ausência de PII nos eventos.
 - Suíte dirigida de controles e negócio: 80 testes, 0 falhas e 0 erros.

@@ -1,0 +1,92 @@
+.portal-header {
+  position: sticky;
+  z-index: 100;
+  top: 0;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0 clamp(24px, 3.5vw, 68px);
+  background: rgb(255 255 255 / 92%);
+  border-bottom: 1px solid rgb(220 230 241 / 82%);
+  box-shadow: 0 8px 28px rgb(var(--portal-shadow) / 5%);
+  backdrop-filter: blur(18px);
+  isolation: isolate;
+}
+
+.portal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.portal-brand__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(145deg, #2383de, var(--portal-primary-strong));
+  border-radius: 13px;
+  box-shadow: 0 8px 18px rgb(23 105 194 / 22%);
+}
+
+.portal-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.portal-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.portal-header__nav a {
+  padding: 10px 14px;
+  color: var(--portal-text);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.portal-header__nav a:hover,
+.portal-header__nav a:focus-visible {
+  color: var(--portal-primary-strong);
+  background: var(--portal-primary-soft);
+  outline: none;
+}
+
+.portal-page .portal-header__access {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 17px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #27384d, #132338);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 13px;
+  box-shadow: 0 8px 22px rgb(12 27 46 / 18%);
+  font-size: 0.86rem;
+  font-weight: 750;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.portal-page .portal-header__access:hover,
+.portal-page .portal-header__access:focus-visible {
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgb(12 27 46 / 25%);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.portal-header__access i {
+  font-size: 0.78rem;
+}

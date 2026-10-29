@@ -23,7 +23,7 @@ public class ManipuladorSucessoOAuthGoogle implements AuthenticationSuccessHandl
         SessaoOAuthGoogle.Contexto contexto = SessaoOAuthGoogle.consumir();
         String destino = contexto.fluxo() == SessaoOAuthGoogle.Fluxo.VINCULO
                 ? "/perfil?googleVinculado=true#dados-pessoais"
-                : "/";
+                : "/inicio";
 
         resposta.sendRedirect(requisicao.getContextPath() + destino);
     }

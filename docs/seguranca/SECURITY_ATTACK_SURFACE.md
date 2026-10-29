@@ -3,8 +3,12 @@
 ## Escopo auditado
 
 - Data: 29/10/2026.
-- Alvo: worktree local da branch `security/baseline-hardening`.
-- Commit-base: `0e25c1b`.
+- Alvo auditado originalmente: worktree local da branch
+  `security/baseline-hardening`.
+- Commit-base da auditoria: `0e25c1b`.
+- Correções validadas: `f13ad7a`.
+- Integração: PR #36 no merge `a4c7c0c` de `feature/multibiblioteca`; a branch
+  temporária foi removida após comprovação de ancestralidade.
 - Ambiente dinâmico: Spring Boot + MockMvc + H2 em memória, com dados
   sintéticos e transações descartáveis.
 - Fora do escopo: produção, Google OAuth real, URLs públicas, banco de

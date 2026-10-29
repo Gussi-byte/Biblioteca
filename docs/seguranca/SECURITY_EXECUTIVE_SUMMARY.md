@@ -22,7 +22,8 @@ monitoramento central e análise de dependências Java.
 - Teste de carga, DAST e concorrência PostgreSQL não executados por falta de
   ambiente local comprovadamente isolado.
 - SCA Maven bloqueada pela ausência de chave NVD/cache local.
-- Correções do primeiro lote foram aplicadas e validadas na branch de segurança.
+- Correções do primeiro lote foram validadas no commit `f13ad7a` e integradas em
+  `feature/multibiblioteca` pelo PR #36 (`a4c7c0c`).
 
 ## Vulnerabilidades e lacunas prioritárias
 

@@ -116,8 +116,7 @@ public class ProtecaoTentativasLogin {
         estados.entrySet().stream()
                 .min(Comparator.comparing(
                         entrada -> entrada.getValue().ultimoAcesso()))
-                .map(Map.Entry::getKey)
-                .ifPresent(estados::remove);
+                .ifPresent(entrada -> estados.remove(entrada.getKey()));
     }
 
     private boolean expirado(EstadoTentativas estado, Instant agora) {

@@ -39,7 +39,9 @@ Em HTTPS use `REMEMBER_ME_SECURE_COOKIE=true`; o deploy exige ambos.
 src/main/java/                       módulos Java por funcionalidade
 src/main/resources/templates/       páginas e fragments Thymeleaf
 src/main/resources/static/          JavaScript, CSS, imagens e assets
-src/main/resources/db/migration/    migrations Flyway imutáveis
+src/main/resources/db/migration/    migrations Flyway compartilhadas e imutáveis
+src/main/resources/db/migration-postgresql/  variantes exclusivas do PostgreSQL
+src/test/resources/db/migration-h2/           equivalentes usadas somente em testes H2
 src/test/java/                       testes Java e de arquitetura
 src/test/js/                         testes JavaScript
 scripts/                             build CSS e barreiras locais
