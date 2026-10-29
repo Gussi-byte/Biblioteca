@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY scripts/build-css.mjs ./scripts/build-css.mjs
 COPY src/main/resources/static/css ./src/main/resources/static/css
+COPY src/main/resources/static/img ./src/main/resources/static/img
 RUN npm run build:css
 
 # --- Estágio 2: Build Java ---

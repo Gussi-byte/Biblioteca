@@ -180,6 +180,19 @@ class ResourceIntegrityTest {
                 () -> "O deploy deve esperar Flyway V" + ultimaVersao);
     }
 
+    @Test
+    void buildDockerDeveDisponibilizarImagensAoCompiladorCss() throws IOException {
+        String dockerfile = Files.readString(
+                Path.of("Dockerfile"),
+                StandardCharsets.UTF_8);
+
+        assertTrue(
+                dockerfile.contains(
+                        "COPY src/main/resources/static/img "
+                                + "./src/main/resources/static/img"),
+                "O build frontend do Docker deve copiar imagens referenciadas pelo CSS");
+    }
+
     private static List<Path> arquivosDeTexto(Path raiz) throws IOException {
         return arquivos(raiz).stream()
                 .filter(path -> {
