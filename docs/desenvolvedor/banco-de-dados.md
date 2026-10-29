@@ -50,7 +50,7 @@ da aplicação forem verificados no ambiente de destino.
 
 ## Estado atual
 
-O repositório contém V1 a V12:
+O repositório contém V1 a V13:
 
 | Faixa | Evolução principal |
 | --- | --- |
@@ -60,6 +60,7 @@ O repositório contém V1 a V12:
 | V10 | Integrações e referências externas |
 | V11 | Origem do empréstimo atendido por reserva |
 | V12 | Auditoria da gestão de usuários |
+| V13 | Tokens aleatórios e revogáveis do login persistente |
 
 A presença do arquivo no Git não prova que ele já foi aplicado em produção.
 Confirme `flyway_schema_history` antes de planejar deploy ou recuperação.

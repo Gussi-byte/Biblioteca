@@ -147,6 +147,8 @@ modelo anterior.
 
 Spring Security protege rotas por `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`.
 Login local e Google carregam o perfil do vínculo com a biblioteca ativa.
+O login local pode criar um token persistente e revogável quando `Lembrar-me`
+for selecionado; senha nunca é armazenada no navegador.
 
 Uma operação institucional nunca deve aceitar um `bibliotecaId` enviado pelo
 cliente como autorização. O servidor resolve a biblioteca e verifica o vínculo.

@@ -12,6 +12,7 @@ inspeção do código e dos testes.
 3. CSS ou frontend: [CSS e pipeline](css-e-pipeline.md).
 4. Commit, branch ou PR: [Git e PRs](git-e-prs.md).
 5. Recuperação ou sinal anormal: [incidentes críticos](incidentes-criticos.md).
+6. Login, identidade ou convite: [autenticação e convites](autenticacao-e-convites.md).
 
 ## Prioridades gerais
 

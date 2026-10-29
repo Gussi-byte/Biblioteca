@@ -1,5 +1,9 @@
 package com.library.demo.configuracao;
 
+import java.time.Duration;
+
+import javax.sql.DataSource;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,9 +15,12 @@ import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
+import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 
 /**
@@ -59,8 +66,16 @@ public class ConfiguracaoSeguranca {
 
     /** Monta a cadeia de filtros e conecta os handlers do fluxo OAuth2. */
     @Bean
-    public SecurityFilterChain cadeiaFiltrosSeguranca(HttpSecurity segurancaHttp)
+    public SecurityFilterChain cadeiaFiltrosSeguranca(
+            HttpSecurity segurancaHttp,
+            PersistentTokenRepository repositorioTokensPersistentes,
+            ServicoDetalhesUsuario servicoDetalhesUsuario,
+            PropriedadesRememberMe propriedadesRememberMe)
             throws Exception {
+        int validadeSegundos = Math.toIntExact(Duration
+                .ofDays(propriedadesRememberMe.getValidadeDias())
+                .toSeconds());
+
         segurancaHttp
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(
@@ -166,8 +181,25 @@ public class ConfiguracaoSeguranca {
                                 .oidcUserService(servicoUsuarioOidcGoogle::loadUser))
                         .successHandler(manipuladorSucessoOAuthGoogle)
                         .failureHandler(manipuladorFalhaOAuthGoogle))
+                .rememberMe(lembrar -> lembrar
+                        .tokenRepository(repositorioTokensPersistentes)
+                        .userDetailsService(servicoDetalhesUsuario)
+                        .key(propriedadesRememberMe.getChave())
+                        .rememberMeParameter("remember-me")
+                        .rememberMeCookieName("BIBLIOTECA_LEMBRAR")
+                        .tokenValiditySeconds(validadeSegundos)
+                        .useSecureCookie(propriedadesRememberMe.isCookieSeguro()))
                 .logout(saida -> saida.logoutSuccessUrl("/"));
 
         return segurancaHttp.build();
+    }
+
+    /** Usa a tabela criada pelo Flyway; nunca deixa o Spring alterar o schema. */
+    @Bean
+    public PersistentTokenRepository repositorioTokensPersistentes(
+            DataSource fonteDados) {
+        JdbcTokenRepositoryImpl repositorio = new JdbcTokenRepositoryImpl();
+        repositorio.setDataSource(fonteDados);
+        return repositorio;
     }
 }

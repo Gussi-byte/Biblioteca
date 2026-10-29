@@ -17,8 +17,10 @@ class RegrasUsuarioTest {
                 RegrasUsuario.normalizarNome("  Maria   da Silva  "));
         assertEquals("maria@example.com",
                 RegrasUsuario.normalizarEmail(" Maria@Example.com "));
-        assertEquals("64912345678",
+        assertEquals("+5564912345678",
                 RegrasUsuario.normalizarTelefone("(64) 91234-5678"));
+        assertEquals("+556433334444",
+                RegrasUsuario.normalizarTelefone("+55 64 3333-4444"));
         assertNull(RegrasUsuario.normalizarTelefone("  "));
     }
 
@@ -27,7 +29,9 @@ class RegrasUsuarioTest {
         assertTrue(RegrasUsuario.emailValido("leitor@example.com"));
         assertFalse(RegrasUsuario.emailValido("email-sem-dominio"));
         assertTrue(RegrasUsuario.telefoneValido("(64) 3333-4444"));
+        assertTrue(RegrasUsuario.telefoneValido("+55 64 91234-5678"));
         assertFalse(RegrasUsuario.telefoneValido("1234"));
+        assertFalse(RegrasUsuario.telefoneValido("(00) 99999-9999"));
         assertTrue(RegrasUsuario.senhaCompativelComBcrypt("senha-segura"));
         assertFalse(RegrasUsuario.senhaCompativelComBcrypt("á".repeat(37)));
     }

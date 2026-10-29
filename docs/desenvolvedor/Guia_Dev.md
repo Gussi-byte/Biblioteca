@@ -18,6 +18,11 @@ npm.cmd run build:css
 `Auth.env` é importado opcionalmente por `application.properties`. Ele é local,
 ignorado pelo Git e nunca deve ser anexado a commits ou relatórios.
 
+Para que a opção `Lembrar-me` sobreviva a reinicializações, defina uma
+`REMEMBER_ME_KEY` aleatória com no mínimo 32 caracteres. Sem ela, o ambiente
+local usa uma chave temporária segura e invalida os logins lembrados ao reiniciar.
+Em HTTPS use `REMEMBER_ME_SECURE_COOKIE=true`; o deploy exige ambos.
+
 ## Onde começar
 
 | Assunto | Documento |

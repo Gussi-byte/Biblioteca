@@ -47,10 +47,16 @@ Configuração mínima:
 DB_URL=jdbc:postgresql://localhost:5432/biblioteca
 DB_USERNAME=postgres
 DB_PASSWORD=sua_senha
+REMEMBER_ME_KEY=uma_chave_aleatoria_com_ao_menos_32_caracteres
+REMEMBER_ME_SECURE_COOKIE=false
 ```
 
 O login Google é opcional no ambiente local. Para habilitá-lo, configure
 `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+
+O `Lembrar-me` usa token persistente revogável e não armazena senha no
+navegador. Em produção, o workflow exige `REMEMBER_ME_KEY` como secret e ativa
+o cookie exclusivo para HTTPS.
 
 ## Verificações antes de enviar uma mudança
 

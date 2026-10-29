@@ -5,10 +5,10 @@
 
 ## Visão rápida
 
-- A versão Maven é `0.2.0` e o schema versionado contém Flyway V1–V12.
-- A branch ativa é `refactor/modulariza-css`.
-- O `HEAD` deste checkpoint é `5f8e8a8d5777` (`refactor: modulariza estilos do login`).
-- A iniciativa atual reorganiza CSS sem mudança visual planejada.
+- A versão Maven é `0.2.0` e o schema versionado contém Flyway V1–V13.
+- A branch ativa é `feature/autenticacao-confiavel`.
+- A base deste checkpoint é `469c10c54271` (`style: aprimora retorno e painel mobile`).
+- A iniciativa atual implementa login persistente e validação brasileira de telefone.
 - Lightning CSS é o compilador oficial; BEM, SMACSS e ITCSS orientam nomes,
   responsabilidades e cascata.
 - Nenhum push, PR, merge ou deploy foi autorizado neste checkpoint.
@@ -16,10 +16,8 @@
 ## Estado da worktree
 
 - A worktree não está limpa.
-- O cadastro, a página inicial e o perfil foram modularizados e conectados aos
-  bundles, mas ainda não foram commitados.
-- A revisão de todos os documentos em `docs/` pertence ao mesmo checkpoint de
-  encerramento e também está local.
+- Remember-Me, Flyway V13, libphonenumber, pipeline, testes e documentação estão
+  em implementação local e ainda não foram commitados.
 - Não descarte nem misture essas alterações com outra tarefa.
 
 ## Estado da modularização CSS
@@ -39,12 +37,11 @@ Invariantes atuais:
 A separação preservou todas as regras, declarações e sua ordem nos cinco
 arquivos-fonte `cadastro.css`, `style.css`, `perfil.css`, `perfil-abas.css` e
 `perfil-reservas.css`; somente linhas vazias de fronteira foram normalizadas.
-Os nove bundles são reproduzíveis; 70 testes JavaScript,
-17 testes focados e 262 testes Java passaram, com um teste PostgreSQL ignorado
-localmente por ausência de `TEST_POSTGRES_URL`. O gate PostgreSQL foi atualizado
-para exigir a V12, que também recebeu um teste local dedicado. A validação visual
-de cadastro, página inicial e perfil foi confirmada; a barreira de integridade
-aprovou 589 arquivos.
+Os nove bundles são reproduzíveis. Na validação atual, 70 testes JavaScript e
+265 testes Java passaram; um teste PostgreSQL foi ignorado localmente por
+ausência de `TEST_POSTGRES_URL`. O gate PostgreSQL foi atualizado para exigir a
+V13, que também recebeu um teste local dedicado. A barreira de integridade
+aprovou 590 arquivos.
 
 ## Separação dos focos
 
@@ -210,8 +207,8 @@ instituições depende da resolução da biblioteca em cada requisição.
    o redirecionamento para o perfil.
 2. Substituir os dropdowns extensos de obra e usuário no empréstimo por
    seletores pesquisáveis e acessíveis.
-3. Tornar o `Lembrar-me` do login funcional com mecanismo seguro do Spring
-   Security; não armazenar senha no navegador.
+3. Evoluir a confirmação de e-mail sem misturar identidade global, convite e
+   vínculo institucional.
 4. Criar a experiência administrativa de atendimento de uma reserva aprovada.
 5. Implementar modo escuro sobre os tokens semânticos do whitelabel.
 6. Tornar funcionais as recomendações da home e da estante usando somente o
@@ -265,8 +262,8 @@ não substituem a validação da worktree atual.
    apenas como preenchimento automático do formulário.
 4. **Modo escuro:** precisa manter contraste e combinar cores institucionais
    com superfícies claras ou escuras.
-5. **Lembrar-me:** precisa de cookie e configuração seguros, validade limitada
-   e testes de invalidação; nunca salvar senha em `localStorage`.
+5. **Lembrar-me:** exige `REMEMBER_ME_KEY` estável e cookie `Secure` no deploy;
+   rotação da chave invalida todos os tokens existentes.
 6. **Recomendações:** todas as consultas devem respeitar a biblioteca ativa e
    possuir limites para não carregar o catálogo inteiro.
 7. **Loader e métricas:** a velocidade exibida é uma estimativa baseada nas
@@ -274,20 +271,19 @@ não substituem a validação da worktree atual.
 
 ## Ponto exato de parada
 
-O último commit aprovado pelo Verifly é `5f8e8a8`, correspondente à
-modularização do login. A worktree contém a conclusão local da iniciativa CSS:
-cadastro, página inicial, perfil, testes e documentação. A validação automatizada
-está aprovada, mas o checkpoint ainda não existe em commit nem no remoto.
-
-Não presuma que a worktree está limpa ou que o remoto contém essa refatoração.
+A branch experimental parte de `469c10c`. A worktree contém Remember-Me
+persistente, Flyway V13, libphonenumber, retenção de tokens, testes e
+documentação. A suíte automatizada e a barreira de repositório estão aprovadas,
+mas ainda não existe commit nem inspeção do Verifly para este incremento.
 
 ## Próximos passos
 
-1. Revisar `git status` e o diff completo do checkpoint.
-2. Executar a barreira staged antes do commit.
-3. Criar o commit da refatoração e da documentação.
-4. Inspecionar o SHA com o Verifly usando worktree limpa.
-5. Publicar a branch e abrir PR para `develop` somente após confirmação.
+1. Configurar uma `REMEMBER_ME_KEY` local e validar login, reinício e logout no
+   navegador.
+2. Revisar `git status` e o diff completo do checkpoint.
+3. Executar a barreira staged antes do commit.
+4. Criar o commit somente após aprovação funcional.
+5. Inspecionar o SHA com o Verifly usando worktree limpa.
 6. Planejar deduplicação e refinamentos apenas em mudança posterior.
 
 ## Limites de operação
