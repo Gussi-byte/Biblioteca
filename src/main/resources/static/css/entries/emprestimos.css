@@ -1,0 +1,13 @@
+@import "../pages/emprestimos/foundation.css";
+@import "../pages/emprestimos/controls.css";
+@import "../pages/emprestimos/metrics.css";
+@import "../pages/emprestimos/filters.css";
+@import "../pages/emprestimos/table.css";
+@import "../pages/emprestimos/dialog-shell.css";
+@import "../pages/emprestimos/loan-form.css";
+@import "../pages/emprestimos/responsive.css";
+@import "../pages/emprestimos/empty-state.css";
+@import "../pages/emprestimos/reservation-requests.css";
+@import "../pages/emprestimos/tabs-refresh.css";
+@import "../pages/emprestimos/requests-responsive.css";
+@import "../pages/emprestimos/renewal-requests.css";

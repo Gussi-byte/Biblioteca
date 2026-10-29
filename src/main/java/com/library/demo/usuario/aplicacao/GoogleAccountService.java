@@ -257,7 +257,7 @@ public class GoogleAccountService {
 
     private void validarAcessoInstitucional(Usuario usuario) {
         try {
-            servicoVinculo.exigirVinculoAtivo(usuario);
+            servicoVinculo.obterVinculoAtual(usuario);
         } catch (ExcecaoAcessoBiblioteca excecao) {
             throw falha("biblioteca_acesso_negado", excecao.getMessage());
         }
@@ -265,7 +265,7 @@ public class GoogleAccountService {
 
     private String gerarNomeUnico(String nome, String email) {
         // Sufixos numéricos preservam um nome legível quando já existe homônimo.
-        String nomeBase = RegrasUsuario.normalizarNome(nome);
+        String nomeBase = RegrasUsuario.sanitizarNomeExterno(nome);
 
         if (nomeBase == null) {
             nomeBase = "";

@@ -1,0 +1,306 @@
+
+/* =====================================================
+   FILTROS RESPONSIVOS
+   Sidebar no desktop, painel lateral no tablet e bottom sheet no celular.
+===================================================== */
+
+@media (max-width: 900px) {
+  .filters-trigger {
+    display: inline-flex;
+  }
+
+  .filters-overlay {
+    position: fixed;
+    z-index: 1390;
+    inset: 0;
+    display: block;
+    background: rgba(10, 22, 14, 0.58);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.22s ease,
+      visibility 0.22s ease;
+  }
+
+  .filters-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .filters-sidebar {
+    position: fixed;
+    z-index: 1400;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(430px, 92vw);
+    height: 100dvh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0;
+    border-left: 1px solid var(--border-color);
+    border-radius: 20px 0 0 20px;
+    box-shadow: -18px 0 45px rgba(12, 35, 20, 0.24);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition:
+      transform 0.26s ease,
+      visibility 0.26s ease;
+  }
+
+  .filters-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .filters-title {
+    min-height: 78px;
+    flex: 0 0 auto;
+    padding: 15px 18px;
+  }
+
+  .filters-title__eyebrow {
+    margin-bottom: 3px;
+  }
+
+  .filters-title__icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    color: var(--green-700);
+    background: var(--green-50);
+    border-radius: 10px;
+  }
+
+  .filters-close {
+    display: grid;
+  }
+
+  .filters-form {
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filters-scroll {
+    min-height: 0;
+    flex: 1;
+    padding: 0 20px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .filter-box {
+    display: block;
+    padding-block: 20px;
+  }
+
+  .filter-option {
+    min-height: 42px;
+    margin: 0 -7px 3px;
+    padding: 8px 7px;
+  }
+
+  .filters-footer {
+    flex: 0 0 auto;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 10px;
+    background: var(--white);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -8px 24px rgba(25, 50, 31, 0.08);
+  }
+
+  .clear-filters,
+  .apply-filters {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .apply-filters {
+    color: var(--white);
+    background: var(--green-600);
+    border: 1px solid var(--green-600);
+  }
+
+  .apply-filters:hover,
+  .apply-filters:focus-visible {
+    background: var(--green-700);
+    border-color: var(--green-700);
+  }
+
+  body.filters-open {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 700px) {
+  .results-list[data-visualizacao="compacta"] {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-card {
+    min-height: 0;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-cover {
+    grid-column: 1;
+    grid-row: 1;
+    width: 76px;
+    height: 114px;
+    margin: 0;
+    align-self: start;
+    justify-self: start;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-information {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-heading {
+    gap: 5px;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-title {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-author {
+    font-size: 0.78rem;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-edition {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .results-list[data-visualizacao="compacta"] .availability {
+    align-self: flex-start;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-footer {
+    width: 100%;
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+
+  .results-list[data-visualizacao="compacta"] .book-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .filters-sidebar {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(430px, calc(100vw - 28px));
+    height: min(94dvh, 820px);
+    max-height: calc(100dvh - 16px);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    box-shadow: 0 24px 70px rgba(8, 30, 15, 0.3);
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.98);
+    transition:
+      opacity 0.22s ease,
+      transform 0.24s ease,
+      visibility 0.24s ease;
+  }
+
+  .filters-sidebar.is-open {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .filters-title {
+    min-height: 80px;
+    padding-inline: 20px;
+  }
+
+  .filters-scroll {
+    padding-inline: 22px;
+  }
+
+  .filters-footer {
+    padding-inline: 20px;
+    border-radius: 0 0 22px 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  .results-actions > .toolbar-field,
+  .results-actions > .view-switcher,
+  .results-actions > .toolbar-control {
+    width: 100%;
+  }
+
+  .filters-trigger {
+    width: 100%;
+  }
+
+  .view-buttons {
+    justify-content: center;
+  }
+
+  .results-list[data-visualizacao="grade"] {
+    gap: clamp(8px, 2.5vw, 12px);
+  }
+
+  .results-list[data-visualizacao="grade"] .book-title {
+    font-size: 0.9rem;
+  }
+
+  .results-list[data-visualizacao="grade"] .book-author {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .results-list[data-visualizacao="compacta"] .book-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .results-list[data-visualizacao="compacta"] .button-details,
+  .results-list[data-visualizacao="compacta"] .button-reserve,
+  .results-list[data-visualizacao="compacta"] .button-queue {
+    min-height: 34px;
+    padding-inline: 5px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filters-sidebar,
+  .filters-overlay {
+    transition: none;
+  }
+}

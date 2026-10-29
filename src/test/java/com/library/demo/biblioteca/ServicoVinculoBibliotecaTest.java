@@ -97,6 +97,23 @@ class ServicoVinculoBibliotecaTest {
                 () -> service.exigirVinculoAtivo(usuario));
     }
 
+    @Test
+    void deveObterVinculoSuspensoSemReativaLo() {
+        Usuario usuario = usuario(12L, PerfilUsuario.LEITOR);
+        VinculoUsuarioBiblioteca suspenso = new VinculoUsuarioBiblioteca(
+                usuario,
+                biblioteca,
+                PerfilUsuario.LEITOR);
+        suspenso.desativar();
+        when(vinculos.findByUsuarioIdAndBibliotecaId(12L, 7L))
+                .thenReturn(Optional.of(suspenso));
+
+        VinculoUsuarioBiblioteca resultado = service.obterVinculoAtual(usuario);
+
+        assertSame(suspenso, resultado);
+        assertEquals(false, resultado.getAtivo());
+    }
+
     private Usuario usuario(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario();
         usuario.setId(id);

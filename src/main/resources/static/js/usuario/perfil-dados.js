@@ -40,8 +40,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const profileCreatedAt = $("#profileCreatedAt");
   const profileUpdatedAt = $("#profileUpdatedAt");
 
+  const nationalPhoneDigits = (value) => {
+    const numbers = String(value || "").replace(/\D/g, "");
+    return numbers.length >= 12 && numbers.startsWith("55")
+      ? numbers.slice(2, 13)
+      : numbers.slice(0, 11);
+  };
+
   const formatPhone = (value) => {
-    const n = String(value || "").replace(/\D/g, "");
+    const n = nationalPhoneDigits(value);
     if (n.length === 11)
       return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
     if (n.length === 10)
@@ -50,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const formatPhoneInput = (value) => {
-    const numbers = String(value || "").replace(/\D/g, "").slice(0, 11);
+    const numbers = nationalPhoneDigits(value);
     if (numbers.length <= 2) return numbers;
     const ddd = numbers.slice(0, 2);
     const local = numbers.slice(2);

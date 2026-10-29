@@ -311,6 +311,9 @@ public class EmprestimoService {
             m.put("exemplarId", e.getExemplar().getId());
             m.put("codigoTombo", e.getExemplar().getCodigoTombo());
         }
+        if (e.getReservaOrigem() != null) {
+            m.put("reservaId", e.getReservaOrigem().getId());
+        }
         Obra o = e.getObra();
         Usuario u = e.getUsuario();
         String autor = (o.getAutores() == null || o.getAutores().isEmpty()) ? "Autor não informado"

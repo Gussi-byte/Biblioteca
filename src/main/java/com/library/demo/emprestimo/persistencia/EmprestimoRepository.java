@@ -22,6 +22,8 @@ import jakarta.persistence.LockModeType;
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         boolean existsByObraId(Long obraId);
 
+        boolean existsByUsuarioId(Long usuarioId);
+
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""
                         select e from Emprestimo e
@@ -38,6 +40,13 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         List<Emprestimo> findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
                         Long usuarioId,
                         Long bibliotecaId);
+
+        @EntityGraph(attributePaths = { "obra", "obra.autores" })
+        List<Emprestimo> findTop20DistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        Long usuarioId,
+                        Long bibliotecaId);
+
+        long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
 
         boolean existsByObraIdAndStatus(
                         Long obraId,

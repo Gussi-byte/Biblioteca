@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div
+      id="pageLoader"
+      class="page-loader"
+      role="status"
+      aria-live="polite"
+      aria-label="Carregando página"
+      th:fragment="pageLoader"
+    >
+      <div class="page-loader__panel">
+        <div class="page-loader__visual" aria-hidden="true">
+          <svg
+            class="page-loader__book-svg"
+            viewBox="0 0 200 160"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient
+                id="pageLoaderCoverGradient"
+                x1="24"
+                x2="176"
+                y1="24"
+                y2="136"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop
+                  class="page-loader__cover-color-start"
+                  offset="0"
+                ></stop>
+                <stop
+                  class="page-loader__cover-color-end"
+                  offset="1"
+                ></stop>
+              </linearGradient>
+            </defs>
+            <ellipse
+              class="page-loader__book-shadow"
+              cx="100"
+              cy="143"
+              rx="73"
+              ry="9"
+            ></ellipse>
+            <path
+              class="page-loader__book-cover"
+              fill="url(#pageLoaderCoverGradient)"
+              d="M100 140C76 127 50 125 22 131V27C50 19 78 25 100 39C122 25 150 19 178 27V131C150 125 124 127 100 140Z"
+            ></path>
+            <path
+              class="page-loader__book-sheet"
+              d="M100 133C81 120 57 117 30 122V33C54 27 79 31 100 45V133Z"
+            ></path>
+            <path
+              class="page-loader__book-sheet"
+              d="M100 133C119 120 143 117 170 122V33C146 27 121 31 100 45V133Z"
+            ></path>
+            <path
+              class="page-loader__bookmark"
+              d="M41 30V57L49 50L57 56V30Z"
+            ></path>
+            <g class="page-loader__page-lines page-loader__page-lines--left">
+              <path d="M43 69C60 66 74 69 88 76"></path>
+              <path d="M43 83C61 80 75 83 88 89"></path>
+              <path d="M43 97C61 94 75 97 88 102"></path>
+            </g>
+            <g class="page-loader__page-content page-loader__page-content--text">
+              <path d="M113 58C128 52 141 50 157 52"></path>
+              <path d="M113 71C129 65 142 63 158 65"></path>
+              <path d="M113 84C129 78 142 76 157 78"></path>
+              <path d="M113 97C128 92 141 89 155 91"></path>
+            </g>
+            <g class="page-loader__page-content page-loader__page-content--figure">
+              <rect x="119" y="50" width="35" height="28" rx="4"></rect>
+              <circle cx="145" cy="58" r="3"></circle>
+              <path d="M123 73L132 64L139 70L145 65L152 73"></path>
+              <path d="M113 91C129 85 142 83 157 85"></path>
+              <path d="M113 103C127 98 140 96 153 97"></path>
+            </g>
+            <g class="page-loader__page-content page-loader__page-content--chapter">
+              <text x="113" y="58">CAP&Iacute;TULO 03</text>
+              <path d="M113 70C127 65 139 63 152 64"></path>
+              <path d="M113 83C129 77 142 75 157 77"></path>
+              <path d="M113 96C128 91 141 88 155 90"></path>
+            </g>
+            <g class="page-loader__turning-page">
+              <path d="M100 133C119 120 143 117 170 122V33C146 27 121 31 100 45V133Z"></path>
+              <path d="M112 76C126 69 140 66 157 69"></path>
+              <path d="M112 90C126 83 140 80 157 83"></path>
+            </g>
+            <path
+              class="page-loader__book-spine"
+              d="M100 42V136"
+            ></path>
+          </svg>
+        </div>
+
+        <div class="page-loader__copy">
+          <span class="page-loader__eyebrow">Biblioteca Digital</span>
+          <strong>Preparando sua leitura</strong>
+          <p data-loader-status>Carregando o restante do conte&uacute;do...</p>
+        </div>
+
+        <div class="page-loader__progress" aria-hidden="true">
+          <span></span>
+        </div>
+
+        <div class="page-loader__metrics" aria-label="Informações da conexão">
+          <span class="page-loader__metric">
+            <small>Resposta</small>
+            <strong data-loader-latency>Calculando...</strong>
+          </span>
+          <span class="page-loader__metric" data-loader-network-item>
+            <small>Rede estimada</small>
+            <strong data-loader-network>Consultando...</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

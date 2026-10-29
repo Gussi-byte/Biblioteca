@@ -64,7 +64,7 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPerfil(Usuario usuarioAutenticado) {
         PerfilUsuario perfil = servicoVinculo
-                .exigirVinculoAtivo(usuarioAutenticado)
+                .obterVinculoAtual(usuarioAutenticado)
                 .getPerfil();
         return converterParaResposta(usuarioAutenticado, perfil);
     }
@@ -104,7 +104,7 @@ public class UsuarioService {
 
         Usuario usuarioSalvo = usuarioRepository.saveAndFlush(usuario);
         PerfilUsuario perfil = servicoVinculo
-                .exigirVinculoAtivo(usuarioSalvo)
+                .obterVinculoAtual(usuarioSalvo)
                 .getPerfil();
         return converterParaResposta(usuarioSalvo, perfil);
     }
@@ -124,6 +124,10 @@ public class UsuarioService {
                 || nome.length() > RegrasUsuario.NOME_MAXIMO) {
             throw new IllegalArgumentException(
                     "O nome deve possuir entre 2 e 80 caracteres.");
+        }
+        if (!RegrasUsuario.nomeValido(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome não pode conter marcação ou caracteres de controle.");
         }
 
         String email = RegrasUsuario.normalizarEmail(dados.getEmail());
@@ -154,6 +158,10 @@ public class UsuarioService {
                 || nome.length() > RegrasUsuario.NOME_MAXIMO) {
             throw new IllegalArgumentException(
                     "O nome deve possuir entre 2 e 80 caracteres.");
+        }
+        if (!RegrasUsuario.nomeValido(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome não pode conter marcação ou caracteres de controle.");
         }
 
         String email = RegrasUsuario.normalizarEmail(dados.getEmail());

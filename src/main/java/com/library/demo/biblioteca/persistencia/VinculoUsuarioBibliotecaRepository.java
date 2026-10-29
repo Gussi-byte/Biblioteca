@@ -28,7 +28,14 @@ public interface VinculoUsuarioBibliotecaRepository
             Long usuarioId,
             Long bibliotecaId);
 
+    long countByUsuarioId(Long usuarioId);
+
     @EntityGraph(attributePaths = "usuario")
     List<VinculoUsuarioBiblioteca> findByBibliotecaIdAndAtivoTrueOrderByUsuarioNomeUsuario(
             Long bibliotecaId);
+
+    @EntityGraph(attributePaths = "usuario")
+    List<VinculoUsuarioBiblioteca> findByBibliotecaIdOrderByUsuarioNomeUsuario(
+            Long bibliotecaId);
+
 }

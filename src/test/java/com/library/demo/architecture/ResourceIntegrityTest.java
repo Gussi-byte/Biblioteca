@@ -20,12 +20,20 @@ class ResourceIntegrityTest {
     private static final Path RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEMPLATES = RESOURCES.resolve("templates");
     private static final Path STATIC = RESOURCES.resolve("static");
+    private static final Path MIGRATIONS = RESOURCES.resolve("db/migration");
+    private static final Path MIGRATIONS_POSTGRESQL =
+            RESOURCES.resolve("db/migration-postgresql");
+    private static final Path MIGRATIONS_H2 = Path.of(
+            "src", "test", "resources", "db", "migration-h2");
 
     private static final Pattern RECURSO_THYMELEAF = Pattern.compile(
             "@\\{/(css|js|img|images|assets)/([^}'\"?#]+)");
 
     private static final Pattern IMPORT_JAVASCRIPT = Pattern.compile(
             "(?s)import\\s+(?:[^;]*?\\s+from\\s+)?[\"'](\\.{1,2}/[^\"']+)[\"']");
+
+    private static final Pattern VERSAO_MIGRATION = Pattern.compile(
+            "^V(\\d+)__.+\\.sql$");
 
     @Test
     void recursosDeTextoDevemSerUtf8ENaoVazios() throws IOException {
@@ -101,6 +109,77 @@ class ResourceIntegrityTest {
                         + String.join("\n", invalidos));
     }
 
+    @Test
+    void paginasDevemIncluirCarregamentoGlobal() throws IOException {
+        List<String> ausentes = new ArrayList<>();
+
+        try (Stream<Path> stream = Files.list(TEMPLATES)) {
+            for (Path template : stream
+                    .filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".html"))
+                    .sorted()
+                    .toList()) {
+                String conteudo = Files.readString(template, StandardCharsets.UTF_8);
+                if (!conteudo.contains("fragments/loading :: pageLoader")) {
+                    ausentes.add(relativo(template));
+                }
+            }
+        }
+
+        assertTrue(
+                ausentes.isEmpty(),
+                () -> "Páginas sem o carregamento global:\n"
+                        + String.join("\n", ausentes));
+    }
+
+    @Test
+    void variantesDeMigrationDevemSerExplicitasECorrespondentes()
+            throws IOException {
+
+        List<String> compartilhadas = nomesSql(MIGRATIONS);
+        List<String> postgresql = nomesSql(MIGRATIONS_POSTGRESQL);
+        List<String> h2 = nomesSql(MIGRATIONS_H2);
+
+        assertTrue(
+                postgresql.equals(h2),
+                () -> "Variantes PostgreSQL e H2 divergentes: PostgreSQL="
+                        + postgresql + ", H2=" + h2);
+        assertTrue(
+                compartilhadas.stream().noneMatch(postgresql::contains),
+                () -> "Uma migration não pode existir simultaneamente na pasta "
+                        + "compartilhada e nas pastas específicas: " + postgresql);
+
+        String propriedades = Files.readString(
+                RESOURCES.resolve("application.properties"),
+                StandardCharsets.UTF_8);
+        assertTrue(
+                propriedades.contains(
+                        "spring.flyway.locations=classpath:db/migration,"
+                                + "classpath:db/migration-{vendor}"),
+                "A configuração deve carregar migrations comuns e do banco atual");
+    }
+
+    @Test
+    void deployDeveEsperarAUltimaMigrationDisponivel() throws IOException {
+        int ultimaVersao = Stream.concat(
+                        nomesSql(MIGRATIONS).stream(),
+                        nomesSql(MIGRATIONS_POSTGRESQL).stream())
+                .map(VERSAO_MIGRATION::matcher)
+                .filter(Matcher::matches)
+                .mapToInt(matcher -> Integer.parseInt(matcher.group(1)))
+                .max()
+                .orElseThrow(() -> new IllegalStateException(
+                        "Nenhuma migration versionada foi encontrada"));
+
+        String workflow = Files.readString(
+                Path.of(".github", "workflows", "deploy.yml"),
+                StandardCharsets.UTF_8);
+
+        assertTrue(
+                workflow.contains("EXPECTED_FLYWAY_VERSION: \"" + ultimaVersao + "\""),
+                () -> "O deploy deve esperar Flyway V" + ultimaVersao);
+    }
+
     private static List<Path> arquivosDeTexto(Path raiz) throws IOException {
         return arquivos(raiz).stream()
                 .filter(path -> {
@@ -116,6 +195,13 @@ class ResourceIntegrityTest {
             throws IOException {
         return arquivos(raiz).stream()
                 .filter(path -> path.getFileName().toString().endsWith(extensao))
+                .toList();
+    }
+
+    private static List<String> nomesSql(Path raiz) throws IOException {
+        return arquivosComExtensao(raiz, ".sql").stream()
+                .map(path -> path.getFileName().toString())
+                .sorted()
                 .toList();
     }
 

@@ -1,0 +1,270 @@
+/* ===== Renovação de empréstimos — etapa 2B ===== */
+.quick-renew-button:disabled,
+.modal-renew:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.quick-renew-button.is-pending {
+  opacity: 1;
+  cursor: default;
+}
+.modal-renewal-status {
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #f5f5f5;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.modal-renewal-status.is-pending {
+  font-weight: 600;
+}
+.loan-renewal-note {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/* BDMP — 22/09/2026: correção do estado vazio e ações responsivas.
+   [hidden] precisa vencer o display:flex do estilo legado. */
+#profileLoansEmpty[hidden],
+#modalRenewalStatus[hidden] {
+  display: none !important;
+}
+
+/* Ações de empréstimo: tamanho clicável, contraste e quebra controlada. */
+#painel-emprestimos .loan-card {
+  min-width: 0;
+}
+#painel-emprestimos .loan-actions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#painel-emprestimos .loan-actions button {
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+#painel-emprestimos .details-button {
+  border: 1px solid #bbd8c8;
+  background: #fff;
+  color: #12613d;
+}
+#painel-emprestimos .quick-renew-button {
+  border: 1px solid #116a49;
+  background: #116a49;
+  color: #fff;
+}
+#painel-emprestimos .quick-renew-button.is-pending,
+#painel-emprestimos .quick-renew-button:disabled {
+  background: #eaf3ed;
+  color: #536a5b;
+  border-color: #d5e4db;
+  cursor: not-allowed;
+}
+#painel-emprestimos .loan-actions button:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+#painel-emprestimos .loan-actions button:focus-visible,
+#loanModal button:focus-visible {
+  outline: 3px solid #79b69a;
+  outline-offset: 2px;
+}
+#loanModal .loan-modal__footer {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#loanModal .loan-modal__footer button {
+  min-height: 44px;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  padding: 10px 12px;
+}
+#loanModal .modal-renewal-status {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#loanModal .modal-renew {
+  grid-column: 1;
+  grid-row: 1;
+}
+#loanModal .modal-cancel-loan {
+  grid-column: 1;
+  grid-row: 2;
+}
+#loanModal .modal-secondary-close {
+  grid-column: 2;
+  grid-row: 2;
+}
+#loanModal .modal-renew:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+@media (max-width: 680px) {
+  #loanModal .loan-modal {
+    max-height: min(94dvh, 900px);
+    width: 100%;
+    overscroll-behavior: contain;
+  }
+  #loanModal .loan-modal__footer {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  #loanModal .loan-modal__footer > * {
+    grid-column: 1;
+    grid-row: auto;
+    min-width: 0;
+  }
+  #loanModal .modal-renew {
+    order: 1;
+  }
+  #loanModal .modal-renewal-status {
+    order: 2;
+  }
+  #loanModal .modal-cancel-loan {
+    order: 3;
+  }
+  #loanModal .modal-secondary-close {
+    order: 4;
+  }
+  #painel-emprestimos .loan-actions {
+    width: 100%;
+  }
+  #painel-emprestimos .loan-actions button {
+    flex: 1 1 140px;
+  }
+}
+
+/* BDMP — correção desktop/mobile (22/09/2026).
+   Não utilizar flex-basis: 100% nos botões de uma coluna flex vertical:
+   isso pode transformar a porcentagem em ALTURA e esticar os botões. */
+#painel-emprestimos .loan-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 44px 44px;
+  align-content: center;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 8px;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+#painel-emprestimos .loan-actions .status {
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  width: max-content;
+}
+#painel-emprestimos .loan-actions .details-button,
+#painel-emprestimos .loan-actions .quick-renew-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: none;
+  padding: 0 10px;
+  flex: none;
+  justify-content: center;
+  white-space: normal;
+}
+
+/* Desktop intermediário: respeita a coluna de conteúdo ao lado da sidebar. */
+@media (min-width: 981px) and (max-width: 1350px) {
+  #painel-emprestimos .loan-card {
+    grid-template-columns: 78px minmax(0, 1fr) minmax(160px, 190px);
+    grid-template-rows: auto auto;
+    gap: 12px;
+  }
+  #painel-emprestimos .loan-card > .book-cover {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  #painel-emprestimos .loan-card > .book-info {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #painel-emprestimos .loan-card > .return-block {
+    grid-column: 2;
+    grid-row: 2;
+    border-left: 0;
+    padding: 0;
+    gap: 6px;
+  }
+  #painel-emprestimos .loan-card > .loan-actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Tablet: manter os botões lado a lado quando houver espaço. */
+@media (min-width: 681px) and (max-width: 980px) {
+  #painel-emprestimos .loan-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 44px;
+  }
+  #painel-emprestimos .loan-actions .status {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Celular: largura e altura iguais, sem esticamento vertical. */
+@media (max-width: 680px) {
+  #painel-emprestimos .loan-card {
+    align-items: start;
+  }
+  #painel-emprestimos .loan-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 48px 48px;
+    gap: 10px;
+    width: 100%;
+  }
+  #painel-emprestimos .loan-actions .status {
+    justify-self: center;
+  }
+  #painel-emprestimos .loan-actions .details-button,
+  #painel-emprestimos .loan-actions .quick-renew-button {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+  }
+}
+
+/* Modal de detalhes: sem ação "Fechar" duplicada no rodapé.
+   A saída permanece disponível pelo X acessível no cabeçalho,
+   pela tecla Esc e pelo clique no backdrop. */
+#loanModal .loan-modal__footer .modal-cancel-loan {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+/* Sem aviso de renovação: ocupar toda a primeira linha disponível. */
+#loanModal .loan-modal__footer:has(#modalRenewalStatus[hidden]) .modal-renew {
+  grid-column: 1 / -1;
+}
+@media (max-width: 680px) {
+  #loanModal .loan-modal__footer .modal-renew,
+  #loanModal .loan-modal__footer .modal-cancel-loan {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

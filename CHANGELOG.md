@@ -2,6 +2,33 @@
 
 Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
+## [0.3.0 Experimental] - 2026-10-29
+
+### Adicionado
+
+- Portal global para localizar bibliotecas públicas, consultar informações da
+  instituição e seguir para seus fluxos de autenticação.
+- Gestão administrativa de usuários com papéis, suspensão de circulação,
+  mensagens e histórico auditável.
+- Login persistente opcional e validação de telefones brasileiros.
+- Visibilidade pública ou privada e metadados de apresentação por biblioteca.
+
+### Alterado
+
+- Estilos reorganizados em componentes e páginas, compilados com Lightning CSS.
+- Login e cadastro refinados para telas móveis e identidade whitelabel.
+- Segurança reforçada com proteção contra abuso de login, cookies mais
+  restritos e validações automatizadas de arquitetura e recursos.
+- Pipeline de deploy preparado para validar o Flyway até V15 e publicar imagem
+  de container identificada pela versão e pelo SHA do commit.
+
+### Corrigido
+
+- Usuários suspensos preservam o acesso à conta, mas perdem as operações de
+  circulação até a reativação.
+- Fluxos de retorno da autenticação e responsividade de login e cadastro.
+- Compatibilidade das migrations específicas entre PostgreSQL e H2.
+
 ## [0.2.0 Experimental] - 2026-10-23
 
 ### Adicionado

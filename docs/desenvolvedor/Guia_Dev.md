@@ -1,41 +1,65 @@
-# Guia para desenvolvimento
+# Guia de desenvolvimento
 
-Use este guia para localizar código, preparar o banco e validar mudanças.
+## Preparação local
 
-## Leitura recomendada
+Requisitos: Java 26, Node.js com npm e PostgreSQL.
 
-1. [Arquitetura](arquitetura.md)
-2. [Classes e responsabilidades](classes.md)
-3. [Testes](testes.md)
-4. [Banco de dados e Flyway](banco-de-dados.md), quando a tarefa alterar dados
+1. Crie `Auth.env` na raiz a partir de `Auth.env.example`.
+2. Configure ao menos `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
+3. Instale as dependências e gere os estilos.
+4. Inicie o Spring Boot.
 
-## Estrutura do repositório
-
-```text
-src/main/java              Código Java
-src/main/resources         Configuração, templates, arquivos estáticos e migrations
-src/test/java              Testes Java
-src/test/js                Testes JavaScript
-.github/workflows          CI, deploy e retenção de backups
-docs                       Documentação do projeto
+```powershell
+npm.cmd ci
+npm.cmd run build:css
+.\mvnw.cmd spring-boot:run
 ```
 
-## Configuração
+`Auth.env` é importado opcionalmente por `application.properties`. Ele é local,
+ignorado pelo Git e nunca deve ser anexado a commits ou relatórios.
 
-As propriedades têm valores padrão em `application.properties`. Segredos são
-recebidos por variáveis de ambiente.
+Para que a opção `Lembrar-me` sobreviva a reinicializações, defina uma
+`REMEMBER_ME_KEY` aleatória com no mínimo 32 caracteres. Sem ela, o ambiente
+local usa uma chave temporária segura e invalida os logins lembrados ao reiniciar.
+Em HTTPS use `REMEMBER_ME_SECURE_COOKIE=true`; o deploy exige ambos.
 
-As variáveis mais usadas são:
+## Onde começar
 
-| Variável | Uso |
+| Assunto | Documento |
 | --- | --- |
-| `DB_URL` | Endereço JDBC do PostgreSQL |
-| `DB_USERNAME` | Usuário do banco |
-| `DB_PASSWORD` | Senha do banco |
-| `GOOGLE_CLIENT_ID` | Login Google |
-| `GOOGLE_CLIENT_SECRET` | Login Google |
-| `UPLOAD_DIR` | Diretório de capas e imagens |
-| `BIBLIOTECA_SLUG_PADRAO` | Biblioteca usada durante a transição multibiblioteca |
+| Módulos Java, camadas e segurança | [Arquitetura](arquitetura.md) |
+| CSS, bundles e convenções | [Arquitetura CSS](arquitetura-css.md) |
+| Tipos importantes | [Classes](classes.md) |
+| Suítes e comandos | [Testes](testes.md) |
+| Schema e migrations | [Banco de dados](banco-de-dados.md) |
 
-Não use `FLYWAY_BASELINE_ON_MIGRATE=true` em um banco comum. Essa opção existe
-somente para registrar um banco legado, depois de backup e revisão.
+## Estrutura principal
+
+```text
+src/main/java/                       módulos Java por funcionalidade
+src/main/resources/templates/       páginas e fragments Thymeleaf
+src/main/resources/static/          JavaScript, CSS, imagens e assets
+src/main/resources/db/migration/    migrations Flyway compartilhadas e imutáveis
+src/main/resources/db/migration-postgresql/  variantes exclusivas do PostgreSQL
+src/test/resources/db/migration-h2/           equivalentes usadas somente em testes H2
+src/test/java/                       testes Java e de arquitetura
+src/test/js/                         testes JavaScript
+scripts/                             build CSS e barreiras locais
+docs/                                documentação por público
+```
+
+## Ciclo diário
+
+Antes de editar, confira branch e worktree. Durante a implementação, execute os
+testes próximos da mudança. Antes de entregar:
+
+```powershell
+npm.cmd run check:css
+npm.cmd run test:js
+.\mvnw.cmd clean verify
+powershell.exe -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
+```
+
+Mudanças visuais também exigem inspeção nos tamanhos de tela afetados. Não edite
+bundles CSS gerados, migrations já publicadas, segredos ou dados reais.

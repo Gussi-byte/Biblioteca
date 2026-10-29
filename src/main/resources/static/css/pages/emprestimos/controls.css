@@ -1,0 +1,107 @@
+
+/* ==========================================================================
+   4. COMPONENTES (BOTÕES E HEADERS)
+   ========================================================================== */
+.hero-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+  padding: 4px 6px 0;
+}
+
+.eyebrow {
+  color: var(--gray-600);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero-panel h1 {
+  margin: 8px 0;
+  color: var(--green-700);
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
+}
+
+.hero-panel > div > p:last-child,
+.panel-heading p {
+  color: var(--gray-600);
+}
+
+/* --- Botões --- */
+.primary-btn,
+.filter-btn,
+.secondary-btn,
+.more-filters-btn {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.primary-btn,
+.filter-btn {
+  border: 1px solid var(--green-500);
+  color: var(--white);
+  background: var(--green-500);
+}
+
+.primary-btn:hover,
+.filter-btn:hover {
+  background: var(--green-700);
+}
+
+.new-loan-btn {
+  min-height: 38px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  font-size: 0.9rem;
+}
+
+.new-loan-btn i {
+  font-size: 0.9rem;
+}
+
+.secondary-btn {
+  border: 1px solid var(--gray-200);
+  color: #42ac70;
+  background: var(--white);
+}
+
+.secondary-btn:hover {
+  border-color: #9ccbb0;
+  background: var(--green-50);
+}
+
+.more-filters-btn {
+  border: 1px solid var(--green-500);
+  background: var(--green-500);
+  color: var(--white);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.more-filters-btn i {
+  color: inherit;
+}
+
+.more-filters-btn:hover {
+  border-color: var(--green-500);
+  background: var(--white);
+  color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(66, 172, 112, 0.1);
+}
+
+.more-filters-btn:active {
+  background: var(--green-50);
+}

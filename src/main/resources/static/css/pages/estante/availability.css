@@ -1,0 +1,144 @@
+
+.physical-availability {
+  margin: 0 0 30px;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+}
+
+.physical-availability[hidden] {
+  display: none;
+}
+
+.physical-availability-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.physical-availability-icon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--green-main);
+  background: var(--green-light);
+  border-radius: 12px;
+}
+
+.physical-availability h2 {
+  color: var(--green-dark);
+  font-size: 1rem;
+}
+
+.physical-availability-header p {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.physical-availability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.physical-availability-item {
+  min-width: 0;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--green-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+
+.physical-availability-item > i {
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--green-main);
+  text-align: center;
+}
+
+.physical-availability-item > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.physical-availability-item small {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.physical-availability-item strong {
+  overflow-wrap: anywhere;
+}
+
+.pickup-guidance {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.pickup-guidance i {
+  color: var(--green-main);
+}
+
+.book-tags {
+  margin-top: 18px;
+  margin-bottom: 30px;
+}
+
+.book-tags h3 {
+  font-size: 1rem;
+
+  color: #123f32;
+
+  margin-bottom: 12px;
+
+  font-weight: 700;
+}
+
+.tag-list {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 9px 18px;
+
+  background: #f6fffa;
+
+  color: #1f6f55;
+
+  border: 1.5px solid #8bc7ae;
+
+  border-radius: 999px;
+
+  font-size: 0.92rem;
+
+  font-weight: 600;
+
+  transition: 0.25s ease;
+}

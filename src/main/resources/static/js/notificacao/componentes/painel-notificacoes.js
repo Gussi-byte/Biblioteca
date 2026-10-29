@@ -169,6 +169,9 @@ import {
         case "EMPRESTIMO_VENCENDO":
           return "fa-clock";
 
+        case "AVISO_ADMINISTRATIVO":
+          return "fa-message";
+
         default:
           return "fa-bell";
       }

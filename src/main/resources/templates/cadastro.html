@@ -20,7 +20,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
-    <link rel="stylesheet" th:href="@{/css/cadastro.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/cadastro.min.css}" />
     <link
       rel="stylesheet"
       th:href="@{/css/components/oauth-login.css}"
@@ -31,6 +31,7 @@
   </head>
 
   <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <main class="login-page">
       <!-- =====================================================
            PAINEL ESQUERDO
@@ -84,6 +85,15 @@
 
       <section class="form-panel">
         <div class="login-card register-card">
+          <a
+            th:href="@{/}"
+            class="back-home"
+            aria-label="Voltar para a página principal"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar</span>
+          </a>
+
           <header class="login-header">
             <span class="login-kicker"> Área de cadastro </span>
 
@@ -215,7 +225,7 @@
                   inputmode="numeric"
                   pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
                   title="Use o formato (00) 00000-0000"
-                  maxlength="15"
+                  maxlength="19"
                 />
               </div>
             </div>

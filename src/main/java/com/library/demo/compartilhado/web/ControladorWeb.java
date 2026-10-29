@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ControladorWeb {
 
-    @GetMapping("/")
+    @GetMapping("/inicio")
     public String index() {
         return "index";
     }
@@ -40,5 +40,10 @@ public class ControladorWeb {
     @GetMapping("/perfil")
     public String perfil() {
         return "perfil";
+    }
+
+    @GetMapping("/usuarios")
+    public String usuarios() {
+        return "usuarios";
     }
 }

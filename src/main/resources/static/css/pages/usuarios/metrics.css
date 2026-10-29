@@ -1,0 +1,63 @@
+
+.users-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.metric-card {
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--users-border);
+  border-radius: 15px;
+  background: var(--users-surface);
+  box-shadow: var(--users-summary-shadow);
+}
+
+.metric-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border-radius: 14px;
+  color: var(--users-green-900);
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.metric-icon i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.metric-icon--green { background: var(--users-green-100); color: var(--users-green-900); }
+.metric-icon--blue { background: var(--users-blue-soft); color: #16659b; }
+.metric-icon--purple { background: var(--users-purple-soft); color: #6244be; }
+.metric-icon--amber { background: var(--users-amber-soft); color: #a55d00; }
+.metric-card > div > span,
+.metric-card > div > small {
+  display: block;
+  color: var(--users-muted);
+}
+
+.metric-card strong {
+  display: block;
+  margin: 0;
+  color: var(--users-ink);
+  font-size: 1.85rem;
+  line-height: 1;
+}

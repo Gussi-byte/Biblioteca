@@ -10,8 +10,7 @@
     <th:block th:replace="~{fragments/security :: csrf}"> </th:block>
     <title>Biblioteca Digital | Empr&eacute;stimos</title>
     <th:block th:replace="~{fragments/head :: favicon}"> </th:block>
-    <link rel="stylesheet" th:href="@{/css/emprestimos.css}" />
-    <link rel="stylesheet" th:href="@{/css/emprestimos-reservas.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/emprestimos.min.css}" />
     <link rel="stylesheet" th:href="@{/css/components/sidebar.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
     <th:block th:replace="~{fragments/changelog :: styles}"> </th:block>
@@ -28,6 +27,7 @@
     />
   </head>
   <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <th:block th:replace="~{fragments/sidebar :: adminSidebar('emprestimos')}">
     </th:block>
     <main class="content">
@@ -244,8 +244,8 @@
           <header class="loan-modal-header">
             <div>
               <p>Novo registro</p>
-              <h2 id="modalEmprestimoTitulo">Novo empr&eacute;stimo</h2>
-              <span>
+              <h2 id="modalEmprestimoTitulo">Registrar empr&eacute;stimo</h2>
+              <span id="modalEmprestimoDescricao">
                 Associe uma obra dispon&iacute;vel a um usu&aacute;rio
                 cadastrado.
               </span>
@@ -260,32 +260,204 @@
             </button>
           </header>
           <form class="loan-form" id="formNovoEmprestimo">
-            <div class="loan-form-group full">
-              <label for="obraEmprestimo"> Obra </label>
-              <div class="loan-input-wrap">
-                <i class="fa-solid fa-book-open"> </i>
-                <select id="obraEmprestimo" name="obraId" required="">
-                  <option value="">Selecione uma obra dispon&iacute;vel</option>
-                </select>
+            <nav
+              aria-label="Origem do empr&eacute;stimo"
+              class="loan-origin-tabs"
+              role="tablist"
+            >
+              <button
+                aria-controls="painelEmprestimoManual"
+                aria-selected="true"
+                class="loan-origin-tab active"
+                data-loan-origin="manual"
+                id="abaEmprestimoManual"
+                role="tab"
+                type="button"
+              >
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Cadastro manual
+              </button>
+              <button
+                aria-controls="painelEmprestimoReserva"
+                aria-selected="false"
+                class="loan-origin-tab"
+                data-loan-origin="reserva"
+                id="abaEmprestimoReserva"
+                role="tab"
+                tabindex="-1"
+                type="button"
+              >
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                Reservas aprovadas
+                <span class="loan-origin-tab__count" data-approved-count>0</span>
+              </button>
+            </nav>
+
+            <section
+              aria-labelledby="abaEmprestimoManual"
+              class="loan-origin-panel"
+              id="painelEmprestimoManual"
+              role="tabpanel"
+            >
+              <div class="loan-form-group full">
+                <label for="buscaObraEmprestimo"> Obra </label>
+                <div
+                  class="loan-search-select"
+                  data-loan-work-picker
+                  data-searchable-select
+                >
+                  <div class="loan-search-select__control">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <input
+                      id="buscaObraEmprestimo"
+                      aria-autocomplete="list"
+                      aria-controls="resultadosObrasEmprestimo"
+                      aria-expanded="false"
+                      autocomplete="off"
+                      data-search-input
+                      placeholder="Buscar por t&iacute;tulo, autor ou ISBN"
+                      role="combobox"
+                      type="search"
+                    />
+                    <button
+                      aria-label="Limpar obra selecionada"
+                      class="loan-search-select__clear"
+                      data-search-clear
+                      hidden
+                      type="button"
+                    >
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="loan-search-select__options"
+                    data-search-options
+                    hidden
+                    id="resultadosObrasEmprestimo"
+                    role="listbox"
+                  ></div>
+                  <select
+                    aria-hidden="true"
+                    class="loan-native-select"
+                    data-search-native
+                    id="obraEmprestimo"
+                    name="obraId"
+                    tabindex="-1"
+                  >
+                    <option value="">Selecione uma obra dispon&iacute;vel</option>
+                  </select>
+                </div>
+                <small class="loan-field-hint">
+                  Escolha um exemplar para ser emprestado.
+                </small>
               </div>
-              <small class="loan-field-hint">
-                Escolha um exemplar para ser emprestado.
-              </small>
-            </div>
-            <div class="loan-form-group full">
-              <label for="usuarioEmprestimo"> Usu&aacute;rio </label>
-              <div class="loan-input-wrap">
-                <i class="fa-regular fa-user"> </i>
-                <select id="usuarioEmprestimo" name="usuarioId" required="">
-                  <option value="">
-                    Selecione um usu&aacute;rio cadastrado
-                  </option>
-                </select>
+              <div class="loan-form-group full">
+                <label for="buscaUsuarioEmprestimo"> Usu&aacute;rio </label>
+                <div
+                  class="loan-search-select"
+                  data-loan-user-picker
+                  data-searchable-select
+                >
+                  <div class="loan-search-select__control">
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    <input
+                      id="buscaUsuarioEmprestimo"
+                      aria-autocomplete="list"
+                      aria-controls="resultadosUsuariosEmprestimo"
+                      aria-expanded="false"
+                      autocomplete="off"
+                      data-search-input
+                      placeholder="Buscar por nome ou e-mail"
+                      role="combobox"
+                      type="search"
+                    />
+                    <button
+                      aria-label="Limpar usu&aacute;rio selecionado"
+                      class="loan-search-select__clear"
+                      data-search-clear
+                      hidden
+                      type="button"
+                    >
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="loan-search-select__options"
+                    data-search-options
+                    hidden
+                    id="resultadosUsuariosEmprestimo"
+                    role="listbox"
+                  ></div>
+                  <select
+                    aria-hidden="true"
+                    class="loan-native-select"
+                    data-search-native
+                    id="usuarioEmprestimo"
+                    name="usuarioId"
+                    tabindex="-1"
+                  >
+                    <option value="">
+                      Selecione um usu&aacute;rio cadastrado
+                    </option>
+                  </select>
+                </div>
+                <small class="loan-field-hint">
+                  Escolha o usu&aacute;rio para o empr&eacute;stimo.
+                </small>
               </div>
-              <small class="loan-field-hint">
-                Escolha o usu&aacute;rio para o empr&eacute;stimo.
-              </small>
-            </div>
+            </section>
+
+            <section
+              aria-labelledby="abaEmprestimoReserva"
+              class="loan-origin-panel loan-reservations"
+              hidden
+              id="painelEmprestimoReserva"
+              role="tabpanel"
+            >
+              <div class="loan-reservations__intro">
+                <div>
+                  <strong>Retiradas aguardando atendimento</strong>
+                  <span>
+                    Selecione uma reserva aprovada para registrar a retirada.
+                  </span>
+                </div>
+                <label class="loan-reservations__search">
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <span class="sr-only">Pesquisar reserva aprovada</span>
+                  <input
+                    autocomplete="off"
+                    data-approved-search
+                    placeholder="Buscar por obra ou leitor"
+                    type="search"
+                  />
+                </label>
+              </div>
+              <div
+                aria-label="Reservas aprovadas"
+                class="loan-reservations__list"
+                data-approved-list
+                role="radiogroup"
+              >
+                <p class="loan-reservations__state">
+                  Carregando reservas aprovadas...
+                </p>
+              </div>
+              <div
+                aria-live="polite"
+                class="loan-reservation-selection"
+                data-approved-selection
+                hidden
+              >
+                <span class="loan-reservation-selection__icon">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <small>Reserva selecionada para retirada</small>
+                  <strong data-approved-selection-text></strong>
+                </span>
+              </div>
+            </section>
+
             <div class="loan-form-row">
               <div class="loan-form-group">
                 <label for="dataEmprestimo"> Data do empr&eacute;stimo </label>
@@ -342,9 +514,9 @@
               >
                 Cancelar
               </button>
-              <button class="loan-save-btn" type="submit">
+              <button class="loan-save-btn" data-loan-submit type="submit">
                 <i class="fa-solid fa-check"> </i>
-                Registrar empr&eacute;stimo
+                <span data-loan-submit-label>Registrar empr&eacute;stimo</span>
               </button>
             </footer>
           </form>

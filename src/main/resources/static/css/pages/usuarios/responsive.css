@@ -1,0 +1,54 @@
+
+@media (max-width: 1260px) {
+  .users-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1180px) {
+  .user-row { grid-template-columns: minmax(240px, 1.4fr) minmax(160px, 0.8fr); }
+  .user-identity { grid-column: 1 / -1; }
+}
+
+@media (max-width: 900px) {
+  .users-content { width: 100%; margin-left: 0; padding: 92px 20px 48px; }
+  .users-filters { grid-template-columns: 1fr 1fr; }
+  .search-field { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .users-content { padding-inline: 14px; }
+  .users-hero { align-items: stretch; flex-direction: column; }
+  .access-policy { align-items: flex-start; }
+  .refresh-button { width: 100%; }
+  .users-metrics { grid-template-columns: 1fr; }
+  .metric-card { min-height: 106px; }
+  .users-workspace { padding: 18px 14px; }
+  .workspace-heading { align-items: flex-start; flex-direction: column; }
+  .users-filters { grid-template-columns: 1fr; }
+  .search-field { grid-column: auto; }
+  .user-row { grid-template-columns: 1fr; gap: 13px; padding: 17px; }
+  .user-identity { grid-column: auto; }
+  .user-permission,
+  .user-access-status,
+  .user-created { width: 100%; justify-self: stretch; }
+  .user-actions-field { width: 112px; justify-self: end; }
+  .user-actions-menu__content { right: auto; left: 0; width: min(240px, 100%); }
+  .message-form { padding: 20px 17px; }
+  .message-dialog__actions { align-items: stretch; flex-direction: column-reverse; }
+  .message-button { width: 100%; justify-content: center; }
+  .history-summary { align-items: stretch; flex-direction: column; gap: 12px; }
+  .history-summary__identity small { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .history-summary__controls { align-items: stretch; justify-content: flex-start; flex-direction: column; }
+  .history-totals { justify-content: flex-start; }
+  .history-collapse-button { width: 100%; min-height: 42px; }
+  .history-item { grid-template-columns: 1fr; gap: 4px; }
+  .history-item-actions { justify-content: flex-start; margin-top: 5px; }
+  .history-content strong, .history-content small { white-space: normal; }
+  .users-pagination { align-items: stretch; flex-direction: column; }
+  .users-pagination__controls { justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .loading-spinner { animation-duration: 1.5s; }
+  .user-history:not([hidden]) { animation: none; }
+}

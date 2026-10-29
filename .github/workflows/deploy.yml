@@ -16,7 +16,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "10"
+  EXPECTED_FLYWAY_VERSION: "15"
 
 jobs:
   testes:
@@ -44,19 +44,30 @@ jobs:
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Verificar integridade do repositório
+        shell: pwsh
+        run: ./scripts/git/verificar-integridade.ps1 -Mode Repository
 
       - name: Configurar Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
         with:
           distribution: temurin
           java-version: "26"
           cache: maven
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "24"
+          cache: npm
+
+      - name: Instalar dependências do frontend
+        run: npm ci
+
+      - name: Compilar e verificar estilos
+        run: npm run build:css && npm run check:css
 
       - name: Executar testes JavaScript
         run: npm run test:js
@@ -66,7 +77,7 @@ jobs:
 
   build-and-push:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: testes
     runs-on: ubuntu-24.04
@@ -76,34 +87,42 @@ jobs:
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
         run: |
           echo "valor=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
+      - name: Ler versão do projeto
+        id: versao-projeto
+        shell: pwsh
+        run: |
+          [xml]$pom = Get-Content pom.xml
+          "valor=$($pom.project.version)" >> $env:GITHUB_OUTPUT
+
       - name: Login no GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configurar Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Extrair metadados
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
           images: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
           tags: |
             type=raw,value=latest
+            type=raw,value=${{ steps.versao-projeto.outputs.valor }}
             type=sha,format=long
 
       - name: Build e Push da imagem Docker
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           file: ./Dockerfile
           context: .
@@ -117,7 +136,7 @@ jobs:
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
@@ -125,7 +144,7 @@ jobs:
           echo "valor=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Copiar arquivos de infraestrutura para o servidor
-        uses: appleboy/scp-action@master
+        uses: appleboy/scp-action@7e85c2e09aa21988492acd66466b5d68bda49e2b # SHA fixo auditado em 29/10/2026
         with:
           host: ${{ secrets.SERVER_HOST }}
           port: ${{ secrets.SERVER_PORT || 22 }}
@@ -135,7 +154,7 @@ jobs:
           target: "/home/${{ secrets.SERVER_USER }}/biblioteca-infra"
 
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         env:
           # Segredos permanecem no GitHub; valores operacionais usam padrões explícitos.
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
@@ -146,6 +165,7 @@ jobs:
           BIBLIOTECA_SLUG_PADRAO: biblioteca-municipal
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REMEMBER_ME_KEY: ${{ secrets.REMEMBER_ME_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_NAME: ${{ steps.nome-imagem.outputs.valor }}
           IMAGE_TAG: sha-${{ github.sha }}
@@ -158,9 +178,14 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             set -e
+
+            if [ -z "${REMEMBER_ME_KEY:-}" ]; then
+              echo "O secret REMEMBER_ME_KEY e obrigatorio para o deploy."
+              false
+            fi
 
             echo "=== Efetuando login no GHCR ==="
             echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
@@ -175,6 +200,7 @@ jobs:
             # 2. Inicialização do Banco de Dados PostgreSQL (porta 5433 no host para não conflitar com 5432)
             echo "=== Subindo Banco de Dados PostgreSQL da Biblioteca ==="
             export DB_PASSWORD="$DB_PASSWORD"
+            export REMEMBER_ME_KEY="$REMEMBER_ME_KEY"
             export DB_USERNAME="$DB_USERNAME"
             export DB_NAME="$DB_NAME"
             export DB_PORT="$DB_PORT"
@@ -267,6 +293,9 @@ jobs:
                 -e BIBLIOTECA_SLUG_PADRAO="$BIBLIOTECA_SLUG_PADRAO" \
                 -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
                 -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
+                -e REMEMBER_ME_KEY="$REMEMBER_ME_KEY" \
+                -e REMEMBER_ME_SECURE_COOKIE=true \
+                -e SESSION_COOKIE_SECURE=true \
                 -e UPLOAD_DIR="/app/uploads" \
                 -e SERVER_PORT="8080" \
                 --network biblioteca-network \

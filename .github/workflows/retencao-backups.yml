@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Remover backups remotos expirados
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         env:
           BACKUP_RETENTION_DAYS: ${{ env.BACKUP_RETENTION_DAYS }}
         with:

@@ -20,6 +20,7 @@ class FrontendArchitectureTest {
     private static final Path RESOURCES = Path.of("src", "main", "resources");
     private static final Path TEMPLATES = RESOURCES.resolve("templates");
     private static final Path JAVASCRIPT = RESOURCES.resolve("static", "js");
+    private static final Path CSS = RESOURCES.resolve("static", "css");
 
     private static final Pattern HANDLER_INLINE = Pattern.compile(
             "(?i)\\son(?:click|change|input|submit|keydown|keyup|load)\\s*=");
@@ -29,6 +30,120 @@ class FrontendArchitectureTest {
 
     private static final Pattern IMPORT_JAVASCRIPT = Pattern.compile(
             "(?s)import\\s+(?:[^;]*?\\s+from\\s+)?[\"'](\\.{1,2}/[^\"']+)[\"']");
+
+    private static final List<String> MODULOS_CSS_USUARIOS = List.of(
+            "css/pages/usuarios/foundation.css",
+            "css/pages/usuarios/metrics.css",
+            "css/pages/usuarios/directory.css",
+            "css/pages/usuarios/message-dialog.css",
+            "css/pages/usuarios/motion.css",
+            "css/pages/usuarios/responsive.css");
+
+    private static final List<String> MODULOS_CSS_PORTAL = List.of(
+            "css/pages/portal/foundation.css",
+            "css/pages/portal/header.css",
+            "css/pages/portal/hero.css",
+            "css/pages/portal/catalog.css",
+            "css/pages/portal/responsive.css");
+
+    private static final List<String> MODULOS_CSS_EMPRESTIMOS = List.of(
+            "css/pages/emprestimos/foundation.css",
+            "css/pages/emprestimos/controls.css",
+            "css/pages/emprestimos/metrics.css",
+            "css/pages/emprestimos/filters.css",
+            "css/pages/emprestimos/table.css",
+            "css/pages/emprestimos/dialog-shell.css",
+            "css/pages/emprestimos/loan-form.css",
+            "css/pages/emprestimos/responsive.css",
+            "css/pages/emprestimos/empty-state.css");
+
+    private static final List<String> MODULOS_CSS_RESERVAS_EMPRESTIMOS = List.of(
+            "css/pages/emprestimos/reservation-requests.css",
+            "css/pages/emprestimos/tabs-refresh.css",
+            "css/pages/emprestimos/requests-responsive.css",
+            "css/pages/emprestimos/renewal-requests.css");
+
+    private static final List<String> MODULOS_CSS_REPOSITORIO = List.of(
+            "css/pages/repositorio/foundation.css",
+            "css/pages/repositorio/legacy-sidebar.css",
+            "css/pages/repositorio/layout.css",
+            "css/pages/repositorio/controls.css",
+            "css/pages/repositorio/catalog.css",
+            "css/pages/repositorio/dialog-shell.css",
+            "css/pages/repositorio/work-form.css",
+            "css/pages/repositorio/cover-editor.css",
+            "css/pages/repositorio/categories.css",
+            "css/pages/repositorio/responsive.css");
+
+    private static final List<String> MODULOS_CSS_ACERVO = List.of(
+            "css/pages/acervo/foundation.css",
+            "css/pages/acervo/header-search.css",
+            "css/pages/acervo/results.css",
+            "css/pages/acervo/filters.css",
+            "css/pages/acervo/books.css",
+            "css/pages/acervo/pagination-empty.css",
+            "css/pages/acervo/responsive.css",
+            "css/pages/acervo/card-actions-responsive.css",
+            "css/pages/acervo/filters-responsive.css");
+
+    private static final List<String> MODULOS_CSS_ESTANTE = List.of(
+            "css/pages/estante/foundation.css",
+            "css/pages/estante/book-hero.css",
+            "css/pages/estante/metadata.css",
+            "css/pages/estante/availability.css",
+            "css/pages/estante/description-actions.css",
+            "css/pages/estante/recommendations.css",
+            "css/pages/estante/responsive.css");
+
+    private static final List<String> MODULOS_CSS_LOGIN = List.of(
+            "css/pages/login/foundation.css",
+            "css/pages/login/institutional-panel.css",
+            "css/pages/login/form-shell.css",
+            "css/pages/login/form-controls.css",
+            "css/pages/login/responsive.css");
+
+    private static final List<String> MODULOS_CSS_CADASTRO = List.of(
+            "css/pages/cadastro/foundation.css",
+            "css/pages/cadastro/institutional-panel.css",
+            "css/pages/cadastro/form-shell.css",
+            "css/pages/cadastro/form-controls.css",
+            "css/pages/cadastro/registration.css",
+            "css/pages/cadastro/responsive.css");
+
+    private static final List<String> MODULOS_CSS_INDEX = List.of(
+            "css/pages/index/foundation.css",
+            "css/pages/index/header.css",
+            "css/pages/index/hero.css",
+            "css/pages/index/sections.css",
+            "css/pages/index/location-footer.css",
+            "css/pages/index/mobile-menu.css",
+            "css/pages/index/responsive.css",
+            "css/pages/index/refinements.css",
+            "css/pages/index/final-responsive.css");
+
+    private static final List<String> MODULOS_CSS_PERFIL = List.of(
+            "css/pages/perfil/personal-data.css",
+            "css/pages/perfil/foundation.css",
+            "css/pages/perfil/identity.css",
+            "css/pages/perfil/loans.css",
+            "css/pages/perfil/responsive.css",
+            "css/pages/perfil/institutional-promo.css",
+            "css/pages/perfil/visual-refinements.css",
+            "css/pages/perfil/account-summary.css",
+            "css/pages/perfil/loan-dialog.css",
+            "css/pages/perfil/avatar-editor.css",
+            "css/pages/perfil/loan-empty-state.css",
+            "css/pages/perfil/typography.css",
+            "css/pages/perfil/renewal-actions.css",
+            "css/pages/perfil/tabs.css",
+            "css/pages/perfil/reservations.css");
+
+    private static final List<String> FOLHAS_CSS_LEGADAS_REMOVIDAS = List.of(
+            "style.css",
+            "perfil.css",
+            "perfil-abas.css",
+            "perfil-reservas.css",
+            "cadastro.css");
 
     @Test
     void templatesNaoDevemDeclararHandlersJavascriptInline() throws IOException {
@@ -88,6 +203,221 @@ class FrontendArchitectureTest {
                 violacoes.isEmpty(),
                 () -> "Módulos compartilhados dependem de módulos de domínio:\n"
                         + String.join("\n", violacoes));
+    }
+
+    @Test
+    void entradaCssDeUsuariosDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "usuarios",
+                "usuarios.html",
+                MODULOS_CSS_USUARIOS,
+                "css/components/sidebar.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDoPortalDeveSerNeutraEPreservarOrdemArquitetural()
+            throws IOException {
+
+        Path entrada = CSS.resolve("entries").resolve("portal.css");
+        String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
+        int posicaoAnterior = -1;
+
+        for (String modulo : MODULOS_CSS_PORTAL) {
+            String importacao = "@import \"../"
+                    + modulo.substring("css/".length()) + "\";";
+            int posicaoAtual = conteudoEntrada.indexOf(importacao);
+            assertTrue(posicaoAtual > posicaoAnterior,
+                    () -> "Import CSS ausente ou fora de ordem no portal: "
+                            + importacao);
+            posicaoAnterior = posicaoAtual;
+        }
+
+        String template = Files.readString(
+                TEMPLATES.resolve("portal.html"),
+                StandardCharsets.UTF_8);
+        assertTrue(template.contains("@{/css/bundles/portal.min.css}"));
+        assertTrue(!template.contains("@{/css/components/theme.css}"),
+                "O portal neutro não deve herdar o tema de uma instituição");
+    }
+
+    @Test
+    void entradaCssDeEmprestimosDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        List<String> modulos = new ArrayList<>(MODULOS_CSS_EMPRESTIMOS);
+        modulos.addAll(MODULOS_CSS_RESERVAS_EMPRESTIMOS);
+
+        assertEntradaCssEConsumoDoBundle(
+                "emprestimos",
+                "emprestimos.html",
+                modulos,
+                "css/components/sidebar.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDeRepositorioDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "repositorio",
+                "repositorio.html",
+                MODULOS_CSS_REPOSITORIO,
+                "css/components/sidebar.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDeAcervoDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "acervo",
+                "acervo.html",
+                MODULOS_CSS_ACERVO,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void entradaCssDeEstanteDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "estante",
+                "estante.html",
+                MODULOS_CSS_ESTANTE,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void entradaCssDeLoginDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "login",
+                "login.html",
+                MODULOS_CSS_LOGIN,
+                "css/components/oauth-login.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDeCadastroDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "cadastro",
+                "cadastro.html",
+                MODULOS_CSS_CADASTRO,
+                "css/components/oauth-login.css",
+                true);
+    }
+
+    @Test
+    void entradaCssDaPaginaInicialDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "index",
+                "index.html",
+                MODULOS_CSS_INDEX,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void entradaCssDePerfilDevePreservarOrdemArquitetural()
+            throws IOException {
+
+        assertEntradaCssEConsumoDoBundle(
+                "perfil",
+                "perfil.html",
+                MODULOS_CSS_PERFIL,
+                "css/components/header.css",
+                false);
+    }
+
+    @Test
+    void folhasCssMonoliticasMigradasNaoDevemRetornar() {
+        List<String> existentes = FOLHAS_CSS_LEGADAS_REMOVIDAS.stream()
+                .map(CSS::resolve)
+                .filter(Files::exists)
+                .map(FrontendArchitectureTest::relativo)
+                .toList();
+
+        assertTrue(
+                existentes.isEmpty(),
+                () -> "Folhas CSS monoliticas migradas voltaram ao projeto:\n"
+                        + String.join("\n", existentes));
+    }
+
+    private static void assertEntradaCssEConsumoDoBundle(
+            String pagina,
+            String nomeTemplate,
+            List<String> modulos,
+            String estiloCompartilhado,
+            boolean compartilhadoDepoisDoBundle) throws IOException {
+
+        Path entrada = CSS.resolve("entries").resolve(pagina + ".css");
+        String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
+        int posicaoAnterior = -1;
+
+        for (String modulo : modulos) {
+            String caminhoRelativo = modulo.substring("css/".length());
+            String importacao = "@import \"../" + caminhoRelativo + "\";";
+            int posicaoAtual = conteudoEntrada.indexOf(importacao);
+
+            assertTrue(
+                    posicaoAtual > posicaoAnterior,
+                    () -> "Import CSS ausente ou fora de ordem em "
+                            + relativo(entrada) + ": " + importacao);
+            posicaoAnterior = posicaoAtual;
+        }
+
+        long totalImports = conteudoEntrada.lines()
+                .filter(linha -> linha.stripLeading().startsWith("@import "))
+                .count();
+        assertTrue(
+                totalImports == modulos.size(),
+                () -> "A entrada deve importar somente modulos da pagina: "
+                        + relativo(entrada));
+
+        Path template = TEMPLATES.resolve(nomeTemplate);
+        String conteudoTemplate = Files.readString(template, StandardCharsets.UTF_8);
+        String bundle = "@{/css/bundles/" + pagina + ".min.css}";
+        String referenciaCompartilhada = "@{/" + estiloCompartilhado + "}";
+        String referenciaTema = "@{/css/components/theme.css}";
+        int posicaoBundle = conteudoTemplate.indexOf(bundle);
+        int posicaoCompartilhado = conteudoTemplate.indexOf(referenciaCompartilhada);
+        int posicaoTema = conteudoTemplate.indexOf(referenciaTema);
+
+        assertTrue(
+                posicaoBundle >= 0,
+                () -> "Bundle CSS ausente em " + relativo(template) + ": " + bundle);
+        boolean ordemCompartilhadaCorreta = compartilhadoDepoisDoBundle
+                ? posicaoCompartilhado > posicaoBundle
+                : posicaoCompartilhado >= 0 && posicaoCompartilhado < posicaoBundle;
+        assertTrue(
+                ordemCompartilhadaCorreta,
+                () -> "Estilo compartilhado deve permanecer externo e preservar sua ordem em "
+                        + relativo(template) + ": " + referenciaCompartilhada);
+        assertTrue(
+                posicaoTema > posicaoBundle,
+                () -> "Tema whitelabel deve permanecer depois do bundle em "
+                        + relativo(template) + ": " + referenciaTema);
+
+        for (String modulo : modulos) {
+            String referenciaDireta = "@{/" + modulo + "}";
+            assertTrue(
+                    !conteudoTemplate.contains(referenciaDireta),
+                    () -> "Template nao deve carregar modulo CSS diretamente: "
+                            + referenciaDireta);
+        }
     }
 
     private static List<Path> arquivosComExtensao(Path raiz, String extensao)

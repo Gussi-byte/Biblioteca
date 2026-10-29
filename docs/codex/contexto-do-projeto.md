@@ -1,335 +1,437 @@
 # Contexto atual do projeto
 
-> Checkpoint de 23 de outubro de 2026. Antes de agir, confirme branch,
-> worktree, migrations, PRs e ambiente remoto. Este documento registra o ponto
-> de parada e não substitui essas verificações.
+> Checkpoint técnico de 29 de outubro de 2026. Este documento orienta retomadas
+> do Codex e deve registrar somente fatos confirmados. Branch, worktree, remoto,
+> banco e infraestrutura são voláteis e precisam ser consultados novamente antes
+> de qualquer operação.
 
-## Visão rápida
+## Leitura rápida
 
-- A branch ativa é `feature/evolucao-acervo`. As mudanças funcionais e de CI
-  estavam commitadas até `821b071` antes da atualização deste documento.
-- A branch foi criada a partir do incremento da Open Library e descende
-  diretamente de `develop`. Com a preparação da versão, fica onze commits à frente de
-  `develop` e está preparada para publicação e PR.
-- `develop` e `origin/develop` permanecem no commit `4be64a6`, com as migrations
-  V1–V9. A V10 está commitada somente na linha de evolução do acervo.
-- Os PRs #28, #29 e #30 introduziram o novo catálogo, a circulação vinculada ao
-  acervo e o cadastro manual adaptado.
-- O PR #31 reorganizou o backend por módulos e responsabilidades sem alterar o
-  schema.
-- `origin/main` permanece com as migrations V1–V6. A branch `main` local está
-  atrás de `origin/main` e não deve ser usada sem sincronização.
-- O estado de produção não foi consultado neste checkpoint. Não presumir que um
-  merge em `main` ou um deploy já ocorreu.
-- A antiga `feature/integracao-open-library` permanece no commit `7fab245` e é
-  ancestral da branch ativa. Não há mudanças exclusivas nela que faltem na
-  `feature/evolucao-acervo`.
-- Os commits mais recentes são `6ea4c53`, com correções de circulação, e
-  `6d0fe92`, com disponibilidade física, compartilhamento, descrições e
-  paginação do acervo. O commit `821b071` preparou o CI para executar os testes
-  JavaScript e validar a V10 como versão esperada do Flyway.
+- Projeto: Biblioteca Digital whitelabel e multibiblioteca.
+- Release candidata Maven: `0.3.0`.
+- Schema do incremento em homologação: Flyway V1–V15.
+- Branch ativa: `feature/multibiblioteca`.
+- Checkpoint funcional: `cf3b31e42cdf6f9a96304f9b18ed6987f0043c43`.
+- Commit: `feat(biblioteca): entrega portal multibiblioteca 0.3.0`.
+- A branch local está à frente de `origin/feature/multibiblioteca` enquanto o
+  commit aguarda push e PR para `develop`.
+- O lote foi commitado somente em `feature/multibiblioteca`; não houve promoção
+  para `develop` ou `main`, tag nem deploy.
+- O portal global inclui V14–V15, visibilidade segura por padrão, listagem
+  pública, ficha expansível e atalhos validados para login/cadastro da
+  Biblioteca Municipal.
+- A preparação da release `0.3.0` atualizou Maven, changelog, User-Agent,
+  expectativa do Flyway e tag versionada da imagem.
+- Os secrets exigidos pelo workflow, incluindo `REMEMBER_ME_KEY`, foram
+  confirmados no repositório em 29 de outubro de 2026, sem leitura de valores.
 
-## Estado dos planos principais
+## Estado Git confirmado
 
-### Whitelabel e multibiblioteca
+- O commit temático de segurança é
+  `f13ad7a7dee6259062ceb8f74982b030946f6e09`.
+- O PR #36 foi integrado em `feature/multibiblioteca` pelo merge
+  `a4c7c0c4f792657834270204ad67cfaee0d55bec`.
+- A presença de `f13ad7a` no histórico remoto de destino foi comprovada com
+  `git merge-base --is-ancestor` antes da limpeza.
+- `security/baseline-hardening` foi excluída localmente e no remoto somente após
+  essa comprovação.
+- `feature/multibiblioteca` local recebeu fast-forward até o mesmo SHA remoto.
+- A release candidata foi consolidada no SHA `cf3b31e42cdf6f9a96304f9b18ed6987f0043c43`.
+- Antes de editar, sempre executar `git status --short --branch` e confirmar que
+  não surgiram mudanças do usuário.
 
-#### Já concluído
+## Evidências do checkpoint integrado
 
-- Biblioteca possui identidade própria, slug, tema, imagens e preferências.
-- Usuário é global; perfil, estado e acesso institucional pertencem a
+O lote de autenticação e segurança foi integrado somente depois das seguintes
+verificações:
+
+- barreira de integridade do repositório: 605 arquivos aprovados;
+- barreira staged: 37 arquivos aprovados;
+- `git diff --check`: aprovado;
+- Maven `verify`: 277 testes, 0 falhas, 0 erros e 1 ignorado;
+- o teste ignorado foi `FlywayPostgresIntegrationTest`, condicionado a um
+  PostgreSQL externo por `TEST_POSTGRES_URL`;
+- JavaScript: 71 testes aprovados;
+- Lightning CSS: 9 bundles reproduzidos e aprovados;
+- suíte dirigida de segurança, arquitetura e contexto Spring aprovada;
+- JaCoCo: 82,68% de linhas, 81,91% de instruções e 55,89% de branches;
+- varredura local não encontrou segredo real no conteúdo integrado.
+
+Esses resultados comprovam o checkpoint, mas não dispensam nova validação após
+qualquer mudança.
+
+## Situação do Verifly
+
+A inspeção anterior do SHA `0e25c1b` não chegou ao pipeline do projeto. O Verifly registrou
+`infrastructure-error` com `failureKind: configuration` porque projeto e destino
+de backup estão no mesmo volume `C:`. O próprio repositório do Verifly também
+possui uma alteração local preexistente em `AGENTS.md`.
+
+Consequências:
+
+- a falha não representa reprovação do código da Biblioteca;
+- o checkpoint integrado `a4c7c0c` ainda não possui aprovação formal do Verifly;
+- nenhum backup foi criado;
+- o servidor local iniciado durante a tentativa foi encerrado;
+- não alterar silenciosamente a política de volume nem o arquivo do usuário no
+  Verifly. O modo de inspeção sem backup deve ser corrigido naquele projeto em
+  tarefa própria.
+
+## Arquitetura que deve ser preservada
+
+### Backend e dados
+
+- Spring Boot, Spring Security, Spring Data JPA, Thymeleaf e Flyway.
+- PostgreSQL é o banco de produção; H2 apoia testes isolados.
+- Migrations aplicadas são imutáveis. Toda evolução usa uma nova versão Flyway.
+- Migrations comuns usam `db/migration`; divergências reais de dialeto usam
+  `db/migration-{vendor}`. A V15 PostgreSQL preserva o checksum aplicado
+  `-1716825469`, enquanto testes H2 carregam uma variante sintaticamente
+  equivalente em `src/test/resources/db/migration-h2`.
+- Consultas devem permanecer parametrizadas por JPA ou APIs JDBC equivalentes.
+- Usuário é identidade global; papel, estado e acesso institucional pertencem a
   `VinculoUsuarioBiblioteca`.
-- Login local e Google exigem vínculo ativo com a biblioteca configurada.
-- Acervo, exemplares, empréstimos, reservas e preferências carregam a
-  biblioteca correta.
-- Repositórios, serviços e constraints compostas impedem relações entre dados
-  de bibliotecas diferentes.
-- O tema whitelabel usa variáveis semânticas e continua aplicado ao repositório,
-  inclusive no modal expansível.
+- Acervo, empréstimos, reservas, preferências e gestão administrativa precisam
+  respeitar a biblioteca ativa em todas as consultas e mutações.
 
-#### Ainda falta
+### Frontend e estilos
 
-- A biblioteca ativa continua resolvida pelo slug padrão
-  `BIBLIOTECA_SLUG_PADRAO`.
-- Falta selecionar e validar a instituição por sessão, domínio ou requisição.
-- Falta a experiência para usuários vinculados a mais de uma biblioteca.
-- Perfis e autoridades do Spring Security precisarão acompanhar a biblioteca
-  selecionada, e não somente a instituição padrão usada durante o login.
+- Lightning CSS é a ferramenta oficial de bundling, minificação e
+  compatibilidade.
+- BEM orienta novos componentes sem exigir renomeação imediata do legado.
+- SMACSS separa base, layout, módulos, estados e identidade institucional.
+- ITCSS orienta a ordem da cascata sem impor camadas sem benefício concreto.
+- CSS Modules permanece desabilitado.
+- Bundles são gerados e ignorados pelo Git; arquivos gerados não devem ser
+  editados manualmente.
+- `theme.css` permanece depois dos bundles para aplicar tokens whitelabel.
+- Alteração visual exige build reproduzível, testes arquiteturais e validação
+  visual proporcional ao risco.
 
-#### Limite atual
+### Compatibilidade de domínio
 
-Uma segunda biblioteca real não deve ser ativada enquanto o contexto ainda for
-global. A estrutura de dados está isolada, mas duas instituições simultâneas
-dependem da resolução institucional por requisição.
+- O modelo novo usa
+  `ObraBibliografica -> Edicao -> RegistroAcervo -> Exemplar`.
+- `Obra`, `ObraService` e `SincronizadorAcervoLegado` ainda atendem consumidores
+  não migrados e não podem ser removidos prematuramente.
+- A biblioteca ativa ainda depende de `BIBLIOTECA_SLUG_PADRAO`; não ativar uma
+  segunda instituição real até existir resolução institucional por requisição,
+  sessão ou domínio e autoridades coerentes com esse contexto.
 
-### Obras, edições, registros e exemplares
+## Autenticação consolidada no checkpoint
 
-#### Já concluído
+- Spring Security continua responsável por autenticação, autorização e CSRF.
+- Senhas locais usam BCrypt.
+- Google OIDC exige e-mail verificado e identifica a conta pelo `sub` do Google.
+- `Lembrar-me` usa tokens persistentes armazenados pela tabela Flyway V13
+  `persistent_logins`.
+- O cookie `BIBLIOTECA_LEMBRAR` é `HttpOnly`, dura 14 dias por padrão e possui
+  limite de 30 dias.
+- Produção exige `REMEMBER_ME_KEY` estável e cookie `Secure`; rotação da chave
+  invalida logins persistentes existentes.
+- Sem chave configurada no desenvolvimento, uma chave temporária é criada e os
+  logins lembrados expiram após reinício.
+- Tokens expirados são removidos por tarefa diária.
+- Telefones brasileiros são validados por libphonenumber e persistidos em E.164.
+- Validação de sintaxe de e-mail não comprova posse. Confirmação de e-mail e
+  convites institucionais continuam planejados, não implementados.
 
-- A V7 introduziu a hierarquia:
-  `ObraBibliografica` → `Edicao` → `RegistroAcervo` → `Exemplar`.
-- Obra bibliográfica e edição podem ser compartilhadas entre bibliotecas.
-- Registro de acervo, CDU, tombo, condição, localização e disponibilidade são
-  institucionais.
-- ISBN é opcional, normalizado e pertence à edição. CDU também é opcional e
-  pertence ao registro da biblioteca.
-- A V8 vinculou empréstimos ao exemplar e reservas ao registro de acervo,
-  preservando `obra_id` como compatibilidade temporária.
-- A V9 levou as categorias para o catálogo compartilhado e preservou os dados
-  anteriores por backfill.
-- O cadastro manual do repositório cria ou reutiliza obra e edição e gera o
-  registro institucional e o primeiro exemplar de forma transacional.
-- Conflitos de tombo, vínculos incompatíveis e reutilização da mesma edição na
-  mesma biblioteca são recusados.
-- Edição e exclusão do item institucional não removem indevidamente o catálogo
-  compartilhado.
-- O backend foi organizado nos módulos `catalogo`, `acervo`, `biblioteca`,
-  `emprestimo`, `reserva`, `usuario`, `preferencia` e `notificacao`.
+## Baseline de segurança observada
 
-#### Compatibilidade ainda existente
+A revisão estática anterior não confirmou exploração crítica ativa, SQL
+Injection, XSS explorável, SSRF ou path traversal. Isso não equivale a prova de
+ausência. Foram confirmadas lacunas de defesa, detecção e configuração.
 
-- `Obra`, `ObraService` e `SincronizadorAcervoLegado` mantêm as telas atuais
-  funcionando enquanto o novo modelo assume o fluxo principal.
-- O cadastro manual ainda parte do contrato legado e sincroniza o catálogo e o
-  acervo novos na mesma transação.
-- O primeiro exemplar ainda é usado implicitamente em alguns fluxos visuais.
+### Proteções já existentes
 
-#### Ainda falta
+- CSRF do Spring Security permanece habilitado.
+- Chamadas mutáveis do frontend enviam o token CSRF.
+- APIs de persistência observadas usam parâmetros, sem concatenação direta de
+  entrada do usuário em SQL.
+- Thymeleaf escapa texto por padrão; fluxos frontend principais usam
+  `textContent`, criação de DOM ou escape explícito.
+- Escopo institucional é aplicado nos principais fluxos de circulação, acervo
+  e gestão de usuários.
+- Avatar passa por limite, decodificação real, dimensões, recorte e
+  recodificação PNG antes do armazenamento.
+- Capas novas aceitam somente PNG/JPEG coerentes, são decodificadas, limitadas
+  por dimensão e pixels e reencodadas antes do armazenamento.
+- Login local possui limitação conservadora em memória por conta/origem e
+  origem, com resposta `429`, expiração e testes de recuperação.
+- Sucesso, falha e limitação do login geram eventos pseudonimizados e
+  correlacionáveis, sem e-mail, IP, senha ou token em texto.
+- Cookies de sessão possuem atributos explícitos; a política de headers inclui
+  CSP em `Report-Only`, proteção de framing e `nosniff`.
+- GitHub Actions dos workflows versionados estão fixadas por SHA completo.
+- Open Library usa bases configuradas, timeouts e redirecionamento desabilitado;
+  não aceita uma URL arbitrária fornecida pelo usuário.
+- Actuator exige perfil administrativo.
 
-- Evoluir o agrupamento visual para reunir uma obra e suas diferentes edições;
-  a tela atual já diferencia edição e volume, mas ainda apresenta registros
-  como itens independentes.
-- Adaptar `emprestimos.html` para seleção explícita de `exemplarId`.
-- Revisar reservas, perfil e limites quando múltiplas cópias estiverem visíveis.
-- Criar a ação administrativa que transforma uma reserva aprovada em
-  atendimento ou empréstimo. O domínio possui o estado `ATENDIDA`, mas o fluxo
-  ainda não está exposto pela aplicação.
-- Inverter gradualmente o fluxo para o modelo novo ser a fonte principal e
-  remover a compatibilidade somente depois de todas as telas migrarem.
-- Tratar volume como entidade própria apenas quando houver necessidade real de
-  representar tomos; `volumeLegado` continua transitório.
+### Lacunas prioritárias confirmadas
 
-### Catálogo externo — Open Library
+1. **Logs e alertas de segurança:** autenticação local possui eventos mínimos,
+   mas faltam acesso negado, ações administrativas, armazenamento central,
+   retenção, métricas e alertas.
+2. **Abuso e força bruta:** o login está limitado em uma única instância;
+   cadastro, upload e endpoints custosos ainda não possuem política equivalente,
+   e múltiplas réplicas exigem estado distribuído.
+3. **Cookies e headers:** a baseline está explícita e a CSP está em
+   `Report-Only`; falta observar violações legítimas antes de promover o bloqueio
+   e confirmar a configuração HTTPS do ambiente real.
+4. **Upload de capas:** o fluxo PNG/JPEG novo foi mitigado; arquivos legados,
+   retenção, consumo de armazenamento e publicação pública ainda exigem revisão
+   operacional.
+5. **Container e exposição:** imagem não declara usuário não-root; faltam limites
+   de CPU, memória e PIDs, redução de capabilities, filesystem somente leitura e
+   rotação explícita de logs. Publicação de portas pode alcançar todas as
+   interfaces dependendo do host.
+6. **Supply chain:** Actions estão fixadas por SHA, mas Dependabot/SBOM, SCA Java,
+   attestations, atualização controlada dos SHAs e imagens por digest ainda não
+   estão operacionais.
+7. **Monitoramento:** faltam métricas e alertas para CPU, memória, reinícios,
+   latência, erros, tentativas de login e espaço em disco.
+8. **Exceções:** algumas respostas propagam `getMessage()` e precisam de contrato
+   seguro, correlação e registro interno sem revelar detalhes técnicos.
+9. **Dados em repouso:** criptografia do banco e dos dumps não está demonstrada;
+   backups usam permissões restritas, mas não há evidência de criptografia.
+10. **Dependências externas no navegador:** Google Fonts e Font Awesome/CDN
+    exigem decisão entre auto-hospedagem, SRI e allowlist de CSP.
 
-#### Implementado na branch ativa
+## Referencial de segurança
 
-- Foi criada uma porta de aplicação independente do provedor externo.
-- O adaptador Open Library usa Search API, Works API e Editions API. A prévia
-  usa URLs construídas com identificadores controlados e a importação baixa a
-  capa por um cliente dedicado antes de armazená-la localmente.
-- Existem endpoints administrativos para pesquisar obras, consultar detalhes e
-  listar edições.
-- O backend aceita somente termos, paginação e identificadores dentro de
-  limites definidos; o usuário não controla host ou URL de destino.
-- Timeouts, limitação conservadora de frequência, falhas 404, 429 e
-  indisponibilidade externa possuem tratamento controlado.
-- O JSON externo é convertido para DTOs locais. Entidades JPA e assuntos livres
-  da Open Library não são expostos como contrato da interface.
-- Edições em português são priorizadas dentro dos resultados recebidos, mas
-  obras e edições estrangeiras não são excluídas.
-- Assuntos reconhecidos são sugeridos somente para as categorias locais
-  `Romance`, `Histórico`, `Clássico` e `Acadêmico`.
-- A consulta é restrita a bibliotecário e administrador e responde com
-  `Cache-Control: no-store`.
-- A API pública não exige chave. O ambiente de produção deverá informar um
-  contato real em `OPEN_LIBRARY_CONTACT_EMAIL` antes do uso regular.
-- A V10 cria o cadastro geral `integracoes_externas` e registra a Open Library
-  como integração de catálogo ativa.
-- A consulta à Open Library respeita dois controles independentes: o cadastro
-  ativo no banco e a configuração operacional do ambiente.
-- A V10 também cria `referencias_catalogo_externo`, capaz de vincular um
-  identificador remoto exatamente a uma obra ou a uma edição local.
-- A combinação de provedor, tipo de recurso e identificador externo é única,
-  formando a base de idempotência da importação.
-- O modal pesquisa uma obra por vez, carrega seus detalhes, apresenta as
-  edições e exige a escolha explícita de uma edição.
-- A edição escolhida é confirmada novamente no backend e precisa pertencer à
-  Work selecionada antes de qualquer gravação.
-- O formulário é preenchido para revisão do bibliotecário; a seleção ainda não
-  grava dados. A persistência acontece somente no botão final do cadastro.
-- A gravação cria ou reutiliza obra e edição, cria registro e exemplar para a
-  biblioteca ativa e salva as referências externas na mesma transação.
-- Obra e edição já conhecidas pelos identificadores externos são reutilizadas.
-  Um segundo vínculo da mesma edição com a mesma biblioteca continua recusado.
-- CDU permanece opcional, tombo vazio é gerado automaticamente e o feedback
-  informa quando a classificação poderá ser complementada posteriormente.
-- Capas importadas aceitam somente Cover ID numérico, resposta JPEG de até 5
-  MB e dimensões limitadas. O cliente não segue redirecionamentos e o arquivo é
-  removido se a transação local sofrer rollback.
-- As edições priorizam número da edição, editora, ano, idioma, formato, páginas
-  e ISBN ou Open Library ID. Volume só é inferido quando há marcação explícita.
-- Descrições longas podem ser expandidas e recolhidas. A lista de edições
-  permite carregar páginas adicionais sem trocar a obra selecionada.
+- OWASP Top 10:2025 classifica os riscos; não deve ser tratado como checklist
+  completo.
+- OWASP ASVS 5.0.0 fornece requisitos verificáveis. Ao citar um controle, usar
+  identificador versionado no formato `v5.0.0-x.y.z`.
+- A meta inicial é uma baseline compatível com ASVS nível 1, registrando de
+  forma explícita o que ainda exige nível 2 ou decisão de infraestrutura.
+- Referências oficiais:
+  - <https://top10.owasp.org/2025/0x00_2025-Introduction/>
+  - <https://asvs.owasp.org/>
+  - <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>
+  - <https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html>
 
-#### Fundação geral para integrações
+## Princípios para esta branch
 
-- `IntegracaoExterna` representa somente identidade, finalidade e ativação do
-  provedor. Credenciais, tokens e segredos permanecem fora do banco, em
-  variáveis ou mecanismos próprios de secrets.
-- Referências específicas continuam no domínio consumidor. O catálogo usa
-  `ReferenciaCatalogoExterno`; OAuth não será misturado nessa tabela.
-- O código `GOOGLE_OAUTH` foi reservado no domínio para a evolução futura, mas
-  a autenticação atual não foi migrada e nenhuma linha Google foi criada pela
-  V10.
-- Se a gestão de autenticações externas for necessária, deverá ser criada uma
-  entidade própria, como `IdentidadeExternaUsuario`, ligada ao cadastro geral
-  do provedor. Essa mudança fica postergada para não ampliar o risco da V10.
-- Estado dinâmico de saúde, falhas e latência não será gravado a cada chamada
-  nessa entidade. Observabilidade, circuit breaker e métricas deverão ser
-  tratados por mecanismos operacionais próprios.
+- Controles devem ser proporcionais ao risco e mensuráveis por teste ou
+  evidência operacional.
+- Segurança não pode depender somente do frontend.
+- Não registrar senha, cookie, token, segredo OAuth, CSRF, conteúdo de mensagem,
+  e-mail ou telefone completos.
+- Não registrar corpo completo de requisição ou resposta por padrão.
+- Identificadores em logs devem ser internos ou pseudonimizados.
+- CSP começa em `Report-Only`; bloqueio só ocorre depois de observar e corrigir
+  violações legítimas.
+- Rate limiting começa conservador, responde `429` e não revela se uma conta
+  existe.
+- Validação de upload usa allowlist, conteúdo real, limites e recodificação;
+  extensão e `Content-Type` do cliente nunca são prova isolada.
+- Monitoramento não deve coletar conteúdo pessoal desnecessário.
+- Mudança de segurança que degrada login, circulação ou acessibilidade deve ser
+  revista antes de avançar.
+- Nenhum scanner ofensivo aponta para produção sem autorização, escopo e janela
+  formalmente definidos.
 
-#### Validação manual e pendências
+## Plano incremental de hardening
 
-- O fluxo foi exercitado manualmente contra a Open Library real no ambiente
-  local. Pesquisa, seleção de obra e edição, importação e exibição da capa no
-  repositório funcionaram.
-- A falha de persistência da capa importada foi corrigida e o salvamento local
-  foi confirmado manualmente.
-- Depois de uma importação real, conferir diretamente no PostgreSQL a obra, a
-  edição, o registro, o exemplar e as duas referências externas.
-- Ainda é necessário confirmar que a capa permanece disponível após reiniciar
-  a aplicação e validar os cenários de indisponibilidade da API.
-- A pesquisa de obras continua paginada em blocos de oito. As edições são
-  carregadas em blocos de vinte pelo botão de continuidade.
+### Fase 0 — baseline e contratos
 
-## Modal do repositório
+1. Inventariar endpoints, perfis, dados sensíveis, integrações e fronteiras de
+   confiança.
+2. Criar uma matriz enxuta de ameaças, controles atuais, evidências e lacunas.
+3. Fixar testes de regressão para CSRF, autorização e isolamento institucional.
+4. Definir formato de evento de segurança, correlação e política de retenção.
 
-- As seções expansíveis, rolagem interna, cabeçalho ativo e rodapé fixo continuam
-  funcionais.
-- No incremento atual, o desktop ganhou largura maior e seções mais compactas.
-- A importação usa duas visualizações dentro do mesmo modal, sem sobrepor
-  diálogos. No desktop, resultados e seleção ficam lado a lado; no mobile,
-  permanecem empilhados.
-- Estados de carregamento, vazio, erro, seleção de obra e seleção exclusiva de
-  edição foram implementados. Ao carregar a obra, o aviso é ocultado e o foco
-  segue para a primeira edição disponível.
-- A mudança visual faz parte do incremento da Open Library.
+### Fase 1 — sessão, cookies e headers
 
-## Acervo público e circulação
+1. Tornar explícitos `Secure`, `HttpOnly` e `SameSite` para cookies de sessão e
+   Remember-Me conforme ambiente.
+2. Confirmar proteção contra session fixation e invalidar sessão corretamente
+   no logout.
+3. Aplicar `nosniff`, política de referrer, política de permissões, proteção de
+   framing e HSTS somente quando HTTPS for garantido.
+4. Introduzir CSP em modo `Report-Only`, mapeando dependências e scripts atuais.
+5. Cobrir headers e cookies por testes de integração.
 
-- `estante.html` apresenta capa com maior destaque, dados principais, detalhes
-  opcionais da edição, quantidade disponível e localização física sem expor o
-  tombo dos exemplares.
-- A reserva pode ser solicitada pela estante. O usuário que fez a reserva vê
-  `Obra reservada`; os demais veem a obra como indisponível.
-- `acervo.html` diferencia da mesma forma a reserva pertencente à sessão e
-  mantém os demais usuários sem acesso à ação indisponível.
-- O compartilhamento usa a API nativa do navegador quando disponível e recorre
-  à área de transferência como fallback.
-- Descrições do acervo são limitadas a três linhas. Os controles `Mostrar mais`
-  e `Mostrar menos` aparecem somente quando existe conteúdo realmente oculto.
-- A paginação do acervo agora respeita o limite selecionado, calcula o total de
-  páginas, mantém numeração global e reage a busca, filtros e reservas.
-- O cancelamento de reserva voltou a selecionar o exemplar reservado correto,
-  em vez de procurar somente cópias disponíveis.
-- A expiração de reservas está limitada à biblioteca ativa.
-- Empréstimos com histórico de renovação continuam protegidos contra exclusão.
-  A interface agora apresenta essa restrição antes de abrir uma ação inválida.
+### Fase 2 — auditoria e tratamento de erros
 
-## Arquitetura e qualidade
+1. Registrar sucesso/falha de autenticação, logout, acesso negado, alterações
+   administrativas, rejeições de upload e falhas inesperadas.
+2. Adicionar correlation ID confiável por requisição.
+3. Sanitizar campos para impedir log injection e limitar tamanho de mensagens.
+4. Retornar erros públicos estáveis e manter detalhes somente no log interno.
+5. Definir retenção, rotação, acesso e alertas mínimos.
 
-- Pacotes seguem módulos de negócio com `aplicacao`, `dominio`, `persistencia`,
-  `web` e infraestrutura somente quando necessária.
-- DTOs são separados por contexto e não reutilizam o JSON do provedor.
-- Testes arquiteturais controlam dependências e pacotes permitidos.
-- Não foi encontrada classe legada abandonada que possa ser removida agora; a
-  camada de compatibilidade ainda é usada pelo cadastro e pelas telas atuais.
+### Fase 3 — resistência a abuso
 
-## Verificações do incremento atual
+1. Aplicar limites conservadores em login, cadastro, recuperação futura de
+   conta, uploads e integrações custosas.
+2. Para a instância única atual, preferir Bucket4j com armazenamento em memória;
+   migrar para Redis somente quando houver múltiplas réplicas.
+3. Testar sucesso normal, estouro, recuperação da janela e resposta `429`.
 
-- Compilação Java concluída.
-- Suíte Java: 220 testes, nenhuma falha ou erro e 1 teste PostgreSQL ignorado por
-  depender do ambiente de integração.
-- Suíte JavaScript: 51 testes aprovados.
-- O workflow de PR para `develop` configura Node.js 24, executa a suíte
-  JavaScript e depois valida a aplicação com PostgreSQL 16.
-- O deploy espera agora o Flyway V10, preservando o gatilho de backup quando o
-  banco remoto ainda estiver em uma versão anterior.
-- A versão `0.2.0` está preparada no Maven, no changelog da aplicação e na
-  identificação padrão enviada à Open Library. A tag e a GitHub Release ainda
-  não foram criadas.
-- Migrations V1–V10 validadas nos testes H2.
-- Testes de arquitetura e de segurança passaram.
-- Busca, detalhes, confirmação da edição, mapeamento de categorias,
-  indisponibilidade, persistência e reutilização de referências da Open Library
-  possuem cobertura automatizada.
-- Os warnings de nulidade, APIs depreciadas do Jackson e caminho comum do
-  controller externo foram corrigidos.
-- O teste `ApiAcervoFluxoCompletoTest` comprova `201 Created`, persistência real
-  no H2 e consulta posterior com `200 OK` usando controller, serviços e JPA.
-- A auditoria restringiu os endpoints externos a HTTPS, desativou
-  redirecionamentos automáticos no cliente JSON e fixou o Tomcat em 11.0.27.
-- O botão principal do formulário agora possui identidade exclusiva; a edição
-  volta a exibir `Salvar alterações` e não confunde o botão da importação.
+### Fase 4 — upload seguro
 
-O CI com PostgreSQL 16 continua obrigatório antes de integrar ou promover este
-incremento. O teste local ignorado não substitui essa validação.
+1. Unificar o pipeline de capas com o rigor já usado por avatares.
+2. Limitar bytes, dimensões e total de pixels antes do processamento completo.
+3. Decodificar a imagem real, remover metadados e recodificar em formato aceito.
+4. Gerar nome UUID, MIME pelo servidor e armazenar fora do classpath.
+5. Rejeitar inicialmente SVG, GIF e AVIF onde não houver necessidade comprovada.
+6. Testar arquivos truncados, polyglots conhecidos, dimensões abusivas, MIME
+   falso, extensão dupla e path traversal.
 
-## Bloqueios e dificuldades atuais
+### Fase 5 — container, deploy e supply chain
 
-Não existe bloqueio técnico imediato para continuar o desenvolvimento local.
-Existem quatro gates de arquitetura:
+1. Executar container como usuário não-root e reduzir capabilities.
+2. Usar `no-new-privileges`, filesystem somente leitura e volumes graváveis
+   estritamente necessários.
+3. Definir limites de CPU, memória, PIDs e rotação de logs.
+4. Não publicar PostgreSQL externamente; restringir aplicação ao proxy ou
+   interface esperada.
+5. Fixar GitHub Actions por commit SHA e imagens por digest quando viável.
+6. Adicionar checksum do Maven Wrapper, SBOM CycloneDX, auditoria Maven/npm,
+   Gitleaks, análise estática e scan de imagem.
+7. Remover tolerâncias como `dependency:go-offline || true` quando mascararem
+   falhas do pipeline.
 
-1. **Segunda biblioteca real:** depende do contexto institucional por sessão,
-   domínio ou requisição.
-2. **Importação externa:** a implementação e o teste manual local estão
-   aprovados, mas os registros ainda precisam ser inspecionados no PostgreSQL
-   antes de qualquer publicação.
-3. **Múltiplos exemplares na circulação:** depende da seleção explícita do
-   exemplar no frontend.
-4. **Atendimento de reserva:** uma reserva aprovada ainda não possui comando
-   administrativo para virar empréstimo ou ser marcada como atendida.
+### Fase 6 — observabilidade e resposta
 
-Também permanecem riscos operacionais:
+1. Expor métricas autenticadas para JVM, CPU, memória, threads, GC, latência,
+   `4xx`, `5xx`, `429`, falhas de login, acessos negados e armazenamento.
+2. Alertar sobre consumo sustentado, reinícios, erro elevado, autenticação
+   anômala, disco baixo e ausência inesperada de logs.
+3. Documentar triagem, contenção, preservação de evidência e recuperação.
 
-- `origin/main` está em V6, `develop` em V9 e a branch ativa contém a V10; uma
-  release futura precisa testar V7–V10 sobre uma cópia representativa do banco
-  remoto.
-- Backup pré-Flyway, expiração e recuperação continuam obrigatórios antes do
-  deploy das migrations pendentes.
-- A limitação da Open Library é local a uma instância da aplicação. Se houver
-  múltiplas instâncias ou alto volume, será necessário coordenar limite e cache.
-- Metadados do catálogo são compartilhados. Permissão para editar obra ou
-  edição não deve ser confundida com permissão para gerir exemplares locais.
+### Fase 7 — testes dinâmicos controlados
 
-## Ponto exato de parada
+1. Criar ambiente descartável com banco, credenciais e uploads sintéticos.
+2. Executar OWASP ZAP, Nikto, Gobuster e Nmap somente contra esse ambiente.
+3. Limitar taxa, registrar escopo e preservar evidências reproduzíveis.
+4. Converter toda vulnerabilidade confirmada em teste automatizado na Biblioteca
+   e, quando aplicável, em incidente/check do Verifly.
+5. Nunca usar Maltego, ZGrab ou varredura ampla como substituto de modelagem e
+   autorização formal.
 
-O backend de consulta e importação da Open Library, a V10, o modal, os ajustes
-de circulação e a evolução das telas públicas estão consolidados em
-`feature/evolucao-acervo`. A worktree estava limpa no commit `6d0fe92` antes
-deste checkpoint, e a preparação do CI foi registrada em `821b071`.
+## Gates de aceitação
 
-O fluxo manual e os testes automatizados estão aprovados. O próximo ponto é
-validar novamente as telas no ambiente local, auditar os registros produzidos
-no PostgreSQL e acompanhar o CI e a revisão da PR antes de qualquer merge.
+Cada incremento de segurança deve cumprir, conforme o escopo:
 
-Não fazer push, PR, merge, release ou deploy sem nova autorização explícita.
+1. teste unitário ou de integração que falha sem o controle;
+2. teste do caminho legítimo para evitar bloqueio de usuário real;
+3. Maven `clean verify` e testes JavaScript;
+4. bundles CSS reproduzíveis quando houver alteração de frontend;
+5. `git diff --check` e barreira de integridade;
+6. ausência de segredos e dados pessoais em diff, logs e artefatos;
+7. revisão de desempenho quando o controle atua em toda requisição;
+8. validação manual proporcional ao risco;
+9. commit temático, worktree limpa e inspeção do SHA pelo Verifly quando sua
+   configuração estiver apta.
 
-## Próximos passos priorizados
+## Fora do escopo imediato
 
-1. Validar localmente paginação, expansão de descrições, compartilhamento,
-   disponibilidade e estados de reserva nas telas `acervo.html` e
-   `estante.html`.
-2. Auditar no banco a organização de obra, edição, registro, exemplar e
-   referências externas; repetir a importação para confirmar a idempotência.
-3. Confirmar a permanência da capa depois de reiniciar a aplicação.
-4. Observar quantidade, ordem, latência e falhas das chamadas reais à Open
-   Library, sem remover os limites atuais.
-5. Concluir a revisão da V10 em PostgreSQL 16 e no diff completo.
-6. Implementar o atendimento da reserva aprovada e adaptar empréstimos para
-   escolha explícita do exemplar.
-7. Evoluir o agrupamento visual de obras e edições no acervo.
-8. Implementar o contexto institucional dinâmico antes da segunda biblioteca.
-9. Executar CI PostgreSQL 16 e revisão manual antes de qualquer promoção para
-   `main`.
+- MFA obrigatória para todos os leitores.
+- WAF agressivo antes de conhecer tráfego e falsos positivos.
+- antivírus síncrono pesado em cada imagem sem infraestrutura dedicada;
+- criptografia campo a campo sem desenho de chaves, consultas e recuperação;
+- regras complexas de senha que reduzam usabilidade sem ganho demonstrado;
+- CSP bloqueante antes do período `Report-Only`;
+- testes ofensivos em produção;
+- alteração simultânea do modelo multibiblioteca ou remoção do legado.
+
+## Ponto exato de continuação
+
+### Incremento urgente em homologação local
+
+O portal neutro passou a responder em `/`, e a página institucional existente
+foi preservada em `/inicio`. A listagem é alimentada pelo banco e inclui somente
+bibliotecas `PUBLICA` e ativas. V14 publica a Biblioteca Municipal e deixa novas
+instituições privadas por padrão. V15 acrescenta descrição, localização, cidade
+e país. Os cards exibem uma ficha expansível e calculam a quantidade de registros
+ativos do acervo, além de encaminhar para login ou cadastro por rotas validadas;
+um slug privado, inativo ou inexistente recebe 404.
+
+O parâmetro `biblioteca` ainda não altera `ServicoBibliotecaAtual`, que continua
+usando `BIBLIOTECA_SLUG_PADRAO`. Portanto, o protótipo atende a instituição
+Municipal atual, mas a seleção multibiblioteca persistida por sessão/domínio e o
+fluxo de convites privados permanecem pendentes.
+
+Validação focada já concluída:
+
+- 43 testes Java de migration, portal, contexto e arquitetura aprovados;
+- 74 testes JavaScript aprovados;
+- 10 bundles Lightning CSS gerados, incluindo `portal.min.css`;
+- biblioteca privada ausente da listagem e rejeitada com 404 nos atalhos;
+- login local e Google redirecionados para `/inicio` após autenticação.
+
+Regressão completa posterior: 283 testes Java, 0 falhas, 0 erros e 1 integração
+PostgreSQL opcional ignorada; JAR empacotado e os 10 bundles CSS reproduzidos.
+A rodada de release abaixo repetiu a barreira e incorporou a validação visual
+confirmada pelo usuário.
+
+Preparação da release `0.3.0` validada em 29 de outubro de 2026:
+
+- validação visual do portal confirmada pelo usuário;
+- 285 testes Java, 0 falhas, 0 erros e 1 integração PostgreSQL opcional
+  ignorada;
+- 74 testes JavaScript aprovados;
+- 10 bundles Lightning CSS gerados e reproduzidos;
+- barreira de integridade aprovada para 629 arquivos;
+- `git diff --check` aprovado;
+- JAR `library-demo-0.3.0.jar` gerado;
+- build local da imagem não executado porque Docker/Podman não estão
+  instalados no PATH; o build permanece coberto pelo GitHub Actions antes do
+  deploy.
+
+### Checkpoint integrado anterior
+
+O refinamento de autenticação e o primeiro baseline de segurança estão
+commitados, publicados e integrados em `feature/multibiblioteca` pelo PR #36.
+O lote inclui Remember-Me persistente, validação de telefone, limitação local de
+tentativas de login, eventos mínimos de autenticação, validação defensiva de
+entradas, endurecimento do upload de capas e GitHub Actions fixadas por SHA.
+`InjectionSecurityTest` executa payloads controlados contra Spring Security,
+controllers, JPA e H2 descartável, sem atingir produção.
+
+Validação mais recente deste lote:
+
+- SQL Injection em login, busca, persistência e path variable: bloqueada ou
+  tratada como texto, sem execução;
+- XSS persistente em nome de usuário: o teste revelou aceitação inicial; a
+  entrada agora é rejeitada pelo contrato, serviço e domínio;
+- path traversal no upload de capa: nome externo não controla o destino final;
+- detalhes internos de conversão de URL: não são mais devolvidos ao cliente;
+- Maven: `277` testes, `0` falhas, `0` erros e `1` teste de PostgreSQL ignorado
+  por depender de infraestrutura opcional;
+- JavaScript: `71` testes aprovados;
+- Lightning CSS: `9` bundles aprovados;
+- barreira staged: `37` arquivos aprovados;
+- `git diff --check`: aprovado;
+- PR #36: integrado, com absorção do SHA `f13ad7a` comprovada no destino;
+- branch temporária de segurança: removida localmente e no remoto;
+- worktree: limpa no merge `a4c7c0c`.
+
+Ordem recomendada para a próxima sessão:
+
+1. reconfirmar branch, remoto e worktree antes de criar novo incremento;
+2. escolher com o usuário uma responsabilidade única para a próxima branch;
+3. priorizar entre container/rede, SCA/SBOM e ampliação dos eventos e alertas;
+4. manter o rate limiter local enquanto houver uma única instância e planejar
+   estado distribuído antes de escalar horizontalmente;
+5. avaliar CSP `Report-Only`, enumeração no cadastro e minimização dos contratos
+   de dados sem misturar esses temas em um único commit;
+6. preparar DAST autenticado somente em ambiente efêmero isolado, com escopo,
+   taxa e critérios de interrupção explícitos;
+7. submeter o novo SHA ao Verifly quando o modo de inspeção sem backup estiver
+   operacional, sem enfraquecer a política de separação de volumes.
 
 ## Limites de operação
 
-- Não criar ou trocar branch sem autorização antecipada.
-- Não fazer commit, push, PR, merge, release ou deploy sem autorização explícita.
-- Não editar migrations já aplicadas em ambiente compartilhado.
-- Não liberar uma segunda biblioteca enquanto o contexto depender do slug
-  padrão.
-- Não remover campos ou classes de compatibilidade antes de todos os fluxos
-  consumidores migrarem.
-- Não promover migrations sem backup, plano de recuperação e validação em
-  PostgreSQL.
+- Não fazer push, PR, merge, release ou deploy sem autorização explícita.
+- Não modificar ou excluir trabalho não rastreado do usuário.
+- Não editar migrations já aplicadas; criar uma nova migration quando necessário.
+- Não alterar segredos reais nem imprimir `Auth.env` em ferramentas ou logs.
+- Não enfraquecer CSRF, autenticação ou autorização para facilitar testes.
+- Não expor Actuator, PostgreSQL, uploads privados ou dashboard administrativo.
+- Não alterar a política do Verifly dentro desta branch da Biblioteca.
+- Não executar scanners contra hosts externos ou produção sem autorização formal.
+- Não confundir ausência de achado estático com ausência de vulnerabilidade.

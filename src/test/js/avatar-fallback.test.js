@@ -6,8 +6,11 @@ const headerCss = readFileSync(
   new URL("../../main/resources/static/css/components/header.css", import.meta.url),
   "utf8",
 );
-const perfilCss = readFileSync(
-  new URL("../../main/resources/static/css/perfil.css", import.meta.url),
+const perfilIdentityCss = readFileSync(
+  new URL(
+    "../../main/resources/static/css/pages/perfil/identity.css",
+    import.meta.url,
+  ),
   "utf8",
 );
 
@@ -20,7 +23,7 @@ test("oculta a imagem quebrada no avatar do cabeçalho", () => {
 
 test("oculta a imagem quebrada no avatar principal do perfil", () => {
   assert.match(
-    perfilCss,
+    perfilIdentityCss,
     /\.user-profile-avatar\s*>\s*\[data-avatar-image\]\[hidden\],\s*\.user-profile-avatar\s*>\s*\[data-avatar-initials\]\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/,
   );
 });

@@ -14,7 +14,7 @@ public class PropriedadesOpenLibrary {
     private boolean habilitado = true;
     private URI urlBase = URI.create("https://openlibrary.org");
     private URI urlCapas = URI.create("https://covers.openlibrary.org");
-    private String userAgent = "BibliotecaHub/0.2.0";
+    private String userAgent = "BibliotecaHub/0.3.0";
     private String contato;
     private Duration tempoConexao = Duration.ofSeconds(3);
     private Duration tempoLeitura = Duration.ofSeconds(8);

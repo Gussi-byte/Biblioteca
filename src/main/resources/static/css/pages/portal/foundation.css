@@ -1,0 +1,81 @@
+:root {
+  --portal-primary: #1769c2;
+  --portal-primary-strong: #0d4f96;
+  --portal-primary-soft: #eaf4ff;
+  --portal-ink: #12233a;
+  --portal-text: #4f6177;
+  --portal-muted: #708097;
+  --portal-border: #dce6f1;
+  --portal-surface: #ffffff;
+  --portal-canvas: #f6f9fc;
+  --portal-shadow: 16 38 66;
+  --portal-radius-sm: 14px;
+  --portal-radius-md: 22px;
+  --portal-container: 1240px;
+  --theme-primary: #1769c2;
+  --theme-primary-strong: #0d4f96;
+  --theme-primary-soft: #eaf4ff;
+  --theme-surface: #ffffff;
+  --theme-canvas: #f6f9fc;
+  --theme-text: #12233a;
+  --theme-text-muted: #708097;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+.portal-hero,
+.portal-catalog {
+  scroll-margin-top: 88px;
+}
+
+body.portal-page {
+  margin: 0;
+  min-width: 320px;
+  color: var(--portal-ink);
+  background: var(--portal-canvas);
+  font-family: "Google Sans Flex", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.portal-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.portal-page button,
+.portal-page input {
+  font: inherit;
+}
+
+.portal-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.portal-eyebrow {
+  display: inline-flex;
+  color: var(--portal-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.portal-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

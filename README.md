@@ -9,6 +9,7 @@ mesma aplicação.
 - Java 26 e Spring Boot
 - PostgreSQL e Flyway
 - Thymeleaf e JavaScript
+- Lightning CSS para empacotamento dos estilos
 - Spring Security, login local e Google
 - Maven Wrapper
 
@@ -16,6 +17,13 @@ mesma aplicação.
 
 É necessário ter Java 26 e PostgreSQL. As credenciais ficam em variáveis de
 ambiente e nunca devem ser adicionadas ao Git.
+
+Instale as dependências e gere os bundles CSS ao preparar a worktree:
+
+```powershell
+npm.cmd ci
+npm.cmd run build:css
+```
 
 No PowerShell, carregue seu `Auth.env` local e inicie a aplicação:
 
@@ -39,16 +47,23 @@ Configuração mínima:
 DB_URL=jdbc:postgresql://localhost:5432/biblioteca
 DB_USERNAME=postgres
 DB_PASSWORD=sua_senha
+REMEMBER_ME_KEY=uma_chave_aleatoria_com_ao_menos_32_caracteres
+REMEMBER_ME_SECURE_COOKIE=false
 ```
 
 O login Google é opcional no ambiente local. Para habilitá-lo, configure
 `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
 
+O `Lembrar-me` usa token persistente revogável e não armazena senha no
+navegador. Em produção, o workflow exige `REMEMBER_ME_KEY` como secret e ativa
+o cookie exclusivo para HTTPS.
+
 ## Verificações antes de enviar uma mudança
 
 ```powershell
+npm.cmd run check:css
+npm.cmd run test:js
 .\mvnw.cmd clean verify
-npm run test:js
 ```
 
 ## Documentação

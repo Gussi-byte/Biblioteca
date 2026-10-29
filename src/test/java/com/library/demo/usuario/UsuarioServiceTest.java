@@ -53,7 +53,7 @@ class UsuarioServiceTest {
     void configurarVinculoInstitucional() {
         lenient().when(servicoVinculo.garantirVinculoAtual(any()))
                 .thenReturn(vinculo);
-        lenient().when(servicoVinculo.exigirVinculoAtivo(any()))
+        lenient().when(servicoVinculo.obterVinculoAtual(any()))
                 .thenReturn(vinculo);
         lenient().when(vinculo.getPerfil())
                 .thenReturn(PerfilUsuario.LEITOR);
@@ -90,7 +90,7 @@ class UsuarioServiceTest {
 
         ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
         verify(usuarios).save(captor.capture());
-        assertEquals("64912345678", captor.getValue().getTelefone());
+        assertEquals("+5564912345678", captor.getValue().getTelefone());
     }
 
     @Test
@@ -178,7 +178,7 @@ class UsuarioServiceTest {
 
         assertEquals("Maria da Silva", usuario.getNomeUsuario());
         assertEquals("novo@example.com", usuario.getEmail());
-        assertEquals("64912345678", usuario.getTelefone());
+        assertEquals("+5564912345678", usuario.getTelefone());
         assertTrue(resposta.getGoogleVinculado());
         verify(usuarios).existsByEmailIgnoreCaseAndIdNot(
                 "novo@example.com", 15L);

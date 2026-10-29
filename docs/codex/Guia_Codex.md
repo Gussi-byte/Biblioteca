@@ -1,17 +1,18 @@
-# Guia para o Codex
+# Guia operacional do Codex
 
-Este conjunto de arquivos explica como trabalhar no repositório sem ampliar o
-escopo ou confundir código pronto com produção atualizada.
+Esta área contém invariantes e procedimentos de segurança. Ela complementa o
+[guia do desenvolvedor](../desenvolvedor/Guia_Dev.md), mas não substitui a
+inspeção do código e dos testes.
 
-Leia conforme a tarefa:
+## Leitura por tarefa
 
-1. [Contexto atual do projeto](contexto-do-projeto.md)
-2. [Nomenclatura](nomenclatura.md)
-3. [Commits e pull requests](git-e-prs.md)
-4. [Workflow de trabalho](workflow.md)
-
-Para implementar, consulte também o
-[guia do desenvolvedor](../desenvolvedor/Guia_Dev.md).
+1. Sempre: [contexto atual](contexto-do-projeto.md) e
+   [workflow](workflow.md).
+2. Código novo: [nomenclatura](nomenclatura.md).
+3. CSS ou frontend: [CSS e pipeline](css-e-pipeline.md).
+4. Commit, branch ou PR: [Git e PRs](git-e-prs.md).
+5. Recuperação ou sinal anormal: [incidentes críticos](incidentes-criticos.md).
+6. Login, identidade ou convite: [autenticação e convites](autenticacao-e-convites.md).
 
 ## Prioridades gerais
 
@@ -20,15 +21,25 @@ Para implementar, consulte também o
 - separar responsabilidades;
 - proteger o isolamento entre bibliotecas;
 - relatar claramente o que foi alterado e validado;
-- preserve mudanças existentes do usuário;
+- preservar mudanças existentes do usuário;
 - não inclua segredos, dumps ou dados reais no repositório;
 - não edite uma migration Flyway já publicada;
 - use a biblioteca ativa em toda operação institucional;
 - mantenha controllers, serviços, persistência e regras de negócio separados;
 - escreva comentários curtos somente quando explicarem uma decisão;
 - execute os testes proporcionais à mudança;
+- respeite a barreira de integridade antes de cada commit;
+- preserve checkpoints verificáveis antes de operações de risco;
 - não faça push, merge, switch, release ou deploy sem autorização;
 - informe arquivos alterados, testes executados e pendências ao concluir;
-- crie issues para problemas confirmados, detalhando o contexto, os bugs encontrados
-  e os critérios de mitigação, evitando registrar itens já resolvidos no fluxo
-  atual, e solicite a revisão da issue antes de oficializá-la.
+- distinguir falha real, alerta de ferramenta e hipótese ainda não confirmada;
+- não promover bundle, backup ou arquivo recuperado sem procedência verificável;
+- criar issue somente para problema confirmado e pedir revisão antes de
+  oficializá-la.
+
+## Paradas obrigatórias
+
+Interrompa e investigue antes de continuar quando houver: objeto Git ilegível,
+marcador de merge, UTF-8 inválido, conteúdo de outra linguagem no arquivo,
+migration com checksum alterado, bundle não reproduzível, segredo staged ou
+diferença visual inesperada durante uma separação mecânica.

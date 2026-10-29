@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.library.demo.acervo.dominio.RegistroAcervo;
+import com.library.demo.acervo.dominio.SituacaoRegistroAcervo;
 
 import jakarta.persistence.LockModeType;
 
@@ -26,6 +27,10 @@ public interface RegistroAcervoRepository
     boolean existsByEdicaoIdAndBibliotecaId(
             Long edicaoId,
             Long bibliotecaId);
+
+    long countByBibliotecaIdAndSituacao(
+            Long bibliotecaId,
+            SituacaoRegistroAcervo situacao);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

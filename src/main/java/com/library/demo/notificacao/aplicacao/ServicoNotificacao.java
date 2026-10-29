@@ -28,8 +28,10 @@ import com.library.demo.usuario.dominio.Usuario;
 @Service
 public class ServicoNotificacao {
 
+        private static final int LIMITE_AVISO_ADMINISTRATIVO = 240;
         private static final String LINK_RESERVAS = "/perfil#reservas";
         private static final String LINK_EMPRESTIMOS = "/perfil#emprestimos";
+        private static final String LINK_PERFIL = "/perfil";
 
         private static final DateTimeFormatter FORMATADOR_DATA_HORA = DateTimeFormatter.ofPattern(
                         "dd/MM/yyyy 'às' HH:mm");
@@ -222,6 +224,45 @@ public class ServicoNotificacao {
                                 LINK_EMPRESTIMOS);
         }
 
+        /** Registra uma mensagem curta enviada pela equipe da biblioteca. */
+        @Transactional
+        public NotificacaoResponse notificarAvisoAdministrativo(
+                        Usuario destinatario,
+                        Usuario remetente,
+                        String mensagem) {
+                Objects.requireNonNull(
+                                destinatario,
+                                "O destinatário da mensagem é obrigatório.");
+                Objects.requireNonNull(
+                                remetente,
+                                "O remetente da mensagem é obrigatório.");
+
+                String texto = mensagem == null ? "" : mensagem.trim();
+                if (texto.isBlank()) {
+                        throw new IllegalArgumentException(
+                                        "Escreva uma mensagem antes de enviar.");
+                }
+                if (texto.length() > LIMITE_AVISO_ADMINISTRATIVO) {
+                        throw new IllegalArgumentException(
+                                        "A mensagem deve ter no máximo 240 caracteres.");
+                }
+
+                String nomeRemetente = remetente.getNomeUsuario();
+                String titulo = nomeRemetente == null || nomeRemetente.isBlank()
+                                ? "Mensagem da biblioteca"
+                                : "Mensagem de " + nomeRemetente.trim();
+                if (titulo.length() > 120) {
+                        titulo = titulo.substring(0, 120);
+                }
+
+                return criar(
+                                destinatario,
+                                TipoNotificacao.AVISO_ADMINISTRATIVO,
+                                titulo,
+                                texto,
+                                LINK_PERFIL);
+        }
+
         /** Retorna as vinte mensagens mais recentes da caixa do usuário. */
         @Transactional(readOnly = true)
         public List<NotificacaoResponse> listarDoUsuario(
@@ -331,6 +372,13 @@ public class ServicoNotificacao {
                                                                 "Notificação não encontrada para o usuário autenticado."));
 
                 repositorioNotificacao.delete(notificacao);
+        }
+
+        /** Remove a caixa pessoal antes da exclusão segura de uma conta. */
+        @Transactional
+        public void excluirTodasDoUsuario(Long usuarioId) {
+                validarId(usuarioId, "Usuário inválido.");
+                repositorioNotificacao.deleteByUsuarioId(usuarioId);
         }
 
         private NotificacaoResponse criar(

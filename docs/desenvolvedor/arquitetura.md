@@ -104,18 +104,25 @@ dos pacotes legados.
 `Usuario` é a conta global. `VinculoUsuarioBiblioteca` informa em quais
 bibliotecas essa pessoa participa e qual é seu perfil em cada uma.
 
-`Biblioteca` é a dona dos dados institucionais. A V4 já associa `Obra` a uma
-biblioteca. Durante a transição, `ServicoBibliotecaAtual` resolve a Biblioteca
-Municipal pelo slug configurado.
+`Biblioteca` é dona dos dados institucionais e possui visibilidade `PUBLICA` ou
+`PRIVADA`. Novas instituições são privadas por padrão. O portal global consulta
+somente bibliotecas públicas e ativas; um slug privado ou inativo recebe 404 e
+não é revelado na listagem.
 
-`ServicoVinculoBiblioteca` cria vínculos ausentes nos novos cadastros e exige um
-vínculo ativo nos fluxos de autenticação. A V5 reconcilia os usuários criados
-depois da V2 sem alterar vínculos que já existam.
+Cada card público pode expandir uma ficha com descrição, localização, cidade e
+país mantidos pela própria instituição. A quantidade do acervo não é um número
+manual: o portal calcula os registros ativos vinculados à biblioteca. Esses
+metadados são somente informativos e não substituem a resolução segura da
+biblioteca atual nos casos de uso protegidos.
 
-Ainda falta permitir seleção por domínio, subdomínio ou sessão. A V8 em
-desenvolvimento prepara o isolamento da circulação, mas, até existir contexto
-por requisição e validação no PostgreSQL, o projeto não deve ser apresentado
-como pronto para múltiplas instituições simultâneas.
+`ServicoBibliotecaAtual` ainda resolve a instituição pelo slug configurado e
+`ServicoVinculoBiblioteca` exige um vínculo ativo nos fluxos protegidos. O
+parâmetro `biblioteca` enviado pelo portal prepara o fluxo de acesso, mas ainda
+não substitui a resolução institucional por sessão, domínio ou requisição.
+
+Ainda falta selecionar a instituição por domínio, subdomínio ou sessão. Até o
+contexto existir por requisição, não apresente o sistema como pronto para várias
+instituições simultâneas.
 
 ## Acervo
 
@@ -123,30 +130,12 @@ Catálogo e acervo são módulos diferentes. O catálogo não depende do acervo
 institucional. O acervo pode usar uma obra e uma edição do catálogo para criar
 o vínculo e os exemplares pertencentes à biblioteca ativa.
 
-```text
-catalogo/
-├── aplicacao/dto/{obra,edicao}
-├── dominio
-├── persistencia
-└── web/controller
-
-acervo/
-├── aplicacao/dto/{item,edicao,registro,exemplar}
-├── dominio
-├── persistencia
-├── web/controller
-├── capa
-└── compatibilidade
-```
-
 Contratos recebidos terminam em `Request`; contratos devolvidos terminam em
 `Response`. No acervo, eles pertencem à aplicação para que os casos de uso não
 dependam da camada HTTP. Objetos externos da Open Library ou Google Books
-deverão permanecer em `catalogo.infraestrutura.catalogoexterno` e não podem
-substituir os contratos da aplicação.
+permanecem isolados em integração e não substituem contratos da aplicação.
 
-O cadastro atual de `Obra` continua sendo a entrada principal durante a
-transição. A estrutura nova separa metadados compartilhados do acervo local:
+O modelo separa metadados compartilhados do acervo local:
 
 ```text
 ObraBibliografica
@@ -155,71 +144,29 @@ ObraBibliografica
         └── Exemplar
 ```
 
-- `ObraBibliografica` guarda identidade, descrição, tipo e autoria sem pertencer
-  a uma biblioteca.
-- `Edicao` guarda ISBN e metadados da publicação, também compartilháveis.
-- `RegistroAcervo` vincula a edição à biblioteca e guarda dados locais, como CDU.
-- `Exemplar` guarda tombo, condição, disponibilidade e localização da cópia física.
+- `ObraBibliografica` guarda identidade, descrição e autoria.
+- `Edicao` guarda ISBN e metadados da publicação.
+- `RegistroAcervo` vincula a edição à biblioteca e guarda dados locais.
+- `Exemplar` guarda tombo, condição, disponibilidade e localização.
 
-Registros migrados começam `ATIVO`. Cadastros novos começam `RASCUNHO` e só
-podem ser publicados depois de receber um exemplar. `INATIVO` retira o item da
-futura consulta pública sem apagar identidade, exemplares ou histórico.
-
-A V7 mantém temporariamente `Obra` como registro institucional legado. O
-backfill cria uma identidade bibliográfica, uma edição, um registro de acervo e
-um exemplar para cada entrada existente. Enquanto as telas e a circulação ainda
-apontam para `Obra`, `SincronizadorAcervoLegado` mantém as duas estruturas alinhadas.
-
-Essa estrutura está integrada em `develop` e foi validada pelo CI com
-PostgreSQL 16. Produção permanece na V6 até uma futura release autorizada.
-
-Títulos iguais não identificam necessariamente a mesma obra. Uma futura
-importação externa poderá sugerir o agrupamento usando título e autoria, mas a
-decisão será confirmada pelo responsável pelo cadastro. ISBN identifica a
-edição, não a obra.
-
-Na importação e no cadastro manual, ano, ISBN, idioma e número da edição
-normalmente criam outra `Edicao` da mesma `Obra`. Autoria diferente, adaptação
-com conteúdo próprio ou volume independente devem criar outra `Obra`. Quando
-esses sinais não forem conclusivos, o sistema apenas sugere o vínculo e mantém
-a decisão com o responsável pelo acervo.
-
-A busca externa deve permitir escolher as edições que realmente existem na
-biblioteca. Uma opção recente ou mais completa pode aparecer em destaque, mas
-não deve ser importada automaticamente nem substituir outras edições.
-
-Empréstimos deverão apontar para o exemplar entregue. Reservas deverão apontar
-para o registro de acervo da biblioteca; o exemplar será escolhido quando a
-reserva for atendida. Volume continua como campo legado até que casos reais de
-obras em vários tomos justifiquem uma entidade própria.
-
-Na V8 em desenvolvimento, empréstimos recebem o exemplar e reservas recebem o
-registro de acervo, sempre acompanhados pela biblioteca. As relações antigas
-com `Obra` permanecem durante a compatibilidade. Consultas administrativas,
-operações e renovações usam a biblioteca ativa como parte da identificação do
-registro.
-
-O empréstimo também guarda o registro de acervo. Constraints compostas validam
-a cadeia completa `Obra` â†’ `RegistroAcervo` â†’ `Exemplar`, além da biblioteca.
-Isso impede misturar registros diferentes da mesma instituição por erro de
-código ou alteração direta no banco.
-
-`CirculacaoAcervoService` concentra a resolução e os locks de registro e
-exemplar. As mudanças de disponibilidade pertencem a `Exemplar`; a atualização
-de `Obra` continua apenas para preservar o frontend atual. A criação de várias
-cópias permanece bloqueada até a API e as telas escolherem explicitamente o
-exemplar usado em cada empréstimo.
-
-Essa estrutura evita estado institucional global na circulação. Entretanto, o
-resolvedor atual ainda usa o slug padrão. Bibliotecas diferentes só devem ser
-atendidas simultaneamente depois que o contexto for resolvido por requisição,
-como domínio ou sessão.
+ISBN identifica edição, não obra. Empréstimos apontam para o exemplar entregue;
+reservas apontam para o registro do acervo. Constraints compostas e
+`CirculacaoAcervoService` preservam a cadeia institucional. `Obra` e o
+sincronizador legado permanecem somente enquanto existirem consumidores do
+modelo anterior.
 
 ## Segurança
 
-Spring Security protege rotas por perfil. O login pode usar senha local ou
-Google. Ambos carregam o perfil do vínculo com a biblioteca ativa. O perfil
-global de `Usuario` continua no modelo somente durante a migração gradual.
+Spring Security protege rotas por `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`.
+Login local e Google carregam o perfil do vínculo com a biblioteca ativa.
+O login local pode criar um token persistente e revogável quando `Lembrar-me`
+for selecionado; senha nunca é armazenada no navegador.
+
+O login local limita tentativas repetidas por conta/origem e por origem enquanto
+a aplicação opera em uma única instância. Eventos de sucesso, falha e limitação
+são pseudonimizados. Uploads de capa PNG/JPEG são decodificados, limitados e
+reencodados; extensão e MIME enviados pelo cliente não são aceitos isoladamente
+como prova do conteúdo.
 
 Uma operação institucional nunca deve aceitar um `bibliotecaId` enviado pelo
 cliente como autorização. O servidor resolve a biblioteca e verifica o vínculo.
@@ -228,3 +175,10 @@ cliente como autorização. O servidor resolve a biblioteca e verifica o víncul
 
 Flyway controla o schema e Hibernate usa `ddl-auto=validate`. Uploads ficam fora
 do classpath, no diretório configurado por `UPLOAD_DIR`.
+
+## Frontend
+
+Thymeleaf compõe páginas e fragments, JavaScript usa módulos por domínio e o
+Lightning CSS produz os bundles de página. Componentes compartilhados e o tema
+whitelabel mantêm carregamento independente. Consulte a
+[arquitetura CSS](arquitetura-css.md).
