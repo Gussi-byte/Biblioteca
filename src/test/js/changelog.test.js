@@ -25,7 +25,7 @@ test("exibe cada versão somente uma vez no navegador", () => {
     "0.1.0",
   );
   assert.equal(deveExibirChangelog(armazenamento, "0.1.0"), false);
-  assert.equal(deveExibirChangelog(armazenamento, "0.2.0"), true);
+  assert.equal(deveExibirChangelog(armazenamento, "0.3.0"), true);
 });
 
 test("não abre o changelog sem uma versão definida", () => {

@@ -113,7 +113,7 @@ Não “corrija” vários sintomas até o teste passar. Restaure a última font
 
 | Estado | Páginas/arquivos |
 | --- | --- |
-| Bundled | usuários, empréstimos, reservas, repositório, acervo, estante, login, cadastro, página inicial e perfil |
+| Bundled | portal, usuários, empréstimos, reservas, repositório, acervo, estante, login, cadastro, página inicial e perfil |
 | Legado pendente | nenhum CSS específico de página |
 | Compartilhado | header, sidebar, OAuth, tema, toast, loader, changelog e preferências |
 

@@ -108,7 +108,7 @@
 
   border-radius: 10px;
 
-  background: #9ac44a;
+  background: var(--theme-accent, var(--green-muted));
 }
 
 /* =====================================================

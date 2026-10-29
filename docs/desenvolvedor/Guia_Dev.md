@@ -18,6 +18,11 @@ npm.cmd run build:css
 `Auth.env` é importado opcionalmente por `application.properties`. Ele é local,
 ignorado pelo Git e nunca deve ser anexado a commits ou relatórios.
 
+Para que a opção `Lembrar-me` sobreviva a reinicializações, defina uma
+`REMEMBER_ME_KEY` aleatória com no mínimo 32 caracteres. Sem ela, o ambiente
+local usa uma chave temporária segura e invalida os logins lembrados ao reiniciar.
+Em HTTPS use `REMEMBER_ME_SECURE_COOKIE=true`; o deploy exige ambos.
+
 ## Onde começar
 
 | Assunto | Documento |
@@ -34,7 +39,9 @@ ignorado pelo Git e nunca deve ser anexado a commits ou relatórios.
 src/main/java/                       módulos Java por funcionalidade
 src/main/resources/templates/       páginas e fragments Thymeleaf
 src/main/resources/static/          JavaScript, CSS, imagens e assets
-src/main/resources/db/migration/    migrations Flyway imutáveis
+src/main/resources/db/migration/    migrations Flyway compartilhadas e imutáveis
+src/main/resources/db/migration-postgresql/  variantes exclusivas do PostgreSQL
+src/test/resources/db/migration-h2/           equivalentes usadas somente em testes H2
 src/test/java/                       testes Java e de arquitetura
 src/test/js/                         testes JavaScript
 scripts/                             build CSS e barreiras locais

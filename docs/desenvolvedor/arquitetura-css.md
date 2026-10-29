@@ -53,9 +53,9 @@ Arquivos dentro de `pages/<pagina>/` não devem ser consumidos por outras telas.
 Quando um bloco possuir a mesma semântica em pelo menos duas páginas, ele pode
 ser promovido para `components/` em uma alteração separada e testada.
 
-Todas as folhas específicas de página estão no pipeline: usuários, empréstimos,
-reservas administrativas, repositório, acervo, estante, login, cadastro, página
-inicial e perfil. Os antigos monólitos `style.css`, `cadastro.css` e
+Todas as folhas específicas de página estão no pipeline: portal, usuários,
+empréstimos, reservas administrativas, repositório, acervo, estante, login,
+cadastro, página inicial e perfil. Os antigos monólitos `style.css`, `cadastro.css` e
 `perfil*.css` foram substituídos por módulos; estilos realmente compartilhados
 continuam em `components/`.
 

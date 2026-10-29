@@ -35,6 +35,9 @@ O relatório JaCoCo fica em `target/site/jacoco/index.html`. Cobertura indica
 | --- | --- |
 | Regra de domínio | Teste da entidade ou service |
 | Endpoint ou autorização | Teste do controller e casos permitido/negado |
+| Segurança de entrada | Payload malicioso e caminho legítimo equivalente |
+| Autenticação | Sucesso, falha, limite, recuperação e ausência de PII no evento |
+| Upload de imagem | Conteúdo real, formato divergente, dimensões e reencodificação |
 | JavaScript | Teste em `src/test/js` e sintaxe válida |
 | CSS | `build:css`, `check:css`, arquitetura e validação visual |
 | Migration | Transição da versão anterior em PostgreSQL |

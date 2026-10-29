@@ -39,6 +39,13 @@ class FrontendArchitectureTest {
             "css/pages/usuarios/motion.css",
             "css/pages/usuarios/responsive.css");
 
+    private static final List<String> MODULOS_CSS_PORTAL = List.of(
+            "css/pages/portal/foundation.css",
+            "css/pages/portal/header.css",
+            "css/pages/portal/hero.css",
+            "css/pages/portal/catalog.css",
+            "css/pages/portal/responsive.css");
+
     private static final List<String> MODULOS_CSS_EMPRESTIMOS = List.of(
             "css/pages/emprestimos/foundation.css",
             "css/pages/emprestimos/controls.css",
@@ -208,6 +215,32 @@ class FrontendArchitectureTest {
                 MODULOS_CSS_USUARIOS,
                 "css/components/sidebar.css",
                 true);
+    }
+
+    @Test
+    void entradaCssDoPortalDeveSerNeutraEPreservarOrdemArquitetural()
+            throws IOException {
+
+        Path entrada = CSS.resolve("entries").resolve("portal.css");
+        String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
+        int posicaoAnterior = -1;
+
+        for (String modulo : MODULOS_CSS_PORTAL) {
+            String importacao = "@import \"../"
+                    + modulo.substring("css/".length()) + "\";";
+            int posicaoAtual = conteudoEntrada.indexOf(importacao);
+            assertTrue(posicaoAtual > posicaoAnterior,
+                    () -> "Import CSS ausente ou fora de ordem no portal: "
+                            + importacao);
+            posicaoAnterior = posicaoAtual;
+        }
+
+        String template = Files.readString(
+                TEMPLATES.resolve("portal.html"),
+                StandardCharsets.UTF_8);
+        assertTrue(template.contains("@{/css/bundles/portal.min.css}"));
+        assertTrue(!template.contains("@{/css/components/theme.css}"),
+                "O portal neutro não deve herdar o tema de uma instituição");
     }
 
     @Test

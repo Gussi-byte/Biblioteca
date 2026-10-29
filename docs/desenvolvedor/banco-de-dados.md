@@ -50,7 +50,11 @@ da aplicação forem verificados no ambiente de destino.
 
 ## Estado atual
 
-O repositório contém V1 a V12:
+O repositório contém V1 a V15. As migrations compartilhadas ficam em
+`db/migration`; quando a sintaxe realmente diverge por banco, a versão
+PostgreSQL fica em `db/migration-postgresql` e a equivalente de testes H2 em
+`src/test/resources/db/migration-h2`. Versões iguais devem produzir o mesmo
+efeito de schema e dados, mas cada banco carrega somente sua localização.
 
 | Faixa | Evolução principal |
 | --- | --- |
@@ -60,6 +64,9 @@ O repositório contém V1 a V12:
 | V10 | Integrações e referências externas |
 | V11 | Origem do empréstimo atendido por reserva |
 | V12 | Auditoria da gestão de usuários |
+| V13 | Tokens aleatórios e revogáveis do login persistente |
+| V14 | Visibilidade pública/privada das bibliotecas, privada por padrão |
+| V15 | Descrição, localização, cidade e país exibidos no portal público |
 
 A presença do arquivo no Git não prova que ele já foi aplicado em produção.
 Confirme `flyway_schema_history` antes de planejar deploy ou recuperação.

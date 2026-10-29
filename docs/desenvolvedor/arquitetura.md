@@ -104,9 +104,21 @@ dos pacotes legados.
 `Usuario` é a conta global. `VinculoUsuarioBiblioteca` informa em quais
 bibliotecas essa pessoa participa e qual é seu perfil em cada uma.
 
-`Biblioteca` é dona dos dados institucionais. `ServicoBibliotecaAtual` resolve a
-instituição pelo slug configurado e `ServicoVinculoBiblioteca` exige um vínculo
-ativo nos fluxos protegidos.
+`Biblioteca` é dona dos dados institucionais e possui visibilidade `PUBLICA` ou
+`PRIVADA`. Novas instituições são privadas por padrão. O portal global consulta
+somente bibliotecas públicas e ativas; um slug privado ou inativo recebe 404 e
+não é revelado na listagem.
+
+Cada card público pode expandir uma ficha com descrição, localização, cidade e
+país mantidos pela própria instituição. A quantidade do acervo não é um número
+manual: o portal calcula os registros ativos vinculados à biblioteca. Esses
+metadados são somente informativos e não substituem a resolução segura da
+biblioteca atual nos casos de uso protegidos.
+
+`ServicoBibliotecaAtual` ainda resolve a instituição pelo slug configurado e
+`ServicoVinculoBiblioteca` exige um vínculo ativo nos fluxos protegidos. O
+parâmetro `biblioteca` enviado pelo portal prepara o fluxo de acesso, mas ainda
+não substitui a resolução institucional por sessão, domínio ou requisição.
 
 Ainda falta selecionar a instituição por domínio, subdomínio ou sessão. Até o
 contexto existir por requisição, não apresente o sistema como pronto para várias
@@ -147,6 +159,14 @@ modelo anterior.
 
 Spring Security protege rotas por `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`.
 Login local e Google carregam o perfil do vínculo com a biblioteca ativa.
+O login local pode criar um token persistente e revogável quando `Lembrar-me`
+for selecionado; senha nunca é armazenada no navegador.
+
+O login local limita tentativas repetidas por conta/origem e por origem enquanto
+a aplicação opera em uma única instância. Eventos de sucesso, falha e limitação
+são pseudonimizados. Uploads de capa PNG/JPEG são decodificados, limitados e
+reencodados; extensão e MIME enviados pelo cliente não são aceitos isoladamente
+como prova do conteúdo.
 
 Uma operação institucional nunca deve aceitar um `bibliotecaId` enviado pelo
 cliente como autorização. O servidor resolve a biblioteca e verifica o vínculo.

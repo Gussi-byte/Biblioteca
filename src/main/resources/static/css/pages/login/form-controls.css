@@ -17,7 +17,7 @@
 
 .form-group label,
 .label-row label {
-  color: #34463b;
+  color: var(--theme-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -47,8 +47,8 @@
   display: flex;
   align-items: center;
 
-  background: #f7faf7;
-  border: 1px solid rgba(46, 125, 50, 0.14);
+  background: var(--theme-surface-alt);
+  border: 1px solid color-mix(in srgb, var(--theme-primary) 14%, var(--theme-border));
   border-radius: 15px;
 
   transition:
@@ -58,9 +58,9 @@
 }
 
 .input-wrapper:focus-within {
-  background: #ffffff;
-  border-color: rgba(46, 125, 50, 0.56);
-  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.09);
+  background: var(--theme-surface);
+  border-color: color-mix(in srgb, var(--theme-primary) 56%, var(--theme-border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary) 9%, transparent);
 }
 
 .input-wrapper > i {
@@ -69,7 +69,7 @@
 
   text-align: center;
 
-  color: #839189;
+  color: var(--theme-text-muted);
   font-size: 17px;
 }
 
@@ -89,7 +89,7 @@
 }
 
 .input-wrapper input::placeholder {
-  color: #99a49d;
+  color: var(--theme-text-muted);
 }
 
 .password-toggle {
@@ -104,7 +104,7 @@
   background: transparent;
   border: none;
 
-  color: #718078;
+  color: var(--theme-text-soft);
   font-size: 17px;
   cursor: pointer;
 }
@@ -145,11 +145,11 @@
   border: none;
   border-radius: 15px;
 
-  color: #ffffff;
+  color: var(--theme-on-primary);
   font-size: 16px;
   font-weight: 750;
 
-  box-shadow: 0 12px 28px rgba(46, 125, 50, 0.22);
+  box-shadow: 0 12px 28px rgb(var(--theme-shadow-color) / 22%);
 
   cursor: pointer;
 
@@ -162,7 +162,7 @@
 .submit-button:hover {
   background: var(--green-dark);
   transform: translateY(-2px);
-  box-shadow: 0 16px 34px rgba(46, 125, 50, 0.28);
+  box-shadow: 0 16px 34px rgb(var(--theme-shadow-color) / 28%);
 }
 
 .submit-button i {
@@ -183,9 +183,9 @@
   align-items: center;
   gap: 9px;
 
-  border-top: 1px solid rgba(46, 125, 50, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--theme-primary) 10%, var(--theme-border));
 
-  color: #758279;
+  color: var(--theme-text-muted);
   font-size: 13px;
 }
 
@@ -197,7 +197,7 @@
   position: absolute;
   bottom: 22px;
 
-  color: #8a968e;
+  color: var(--theme-text-muted);
   font-size: 12px;
   text-align: center;
 }

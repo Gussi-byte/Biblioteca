@@ -50,6 +50,20 @@ function exibirFeedbackLogin() {
     urlFoiAlterada = true;
   }
 
+  if (parametros.get("limite") === "true") {
+    notificar(
+      "warning",
+      "Muitas tentativas. Aguarde um minuto antes de tentar novamente.",
+      {
+        title: "Acesso temporariamente limitado",
+        duration: 7000,
+      },
+    );
+
+    parametros.delete("limite");
+    urlFoiAlterada = true;
+  }
+
   if (parametros.get("cadastro") === "sucesso") {
     notificar(
       "success",

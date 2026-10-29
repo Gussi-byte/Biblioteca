@@ -103,9 +103,11 @@ class PackageArchitectureTest {
             Map.entry("biblioteca", Set.of(
                     "com.library.demo.biblioteca",
                     "com.library.demo.biblioteca.aplicacao",
+                    "com.library.demo.biblioteca.aplicacao.dto",
                     "com.library.demo.biblioteca.configuracao",
                     "com.library.demo.biblioteca.dominio",
-                    "com.library.demo.biblioteca.persistencia")),
+                    "com.library.demo.biblioteca.persistencia",
+                    "com.library.demo.biblioteca.web.controller")),
             Map.entry("catalogo", Set.of(
                     "com.library.demo.catalogo",
                     "com.library.demo.catalogo.aplicacao",

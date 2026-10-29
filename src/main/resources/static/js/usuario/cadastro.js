@@ -130,7 +130,11 @@ function configurarMascaraTelefone() {
   }
 
   campoTelefone.addEventListener("input", () => {
-    let valor = campoTelefone.value.replace(/\D/g, "").slice(0, 11);
+    let valor = campoTelefone.value.replace(/\D/g, "");
+    if (valor.length >= 12 && valor.startsWith("55")) {
+      valor = valor.slice(2);
+    }
+    valor = valor.slice(0, 11);
 
     if (valor.length > 2) {
       valor = "(" + valor.substring(0, 2) + ") " + valor.substring(2);

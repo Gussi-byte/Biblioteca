@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Encontre e acesse bibliotecas públicas disponíveis no portal."
+    />
+    <title>Portal de Bibliotecas</title>
+    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" th:href="@{/css/components/page-loader.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/portal.min.css}" />
+    <script
+      type="module"
+      th:src="@{/js/compartilhado/componentes/page-loader.js}"
+    ></script>
+  </head>
+
+  <body class="portal-page">
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
+    <header class="portal-header">
+      <a class="portal-brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
+        <span class="portal-brand__icon" aria-hidden="true">
+          <i class="fa-solid fa-book-open"></i>
+        </span>
+        <span>Portal de Bibliotecas</span>
+      </a>
+
+      <div class="portal-header__actions">
+        <nav class="portal-header__nav" aria-label="Navegação do portal">
+          <a href="#bibliotecas">Bibliotecas</a>
+          <a href="#sobre">Como funciona</a>
+        </nav>
+        <a class="portal-header__access" href="#bibliotecas">
+          <i class="fa-solid fa-user" aria-hidden="true"></i>
+          <span>Entrar / Criar conta</span>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="portal-banner" aria-label="Portal de Bibliotecas">
+        <div class="portal-banner__pattern" aria-hidden="true">
+          <span class="portal-banner__line portal-banner__line--one"></span>
+          <span class="portal-banner__line portal-banner__line--two"></span>
+          <span class="portal-banner__line portal-banner__line--three"></span>
+          <span class="portal-banner__line portal-banner__line--four"></span>
+        </div>
+
+        <div class="portal-banner__brand">
+          <span class="portal-banner__symbol" aria-hidden="true">
+            <i class="fa-solid fa-book-open"></i>
+          </span>
+          <span class="portal-banner__copy">
+            <small>Rede de acesso digital</small>
+            <strong>Portal de Bibliotecas</strong>
+            <span>Conhecimento conectado</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="portal-hero" aria-labelledby="portal-title">
+        <img
+          class="portal-hero__waves"
+          th:src="@{/img/portal-hero-waves.svg}"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <div class="portal-hero__content">
+          <span class="portal-eyebrow">Leitura conectada à comunidade</span>
+          <h1 id="portal-title">
+            Encontre a biblioteca
+            <span>certa para você.</span>
+          </h1>
+          <p>
+            Consulte instituições públicas, conheça seus serviços e escolha onde
+            deseja entrar ou criar sua conta.
+          </p>
+
+          <form
+            class="portal-hero-search"
+            data-library-search-form
+            th:if="${!bibliotecas.isEmpty()}"
+          >
+            <label class="portal-visually-hidden" for="librarySearch">
+              Buscar biblioteca, cidade ou serviço
+            </label>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input
+              id="librarySearch"
+              type="search"
+              placeholder="Buscar biblioteca, cidade ou serviço..."
+              autocomplete="off"
+              data-library-search
+            />
+            <button type="submit">
+              Buscar
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <div class="portal-benefits" id="sobre">
+            <div class="portal-benefit">
+              <span aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
+              <div>
+                <strong>Acesso público</strong>
+                <small>Instituições disponíveis para a comunidade</small>
+              </div>
+            </div>
+            <div class="portal-benefit">
+              <span aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+              <div>
+                <strong>Acervos independentes</strong>
+                <small>Cada biblioteca preserva sua própria identidade</small>
+              </div>
+            </div>
+            <div class="portal-benefit">
+              <span aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+              <div>
+                <strong>Escolha segura</strong>
+                <small>Bibliotecas privadas não aparecem nesta busca</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-hero__visual" aria-hidden="true">
+          <div class="portal-hero-scene">
+            <svg
+              class="portal-hero-scene__photo"
+              viewBox="0 0 720 560"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <clipPath id="portal-library-wave">
+                  <path
+                    d="M72 70C213 4 493 13 648 70C719 96 739 168 704 245C674 311 696 374 744 422C672 489 555 526 411 508C274 491 158 419 31 442C-5 344 4 157 72 70Z"
+                  />
+                </clipPath>
+                <linearGradient
+                  id="portal-library-tone"
+                  x1="90"
+                  y1="62"
+                  x2="655"
+                  y2="504"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#FFFFFF" stop-opacity="0.28" />
+                  <stop offset="0.5" stop-color="#DDE5ED" stop-opacity="0.12" />
+                  <stop offset="1" stop-color="#162A41" stop-opacity="0.3" />
+                </linearGradient>
+              </defs>
+              <g clip-path="url(#portal-library-wave)">
+                <image
+                  th:href="@{/img/livros.png}"
+                  width="720"
+                  height="560"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+                <rect width="720" height="560" fill="url(#portal-library-tone)" />
+              </g>
+              <path
+                d="M72 70C213 4 493 13 648 70C719 96 739 168 704 245C674 311 696 374 744 422C672 489 555 526 411 508C274 491 158 419 31 442C-5 344 4 157 72 70Z"
+                class="portal-hero-scene__photo-outline"
+              />
+            </svg>
+            <span class="portal-hero-scene__arc portal-hero-scene__arc--one"></span>
+            <span class="portal-hero-scene__arc portal-hero-scene__arc--two"></span>
+            <span class="portal-hero-scene__orbit"></span>
+            <div class="portal-hero-scene__emblem">
+              <img
+                th:src="@{/img/icone-livro-vidro-3d.png}"
+                alt=""
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="portal-catalog"
+        id="bibliotecas"
+        aria-labelledby="catalog-title"
+        data-library-catalog
+      >
+        <div class="portal-catalog__heading">
+          <div>
+            <span class="portal-eyebrow">Instituições disponíveis</span>
+            <h2 id="catalog-title">Bibliotecas públicas</h2>
+            <p>Escolha uma instituição para acessar seus serviços digitais.</p>
+          </div>
+          <span class="portal-count" aria-live="polite">
+            <strong data-visible-count th:text="${totalBibliotecas}">0</strong>
+            <span th:text="${totalBibliotecas == 1 ? 'biblioteca' : 'bibliotecas'}">
+              bibliotecas
+            </span>
+          </span>
+        </div>
+
+        <div class="library-grid" data-library-grid th:if="${!bibliotecas.isEmpty()}">
+          <article
+            class="library-card"
+            data-library-card
+            th:each="biblioteca : ${bibliotecas}"
+            th:attr="data-library-name=${biblioteca.nome}"
+          >
+            <div class="library-card__summary">
+              <div class="library-card__media">
+                <img
+                  th:src="@{/img/biblioteca.png}"
+                  th:alt="|Fachada de ${biblioteca.nome}|"
+                />
+                <span class="library-card__status">
+                  <i class="fa-solid fa-circle" aria-hidden="true"></i>
+                  Pública
+                </span>
+              </div>
+
+              <div class="library-card__body">
+                <div class="library-card__identity">
+                  <span class="library-card__icon" aria-hidden="true">
+                    <i class="fa-solid fa-building-columns"></i>
+                  </span>
+                  <div>
+                    <span class="library-card__type">Biblioteca pública</span>
+                    <h3 th:text="${biblioteca.nome}">Biblioteca Municipal</h3>
+                  </div>
+                </div>
+
+                <p>
+                  Acesse o acervo e os serviços digitais disponibilizados por esta
+                  instituição.
+                </p>
+
+                <div class="library-card__actions">
+                  <button
+                    type="button"
+                    class="portal-button portal-button--details"
+                    data-library-expand
+                    aria-expanded="false"
+                    th:attr="aria-controls=|library-details-${biblioteca.slug}|"
+                  >
+                    <span data-expand-label>Expandir</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <a
+                    class="portal-button portal-button--primary"
+                    th:href="@{/bibliotecas/{slug}/login(slug=${biblioteca.slug})}"
+                  >
+                    Entrar
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a
+                    class="portal-button portal-button--secondary"
+                    th:href="@{/bibliotecas/{slug}/cadastro(slug=${biblioteca.slug})}"
+                  >
+                    Criar conta
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="library-card__details"
+              data-library-details
+              th:id="|library-details-${biblioteca.slug}|"
+              hidden
+            >
+              <div class="library-card__details-heading">
+                <div>
+                  <span class="library-card__type">Conheça a instituição</span>
+                  <h4>Informações da biblioteca</h4>
+                </div>
+                <span class="library-card__details-mark" aria-hidden="true">
+                  <i class="fa-solid fa-circle-info"></i>
+                </span>
+              </div>
+
+              <p
+                class="library-card__description"
+                th:text="${biblioteca.descricao != null ? biblioteca.descricao : 'Informações institucionais em atualização.'}"
+              >
+                Biblioteca pública dedicada ao acesso à leitura e à cultura.
+              </p>
+
+              <dl class="library-card__facts">
+                <div>
+                  <dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Local</dt>
+                  <dd th:text="${biblioteca.localizacao != null ? biblioteca.localizacao : 'Não informado'}">
+                    Unidade principal
+                  </dd>
+                </div>
+                <div>
+                  <dt><i class="fa-solid fa-city" aria-hidden="true"></i> Cidade</dt>
+                  <dd th:text="${biblioteca.cidade != null ? biblioteca.cidade : 'Não informada'}">
+                    Pires do Rio - GO
+                  </dd>
+                </div>
+                <div>
+                  <dt><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> País</dt>
+                  <dd th:text="${biblioteca.pais != null ? biblioteca.pais : 'Não informado'}">
+                    Brasil
+                  </dd>
+                </div>
+                <div>
+                  <dt><i class="fa-solid fa-book" aria-hidden="true"></i> Acervo</dt>
+                  <dd>
+                    <strong th:text="${biblioteca.quantidadeObras}">0</strong>
+                    <span th:text="${biblioteca.quantidadeObras == 1 ? 'obra ativa' : 'obras ativas'}">
+                      obras ativas
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        </div>
+
+        <div class="portal-empty" data-filter-empty hidden>
+          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+          <strong>Nenhuma biblioteca encontrada</strong>
+          <p>Tente buscar usando outro nome.</p>
+        </div>
+
+        <div class="portal-empty" th:if="${bibliotecas.isEmpty()}">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <strong>Nenhuma biblioteca pública disponível</strong>
+          <p>Novas instituições aparecerão aqui quando forem publicadas.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <span>Portal de Bibliotecas</span>
+      <p>Um ponto de acesso neutro para instituições e leitores.</p>
+    </footer>
+
+    <script type="module" th:src="@{/js/portal/portal.js}"></script>
+  </body>
+</html>

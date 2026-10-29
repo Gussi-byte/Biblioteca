@@ -37,7 +37,9 @@
   .message-button { width: 100%; justify-content: center; }
   .history-summary { align-items: stretch; flex-direction: column; gap: 12px; }
   .history-summary__identity small { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .history-summary__controls { align-items: stretch; justify-content: flex-start; flex-direction: column; }
   .history-totals { justify-content: flex-start; }
+  .history-collapse-button { width: 100%; min-height: 42px; }
   .history-item { grid-template-columns: 1fr; gap: 4px; }
   .history-item-actions { justify-content: flex-start; margin-top: 5px; }
   .history-content strong, .history-content small { white-space: normal; }
