@@ -1,300 +1,356 @@
 # Contexto atual do projeto
 
-> Checkpoint local de 28 de outubro de 2026. Branch, worktree, remoto e banco
-> continuam voláteis: confirme-os antes de qualquer operação.
+> Checkpoint técnico de 29 de outubro de 2026. Este documento orienta retomadas
+> do Codex e deve registrar somente fatos confirmados. Branch, worktree, remoto,
+> banco e infraestrutura são voláteis e precisam ser consultados novamente antes
+> de qualquer operação.
 
-## Visão rápida
+## Leitura rápida
 
-- A versão Maven é `0.2.0` e o schema versionado contém Flyway V1–V13.
-- A branch ativa é `feature/autenticacao-confiavel`.
-- A base deste checkpoint é `469c10c54271` (`style: aprimora retorno e painel mobile`).
-- A iniciativa atual implementa login persistente e validação brasileira de telefone.
-- Lightning CSS é o compilador oficial; BEM, SMACSS e ITCSS orientam nomes,
-  responsabilidades e cascata.
-- Nenhum push, PR, merge ou deploy foi autorizado neste checkpoint.
+- Projeto: Biblioteca Digital whitelabel e multibiblioteca.
+- Versão Maven: `0.2.0`.
+- Schema atual: Flyway V1–V13.
+- Branch ativa: `security/baseline-hardening`.
+- Checkpoint-base: `0e25c1bb5dd4e24e3c38002df30a5fd814724866`.
+- Commit: `feat: torna autenticacao persistente e valida telefones`.
+- Objetivo da branch: estabelecer uma baseline de segurança mensurável, de baixo
+  impacto operacional e coberta por testes.
+- Nenhum push, PR, merge, release ou deploy deste checkpoint foi realizado.
 
-## Estado da worktree
+## Estado Git confirmado
 
-- A worktree não está limpa.
-- Remember-Me, Flyway V13, libphonenumber, pipeline, testes e documentação estão
-  em implementação local e ainda não foram commitados.
-- Não descarte nem misture essas alterações com outra tarefa.
+- `feature/autenticacao-confiavel` foi removida localmente depois de preservar
+  seu commit.
+- `refinement/usuarios-auth-mobile` aponta localmente para `0e25c1b` e está um
+  commit à frente de `origin/refinement/usuarios-auth-mobile`.
+- `security/baseline-hardening` nasceu de `0e25c1b` e ainda não possui upstream.
+- Existe um arquivo não rastreado fora do escopo desta documentação:
+  `docs/desenvolvedor/teste-gestao-usuarios.md`. Preservá-lo até que o usuário
+  decida seu destino; não incluí-lo automaticamente em commits de segurança.
+- Antes de editar, sempre executar `git status --short --branch` e confirmar que
+  não surgiram mudanças do usuário.
 
-## Estado da modularização CSS
+## Evidências do checkpoint-base
 
-Todas as folhas específicas de página estão no pipeline: usuários, empréstimos,
-reservas administrativas, repositório, acervo, estante, login, cadastro, página
-inicial e perfil. Não resta CSS monolítico de página pendente.
+O commit `0e25c1b` foi criado somente depois das seguintes verificações:
 
-Invariantes atuais:
+- barreira de integridade do repositório: 590 arquivos aprovados;
+- barreira staged: 27 arquivos aprovados;
+- `git diff --check`: aprovado;
+- Maven `clean verify`: 265 testes, 0 falhas, 0 erros e 1 ignorado;
+- o teste ignorado foi `FlywayPostgresIntegrationTest`, condicionado a um
+  PostgreSQL externo por `TEST_POSTGRES_URL`;
+- JavaScript: 70 testes aprovados;
+- todos os bundles Lightning CSS foram reproduzidos e comparados com sucesso;
+- JAR Spring Boot empacotado com sucesso.
 
-- bundles são gerados e ignorados pelo Git;
-- CSS Modules permanece desabilitado;
-- componentes compartilhados permanecem externos quando necessário;
-- `theme.css` é carregado depois dos bundles;
-- cada entrada e sua posição no template são protegidas por teste arquitetural.
+Esses resultados comprovam o checkpoint, mas não dispensam nova validação após
+qualquer mudança.
 
-A separação preservou todas as regras, declarações e sua ordem nos cinco
-arquivos-fonte `cadastro.css`, `style.css`, `perfil.css`, `perfil-abas.css` e
-`perfil-reservas.css`; somente linhas vazias de fronteira foram normalizadas.
-Os nove bundles são reproduzíveis. Na validação atual, 70 testes JavaScript e
-265 testes Java passaram; um teste PostgreSQL foi ignorado localmente por
-ausência de `TEST_POSTGRES_URL`. O gate PostgreSQL foi atualizado para exigir a
-V13, que também recebeu um teste local dedicado. A barreira de integridade
-aprovou 590 arquivos.
+## Situação do Verifly
 
-## Separação dos focos
+A inspeção do SHA `0e25c1b` não chegou ao pipeline do projeto. O Verifly registrou
+`infrastructure-error` com `failureKind: configuration` porque projeto e destino
+de backup estão no mesmo volume `C:`. O próprio repositório do Verifly também
+possui uma alteração local preexistente em `AGENTS.md`.
 
-O planejamento passa a usar duas filas. Melhorias secundárias não devem
-ocultar nem substituir as dependências das ideias primárias.
+Consequências:
 
-### Ideias primárias — arquitetura e domínio
+- a falha não representa reprovação do código da Biblioteca;
+- o SHA ainda não possui aprovação formal do Verifly;
+- nenhum backup foi criado;
+- o servidor local iniciado durante a tentativa foi encerrado;
+- não alterar silenciosamente a política de volume nem o arquivo do usuário no
+  Verifly. O modo de inspeção sem backup deve ser corrigido naquele projeto em
+  tarefa própria.
 
-1. Terminar a fundação whitelabel.
-2. Concluir o contexto dinâmico da multibiblioteca.
-3. Consolidar a organização de obra, edição, registro de acervo e exemplar.
-4. Fazer o novo modelo assumir os fluxos de circulação antes de remover a
-   compatibilidade legada.
-5. Preservar a integração segura e idempotente com catálogos externos.
+## Arquitetura que deve ser preservada
 
-Esses itens podem exigir backend, banco, regras transacionais e revisão de
-segurança. Devem ter escopo, testes e PR próprios quando ultrapassarem a
-finalidade da branch de refinamentos.
+### Backend e dados
 
-### Ideias secundárias — experiência e acabamento
-
-1. Melhorias de fluxo e redução de tarefas manuais.
-2. Usabilidade, acessibilidade e feedback de interface.
-3. Responsividade progressiva para diferentes telas e proporções.
-4. Segurança de interação e autenticação, sem armazenar dados sensíveis no
-   navegador.
-5. Personalização do usuário, modo escuro e preferências locais.
-6. Recomendações e descoberta de obras dentro do acervo da biblioteca.
-
-Refinamentos de experiência pertencem a esta segunda fila. Uma melhoria
-secundária que introduza regra crítica de domínio deve virar incremento primário
-antes da implementação.
-
-## Estado das ideias primárias
-
-### Whitelabel e multibiblioteca
-
-#### Concluído
-
-- Biblioteca possui identidade, slug, tema, imagens e preferências próprias.
-- Usuário é global; perfil, estado e acesso institucional pertencem a
+- Spring Boot, Spring Security, Spring Data JPA, Thymeleaf e Flyway.
+- PostgreSQL é o banco de produção; H2 apoia testes isolados.
+- Migrations aplicadas são imutáveis. Toda evolução usa uma nova versão Flyway.
+- Consultas devem permanecer parametrizadas por JPA ou APIs JDBC equivalentes.
+- Usuário é identidade global; papel, estado e acesso institucional pertencem a
   `VinculoUsuarioBiblioteca`.
-- Login local e Google exigem vínculo institucional ativo.
-- Acervo, exemplares, empréstimos, reservas e preferências possuem vínculo com
-  a biblioteca correta.
-- Repositórios, serviços e constraints impedem relações conhecidas entre dados
-  de bibliotecas diferentes.
-- O frontend utiliza variáveis semânticas para aplicar a identidade visual.
+- Acervo, empréstimos, reservas, preferências e gestão administrativa precisam
+  respeitar a biblioteca ativa em todas as consultas e mutações.
 
-#### Pendente
+### Frontend e estilos
 
-- A biblioteca ativa ainda é resolvida pelo slug padrão configurado em
-  `BIBLIOTECA_SLUG_PADRAO`.
-- Falta resolver e validar a instituição por sessão, domínio ou requisição.
-- Falta a experiência de seleção para usuários vinculados a mais de uma
-  biblioteca.
-- As autoridades do Spring Security ainda precisam acompanhar a biblioteca
-  selecionada dinamicamente.
+- Lightning CSS é a ferramenta oficial de bundling, minificação e
+  compatibilidade.
+- BEM orienta novos componentes sem exigir renomeação imediata do legado.
+- SMACSS separa base, layout, módulos, estados e identidade institucional.
+- ITCSS orienta a ordem da cascata sem impor camadas sem benefício concreto.
+- CSS Modules permanece desabilitado.
+- Bundles são gerados e ignorados pelo Git; arquivos gerados não devem ser
+  editados manualmente.
+- `theme.css` permanece depois dos bundles para aplicar tokens whitelabel.
+- Alteração visual exige build reproduzível, testes arquiteturais e validação
+  visual proporcional ao risco.
 
-#### Gate
+### Compatibilidade de domínio
 
-Não ativar uma segunda biblioteca real enquanto o contexto institucional for
-global. O isolamento de dados existe, mas o atendimento simultâneo de duas
-instituições depende da resolução da biblioteca em cada requisição.
-
-### Obras, edições, registros e exemplares
-
-#### Concluído
-
-- A V7 introduziu a hierarquia
+- O modelo novo usa
   `ObraBibliografica -> Edicao -> RegistroAcervo -> Exemplar`.
-- Obra e edição podem ser compartilhadas; registro, CDU, tombo, condição,
-  localização e disponibilidade são institucionais.
-- ISBN e CDU são opcionais e pertencem às camadas corretas do modelo.
-- A V8 vinculou empréstimos ao exemplar e reservas ao registro de acervo.
-- A V9 levou categorias ao catálogo compartilhado.
-- Cadastro manual e importação externa criam ou reutilizam catálogo e edição,
-  gerando registro e primeiro exemplar de forma transacional.
-- Edição e exclusão do item institucional preservam o catálogo compartilhado.
-- O backend está separado por módulos de negócio e responsabilidades.
+- `Obra`, `ObraService` e `SincronizadorAcervoLegado` ainda atendem consumidores
+  não migrados e não podem ser removidos prematuramente.
+- A biblioteca ativa ainda depende de `BIBLIOTECA_SLUG_PADRAO`; não ativar uma
+  segunda instituição real até existir resolução institucional por requisição,
+  sessão ou domínio e autoridades coerentes com esse contexto.
 
-#### Compatibilidade ainda necessária
+## Autenticação consolidada no checkpoint
 
-- `Obra`, `ObraService` e `SincronizadorAcervoLegado` continuam atendendo telas
-  e contratos ainda não migrados.
-- O primeiro exemplar ainda é escolhido implicitamente em parte dos fluxos.
-- Registros de edições diferentes aparecem como itens independentes no acervo,
-  embora edição e volume já sejam identificados visualmente.
+- Spring Security continua responsável por autenticação, autorização e CSRF.
+- Senhas locais usam BCrypt.
+- Google OIDC exige e-mail verificado e identifica a conta pelo `sub` do Google.
+- `Lembrar-me` usa tokens persistentes armazenados pela tabela Flyway V13
+  `persistent_logins`.
+- O cookie `BIBLIOTECA_LEMBRAR` é `HttpOnly`, dura 14 dias por padrão e possui
+  limite de 30 dias.
+- Produção exige `REMEMBER_ME_KEY` estável e cookie `Secure`; rotação da chave
+  invalida logins persistentes existentes.
+- Sem chave configurada no desenvolvimento, uma chave temporária é criada e os
+  logins lembrados expiram após reinício.
+- Tokens expirados são removidos por tarefa diária.
+- Telefones brasileiros são validados por libphonenumber e persistidos em E.164.
+- Validação de sintaxe de e-mail não comprova posse. Confirmação de e-mail e
+  convites institucionais continuam planejados, não implementados.
 
-#### Pendente
+## Baseline de segurança observada
 
-- Tornar o novo modelo a fonte principal de todos os fluxos.
-- Adaptar empréstimos para selecionar `exemplarId` explicitamente.
-- Agrupar visualmente uma obra e suas edições sem confundir volume com edição.
-- Revisar limites e regras quando múltiplos exemplares estiverem expostos.
-- Implementar a ação administrativa que transforma uma reserva aprovada em
-  empréstimo e marca a reserva como `ATENDIDA` na mesma transação.
-- Remover a compatibilidade somente depois de todos os consumidores migrarem.
+A revisão estática anterior não confirmou exploração crítica ativa, SQL
+Injection, XSS explorável, SSRF ou path traversal. Isso não equivale a prova de
+ausência. Foram confirmadas lacunas de defesa, detecção e configuração.
 
-### Catálogo externo — Open Library
+### Proteções já existentes
 
-#### Concluído
+- CSRF do Spring Security permanece habilitado.
+- Chamadas mutáveis do frontend enviam o token CSRF.
+- APIs de persistência observadas usam parâmetros, sem concatenação direta de
+  entrada do usuário em SQL.
+- Thymeleaf escapa texto por padrão; fluxos frontend principais usam
+  `textContent`, criação de DOM ou escape explícito.
+- Escopo institucional é aplicado nos principais fluxos de circulação, acervo
+  e gestão de usuários.
+- Avatar passa por limite, decodificação real, dimensões, recorte e
+  recodificação PNG antes do armazenamento.
+- Open Library usa bases configuradas, timeouts e redirecionamento desabilitado;
+  não aceita uma URL arbitrária fornecida pelo usuário.
+- Actuator exige perfil administrativo.
 
-- Search API, Works API e Editions API são acessadas por um adaptador isolado.
-- Endpoints externos são administrativos e recebem somente termos,
-  paginação e identificadores limitados.
-- JSON externo é convertido para DTOs locais.
-- Obras e edições em português são priorizadas sem excluir materiais externos.
-- Assuntos reconhecidos podem sugerir as categorias locais.
-- A V10 registra integrações externas e referências de obra ou edição.
-- A importação é idempotente por provedor, tipo e identificador externo.
-- O modal permite escolher uma obra e uma edição por vez.
-- A confirmação final persiste catálogo, acervo, exemplar, referências e capa
-  na mesma operação controlada.
-- Capas possuem validação de identificador, HTTPS, tipo, tamanho e dimensões.
+### Lacunas prioritárias confirmadas
 
-#### Pendente de acompanhamento
+1. **Logs e alertas de segurança:** não há trilha central de autenticação,
+   negação de acesso, limitação, upload suspeito e eventos administrativos.
+2. **Abuso e força bruta:** login, cadastro, upload e endpoints custosos não
+   possuem rate limiting explícito.
+3. **Cookies e headers:** atributos de sessão não estão uniformemente explícitos
+   em produção e não existe Content Security Policy controlada.
+4. **Upload de capas:** valida apenas tipo declarado e extensão e preserva os
+   bytes originais em área pública; falta decodificar, limitar pixels, remover
+   metadados e recodificar.
+5. **Container e exposição:** imagem não declara usuário não-root; faltam limites
+   de CPU, memória e PIDs, redução de capabilities, filesystem somente leitura e
+   rotação explícita de logs. Publicação de portas pode alcançar todas as
+   interfaces dependendo do host.
+6. **Supply chain:** Dependabot/SBOM não estão operacionais, ações e imagens não
+   estão presas a SHA/digest e `appleboy/scp-action@master` é referência mutável.
+7. **Monitoramento:** faltam métricas e alertas para CPU, memória, reinícios,
+   latência, erros, tentativas de login e espaço em disco.
+8. **Exceções:** algumas respostas propagam `getMessage()` e precisam de contrato
+   seguro, correlação e registro interno sem revelar detalhes técnicos.
+9. **Dados em repouso:** criptografia do banco e dos dumps não está demonstrada;
+   backups usam permissões restritas, mas não há evidência de criptografia.
+10. **Dependências externas no navegador:** Google Fonts e Font Awesome/CDN
+    exigem decisão entre auto-hospedagem, SRI e allowlist de CSP.
 
-- Inspecionar periodicamente no PostgreSQL a obra, edição, registro, exemplar e
-  referências gerados por importações reais.
-- Confirmar permanência das capas depois de reinicializações e deploys.
-- Observar latência, limites e indisponibilidade da Open Library.
-- Importação de múltiplas obras permanece ideia futura, não requisito atual.
+## Referencial de segurança
 
-## Estado das ideias secundárias
+- OWASP Top 10:2025 classifica os riscos; não deve ser tratado como checklist
+  completo.
+- OWASP ASVS 5.0.0 fornece requisitos verificáveis. Ao citar um controle, usar
+  identificador versionado no formato `v5.0.0-x.y.z`.
+- A meta inicial é uma baseline compatível com ASVS nível 1, registrando de
+  forma explícita o que ainda exige nível 2 ou decisão de infraestrutura.
+- Referências oficiais:
+  - <https://top10.owasp.org/2025/0x00_2025-Introduction/>
+  - <https://asvs.owasp.org/>
+  - <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>
+  - <https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html>
 
-### Funcionalidades consolidadas no código
+## Princípios para esta branch
 
-- O cabeçalho desktop possui uma engrenagem autenticada para acessar as
-  configurações da conta.
-- O menu móvel possui a ação equivalente.
-- O atalho atual direciona para `perfil#dados-pessoais`.
-- O atalho de configurações dentro do perfil deixou de ser um link vazio.
-- `acervo.html` permite alternar entre lista detalhada, cards compactos e
-  grade com destaque para as capas.
-- A escolha do modo visual é preservada no navegador pela chave
-  `acervo:visualizacao` e valores desconhecidos voltam com segurança para
-  `lista`.
-- Os três modos mantêm título, autor, edição, status e ações essenciais para
-  não depender exclusivamente da imagem.
-- Os controles de visualização expõem estado por `aria-pressed`, foco visível
-  e permanecem disponíveis em telas menores.
-- A busca principal separa pesquisa por título, autor e assunto; o painel de
-  refinamento responde por tipo, gêneros/assuntos e período; a barra de
-  resultados responde por ordenação, paginação e modo de exibição.
-- Os gêneros são derivados das categorias realmente presentes no acervo,
-  exibem contagens e aceitam seleção múltipla no desktop e no mobile.
-- O painel de filtros é uma barra lateral no tablet e um diálogo centralizado,
-  alto e com rolagem interna no celular.
-- A paginação oferece 8, 12, 24 ou 36 resultados e acompanha os filtros e a
-  ordenação efetivamente aplicados.
-- `acervo.js` e `estante.js` foram reduzidos a orquestradores; apresentação,
-  painel de filtros, modos visuais, lista de obras e acesso à API pública foram
-  separados em módulos próprios.
-- Todas as páginas principais possuem um loader compartilhado, com estado de
-  carregamento, latência de resposta e informação de rede quando suportada.
-- O loader é um módulo ES importado explicitamente pelos consumidores, sem
-  publicar APIs internas em `window` ou `globalThis`.
+- Controles devem ser proporcionais ao risco e mensuráveis por teste ou
+  evidência operacional.
+- Segurança não pode depender somente do frontend.
+- Não registrar senha, cookie, token, segredo OAuth, CSRF, conteúdo de mensagem,
+  e-mail ou telefone completos.
+- Não registrar corpo completo de requisição ou resposta por padrão.
+- Identificadores em logs devem ser internos ou pseudonimizados.
+- CSP começa em `Report-Only`; bloqueio só ocorre depois de observar e corrigir
+  violações legítimas.
+- Rate limiting começa conservador, responde `429` e não revela se uma conta
+  existe.
+- Validação de upload usa allowlist, conteúdo real, limites e recodificação;
+  extensão e `Content-Type` do cliente nunca são prova isolada.
+- Monitoramento não deve coletar conteúdo pessoal desnecessário.
+- Mudança de segurança que degrada login, circulação ou acessibilidade deve ser
+  revista antes de avançar.
+- Nenhum scanner ofensivo aponta para produção sem autorização, escopo e janela
+  formalmente definidos.
 
-### Ideias registradas para a sequência
+## Plano incremental de hardening
 
-1. Criar um modal de configurações do usuário aberto pela engrenagem, evitando
-   o redirecionamento para o perfil.
-2. Substituir os dropdowns extensos de obra e usuário no empréstimo por
-   seletores pesquisáveis e acessíveis.
-3. Evoluir a confirmação de e-mail sem misturar identidade global, convite e
-   vínculo institucional.
-4. Criar a experiência administrativa de atendimento de uma reserva aprovada.
-5. Implementar modo escuro sobre os tokens semânticos do whitelabel.
-6. Tornar funcionais as recomendações da home e da estante usando somente o
-   acervo da biblioteca ativa.
-7. Continuar a revisão responsiva por componente usando `rem`, `clamp()`, Grid
-   e breakpoints orientados pelo conteúdo, sem introduzir um framework CSS
-   apenas para substituir o estilo atual.
-8. Revisar continuamente contraste, teclado, foco, movimento reduzido, estados
-   de carregamento, mensagens de erro e prevenção de envio duplicado.
+### Fase 0 — baseline e contratos
 
-## Decisões de implementação dos refinamentos
+1. Inventariar endpoints, perfis, dados sensíveis, integrações e fronteiras de
+   confiança.
+2. Criar uma matriz enxuta de ameaças, controles atuais, evidências e lacunas.
+3. Fixar testes de regressão para CSRF, autorização e isolamento institucional.
+4. Definir formato de evento de segurança, correlação e política de retenção.
 
-- A visualização em grade não deve apresentar somente a capa: título e estado
-  precisam continuar disponíveis para acessibilidade e para capas ausentes.
-- Preferências locais não sensíveis podem usar armazenamento do navegador.
-- Preferências ligadas à conta ou que devam acompanhar dispositivos diferentes
-  deverão possuir contrato de backend próprio.
-- O futuro modal de configurações deve reutilizar um único componente no
-  cabeçalho e no perfil, com foco controlado, fechamento por `Escape` e retorno
-  do foco ao botão que o abriu.
-- O fluxo de reserva para empréstimo não será apenas um preenchimento visual:
-  deverá validar biblioteca, usuário, reserva e exemplar na mesma transação.
-- Um framework visual não será adicionado sem ganho concreto que justifique
-  custo, conflitos de estilo e aumento do bundle.
+### Fase 1 — sessão, cookies e headers
 
-## Evidências do ciclo funcional anterior
+1. Tornar explícitos `Secure`, `HttpOnly` e `SameSite` para cookies de sessão e
+   Remember-Me conforme ambiente.
+2. Confirmar proteção contra session fixation e invalidar sessão corretamente
+   no logout.
+3. Aplicar `nosniff`, política de referrer, política de permissões, proteção de
+   framing e HSTS somente quando HTTPS for garantido.
+4. Introduzir CSP em modo `Report-Only`, mapeando dependências e scripts atuais.
+5. Cobrir headers e cookies por testes de integração.
 
-Os números abaixo registram o ciclo que implementou os refinamentos funcionais;
-não substituem a validação da worktree atual.
+### Fase 2 — auditoria e tratamento de erros
 
-- A validação visual dos três modos, filtros e comportamento responsivo do
-  acervo foi concluída pelo desenvolvedor.
-- 58 arquivos JavaScript passaram na verificação de sintaxe.
-- 58 testes JavaScript, distribuídos em 13 arquivos, foram aprovados.
-- A suíte Java executou 222 testes, com 0 falhas, 0 erros e 1 ignorado.
-- O único teste ignorado foi `FlywayPostgresIntegrationTest`, condicionado à
-  variável externa `TEST_POSTGRES_URL` e executado no CI com PostgreSQL real.
-- Testes de arquitetura frontend, integridade dos recursos e renderização
-  Thymeleaf foram aprovados.
-- `git diff --check` foi aprovado.
-- Durante a revisão, a API inicialmente global do loader foi substituída por
-  exports e imports de módulo, preservando a regra arquitetural existente.
+1. Registrar sucesso/falha de autenticação, logout, acesso negado, alterações
+   administrativas, rejeições de upload e falhas inesperadas.
+2. Adicionar correlation ID confiável por requisição.
+3. Sanitizar campos para impedir log injection e limitar tamanho de mensagens.
+4. Retornar erros públicos estáveis e manter detalhes somente no log interno.
+5. Definir retenção, rotação, acesso e alertas mínimos.
 
-## Riscos e gates atuais
+### Fase 3 — resistência a abuso
 
-1. **Segunda biblioteca real:** bloqueada pelo contexto institucional ainda
-   global.
-2. **Circulação com múltiplas cópias:** depende da seleção explícita do
-   exemplar e da migração dos consumidores legados.
-3. **Atendimento de reserva:** exige transação de domínio; não deve ser tratado
-   apenas como preenchimento automático do formulário.
-4. **Modo escuro:** precisa manter contraste e combinar cores institucionais
-   com superfícies claras ou escuras.
-5. **Lembrar-me:** exige `REMEMBER_ME_KEY` estável e cookie `Secure` no deploy;
-   rotação da chave invalida todos os tokens existentes.
-6. **Recomendações:** todas as consultas devem respeitar a biblioteca ativa e
-   possuir limites para não carregar o catálogo inteiro.
-7. **Loader e métricas:** a velocidade exibida é uma estimativa baseada nas
-   APIs de desempenho e conexão do navegador, sem chamadas externas de teste.
+1. Aplicar limites conservadores em login, cadastro, recuperação futura de
+   conta, uploads e integrações custosas.
+2. Para a instância única atual, preferir Bucket4j com armazenamento em memória;
+   migrar para Redis somente quando houver múltiplas réplicas.
+3. Testar sucesso normal, estouro, recuperação da janela e resposta `429`.
 
-## Ponto exato de parada
+### Fase 4 — upload seguro
 
-A branch experimental parte de `469c10c`. A worktree contém Remember-Me
-persistente, Flyway V13, libphonenumber, retenção de tokens, testes e
-documentação. A suíte automatizada e a barreira de repositório estão aprovadas,
-mas ainda não existe commit nem inspeção do Verifly para este incremento.
+1. Unificar o pipeline de capas com o rigor já usado por avatares.
+2. Limitar bytes, dimensões e total de pixels antes do processamento completo.
+3. Decodificar a imagem real, remover metadados e recodificar em formato aceito.
+4. Gerar nome UUID, MIME pelo servidor e armazenar fora do classpath.
+5. Rejeitar inicialmente SVG, GIF e AVIF onde não houver necessidade comprovada.
+6. Testar arquivos truncados, polyglots conhecidos, dimensões abusivas, MIME
+   falso, extensão dupla e path traversal.
 
-## Próximos passos
+### Fase 5 — container, deploy e supply chain
 
-1. Configurar uma `REMEMBER_ME_KEY` local e validar login, reinício e logout no
-   navegador.
-2. Revisar `git status` e o diff completo do checkpoint.
-3. Executar a barreira staged antes do commit.
-4. Criar o commit somente após aprovação funcional.
-5. Inspecionar o SHA com o Verifly usando worktree limpa.
-6. Planejar deduplicação e refinamentos apenas em mudança posterior.
+1. Executar container como usuário não-root e reduzir capabilities.
+2. Usar `no-new-privileges`, filesystem somente leitura e volumes graváveis
+   estritamente necessários.
+3. Definir limites de CPU, memória, PIDs e rotação de logs.
+4. Não publicar PostgreSQL externamente; restringir aplicação ao proxy ou
+   interface esperada.
+5. Fixar GitHub Actions por commit SHA e imagens por digest quando viável.
+6. Adicionar checksum do Maven Wrapper, SBOM CycloneDX, auditoria Maven/npm,
+   Gitleaks, análise estática e scan de imagem.
+7. Remover tolerâncias como `dependency:go-offline || true` quando mascararem
+   falhas do pipeline.
+
+### Fase 6 — observabilidade e resposta
+
+1. Expor métricas autenticadas para JVM, CPU, memória, threads, GC, latência,
+   `4xx`, `5xx`, `429`, falhas de login, acessos negados e armazenamento.
+2. Alertar sobre consumo sustentado, reinícios, erro elevado, autenticação
+   anômala, disco baixo e ausência inesperada de logs.
+3. Documentar triagem, contenção, preservação de evidência e recuperação.
+
+### Fase 7 — testes dinâmicos controlados
+
+1. Criar ambiente descartável com banco, credenciais e uploads sintéticos.
+2. Executar OWASP ZAP, Nikto, Gobuster e Nmap somente contra esse ambiente.
+3. Limitar taxa, registrar escopo e preservar evidências reproduzíveis.
+4. Converter toda vulnerabilidade confirmada em teste automatizado na Biblioteca
+   e, quando aplicável, em incidente/check do Verifly.
+5. Nunca usar Maltego, ZGrab ou varredura ampla como substituto de modelagem e
+   autorização formal.
+
+## Gates de aceitação
+
+Cada incremento de segurança deve cumprir, conforme o escopo:
+
+1. teste unitário ou de integração que falha sem o controle;
+2. teste do caminho legítimo para evitar bloqueio de usuário real;
+3. Maven `clean verify` e testes JavaScript;
+4. bundles CSS reproduzíveis quando houver alteração de frontend;
+5. `git diff --check` e barreira de integridade;
+6. ausência de segredos e dados pessoais em diff, logs e artefatos;
+7. revisão de desempenho quando o controle atua em toda requisição;
+8. validação manual proporcional ao risco;
+9. commit temático, worktree limpa e inspeção do SHA pelo Verifly quando sua
+   configuração estiver apta.
+
+## Fora do escopo imediato
+
+- MFA obrigatória para todos os leitores.
+- WAF agressivo antes de conhecer tráfego e falsos positivos.
+- antivírus síncrono pesado em cada imagem sem infraestrutura dedicada;
+- criptografia campo a campo sem desenho de chaves, consultas e recuperação;
+- regras complexas de senha que reduzam usabilidade sem ganho demonstrado;
+- CSP bloqueante antes do período `Report-Only`;
+- testes ofensivos em produção;
+- alteração simultânea do modelo multibiblioteca ou remoção do legado.
+
+## Ponto exato de continuação
+
+O código de autenticação está commitado e validado no SHA `0e25c1b`. A branch
+ativa contém um primeiro lote de segurança ainda não commitado: política
+explícita de sessão e cookies, headers de segurança, CSP em `Report-Only`,
+rotação de sessão, endurecimento do Remember-Me, validação defensiva do nome de
+usuário e respostas genéricas para identificadores de URL inválidos. O arquivo
+`InjectionSecurityTest` executa payloads reais contra Spring Security,
+controllers, JPA e banco H2 descartável, sem atingir produção.
+
+Validação mais recente deste lote:
+
+- SQL Injection em login, busca, persistência e path variable: bloqueada ou
+  tratada como texto, sem execução;
+- XSS persistente em nome de usuário: o teste revelou aceitação inicial; a
+  entrada agora é rejeitada pelo contrato, serviço e domínio;
+- path traversal no upload de capa: nome externo não controla o destino final;
+- detalhes internos de conversão de URL: não são mais devolvidos ao cliente;
+- Maven: `274` testes, `0` falhas, `0` erros e `1` teste de PostgreSQL ignorado
+  por depender de infraestrutura opcional;
+- JavaScript: `70` testes aprovados;
+- Lightning CSS: `9` bundles aprovados;
+- `git diff --check`: aprovado.
+
+Ordem recomendada para a próxima sessão:
+
+1. revisar o diff do primeiro lote e confirmar seu escopo;
+2. decidir com o usuário o destino de
+   `docs/desenvolvedor/teste-gestao-usuarios.md` sem apagá-lo automaticamente;
+3. avaliar a telemetria da CSP em `Report-Only` antes de torná-la bloqueante;
+4. iniciar o formato de eventos de segurança e a política de retenção;
+5. planejar rate limiting por risco, começando por login e recuperação;
+6. preparar DAST autenticado somente em ambiente local isolado, com escopo e
+   limites explícitos, antes de considerar ZAP, Nikto ou enumeração de rotas.
 
 ## Limites de operação
 
-- Não criar ou trocar branch sem autorização antecipada.
-- Não fazer PR, merge, release ou deploy sem autorização explícita.
-- Não editar migrations já aplicadas em ambiente compartilhado.
-- Não ativar uma segunda biblioteca enquanto o contexto depender do slug
-  padrão.
-- Não remover classes de compatibilidade antes da migração de todos os fluxos.
-- Não misturar segredos, tokens ou senhas em preferências do navegador.
-- Não promover migrations sem backup, recuperação e validação em PostgreSQL.
-- Não editar bundles CSS nem alterar ordem de cascata sem teste e validação visual.
-- Não usar codificação padrão do PowerShell para regravar fontes textuais.
+- Não fazer push, PR, merge, release ou deploy sem autorização explícita.
+- Não modificar ou excluir trabalho não rastreado do usuário.
+- Não editar migrations já aplicadas; criar uma nova migration quando necessário.
+- Não alterar segredos reais nem imprimir `Auth.env` em ferramentas ou logs.
+- Não enfraquecer CSRF, autenticação ou autorização para facilitar testes.
+- Não expor Actuator, PostgreSQL, uploads privados ou dashboard administrativo.
+- Não alterar a política do Verifly dentro desta branch da Biblioteca.
+- Não executar scanners contra hosts externos ou produção sem autorização formal.
+- Não confundir ausência de achado estático com ausência de vulnerabilidade.

@@ -4,13 +4,16 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,6 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,6 +40,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.boot.web.server.servlet.Session.SessionTrackingMode;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
@@ -111,6 +117,9 @@ class ApplicationContextTest {
     @Autowired
     private TarefaLimpezaTokensPersistentes limpezaTokensPersistentes;
 
+    @Autowired
+    private ServerProperties propriedadesServidor;
+
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -131,6 +140,49 @@ class ApplicationContextTest {
 
         assertEquals(13, migracoesAplicadas);
         assertEquals("13", versaoAtual);
+    }
+
+    @Test
+    void configuracaoBaseDeveRestringirCookieESessao() {
+        var sessao = propriedadesServidor.getServlet().getSession();
+        var cookie = sessao.getCookie();
+
+        assertEquals(Duration.ofMinutes(30), sessao.getTimeout());
+        assertEquals(Set.of(SessionTrackingMode.COOKIE), sessao.getTrackingModes());
+        assertEquals(Boolean.TRUE, cookie.getHttpOnly());
+        assertEquals(Boolean.FALSE, cookie.getSecure());
+        assertEquals("Lax", cookie.getSameSite().attributeValue());
+    }
+
+    @Test
+    void respostasDevemExporHeadersDeSegurancaSemBloquearCsp() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string(
+                        "Referrer-Policy",
+                        "strict-origin-when-cross-origin"))
+                .andExpect(header().string(
+                        "Permissions-Policy",
+                        "camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
+                .andExpect(header().string(
+                        "Content-Security-Policy-Report-Only",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString(
+                                        "default-src 'self'"),
+                                org.hamcrest.Matchers.containsString(
+                                        "object-src 'none'"),
+                                org.hamcrest.Matchers.containsString(
+                                        "frame-ancestors 'none'"))))
+                .andExpect(header().doesNotExist("Content-Security-Policy"))
+                .andExpect(header().doesNotExist("Strict-Transport-Security"));
+
+        mvc.perform(get("/").secure(true))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        "Strict-Transport-Security",
+                        "max-age=31536000"));
     }
 
     @Test
@@ -155,9 +207,16 @@ class ApplicationContextTest {
                 .andReturn();
         var csrf = (CsrfToken) paginaLogin.getRequest().getAttribute("_csrf");
         assertNotNull(csrf);
+        String identificadorSessaoAntesDoLogin = sessao.getId();
 
         var resultadoLogin = mvc.perform(post("/login")
                         .session(sessao)
+                        .with(requisicao -> {
+                            requisicao.setRequestedSessionId(
+                                    identificadorSessaoAntesDoLogin);
+                            requisicao.setRequestedSessionIdValid(true);
+                            return requisicao;
+                        })
                         .header(csrf.getHeaderName(), csrf.getToken())
                         .param("username", email)
                         .param("password", senha))
@@ -165,6 +224,7 @@ class ApplicationContextTest {
                 .andExpect(redirectedUrl("/"))
                 .andReturn();
 
+        assertNotEquals(identificadorSessaoAntesDoLogin, sessao.getId());
         assertNull(resultadoLogin.getResponse().getCookie("BIBLIOTECA_LEMBRAR"));
         assertEquals(0, jdbc.queryForObject(
                 "select count(*) from persistent_logins where username = ?",
@@ -218,6 +278,8 @@ class ApplicationContextTest {
         var cookie = resultado.getResponse().getCookie("BIBLIOTECA_LEMBRAR");
         assertNotNull(cookie);
         assertTrue(cookie.isHttpOnly());
+        assertEquals("/", cookie.getPath());
+        assertEquals("Lax", cookie.getAttribute("SameSite"));
         assertTrue(cookie.getMaxAge() > 0);
         assertEquals(1, jdbc.queryForObject(
                 "select count(*) from persistent_logins where username = ?",
@@ -227,6 +289,35 @@ class ApplicationContextTest {
         mvc.perform(get("/api/usuarios/me").cookie(cookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(email));
+
+        var paginaAutenticada = mvc.perform(get("/").session(sessao))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrfLogout = (CsrfToken) paginaAutenticada.getRequest()
+                .getAttribute("_csrf");
+        assertNotNull(csrfLogout);
+
+        var resultadoLogout = mvc.perform(post("/logout")
+                        .session(sessao)
+                        .cookie(cookie)
+                        .header(csrfLogout.getHeaderName(), csrfLogout.getToken()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"))
+                .andReturn();
+
+        var cookieRememberMeRemovido = resultadoLogout.getResponse()
+                .getCookie("BIBLIOTECA_LEMBRAR");
+        var cookieSessaoRemovido = resultadoLogout.getResponse()
+                .getCookie("JSESSIONID");
+        assertNotNull(cookieRememberMeRemovido);
+        assertEquals(0, cookieRememberMeRemovido.getMaxAge());
+        assertNotNull(cookieSessaoRemovido);
+        assertEquals(0, cookieSessaoRemovido.getMaxAge());
+        assertTrue(sessao.isInvalid());
+        assertEquals(0, jdbc.queryForObject(
+                "select count(*) from persistent_logins where username = ?",
+                Integer.class,
+                email));
     }
 
     @Test

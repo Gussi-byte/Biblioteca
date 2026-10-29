@@ -147,7 +147,12 @@ public class Usuario {
     }
 
     public void setNomeUsuario(String nomeUsuario) {
-        this.nomeUsuario = nomeUsuario;
+        String normalizado = RegrasUsuario.normalizarNome(nomeUsuario);
+        if (!RegrasUsuario.nomeValido(normalizado)) {
+            throw new IllegalArgumentException(
+                    "O nome não pode conter marcação ou caracteres de controle.");
+        }
+        this.nomeUsuario = normalizado;
     }
 
     public String getEmail() {

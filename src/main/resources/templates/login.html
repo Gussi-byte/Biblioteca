@@ -106,6 +106,14 @@
           <div
             class="auth-message auth-message--error"
             role="alert"
+            th:if="${param.limite != null}"
+          >
+            Muitas tentativas. Aguarde um minuto antes de tentar novamente.
+          </div>
+
+          <div
+            class="auth-message auth-message--error"
+            role="alert"
             th:if="${param.oauth2Erro != null and param.oauth2Erro[0] == 'cadastroNecessario'}"
           >
             Esta conta Google ainda não foi cadastrada. Use a opção

@@ -13,6 +13,7 @@ class RegrasUsuarioTest {
 
     @Test
     void deveNormalizarDadosRecebidosPorFluxosDiferentes() {
+        String controleNulo = Character.toString(0);
         assertEquals("Maria da Silva",
                 RegrasUsuario.normalizarNome("  Maria   da Silva  "));
         assertEquals("maria@example.com",
@@ -22,12 +23,20 @@ class RegrasUsuarioTest {
         assertEquals("+556433334444",
                 RegrasUsuario.normalizarTelefone("+55 64 3333-4444"));
         assertNull(RegrasUsuario.normalizarTelefone("  "));
+        assertEquals("Nome externo",
+                RegrasUsuario.sanitizarNomeExterno(
+                        "<Nome>" + controleNulo + " externo"));
     }
 
     @Test
     void deveValidarLimitesTecnicosDoCadastro() {
+        String controleNulo = Character.toString(0);
         assertTrue(RegrasUsuario.emailValido("leitor@example.com"));
         assertFalse(RegrasUsuario.emailValido("email-sem-dominio"));
+        assertTrue(RegrasUsuario.nomeValido("D'Ávila-Santos"));
+        assertFalse(RegrasUsuario.nomeValido("<script>alert(1)</script>"));
+        assertFalse(RegrasUsuario.nomeValido(
+                "Nome" + controleNulo + "Oculto"));
         assertTrue(RegrasUsuario.telefoneValido("(64) 3333-4444"));
         assertTrue(RegrasUsuario.telefoneValido("+55 64 91234-5678"));
         assertFalse(RegrasUsuario.telefoneValido("1234"));

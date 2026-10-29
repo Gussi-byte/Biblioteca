@@ -13,6 +13,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Padroniza exceções de validação, conflito e recurso ausente em respostas JSON
@@ -43,6 +44,13 @@ public class ManipuladorExcecoesApi {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(resposta(erro, "Requisição inválida."));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> tratarParametroDeUrlInvalido() {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("mensagem", "Parâmetro de URL inválido."));
     }
 
     @ExceptionHandler(ExcecaoConflitoNegocio.class)
