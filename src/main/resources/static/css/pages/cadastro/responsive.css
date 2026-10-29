@@ -24,7 +24,7 @@
 
 @media (max-width: 820px) {
   body {
-    background: var(--green-primary);
+    background: var(--theme-primary);
   }
 
   .login-page {
@@ -35,10 +35,10 @@
     background:
       radial-gradient(
         circle at 12% 9%,
-        rgba(255, 255, 255, 0.1),
+        rgb(255 255 255 / 10%),
         transparent 21%
       ),
-      linear-gradient(155deg, #2e7d32 0%, #1d6f2b 55%, #123c2a 100%);
+      linear-gradient(155deg, var(--theme-primary) 0%, var(--theme-primary-strong) 55%, var(--theme-primary-dark) 100%);
   }
 
   .brand-panel {
@@ -138,7 +138,12 @@
   }
 
   .brand-panel {
+    margin-bottom: 14px;
     padding-bottom: 30px;
+    border: 1px solid color-mix(in srgb, var(--theme-primary-bright) 24%, transparent);
+    border-radius: 22px;
+    box-shadow: 0 16px 34px rgb(var(--theme-shadow-color) / 14%);
+    overflow: hidden;
   }
 
   .brand-mark {
@@ -155,6 +160,7 @@
   }
 
   .login-card {
+    width: 100%;
     padding: 36px 22px 28px;
     border-radius: 22px;
   }
@@ -183,6 +189,8 @@
   .submit-button {
     height: 55px;
   }
+
+  .input-wrapper input { font-size: 16px; }
 
   .input-wrapper > i {
     width: 48px;

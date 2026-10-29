@@ -16,6 +16,8 @@ public class UsuarioCriacaoRequest {
     @NotBlank(message = "O nome de usuário é obrigatório.")
     @Size(min = RegrasUsuario.NOME_MINIMO, max = RegrasUsuario.NOME_MAXIMO,
             message = "O nome deve possuir entre 2 e 80 caracteres.")
+    @Pattern(regexp = RegrasUsuario.NOME_SEGURO_REGEX,
+            message = "O nome não pode conter marcação ou caracteres de controle.")
     private String nomeUsuario;
 
     @NotBlank(message = "O e-mail é obrigatório.")

@@ -152,10 +152,14 @@
 .history-summary__identity small { display: block; }
 .history-summary__identity strong { color: var(--users-green-900); font-size: .88rem; }
 .history-summary__identity small { max-width: 420px; margin-top: 4px; overflow: hidden; color: var(--users-muted); font-size: .73rem; text-overflow: ellipsis; white-space: nowrap; }
+.history-summary__controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
 .history-totals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .history-totals > span { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 5px; min-height: 30px; padding: 5px 9px; border: 1px solid color-mix(in srgb, var(--users-border) 75%, transparent); border-radius: 9px; color: var(--users-green-900); background: var(--users-surface); }
 .history-totals strong { font-size: .78rem; }
 .history-totals small { color: var(--users-muted); font-size: .64rem; font-weight: 700; }
+.history-collapse-button { min-height: 32px; padding: 0 11px; border: 1px solid color-mix(in srgb, var(--users-green-700) 45%, var(--users-border)); border-radius: 9px; color: var(--users-green-900); background: var(--users-surface); font-size: .7rem; font-weight: 800; cursor: pointer; transition: color 150ms ease, background 150ms ease, border-color 150ms ease; }
+.history-collapse-button:hover { color: var(--theme-on-primary, #fff); border-color: var(--users-green-700); background: var(--users-green-700); }
+.history-collapse-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--users-green-600) 25%, transparent); outline-offset: 2px; }
 .history-list { display: grid; gap: 8px; margin-top: 13px; }
 .history-item { display: grid; grid-template-columns: 38px minmax(180px, 1fr) auto; gap: 12px; align-items: center; padding: 11px 13px; border: 1px solid var(--users-border); border-radius: 12px; background: var(--users-surface); }
 .history-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; color: var(--users-green-900); background: var(--users-green-100); }

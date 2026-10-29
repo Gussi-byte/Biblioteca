@@ -85,6 +85,15 @@
 
       <section class="form-panel">
         <div class="login-card register-card">
+          <a
+            th:href="@{/}"
+            class="back-home"
+            aria-label="Voltar para a página principal"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar</span>
+          </a>
+
           <header class="login-header">
             <span class="login-kicker"> Área de cadastro </span>
 
@@ -216,7 +225,7 @@
                   inputmode="numeric"
                   pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
                   title="Use o formato (00) 00000-0000"
-                  maxlength="15"
+                  maxlength="19"
                 />
               </div>
             </div>

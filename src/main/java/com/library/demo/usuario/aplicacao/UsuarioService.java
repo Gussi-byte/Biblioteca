@@ -125,6 +125,10 @@ public class UsuarioService {
             throw new IllegalArgumentException(
                     "O nome deve possuir entre 2 e 80 caracteres.");
         }
+        if (!RegrasUsuario.nomeValido(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome não pode conter marcação ou caracteres de controle.");
+        }
 
         String email = RegrasUsuario.normalizarEmail(dados.getEmail());
         if (email == null || email.isBlank()) {
@@ -154,6 +158,10 @@ public class UsuarioService {
                 || nome.length() > RegrasUsuario.NOME_MAXIMO) {
             throw new IllegalArgumentException(
                     "O nome deve possuir entre 2 e 80 caracteres.");
+        }
+        if (!RegrasUsuario.nomeValido(nome)) {
+            throw new IllegalArgumentException(
+                    "O nome não pode conter marcação ou caracteres de controle.");
         }
 
         String email = RegrasUsuario.normalizarEmail(dados.getEmail());

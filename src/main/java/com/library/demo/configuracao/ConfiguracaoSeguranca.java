@@ -1,9 +1,14 @@
 package com.library.demo.configuracao;
 
+import java.time.Duration;
+
+import javax.sql.DataSource;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -11,9 +16,19 @@ import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.library.demo.usuario.seguranca.FiltroLimiteTentativasLogin;
+import com.library.demo.usuario.seguranca.ManipuladorFalhaLoginLocal;
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
+import com.library.demo.usuario.seguranca.ManipuladorSucessoLoginLocal;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
+import com.library.demo.usuario.seguranca.ProtecaoTentativasLogin;
+import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 
 /**
@@ -22,6 +37,29 @@ import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
  */
 @Configuration
 public class ConfiguracaoSeguranca {
+
+    private static final String POLITICA_CSP_RELATORIO = String.join("; ",
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "form-action 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+                    + "https://cdnjs.cloudflare.com",
+            "font-src 'self' data: https://fonts.gstatic.com "
+                    + "https://cdnjs.cloudflare.com",
+            "img-src 'self' data: https://covers.openlibrary.org "
+                    + "https://www.google.com",
+            "frame-src https://www.google.com",
+            "connect-src 'self'");
+
+    private static final String POLITICA_PERMISSOES = String.join(", ",
+            "camera=()",
+            "microphone=()",
+            "geolocation=()",
+            "payment=()",
+            "usb=()");
 
     private final ServicoUsuarioOidcGoogle servicoUsuarioOidcGoogle;
     private final ManipuladorFalhaOAuthGoogle manipuladorFalhaOAuthGoogle;
@@ -59,9 +97,31 @@ public class ConfiguracaoSeguranca {
 
     /** Monta a cadeia de filtros e conecta os handlers do fluxo OAuth2. */
     @Bean
-    public SecurityFilterChain cadeiaFiltrosSeguranca(HttpSecurity segurancaHttp)
+    public SecurityFilterChain cadeiaFiltrosSeguranca(
+            HttpSecurity segurancaHttp,
+            RememberMeServices servicoRememberMe,
+            ProtecaoTentativasLogin protecaoTentativasLogin,
+            ManipuladorFalhaLoginLocal manipuladorFalhaLoginLocal,
+            ManipuladorSucessoLoginLocal manipuladorSucessoLoginLocal)
             throws Exception {
         segurancaHttp
+                .headers(cabecalhos -> cabecalhos
+                        .contentTypeOptions(opcoes -> { })
+                        .frameOptions(frame -> frame.deny())
+                        .referrerPolicy(referencia -> referencia.policy(
+                                ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .permissionsPolicyHeader(permissoes -> permissoes.policy(
+                                POLITICA_PERMISSOES))
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .maxAgeInSeconds(31_536_000)
+                                .includeSubDomains(false)
+                                .preload(false))
+                        .contentSecurityPolicy(csp -> csp
+                                .policyDirectives(POLITICA_CSP_RELATORIO)
+                                .reportOnly()))
+                .sessionManagement(sessao -> sessao
+                        .sessionFixation(fixacao -> fixacao.changeSessionId())
+                        .enableSessionUrlRewriting(false))
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(
                                 "/",
@@ -157,8 +217,8 @@ public class ConfiguracaoSeguranca {
                         .loginProcessingUrl("/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?erro=true")
+                        .successHandler(manipuladorSucessoLoginLocal)
+                        .failureHandler(manipuladorFalhaLoginLocal)
                         .permitAll())
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
@@ -166,8 +226,58 @@ public class ConfiguracaoSeguranca {
                                 .oidcUserService(servicoUsuarioOidcGoogle::loadUser))
                         .successHandler(manipuladorSucessoOAuthGoogle)
                         .failureHandler(manipuladorFalhaOAuthGoogle))
-                .logout(saida -> saida.logoutSuccessUrl("/"));
+                .rememberMe(lembrar -> lembrar
+                        .rememberMeServices(servicoRememberMe))
+                .logout(saida -> saida
+                        .logoutSuccessUrl("/")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .permitAll());
+
+        segurancaHttp.addFilterBefore(
+                new FiltroLimiteTentativasLogin(protecaoTentativasLogin),
+                UsernamePasswordAuthenticationFilter.class);
 
         return segurancaHttp.build();
+    }
+
+    /** Usa a tabela criada pelo Flyway; nunca deixa o Spring alterar o schema. */
+    @Bean
+    public PersistentTokenRepository repositorioTokensPersistentes(
+            DataSource fonteDados) {
+        JdbcTokenRepositoryImpl repositorio = new JdbcTokenRepositoryImpl();
+        repositorio.setDataSource(fonteDados);
+        return repositorio;
+    }
+
+    /**
+     * Explicita os atributos do cookie persistente que o DSL nao expoe.
+     * SameSite=Lax preserva os retornos OAuth por navegacao de topo e reduz o
+     * envio do cookie em requisicoes cross-site iniciadas em segundo plano.
+     */
+    @Bean
+    public RememberMeServices servicoRememberMe(
+            PersistentTokenRepository repositorioTokensPersistentes,
+            ServicoDetalhesUsuario servicoDetalhesUsuario,
+            PropriedadesRememberMe propriedadesRememberMe) {
+        int validadeSegundos = Math.toIntExact(Duration
+                .ofDays(propriedadesRememberMe.getValidadeDias())
+                .toSeconds());
+        var servico = new PersistentTokenBasedRememberMeServices(
+                propriedadesRememberMe.getChave(),
+                servicoDetalhesUsuario,
+                repositorioTokensPersistentes);
+
+        servico.setParameter("remember-me");
+        servico.setCookieName("BIBLIOTECA_LEMBRAR");
+        servico.setTokenValiditySeconds(validadeSegundos);
+        servico.setUseSecureCookie(propriedadesRememberMe.isCookieSeguro());
+        servico.setCookieCustomizer(cookie -> {
+            cookie.setHttpOnly(true);
+            cookie.setPath("/");
+            cookie.setAttribute("SameSite", "Lax");
+        });
+        return servico;
     }
 }

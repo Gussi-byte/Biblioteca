@@ -21,6 +21,22 @@ test("escapa conteúdo antes da interpolação em HTML", () => {
   );
 });
 
+test("neutraliza payloads de JavaScript em texto e atributos HTML", () => {
+  const payloads = [
+    "<script>globalThis.invadido=true</script>",
+    '"><svg onload="globalThis.invadido=true">',
+    "'><img src=x onerror='globalThis.invadido=true'>",
+    "<a href=javascript:globalThis.invadido=true>abrir</a>",
+  ];
+
+  payloads.forEach((payload) => {
+    const seguro = escaparHtml(payload);
+    assert.equal(seguro.includes("<"), false);
+    assert.equal(seguro.includes(">"), false);
+    assert.notEqual(seguro, payload);
+  });
+});
+
 test("monta URL segura para capas enviadas", () => {
   assert.equal(
     obterUrlCapa("Memórias Póstumas.png"),

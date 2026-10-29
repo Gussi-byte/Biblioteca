@@ -23,6 +23,7 @@ branch, comandos de recuperação e controles internos não pertencem a essa ár
 - [CSS e pipeline](codex/css-e-pipeline.md)
 - [Git e pull requests](codex/git-e-prs.md)
 - [Workflow seguro](codex/workflow.md)
+- [Autenticação, identidade e convites](codex/autenticacao-e-convites.md)
 - [Incidentes críticos](codex/incidentes-criticos.md)
 
 Esses documentos são deliberadamente mais técnicos. Eles registram invariantes,

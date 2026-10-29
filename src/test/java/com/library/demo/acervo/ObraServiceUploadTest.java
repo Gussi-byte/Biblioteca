@@ -13,7 +13,11 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.Optional;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +70,7 @@ class ObraServiceUploadTest {
         Obra obra = new Obra();
         obra.setTitulo("Obra");
         MockMultipartFile capa = new MockMultipartFile(
-                "arquivoCapa", "../../capa.png", "image/png", new byte[] { 1, 2, 3 });
+                "arquivoCapa", "../../capa.png", "image/png", pngValido());
         when(obras.save(any(Obra.class))).thenAnswer(chamada -> chamada.getArgument(0));
         TransactionSynchronizationManager.initSynchronization();
 
@@ -90,6 +94,22 @@ class ObraServiceUploadTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.salvarComRelacionamentos(obra, null, null, arquivo));
+    }
+
+    @Test
+    void deveRecusarBytesInvalidosMesmoComMimeEExtensaoDeImagem() {
+        ObraService service = service();
+        Obra obra = new Obra();
+        obra.setTitulo("Obra");
+        MockMultipartFile arquivo = new MockMultipartFile(
+                "arquivoCapa",
+                "capa.png",
+                "image/png",
+                new byte[] { 1, 2, 3 });
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.salvarComRelacionamentos(
+                        obra, null, null, arquivo));
     }
 
     @Test
@@ -200,5 +220,14 @@ class ObraServiceUploadTest {
                 new ArmazenamentoCapaService(propriedades),
                 bibliotecaAtual,
                 estruturaAcervo);
+    }
+
+    private byte[] pngValido() throws Exception {
+        BufferedImage imagem = new BufferedImage(
+                2, 2, BufferedImage.TYPE_INT_ARGB);
+        try (ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
+            ImageIO.write(imagem, "png", saida);
+            return saida.toByteArray();
+        }
     }
 }

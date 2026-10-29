@@ -77,16 +77,16 @@
       </section>
 
       <section class="form-panel">
-        <a
-          th:href="@{/}"
-          class="back-home"
-          aria-label="Voltar para a página principal"
-        >
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>Voltar para página inicial</span>
-        </a>
-
         <div class="login-card">
+          <a
+            th:href="@{/}"
+            class="back-home"
+            aria-label="Voltar para a página principal"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar</span>
+          </a>
+
           <header class="login-header">
             <span class="login-kicker">Área de acesso</span>
 
@@ -101,6 +101,14 @@
             th:if="${param.erro != null}"
           >
             E-mail ou senha inválidos, ou a conta está desativada.
+          </div>
+
+          <div
+            class="auth-message auth-message--error"
+            role="alert"
+            th:if="${param.limite != null}"
+          >
+            Muitas tentativas. Aguarde um minuto antes de tentar novamente.
           </div>
 
           <div
@@ -203,7 +211,7 @@
 
             <div class="form-options">
               <label class="remember-option">
-                <input type="checkbox" />
+                <input type="checkbox" name="remember-me" value="true" />
                 <span>Lembrar-me</span>
               </label>
             </div>
