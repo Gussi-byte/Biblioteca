@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -58,4 +59,15 @@ test("reajusta a página quando a lista fica menor após uma exclusão", () => {
   assert.equal(resultado.totalPaginas, 1);
   assert.equal(resultado.quantidadeVisivel, 2);
   assert.deepEqual(paginarUsuarios([], 1, 10).itens, []);
+});
+
+test("usa confirmação acessível e pré-verifica exclusões sem pop-up nativo", () => {
+  const codigo = readFileSync(
+    new URL("../../main/resources/static/js/usuario/gestao/usuarios.js", import.meta.url),
+    "utf8",
+  );
+
+  assert.doesNotMatch(codigo, /window\.(confirm|alert)\s*\(/);
+  assert.match(codigo, /actionConfirmDialog/);
+  assert.match(codigo, /\$\{endpoint\}\/\$\{usuario\.id\}\/exclusao/);
 });

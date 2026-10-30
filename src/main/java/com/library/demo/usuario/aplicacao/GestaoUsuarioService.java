@@ -24,6 +24,7 @@ import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.reserva.dominio.Reserva;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
+import com.library.demo.usuario.aplicacao.dto.UsuarioExclusaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoItemResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
 import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
@@ -252,19 +253,9 @@ public class GestaoUsuarioService {
                 unidade.getId());
         protegerAdministrador(alvo);
 
-        if (vinculos.countByUsuarioId(usuarioId) != 1L) {
-            throw new ExcecaoConflitoNegocio(
-                    "A conta possui vínculos com outras bibliotecas e não pode ser excluída por esta unidade.");
-        }
-        boolean possuiHistorico = emprestimos.existsByUsuarioId(usuarioId)
-                || reservas.existsByUsuarioId(usuarioId)
-                || historicoGestao.existsByUsuarioIdOrOperadorIdOrRevertidoPorId(
-                        usuarioId,
-                        usuarioId,
-                        usuarioId);
-        if (possuiHistorico) {
-            throw new ExcecaoConflitoNegocio(
-                    "A conta possui histórico institucional e não pode ser excluída. Suspenda o acesso para preservar a auditoria.");
+        String restricao = obterRestricaoExclusao(usuarioId);
+        if (restricao != null) {
+            throw new ExcecaoConflitoNegocio(restricao);
         }
 
         Usuario usuario = fotos.remover(usuarioId);
@@ -273,6 +264,43 @@ public class GestaoUsuarioService {
         vinculos.flush();
         usuarios.delete(usuario);
         usuarios.flush();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioExclusaoResponse consultarExclusao(
+            Long operadorId,
+            Long usuarioId) {
+        validarAlteracao(operadorId, usuarioId);
+        Biblioteca unidade = bibliotecaAtual.obter();
+        VinculoUsuarioBiblioteca operador = exigirOperador(
+                operadorId,
+                unidade.getId());
+        exigirAdministrador(operador);
+        VinculoUsuarioBiblioteca alvo = buscarVinculo(
+                usuarioId,
+                unidade.getId());
+        protegerAdministrador(alvo);
+
+        String restricao = obterRestricaoExclusao(usuarioId);
+        return new UsuarioExclusaoResponse(
+                restricao == null,
+                restricao);
+    }
+
+    private String obterRestricaoExclusao(Long usuarioId) {
+        if (vinculos.countByUsuarioId(usuarioId) != 1L) {
+            return "A conta possui vínculos com outras bibliotecas. Remova os vínculos nas respectivas unidades antes de excluir a conta global.";
+        }
+        boolean possuiHistorico = emprestimos.existsByUsuarioId(usuarioId)
+                || reservas.existsByUsuarioId(usuarioId)
+                || historicoGestao.existsByUsuarioIdOrOperadorIdOrRevertidoPorId(
+                        usuarioId,
+                        usuarioId,
+                        usuarioId);
+        if (possuiHistorico) {
+            return "A conta possui histórico institucional e deve ser preservada para auditoria. Suspenda o acesso em vez de excluir.";
+        }
+        return null;
     }
 
     @Transactional

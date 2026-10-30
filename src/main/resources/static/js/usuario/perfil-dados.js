@@ -347,6 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
         },
       );
       const pedido = await lerRespostaHttp(response, {
+        mensagemAcessoNegado: "Seu acesso à biblioteca está suspenso ou não permite renovações. Solicite a reativação à equipe.",
         redirecionarParaLogin: true,
       });
       renovacoes.unshift(pedido);

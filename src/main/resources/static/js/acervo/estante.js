@@ -103,6 +103,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
 
       await lerRespostaHttp(resposta, {
         mensagemPadrao: "Não foi possível realizar a reserva.",
+        mensagemAcessoNegado: "Seu acesso à biblioteca está suspenso ou não permite reservas. Solicite a reativação à equipe.",
         redirecionarParaLogin: true,
       });
 
