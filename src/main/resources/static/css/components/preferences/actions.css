@@ -1,0 +1,90 @@
+.preferences-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 24px;
+  border-top: 1px solid var(--preferences-line);
+  background: #fff;
+}
+
+.preferences-modal__footer > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #71837b;
+  font-size: 0.69rem;
+}
+
+.preferences-modal__footer > p i {
+  color: #b17b19;
+}
+
+.preferences-modal__footer > p strong {
+  color: #52675e;
+}
+
+.preferences-modal__footer > p span.has-error {
+  color: #a43d3d;
+}
+
+.preferences-modal__footer > div {
+  display: flex;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.preferences-secondary-button,
+.preferences-primary-button {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preferences-secondary-button {
+  border: 1px solid #d4e0d9;
+  background: #fff;
+  color: #53685f;
+}
+
+.preferences-primary-button {
+  border: 1px solid var(--preferences-primary);
+  background: var(--preferences-primary);
+  color: #fff;
+  box-shadow: 0 7px 18px rgba(22, 132, 91, 0.18);
+}
+
+.preferences-primary-button.is-confirmed {
+  border-color: #0b6947;
+  background: #0b6947;
+}
+
+.preferences-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.76;
+}
+
+.preferences-secondary-button:hover {
+  background: #f6f9f7;
+}
+
+.preferences-primary-button:hover {
+  border-color: var(--preferences-primary-dark);
+  background: var(--preferences-primary-dark);
+}
+
+.preferences-modal button:focus-visible,
+.preferences-modal label[for="logoPreferencias"]:focus-within,
+.preferences-tab:focus-visible {
+  outline: 3px solid rgba(30, 145, 98, 0.26);
+  outline-offset: 2px;
+}

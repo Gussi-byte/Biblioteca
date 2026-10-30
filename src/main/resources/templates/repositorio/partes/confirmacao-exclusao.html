@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div
+      th:fragment="confirmacaoExclusao"
+      class="delete-dialog-overlay"
+      id="modalExcluirObra"
+      aria-hidden="true"
+    >
+      <section
+        class="delete-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="tituloModalExcluirObra"
+        aria-describedby="textoModalExcluirObra avisoModalExcluirObra"
+      >
+        <div class="delete-dialog-icon" aria-hidden="true">
+          <i class="fa-regular fa-trash-can"></i>
+        </div>
+
+        <div class="delete-dialog-content">
+          <p class="delete-dialog-eyebrow">Excluir do acervo</p>
+          <h2 id="tituloModalExcluirObra">Confirme a Exclusão</h2>
+          <p id="textoModalExcluirObra">
+            Tem certeza de que deseja excluir esta obra?
+          </p>
+
+          <div class="delete-dialog-warning" id="avisoModalExcluirObra">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>
+              Esta ação é irreversível e ocasionará na remoção da obra do acervo permanentemente.
+            </span>
+          </div>
+        </div>
+
+        <footer class="delete-dialog-actions">
+          <button
+            type="button"
+            class="delete-dialog-cancel"
+            id="cancelarExclusaoObra"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="delete-dialog-confirm"
+            id="confirmarExclusaoObra"
+          >
+            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+            <span>Excluir obra</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  </body>
+</html>

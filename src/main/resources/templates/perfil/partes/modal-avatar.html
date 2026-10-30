@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="modalAvatar">
+    <div
+      aria-hidden="true"
+      class="avatar-crop-backdrop"
+      hidden
+      id="avatarCropModal"
+    >
+      <section
+        aria-labelledby="avatarCropTitle"
+        aria-modal="true"
+        class="avatar-crop-dialog"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="avatar-crop-header">
+          <div>
+            <span>Foto de perfil</span>
+            <h2 id="avatarCropTitle">Ajuste sua foto</h2>
+          </div>
+          <button
+            aria-label="Fechar editor de foto"
+            class="avatar-crop-close"
+            id="avatarCropClose"
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <aside
+          class="avatar-fallback-notice"
+          id="avatarFallbackNotice"
+          role="note"
+          hidden
+        >
+          <span aria-hidden="true" class="avatar-fallback-notice__icon">
+            <i class="fa-brands fa-google"></i>
+          </span>
+          <div>
+            <span class="avatar-fallback-notice__eyebrow">Imagem</span>
+            <strong>Foto vinculada ao Google</strong>
+            <p>Ao salvar uma nova foto, ela substituir&aacute; a imagem atual no perfil</p>
+          </div>
+        </aside>
+        <div class="avatar-crop-body" id="avatarCropWorkspace">
+          <div class="avatar-crop-workspace">
+            <div class="avatar-crop-stage" id="avatarCropStage">
+              <div class="avatar-crop-empty" id="avatarCropEmptyState">
+                <i aria-hidden="true" class="fa-regular fa-image"></i>
+                <strong>Nenhuma foto selecionada</strong>
+                <span>Use o botão abaixo para importar uma imagem</span>
+              </div>
+              <img alt="Imagem selecionada para recorte" id="avatarCropSource" />
+            </div>
+            <div
+              aria-label="Controles de recorte"
+              class="avatar-crop-toolbar"
+              id="avatarCropToolbar"
+              hidden
+            >
+              <button
+                aria-label="Reduzir imagem"
+                data-avatar-crop-action="zoom-out"
+                type="button"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass-minus"></i>
+              </button>
+              <button
+                aria-label="Ampliar imagem"
+                data-avatar-crop-action="zoom-in"
+                type="button"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
+              <button data-avatar-crop-action="reset" type="button">
+                <i aria-hidden="true" class="fa-solid fa-arrows-rotate"></i>
+                Recentralizar
+              </button>
+            </div>
+          </div>
+          <aside class="avatar-crop-preview-panel" aria-label="Prévia da foto de perfil">
+            <div class="avatar-crop-preview-heading">
+              <strong>Prévia</strong>
+              <small>Foto de perfil</small>
+            </div>
+            <div class="avatar-crop-preview-surface">
+              <div class="avatar-crop-preview" id="avatarCropPreview"></div>
+              <span>Assim a foto aparecerá no sistema</span>
+            </div>
+            <p>
+              O formato final é circular. Você pode mover, ampliar e redimensionar
+              livremente o enquadramento.
+            </p>
+          </aside>
+        </div>
+        <p class="avatar-crop-instructions" id="avatarCropInstructions">
+          <strong>Escolha uma foto</strong>
+          <span>Use PNG, JPG ou WebP de at&eacute; 5 MB, 6000 px por lado e 25 megapixels</span>
+        </p>
+        <p aria-live="polite" class="avatar-crop-status" id="avatarCropStatus"></p>
+        <footer class="avatar-crop-actions">
+          <button class="avatar-action avatar-action--danger" id="avatarRemoveButton" type="button" hidden>
+            <i aria-hidden="true" class="fa-regular fa-trash-can"></i>
+            Remover foto
+          </button>
+          <button class="avatar-action avatar-action--select" id="avatarCropSelect" type="button">
+            <i aria-hidden="true" class="fa-regular fa-image"></i>
+            <span id="avatarCropSelectLabel">Selecionar foto</span>
+          </button>
+          <button
+            aria-label="Salvar foto — selecione uma imagem primeiro"
+            class="avatar-action avatar-action--primary is-locked"
+            id="avatarCropSave"
+            type="button"
+            disabled
+          >
+            <i aria-hidden="true" class="fa-solid fa-lock"></i>
+            <span>Salvar foto</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+    </th:block>
+  </body>
+</html>

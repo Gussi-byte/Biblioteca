@@ -1,0 +1,108 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+      <div
+        th:fragment="editorImagem"
+        sec:authorize="hasRole('ADMINISTRADOR')"
+        class="image-crop-modal-overlay"
+        id="modalRecorteMarca"
+        aria-hidden="true"
+      >
+        <section
+          class="image-crop-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tituloRecorteMarca"
+          aria-describedby="descricaoRecorteMarca"
+          tabindex="-1"
+        >
+          <header class="image-crop-modal__header">
+            <div>
+              <p class="preferences-eyebrow">Editor de imagem</p>
+              <h2 id="tituloRecorteMarca">Ajustar recorte</h2>
+              <p id="descricaoRecorteMarca">
+                Arraste e redimensione a &aacute;rea da imagem
+              </p>
+            </div>
+            <button
+              class="preferences-close"
+              id="fecharRecorteMarca"
+              type="button"
+              aria-label="Fechar editor de recorte"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </header>
+
+          <div class="image-crop-modal__body">
+            <div class="image-crop-workspace">
+              <div class="image-crop-stage" id="areaRecorteMarca">
+                <img id="imagemOriginalRecorteMarca" src="" alt="" />
+              </div>
+              <div class="image-crop-toolbar" aria-label="Controles de recorte">
+                <button type="button" data-crop-action="zoom-out" aria-label="Reduzir imagem">
+                  <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-crop-action="zoom-in" aria-label="Ampliar imagem">
+                  <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-crop-action="reset">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                  Recome&ccedil;ar
+                </button>
+              </div>
+            </div>
+
+            <aside class="image-crop-options">
+              <fieldset class="crop-format-options">
+                <legend>Formato do recorte</legend>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="free" />
+                  <span><i class="fa-regular fa-square" aria-hidden="true"></i><strong>Livre</strong><small>Arraste qualquer borda ou canto</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="horizontal" checked />
+                  <span><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><strong>Horizontal</strong><small>Cabe&ccedil;alho e rodap&eacute; &middot; 3:1</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="square" />
+                  <span><i class="fa-regular fa-square-full" aria-hidden="true"></i><strong>Quadrado</strong><small>Menu e &iacute;cones &middot; 1:1</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="formatoRecorteMarca" value="circle" />
+                  <span><i class="fa-regular fa-circle" aria-hidden="true"></i><strong>Circular</strong><small>&Aacute;rea externa transparente &middot; 1:1</small></span>
+                </label>
+              </fieldset>
+
+              <div class="crop-live-preview">
+                <div class="crop-live-preview__heading">
+                  <strong>Pr&eacute;via do resultado</strong>
+                  <small id="descricaoFormatoRecorte">Cabe&ccedil;alho e rodap&eacute;</small>
+                </div>
+                <div class="crop-live-preview__surface">
+                  <div class="crop-live-preview__frame" id="previewRecorteMarca"></div>
+                  <span>Original preservado para novos ajustes</span>
+                </div>
+              </div>
+
+              <p class="crop-editor-status" id="statusRecorteMarca" role="status"></p>
+            </aside>
+          </div>
+
+          <footer class="image-crop-modal__footer">
+            <button class="preferences-secondary-button" id="cancelarRecorteMarca" type="button">
+              Cancelar
+            </button>
+            <button class="preferences-primary-button" id="aplicarRecorteMarca" type="button">
+              <i class="fa-solid fa-check" aria-hidden="true"></i>
+              Aplicar recorte
+            </button>
+          </footer>
+        </section>
+      </div>
+  </body>
+</html>

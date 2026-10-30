@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="paineis">
+          <section
+            aria-labelledby="aba-emprestimos"
+            class="loans-section profile-tab-panel"
+            data-profile-panel="emprestimos"
+            id="painel-emprestimos"
+            role="tabpanel"
+          >
+            <div class="loans-toolbar loans-toolbar--empty">
+              <div class="loans-heading">
+                <div>
+                  <h2 class="profile-section-title">Seus Empr&eacute;stimos</h2>
+                  <p class="profile-section-description">
+                    Acompanhe as obras que est&atilde;o emprestadas em seu nome.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              id="profileLoansList"
+              class="loan-list"
+              aria-live="polite"
+            ></div>
+            <div
+              aria-live="polite"
+              class="profile-loans-empty"
+              role="status"
+              id="profileLoansEmpty"
+              hidden
+            >
+              <div aria-hidden="true" class="profile-loans-empty__icon">
+                <i class="fa-solid fa-book-open"> </i>
+              </div>
+              <h3 id="profileLoansEmptyTitle">
+                Nenhum empr&eacute;stimo ativo
+              </h3>
+              <p>Carregando seus empr&eacute;stimos...</p>
+              <a
+                class="profile-loans-empty__action"
+                href="/acervo"
+                th:href="@{/acervo}"
+              >
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass"> </i>
+                Explorar acervo
+              </a>
+            </div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-reservas"
+            class="profile-tab-panel"
+            data-profile-panel="reservas"
+            hidden=""
+            id="painel-reservas"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Suas Reservas</h2>
+              <p class="profile-section-description">
+                Acompanhe suas solicita&ccedil;&otilde;es pendentes e reservas
+                j&aacute; aprovadas pela biblioteca.
+              </p>
+            </div>
+            <div data-reservas-container=""></div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-historico"
+            class="profile-tab-panel"
+            data-profile-panel="historico"
+            hidden=""
+            id="painel-historico"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seu Hist&oacute;rico</h2>
+              <p class="profile-section-description">
+                Consulte suas atividades j&aacute; encerradas na biblioteca.
+              </p>
+            </div>
+            <div class="profile-empty-state">
+              <div class="profile-empty-state__content">
+                <div aria-hidden="true" class="profile-empty-state__icon">
+                  <i class="fa-solid fa-clock-rotate-left"> </i>
+                </div>
+                <h2>Hist&oacute;rico</h2>
+                <p>
+                  Suas reservas encerradas e empr&eacute;stimos devolvidos
+                  aparecer&atilde;o aqui.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-eventos"
+            class="profile-tab-panel"
+            data-profile-panel="eventos"
+            hidden=""
+            id="painel-eventos"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seus Eventos</h2>
+              <p class="profile-section-description">
+                Acompanhe os eventos em que voc&ecirc; estiver inscrito.
+              </p>
+            </div>
+            <div class="profile-empty-state">
+              <div class="profile-empty-state__content">
+                <div aria-hidden="true" class="profile-empty-state__icon">
+                  <i class="fa-regular fa-calendar-days"> </i>
+                </div>
+                <h2>Eventos Inscritos</h2>
+                <p>
+                  Quando voc&ecirc; se inscrever em um evento, ele
+                  aparecer&aacute; aqui.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section
+            aria-hidden="true"
+            aria-labelledby="aba-dados-pessoais"
+            class="profile-tab-panel"
+            data-profile-panel="dados-pessoais"
+            hidden=""
+            id="painel-dados-pessoais"
+            role="tabpanel"
+          >
+            <div class="profile-panel-heading">
+              <h2 class="profile-section-title">Seus Dados</h2>
+              <p class="profile-section-description">
+                Consulte e gerencie as informa&ccedil;&otilde;es vinculadas
+                &agrave; sua conta.
+              </p>
+            </div>
+            <div class="personal-data-card is-locked" id="personalDataCard">
+              <header class="personal-data-card__header">
+                <div class="personal-data-card__heading">
+                  <div aria-hidden="true" class="personal-data-card__icon">
+                    <i class="fa-regular fa-user"></i>
+                  </div>
+                  <div>
+                    <h3>Informa&ccedil;&otilde;es da conta</h3>
+                  </div>
+                </div>
+                <div class="personal-data-card__controls">
+                  <span class="personal-data-mode" id="profileDataMode">
+                    <i aria-hidden="true" class="fa-solid fa-lock"></i>
+                    Somente leitura
+                  </span>
+                </div>
+              </header>
+              <form id="profileDataForm" novalidate>
+                <fieldset id="profileDataFields" disabled>
+                  <legend>Dados pessoais edit&aacute;veis</legend>
+                  <div class="personal-data-fields">
+                    <label class="personal-data-field" for="profileNameInput">
+                      <span>Nome de usu&aacute;rio</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-user"></i>
+                        <input
+                          autocomplete="name"
+                          id="profileNameInput"
+                          maxlength="80"
+                          minlength="2"
+                          name="nomeUsuario"
+                          required
+                          type="text"
+                        />
+                      </span>
+                      <small>Nome exibido no perfil e no cabe&ccedil;alho da conta.</small>
+                    </label>
+                    <label class="personal-data-field" for="profileEmailInput">
+                      <span>E-mail</span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-regular fa-envelope"></i>
+                        <input
+                          autocomplete="email"
+                          id="profileEmailInput"
+                          maxlength="150"
+                          name="email"
+                          required
+                          type="email"
+                        />
+                      </span>
+                      <small id="profileEmailHint">
+                        Usado para acessar sua conta e receber comunica&ccedil;&otilde;es.
+                      </small>
+                    </label>
+                    <label class="personal-data-field" for="profilePhoneInput">
+                      <span>Telefone <small>(opcional)</small></span>
+                      <span class="personal-data-input">
+                        <i aria-hidden="true" class="fa-solid fa-phone"></i>
+                        <input
+                          autocomplete="tel"
+                          id="profilePhoneInput"
+                          inputmode="numeric"
+                          maxlength="19"
+                          name="telefone"
+                          pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
+                          placeholder="(00) 00000-0000"
+                          title="Use o formato (00) 00000-0000"
+                          type="tel"
+                        />
+                      </span>
+                      <small>Informe um telefone com DDD para contato.</small>
+                    </label>
+                    <div class="personal-data-field personal-data-field--dates">
+                      <span>Hist&oacute;rico da conta</span>
+                      <div class="personal-data-dates">
+                        <i aria-hidden="true" class="fa-regular fa-calendar"></i>
+                        <span>
+                          <small>Cria&ccedil;&atilde;o</small>
+                          <strong id="profileCreatedAt">&mdash;</strong>
+                        </span>
+                        <span>
+                          <small>&Uacute;ltima atualiza&ccedil;&atilde;o</small>
+                          <strong id="profileUpdatedAt">&mdash;</strong>
+                        </span>
+                      </div>
+                      <small>Datas registradas automaticamente pelo sistema.</small>
+                    </div>
+                  </div>
+                </fieldset>
+                <p
+                  aria-live="polite"
+                  class="personal-data-status"
+                  id="profileDataStatus"
+                ></p>
+                <footer class="personal-data-actions">
+                  <button
+                    class="personal-data-edit-button"
+                    id="profileEditButton"
+                    type="button"
+                    disabled
+                  >
+                    <i aria-hidden="true" class="fa-solid fa-pen"></i>
+                    Editar dados
+                  </button>
+                  <div class="personal-data-editing-actions" id="profileDataActions" hidden>
+                    <button class="personal-data-cancel" id="profileCancelButton" type="button">
+                      Cancelar
+                    </button>
+                    <button class="personal-data-save" id="profileSaveButton" type="submit">
+                      <i aria-hidden="true" class="fa-solid fa-check"></i>
+                      Salvar altera&ccedil;&otilde;es
+                    </button>
+                  </div>
+                </footer>
+              </form>
+            </div>
+            <div class="google-link-card">
+              <div>
+                <strong>Login com Google</strong>
+                <p th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}">
+                  Vincule a conta com o mesmo e-mail para habilitar uma forma
+                  adicional e segura de acesso.
+                </p>
+                <p th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}">
+                  Sua conta da biblioteca já está vinculada ao Google.
+                </p>
+              </div>
+              <form
+                method="post"
+                th:action="@{/conta/google/vincular}"
+                th:if="${usuarioLogado == null or usuarioLogado.googleSubject == null}"
+              >
+                <button class="google-link-button" type="submit">
+                  <i class="fa-brands fa-google"></i>
+                  Vincular Google
+                </button>
+              </form>
+              <span
+                class="google-link-status"
+                th:if="${usuarioLogado != null and usuarioLogado.googleSubject != null}"
+              >
+                <i class="fa-solid fa-circle-check"></i>
+                Vinculado
+              </span>
+            </div>
+          </section>
+    </th:block>
+  </body>
+</html>

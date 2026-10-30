@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const headerCss = readFileSync(
-  new URL("../../main/resources/static/css/components/header.css", import.meta.url),
+const headerAccountCss = readFileSync(
+  new URL(
+    "../../main/resources/static/css/components/header/account.css",
+    import.meta.url,
+  ),
   "utf8",
 );
 const perfilIdentityCss = readFileSync(
@@ -16,7 +19,7 @@ const perfilIdentityCss = readFileSync(
 
 test("oculta a imagem quebrada no avatar do cabeçalho", () => {
   assert.match(
-    headerCss,
+    headerAccountCss,
     /\.profile-avatar\s*>\s*\[data-avatar-image\]\[hidden\],\s*\.profile-avatar\s*>\s*\[data-avatar-initials\]\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/,
   );
 });

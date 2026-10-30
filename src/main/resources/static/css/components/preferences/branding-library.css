@@ -1,0 +1,228 @@
+.branding-library {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--preferences-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(15, 52, 39, 0.04);
+}
+
+.branding-library__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--preferences-line);
+}
+
+.branding-library__heading h4 {
+  margin: 3px 0 0;
+  color: #274a3d;
+  font-size: 0.86rem;
+}
+
+.branding-library__heading > span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eff6f2;
+  color: #587067;
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
+.branding-library__layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 400px;
+}
+
+.branding-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--preferences-line);
+  background: #f8fbf9;
+}
+
+.branding-asset {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #466056;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.branding-asset:hover {
+  border-color: #d7e6de;
+  background: #fff;
+}
+
+.branding-asset.is-selected {
+  border-color: #9dceb9;
+  background: #eaf7f0;
+  box-shadow: 0 3px 10px rgba(22, 132, 91, 0.07);
+}
+
+.branding-asset__thumbnail {
+  width: 48px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid #dce7e1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.branding-asset__thumbnail img,
+.branding-asset-editor__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.branding-asset__thumbnail img[data-effect="soft-shadow"],
+.branding-asset-editor__thumbnail img[data-effect="soft-shadow"] {
+  filter: drop-shadow(0 3px 4px rgba(9, 46, 32, 0.28));
+}
+
+.branding-asset__thumbnail img[data-effect="monochrome"],
+.branding-asset-editor__thumbnail img[data-effect="monochrome"] {
+  filter: grayscale(1);
+}
+
+.branding-asset__info {
+  min-width: 0;
+}
+
+.branding-asset__info strong,
+.branding-asset__info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branding-asset__info strong {
+  color: #315246;
+  font-size: 0.7rem;
+}
+
+.branding-asset__info small {
+  margin-top: 3px;
+  color: #819188;
+  font-size: 0.58rem;
+}
+
+.branding-asset > i {
+  display: none;
+  color: var(--preferences-primary);
+  font-size: 0.72rem;
+}
+
+.branding-asset.is-selected > i {
+  display: block;
+}
+
+.branding-asset-editor {
+  min-width: 0;
+  padding: 16px;
+}
+
+.branding-asset-editor__header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf2ef;
+}
+
+.branding-asset-editor__thumbnail {
+  width: 62px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 62px;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid #d9e6df;
+  border-radius: 11px;
+  background: #f8fbf9;
+}
+
+.branding-asset-editor__header > div {
+  min-width: 0;
+  margin-right: auto;
+}
+
+.branding-asset-editor__header small,
+.branding-asset-editor__header h4,
+.branding-asset-editor__header span {
+  display: block;
+}
+
+.branding-asset-editor__header small {
+  color: var(--preferences-primary);
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.branding-asset-editor__header h4 {
+  overflow: hidden;
+  margin: 2px 0;
+  color: #284c3f;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branding-asset-editor__header span {
+  overflow: hidden;
+  color: #829189;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branding-edit-crop-button,
+.branding-remove-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  border: 1px solid #ead9d7;
+  border-radius: 9px;
+  background: #fff;
+  color: #9b4b43;
+  cursor: pointer;
+}
+
+.branding-edit-crop-button {
+  border-color: #d4e4dc;
+  color: var(--preferences-primary);
+}
+
+.branding-edit-crop-button:hover {
+  border-color: #9fc9b7;
+  background: #f2faf6;
+}
+
+.branding-remove-button:disabled {
+  border-color: #e6ebe8;
+  color: #acb7b1;
+  cursor: not-allowed;
+}

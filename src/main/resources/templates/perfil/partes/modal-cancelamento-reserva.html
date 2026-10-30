@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="modalCancelamentoReserva">
+    <div
+      class="reservation-confirm-backdrop"
+      hidden=""
+      id="reservationCancelModal"
+    >
+      <section
+        aria-describedby="reservationCancelDescription"
+        aria-labelledby="reservationCancelTitle"
+        aria-modal="true"
+        class="reservation-confirm-modal"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="reservation-confirm-modal__header">
+          <div aria-hidden="true" class="reservation-confirm-modal__icon">
+            <i class="fa-solid fa-triangle-exclamation"> </i>
+          </div>
+          <div>
+            <span class="reservation-confirm-modal__eyebrow">
+              Confirma&ccedil;&atilde;o
+            </span>
+            <h2 id="reservationCancelTitle">Cancelar reserva</h2>
+          </div>
+          <button
+            aria-label="Fechar confirma&ccedil;&atilde;o"
+            class="reservation-confirm-modal__close"
+            data-reservation-cancel-close=""
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-xmark"> </i>
+          </button>
+        </header>
+        <div class="reservation-confirm-modal__body">
+          <p id="reservationCancelDescription">
+            Deseja realmente cancelar esta reserva?
+          </p>
+          <p class="reservation-confirm-modal__note">
+            A obra ficar&aacute; dispon&iacute;vel novamente para outros
+            leitores.
+          </p>
+        </div>
+        <footer class="reservation-confirm-modal__footer">
+          <button
+            class="reservation-confirm-modal__back"
+            data-reservation-cancel-close=""
+            type="button"
+          >
+            Voltar
+          </button>
+          <button
+            class="reservation-confirm-modal__confirm"
+            data-reservation-cancel-confirm=""
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-regular fa-circle-xmark"> </i>
+            <span> Cancelar reserva </span>
+          </button>
+        </footer>
+      </section>
+    </div>
+    </th:block>
+  </body>
+</html>
