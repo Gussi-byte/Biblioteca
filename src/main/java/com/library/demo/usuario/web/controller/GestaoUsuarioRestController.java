@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
+import com.library.demo.usuario.aplicacao.dto.UsuarioExclusaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioMensagemRequest;
@@ -81,6 +82,14 @@ public class GestaoUsuarioRestController {
                 autenticado.obter().getId(),
                 usuarioId,
                 dados.getMensagem());
+    }
+
+    @GetMapping("/{usuarioId}/exclusao")
+    public UsuarioExclusaoResponse consultarExclusao(
+            @PathVariable Long usuarioId) {
+        return gestao.consultarExclusao(
+                autenticado.obter().getId(),
+                usuarioId);
     }
 
     @DeleteMapping("/{usuarioId}")

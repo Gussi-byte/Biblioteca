@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -29,4 +30,20 @@ test("localiza biblioteca pública pelo nome sem exigir acentos", () => {
 test("alterna o rótulo do painel de detalhes", () => {
   assert.equal(rotuloDetalhes(false), "Expandir");
   assert.equal(rotuloDetalhes(true), "Recolher");
+});
+
+test("mantém a navegação institucional dentro da biblioteca selecionada", () => {
+  const template = (nome) => readFileSync(
+    new URL(`../../main/resources/templates/${nome}`, import.meta.url),
+    "utf8",
+  );
+  const header = template("fragments/header.html");
+  const sidebar = template("fragments/sidebar.html");
+  const perfil = template("perfil.html");
+
+  assert.doesNotMatch(header, /th:href="@\{\/\}"/);
+  assert.match(header, /th:href="@\{\/inicio\}"/);
+  assert.match(header, /th:href="@\{\/inicio#servicos\}"/);
+  assert.match(sidebar, /th:href="@\{\/inicio\}"/);
+  assert.match(perfil, /th:href="@\{\/inicio\}"/);
 });

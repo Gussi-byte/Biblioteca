@@ -39,6 +39,13 @@ const elementos = {
   paginaIndicador: document.getElementById("usersPageIndicator"),
   paginaAnterior: document.getElementById("previousUsersPage"),
   proximaPagina: document.getElementById("nextUsersPage"),
+  confirmacaoDialogo: document.getElementById("actionConfirmDialog"),
+  confirmacaoFormulario: document.getElementById("actionConfirmForm"),
+  confirmacaoFechar: document.getElementById("closeActionConfirmDialog"),
+  confirmacaoCancelar: document.getElementById("cancelActionConfirm"),
+  confirmacaoExecutar: document.getElementById("confirmAction"),
+  confirmacaoTitulo: document.getElementById("actionConfirmTitle"),
+  confirmacaoMensagem: document.getElementById("actionConfirmMessage"),
 };
 
 const USUARIOS_POR_PAGINA = 10;
@@ -46,6 +53,30 @@ let usuarios = [];
 let carregando = false;
 let destinatarioMensagem = null;
 let paginaAtual = 1;
+let resolverConfirmacao = null;
+
+function encerrarConfirmacao(confirmada) {
+  if (elementos.confirmacaoDialogo.open) {
+    elementos.confirmacaoDialogo.close();
+  }
+  const resolver = resolverConfirmacao;
+  resolverConfirmacao = null;
+  resolver?.(confirmada);
+}
+
+function confirmarAcao({ titulo, mensagem, rotulo = "Confirmar", perigo = false }) {
+  if (resolverConfirmacao) encerrarConfirmacao(false);
+  elementos.confirmacaoTitulo.textContent = titulo;
+  elementos.confirmacaoMensagem.textContent = mensagem;
+  elementos.confirmacaoExecutar.textContent = rotulo;
+  elementos.confirmacaoExecutar.classList.toggle("message-button--danger", perigo);
+  elementos.confirmacaoDialogo.dataset.variant = perigo ? "danger" : "default";
+  elementos.confirmacaoDialogo.showModal();
+  elementos.confirmacaoExecutar.focus();
+  return new Promise((resolve) => {
+    resolverConfirmacao = resolve;
+  });
+}
 
 function obterIniciais(nome) {
   return String(nome ?? "U")
@@ -504,7 +535,12 @@ function ocultarHistorico(painel, botao) {
 }
 
 async function reverterAlteracao(usuarioId, item, botao) {
-  if (!window.confirm(`Reverter esta alteração?\n\n${item.titulo}`)) return;
+  const confirmado = await confirmarAcao({
+    titulo: "Reverter alteração",
+    mensagem: `${item.titulo}\n\nO estado anterior do usuário será restaurado.`,
+    rotulo: "Reverter",
+  });
+  if (!confirmado) return;
   botao.disabled = true;
   try {
     const resposta = await requisicaoComCsrf(
@@ -605,7 +641,12 @@ async function alterarPerfil(usuario, seletor, icone) {
   const perfilAnterior = usuario.perfil;
   const novoPerfil = seletor.value;
   if (novoPerfil === perfilAnterior) return;
-  if (!window.confirm(`Alterar ${usuario.nomeUsuario} para ${rotuloPerfil(novoPerfil)}?`)) {
+  const confirmado = await confirmarAcao({
+    titulo: "Alterar perfil institucional",
+    mensagem: `${usuario.nomeUsuario} passará a ter o perfil ${rotuloPerfil(novoPerfil)}.`,
+    rotulo: "Alterar perfil",
+  });
+  if (!confirmado) {
     seletor.value = perfilAnterior;
     atualizarIconePerfil(icone, perfilAnterior);
     return;
@@ -629,8 +670,15 @@ async function alterarPerfil(usuario, seletor, icone) {
 
 async function alterarStatus(usuario, botao) {
   const proximoEstado = !usuario.vinculoAtivo;
-  const acao = proximoEstado ? "reativar" : "suspender";
-  if (!window.confirm(`Deseja ${acao} o acesso de ${usuario.nomeUsuario}?`)) return;
+  const confirmado = await confirmarAcao({
+    titulo: `${proximoEstado ? "Reativar" : "Suspender"} acesso`,
+    mensagem: proximoEstado
+      ? `${usuario.nomeUsuario} voltará a poder reservar, renovar e solicitar empréstimos nesta biblioteca.`
+      : `${usuario.nomeUsuario} continuará podendo entrar, consultar o perfil e ver notificações, mas não poderá reservar, renovar ou solicitar empréstimos.`,
+    rotulo: proximoEstado ? "Reativar acesso" : "Suspender acesso",
+    perigo: !proximoEstado,
+  });
+  if (!confirmado) return;
   botao.disabled = true;
   try {
     const resposta = await requisicaoComCsrf(`${endpoint}/${usuario.id}/status`, {
@@ -647,12 +695,42 @@ async function alterarStatus(usuario, botao) {
 }
 
 async function excluirConta(usuario, botao) {
-  const confirmado = window.confirm(
-    `Excluir permanentemente a conta de ${usuario.nomeUsuario}?\n\n`
-      + "Esta operação só será concluída se a conta não possuir histórico institucional e não poderá ser desfeita.",
-  );
-  if (!confirmado) return;
   botao.disabled = true;
+  let verificacao;
+  try {
+    const respostaVerificacao = await fetch(
+      `${endpoint}/${usuario.id}/exclusao`,
+      { headers: { Accept: "application/json" } },
+    );
+    verificacao = await lerRespostaHttp(respostaVerificacao, {
+      redirecionarParaLogin: true,
+    });
+  } catch (erro) {
+    notificar("error", erro.message, { title: "Não foi possível validar a exclusão" });
+    botao.disabled = false;
+    return;
+  }
+
+  if (!verificacao.permitida) {
+    notificar("warning", verificacao.motivo, {
+      title: "Conta preservada",
+      duration: 7000,
+    });
+    botao.disabled = false;
+    return;
+  }
+
+  const confirmado = await confirmarAcao({
+    titulo: "Excluir conta permanentemente",
+    mensagem: `A conta de ${usuario.nomeUsuario} não possui histórico impeditivo e será removida de forma permanente. Esta operação não poderá ser desfeita.`,
+    rotulo: "Excluir conta",
+    perigo: true,
+  });
+  if (!confirmado) {
+    botao.disabled = false;
+    return;
+  }
+
   try {
     const resposta = await requisicaoComCsrf(`${endpoint}/${usuario.id}`, {
       method: "DELETE",
@@ -716,6 +794,16 @@ elementos.mensagemFechar.addEventListener("click", fecharMensagem);
 elementos.mensagemCancelar.addEventListener("click", fecharMensagem);
 elementos.mensagemTexto.addEventListener("input", atualizarContadorMensagem);
 elementos.mensagemFormulario.addEventListener("submit", enviarMensagem);
+elementos.confirmacaoFechar.addEventListener("click", () => encerrarConfirmacao(false));
+elementos.confirmacaoCancelar.addEventListener("click", () => encerrarConfirmacao(false));
+elementos.confirmacaoFormulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  encerrarConfirmacao(true);
+});
+elementos.confirmacaoDialogo.addEventListener("cancel", (evento) => {
+  evento.preventDefault();
+  encerrarConfirmacao(false);
+});
 elementos.mensagemDialogo.addEventListener("close", () => {
   destinatarioMensagem = null;
   elementos.mensagemFormulario.reset();

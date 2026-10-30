@@ -126,7 +126,8 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(
                                 "/",
                                 "/portal",
-                                "/bibliotecas/**",
+                                "/bibliotecas/*/login",
+                                "/bibliotecas/*/cadastro",
                                 "/inicio",
                                 "/login",
                                 "/login/",
@@ -170,6 +171,10 @@ public class ConfiguracaoSeguranca {
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/usuarios")
                         .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/gestao/usuarios/*/exclusao")
+                        .hasRole("ADMINISTRADOR")
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/gestao/usuarios/**")
@@ -232,7 +237,7 @@ public class ConfiguracaoSeguranca {
                 .rememberMe(lembrar -> lembrar
                         .rememberMeServices(servicoRememberMe))
                 .logout(saida -> saida
-                        .logoutSuccessUrl("/")
+                        .logoutSuccessUrl("/inicio")
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("JSESSIONID")

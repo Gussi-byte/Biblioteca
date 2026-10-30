@@ -34,4 +34,20 @@
 .message-button--secondary { color: var(--users-ink); background: var(--users-surface); }
 .message-button--primary { display: inline-flex; align-items: center; gap: 8px; color: var(--theme-on-primary, #fff); border-color: var(--users-green-700); background: var(--users-green-700); }
 .message-button--primary:hover { background: var(--users-green-900); }
+.message-button--danger {
+  color: #fff;
+  border-color: #b42318;
+  background: #b42318;
+}
+.message-button--danger:hover { background: #8f1c13; }
 .message-button:disabled { cursor: wait; opacity: .65; }
+.confirmation-dialog__message {
+  margin: 22px 0 0;
+  color: var(--users-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.confirmation-dialog[data-variant="danger"] .confirmation-dialog__icon {
+  color: #b42318;
+  background: #fef3f2;
+}

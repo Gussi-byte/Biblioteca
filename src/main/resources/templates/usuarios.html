@@ -223,6 +223,44 @@
       </form>
     </dialog>
 
+    <dialog
+      class="message-dialog confirmation-dialog"
+      id="actionConfirmDialog"
+      aria-labelledby="actionConfirmTitle"
+      aria-describedby="actionConfirmMessage"
+    >
+      <form class="message-form" id="actionConfirmForm">
+        <header class="message-dialog__header">
+          <span class="message-dialog__icon confirmation-dialog__icon" aria-hidden="true">
+            <i class="fa-solid fa-shield-halved"></i>
+          </span>
+          <div>
+            <span class="users-eyebrow">Confirmar operação</span>
+            <h2 id="actionConfirmTitle">Confirmar alteração</h2>
+          </div>
+          <button
+            class="message-dialog__close"
+            id="closeActionConfirmDialog"
+            type="button"
+            aria-label="Fechar confirmação"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <p class="confirmation-dialog__message" id="actionConfirmMessage"></p>
+
+        <footer class="message-dialog__actions">
+          <button class="message-button message-button--secondary" id="cancelActionConfirm" type="button">
+            Cancelar
+          </button>
+          <button class="message-button message-button--primary" id="confirmAction" type="submit">
+            Confirmar
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
     <th:block th:replace="~{fragments/changelog :: component}"></th:block>
     <script type="module" th:src="@{/js/usuario/gestao/usuarios.js}"></script>
