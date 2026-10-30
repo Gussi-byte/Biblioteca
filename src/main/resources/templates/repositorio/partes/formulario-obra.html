@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div th:fragment="formularioObra" class="modal-overlay" id="modalObra">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div>
+            <p>Cadastro de acervo</p>
+            <h2 id="modalTitulo">Nova obra</h2>
+          </div>
+
+          <button class="modal-close" id="fecharModal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- ==============================================
+             Formulário principal vinculado ao objeto 'Obra'
+             Adicionado enctype para lidar com upload de arquivo
+        ================================================ -->
+        <form
+          class="obra-form"
+          th:action="@{/repositorio/salvar}"
+          th:object="${obra}"
+          method="POST"
+          enctype="multipart/form-data"
+        >
+          <input type="hidden" id="open-library-obra-id" name="obraExternaId" />
+          <input type="hidden" id="open-library-edicao-id" name="edicaoExternaId" />
+
+          <section
+            class="importador-externo"
+            id="importadorOpenLibrary"
+            aria-label="Importar obra da Open Library"
+            hidden
+          >
+            <header class="importador-externo__cabecalho">
+              <button
+                type="button"
+                class="importador-externo__voltar"
+                id="voltarImportacaoOpenLibrary"
+              >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                Voltar ao cadastro
+              </button>
+              <div>
+                <span>Catálogo externo</span>
+                <h3>Importar da Open Library</h3>
+                <p>Escolha uma obra e uma edição. Apenas um item será importado por vez.</p>
+              </div>
+            </header>
+
+            <div class="importador-externo__busca">
+              <label for="openLibraryBusca">Título, autor ou ISBN</label>
+              <div class="catalogo-busca">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  id="openLibraryBusca"
+                  placeholder="Ex: Dom Casmurro ou 978..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="importador-externo__conteudo">
+              <section class="importador-externo__resultados" aria-labelledby="tituloResultadosOpenLibrary">
+                <div class="importador-externo__titulo-lista">
+                  <h4 id="tituloResultadosOpenLibrary">Obras encontradas</h4>
+                  <small>Selecione uma obra para consultar suas edições.</small>
+                </div>
+                <div id="openLibraryResultados" aria-live="polite"></div>
+              </section>
+
+              <aside class="importador-externo__selecao" id="openLibrarySelecao">
+                <div class="importador-externo__vazio" id="openLibrarySelecaoVazia">
+                  <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                  <strong>Nenhuma obra selecionada</strong>
+                  <span>Os detalhes e as edições aparecerão aqui.</span>
+                </div>
+                <div id="openLibraryDetalhes" hidden>
+                  <div class="importador-externo__obra">
+                    <img id="openLibraryCapa" alt="" referrerpolicy="no-referrer" hidden />
+                    <div>
+                      <span class="importador-externo__origem">Open Library</span>
+                      <h4 id="openLibraryTitulo"></h4>
+                      <p id="openLibraryAutores"></p>
+                    </div>
+                  </div>
+                  <p id="openLibraryDescricao" class="importador-externo__descricao"></p>
+                  <button
+                    type="button"
+                    id="alternarDescricaoOpenLibrary"
+                    class="importador-externo__alternar-descricao"
+                    aria-controls="openLibraryDescricao"
+                    aria-expanded="false"
+                    hidden
+                  >
+                    Mostrar mais
+                  </button>
+                  <div class="importador-externo__controle-edicoes">
+                    <p id="openLibraryInstrucaoEdicoes" class="importador-externo__instrucao" aria-live="polite">
+                      Escolha uma edição para continuar
+                    </p>
+                    <label for="openLibraryOrdenacaoEdicoes">
+                      Ordenar
+                      <select id="openLibraryOrdenacaoEdicoes">
+                        <option value="recentes">Mais recentes</option>
+                        <option value="antigas">Mais antigas</option>
+                        <option value="editora">Editora (A–Z)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div id="openLibraryEdicoes" aria-live="polite"></div>
+                </div>
+              </aside>
+            </div>
+
+            <p class="importador-externo__aviso">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              A Open Library não fornece CDU. Você poderá informar os dados físicos antes de salvar ou editá-los depois.
+            </p>
+
+            <footer class="importador-externo__acoes">
+              <button type="button" class="btn-cancelar" id="cancelarImportacaoOpenLibrary">
+                Cancelar
+              </button>
+              <button type="button" class="btn-salvar" id="confirmarImportacaoOpenLibrary" disabled>
+                Usar esta edição
+              </button>
+            </footer>
+          </section>
+
+          <div class="obra-form__scroll">
+          <!-- Campo oculto para o ID (necessário para edições) -->
+          <input type="hidden" th:field="*{id}" id="obra-id" />
+          <input type="hidden" id="obra-bibliografica-id" name="obraBibliograficaId" />
+          <input type="hidden" id="edicao-catalogo-id" name="edicaoCatalogoId" />
+
+          <details
+            class="form-disclosure catalogo-disclosure full"
+            id="catalogoDisclosure"
+          >
+            <summary class="form-disclosure__summary">
+              <span class="form-disclosure__icon" aria-hidden="true">
+                <i class="fa-solid fa-book-open-reader"></i>
+              </span>
+              <span class="form-disclosure__copy">
+                <span class="form-disclosure__etapa">
+                  Pesquisa no catálogo
+                  <em>Opcional</em>
+                </span>
+                <strong>Usar uma obra já cadastrada</strong>
+                <small>
+                  Pesquise uma obra para adicionar outra edição ou reutilizar
+                  uma edição existente.
+                </small>
+              </span>
+              <i
+                class="fa-solid fa-chevron-down form-disclosure__chevron"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <section
+              class="catalogo-cadastro form-disclosure__panel"
+              aria-label="Pesquisa no catálogo compartilhado"
+            >
+              <div class="catalogo-cadastro__cabecalho">
+                <p>
+                  Selecione uma obra e escolha uma edição existente ou cadastre
+                  uma nova edição para ela.
+                </p>
+                <button type="button" class="btn-importar-externo" id="abrirImportacaoOpenLibrary">
+                  <i class="fa-solid fa-cloud-arrow-down"></i>
+                  Importar de fonte externa
+                  <span>Open Library</span>
+                </button>
+              </div>
+
+              <label for="catalogoBusca">Buscar por título, autor ou categoria</label>
+              <div class="catalogo-busca">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  id="catalogoBusca"
+                  placeholder="Digite pelo menos 2 caracteres"
+                  autocomplete="off"
+                />
+              </div>
+              <div
+                id="catalogoResultados"
+                class="catalogo-resultados"
+                aria-live="polite"
+              ></div>
+              <div id="catalogoEdicoes" class="catalogo-edicoes" hidden></div>
+            </section>
+          </details>
+
+          <div
+            id="catalogoSelecaoAtual"
+            class="catalogo-selecao"
+            aria-live="polite"
+            hidden
+          >
+            <div class="catalogo-selecao__conteudo">
+              <span class="catalogo-selecao__status">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                Obra-base do cadastro atual
+              </span>
+              <strong id="catalogoObraSelecionada"></strong>
+              <small>
+                Os dados gerais desta obra serão reutilizados neste cadastro.
+              </small>
+            </div>
+            <button
+              type="button"
+              id="limparSelecaoCatalogo"
+              class="catalogo-limpar-selecao"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              Remover seleção
+            </button>
+          </div>
+
+          <details
+            class="form-disclosure dados-gerais-disclosure full"
+            id="dadosGeraisDisclosure"
+            open
+          >
+            <summary class="form-disclosure__summary">
+              <span class="form-disclosure__icon" aria-hidden="true">
+                <i class="fa-solid fa-align-left"></i>
+              </span>
+              <span class="form-disclosure__copy">
+                <span class="form-disclosure__etapa">Dados gerais</span>
+                <strong>Identificação da obra</strong>
+                <small>Título, autoria e tipo de material.</small>
+              </span>
+              <i
+                class="fa-solid fa-chevron-down form-disclosure__chevron"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div class="form-disclosure__panel form-disclosure__grid">
+
+          <div class="form-group full">
+            <label>Título</label>
+            <input
+              type="text"
+              id="obra-titulo"
+              th:field="*{titulo}"
+              placeholder="Digite o título da obra"
+              required
+            />
+          </div>
+
+          <div class="form-group full">
+            <label>Subtítulo</label>
+            <input
+              type="text"
+              id="obra-subtitulo"
+              th:field="*{subtitulo}"
+              placeholder="Digite o subtítulo, se houver"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Autores</label>
+            <input
+              type="text"
+              id="obra-autores"
+              name="autorNomes"
+              placeholder="Ex: Machado de Assis, Graciliano Ramos..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="obra-tipo">Tipo de material</label>
+            <select id="obra-tipo" th:field="*{tipo}">
+              <option
+                th:each="tipo : ${T(com.library.demo.catalogo.dominio.TipoObra).values()}"
+                th:value="${tipo.name()}"
+                th:text="${tipo.descricao}"
+              ></option>
+            </select>
+          </div>
+
+            </div>
+          </details>
+
+          <details
+            class="form-disclosure edicao-disclosure full"
+            id="edicaoDisclosure"
+          >
+            <summary class="form-disclosure__summary">
+              <span class="form-disclosure__icon" aria-hidden="true">
+                <i class="fa-solid fa-book-bookmark"></i>
+              </span>
+              <span class="form-disclosure__copy">
+                <span class="form-disclosure__etapa">Edição e publicação</span>
+                <strong>Detalhes desta edição</strong>
+                <small>ISBN, editora, edição, volume, ano, idioma e páginas.</small>
+              </span>
+              <i
+                class="fa-solid fa-chevron-down form-disclosure__chevron"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div class="form-disclosure__panel form-disclosure__grid">
+
+          <div class="form-group">
+            <label>ISBN / Identificador</label>
+            <input
+              type="text"
+              id="obra-isbn"
+              th:field="*{isbn}"
+              placeholder="Ex: 978-85-0000-000-0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="obra-editora">Editora</label>
+            <input
+              type="text"
+              id="obra-editora"
+              name="editora"
+              maxlength="180"
+              placeholder="Ex: Companhia das Letras"
+            />
+          </div>
+
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Edição</label>
+              <input
+                type="text"
+                id="obra-edicao"
+                th:field="*{edicao}"
+                placeholder="Ex: 2ª edição"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Volume</label>
+              <input
+                type="text"
+                id="obra-volume"
+                th:field="*{volume}"
+                placeholder="Ex: Volume 1"
+              />
+            </div>
+          </div>
+
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Ano de lançamento</label>
+              <input
+                type="number"
+                id="obra-ano"
+                th:field="*{anoPublicacao}"
+                min="1000"
+                max="2100"
+                placeholder="Ex: 1938"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Status</label>
+              <select id="obra-status" th:field="*{status}">
+                <option
+                  th:each="status : ${T(com.library.demo.acervo.compatibilidade.StatusObra).values()}"
+                  th:value="${status.name()}"
+                  th:text="${status.descricao}"
+                ></option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-mobile">
+            <div class="form-group">
+              <label>Idioma</label>
+              <select id="idiomaObra" th:field="*{idioma}">
+                <option th:value="'Português'">Português</option>
+                <option th:value="'Inglês'">Inglês</option>
+                <option th:value="'Espanhol'">Espanhol</option>
+                <option th:value="'Francês'">Francês</option>
+                <option th:value="'Outro'">Outro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nº de páginas</label>
+              <input
+                type="number"
+                id="quantidadePaginas"
+                th:field="*{quantidadePaginas}"
+                min="1"
+                placeholder="Ex: 248"
+              />
+            </div>
+          </div>
+
+            </div>
+          </details>
+
+          <details
+            class="form-disclosure midia-disclosure full"
+            id="midiaDisclosure"
+          >
+            <summary class="form-disclosure__summary">
+              <span class="form-disclosure__icon" aria-hidden="true">
+                <i class="fa-solid fa-image"></i>
+              </span>
+              <span class="form-disclosure__copy">
+                <span class="form-disclosure__etapa">Capa e categorias</span>
+                <strong>Apresentação no acervo</strong>
+                <small>Classificação, imagem de capa e descrição.</small>
+              </span>
+              <i
+                class="fa-solid fa-chevron-down form-disclosure__chevron"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div class="form-disclosure__panel form-disclosure__grid">
+
+          <div class="form-group full">
+            <div class="tags-header">
+              <label>Categorias da obra</label>
+              <small
+                >Selecione uma ou mais categorias para classificar a
+                obra.</small
+              >
+            </div>
+
+            <div class="tag-chip-list" id="tagChipList">
+              <button type="button" class="tag-chip" data-tag="Clássico">
+                <i class="fa-solid fa-folder"></i> Clássico
+              </button>
+              <button type="button" class="tag-chip" data-tag="Histórico">
+                <i class="fa-solid fa-folder"></i> Histórico
+              </button>
+              <button type="button" class="tag-chip" data-tag="Romance">
+                <i class="fa-solid fa-folder"></i> Romance
+              </button>
+              <button type="button" class="tag-chip" data-tag="Acadêmico">
+                <i class="fa-solid fa-folder"></i> Acadêmico
+              </button>
+            </div>
+            <input type="hidden" id="categoriasHidden" name="categoriasNomes" />
+          </div>
+
+          <!-- Upload, sinopse e pré-visualização da capa -->
+          <div class="form-group full">
+            <label>Capa</label>
+
+            <label class="file-upload">
+              <i class="fa-solid fa-image"></i>
+              <span>Escolher capa da obra</span>
+              <!-- Passando o nome de arquivo para o controller interceptar como MultipartFile -->
+              <input
+                type="file"
+                id="inputCapa"
+                name="arquivoCapa"
+                accept="image/png,image/jpeg"
+              />
+            </label>
+
+            <small class="file-name">Nenhum arquivo selecionado</small>
+
+            <div class="form-group full">
+              <label for="obra-descricao">Sinopse / Descrição</label>
+
+              <textarea
+                id="obra-descricao"
+                th:field="*{descricao}"
+                rows="6"
+                placeholder="Escreva um breve resumo da obra, contexto histórico, temática ou outras informações relevantes..."
+              ></textarea>
+
+              <small class="field-hint">
+                Essa descrição poderá ser exibida na página de detalhes da obra.
+              </small>
+            </div>
+
+            <div class="preview-header">
+              <label>Visualização da Capa</label>
+              <small>Veja como a imagem será exibida no catálogo.</small>
+            </div>
+
+            <div class="cover-preview-box" id="coverPreviewBox">
+              <div class="cover-empty">
+                <i class="fa-regular fa-image"></i>
+                <span>A prévia da capa aparecerá aqui</span>
+              </div>
+
+              <img
+                src=""
+                alt="Prévia da capa"
+                class="capa-preview"
+                id="capaPreview"
+              />
+
+              <button type="button" class="zoom-cover-btn" id="zoomCoverBtn">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                Ampliar
+              </button>
+            </div>
+          </div>
+
+            </div>
+          </details>
+
+          <details
+            class="form-disclosure exemplar-disclosure full"
+            id="exemplarDisclosure"
+          >
+            <summary class="form-disclosure__summary">
+              <span class="form-disclosure__icon" aria-hidden="true">
+                <i class="fa-solid fa-barcode"></i>
+              </span>
+              <span class="form-disclosure__copy">
+                <span class="form-disclosure__etapa">
+                  Dados físicos
+                  <em>Opcional</em>
+                </span>
+                <strong>Informar dados da cópia física</strong>
+                <small>
+                  Adicione CDU, tombo, condição e localização quando essas
+                  informações estiverem disponíveis.
+                </small>
+              </span>
+              <i
+                class="fa-solid fa-chevron-down form-disclosure__chevron"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div class="form-disclosure__panel exemplar-disclosure__conteudo">
+              <div class="form-row-mobile campos-exemplar">
+                <div class="form-group">
+                  <label for="obra-cdu">CDU</label>
+                  <input
+                    type="text"
+                    id="obra-cdu"
+                    th:field="*{codigoCdu}"
+                    maxlength="64"
+                    placeholder="Ex: 82-3"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="codigoTombo">Código de tombo</label>
+                  <input
+                    type="text"
+                    id="codigoTombo"
+                    name="codigoTombo"
+                    maxlength="80"
+                    placeholder="Ex: BIB-2026-001"
+                  />
+                  <small class="field-hint">
+                    Se ficar vazio, o sistema gerará um código automaticamente.
+                  </small>
+                </div>
+              </div>
+
+              <div class="form-row-mobile campos-exemplar">
+                <div class="form-group">
+                  <label for="condicaoExemplar">Condição</label>
+                  <select id="condicaoExemplar" name="condicao">
+                    <option value="NOVO">Novo</option>
+                    <option value="BOM" selected>Bom</option>
+                    <option value="REGULAR">Regular</option>
+                    <option value="DANIFICADO">Danificado</option>
+                    <option value="INUTILIZADO">Inutilizado</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="localizacaoExemplar">Localização</label>
+                  <input
+                    type="text"
+                    id="localizacaoExemplar"
+                    name="localizacao"
+                    maxlength="120"
+                    placeholder="Ex: Estante A, prateleira 3"
+                  />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <input
+            type="hidden"
+            id="observacoesExemplar"
+            name="observacoes"
+          />
+          </div>
+
+          <!-- Ações do modal: excluir, cancelar e salvar -->
+          <div class="modal-actions">
+            <button type="button" class="btn-deletar-modal" id="deletarModal">
+              Excluir
+            </button>
+
+            <button type="button" class="btn-cancelar" id="cancelarModal">
+              Cancelar
+            </button>
+
+            <button type="submit" class="btn-salvar" id="salvarObra">
+              Adicionar ao acervo
+            </button>
+          </div>
+
+          <div class="image-zoom-overlay" id="imageZoomOverlay">
+            <button
+              type="button"
+              class="image-zoom-close"
+              id="imageZoomClose"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <img src="" alt="Capa ampliada" id="zoomImage" />
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

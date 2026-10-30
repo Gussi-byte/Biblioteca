@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -206,6 +207,246 @@ class FrontendArchitectureTest {
     }
 
     @Test
+    void javascriptDeveOrganizarApiRegrasEComponentesPorResponsabilidade()
+            throws IOException {
+
+        List<String> violacoes = new ArrayList<>();
+        try (Stream<Path> caminhos = Files.walk(JAVASCRIPT)) {
+            caminhos.filter(Files::isRegularFile)
+                    .filter(caminho -> caminho.toString().endsWith(".js"))
+                    .forEach(caminho -> {
+                        String relativo = JAVASCRIPT.relativize(caminho)
+                                .toString()
+                                .replace('\\', '/');
+                        String nome = caminho.getFileName().toString();
+                        if (relativo.contains("/components-")) {
+                            violacoes.add(relativo + " usa diretorio redundante components-*");
+                        }
+                        if (nome.startsWith("api-") && !relativo.contains("/api/")) {
+                            violacoes.add(relativo + " esta fora da camada api");
+                        }
+                        if (nome.startsWith("regras-") && !relativo.contains("/regras/")) {
+                            violacoes.add(relativo + " esta fora da camada regras");
+                        }
+                    });
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "Organizacao ES Modules inconsistente:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void diretoriosDeFragmentosCompostosDevemSerCompartilhados()
+            throws IOException {
+
+        Path fragmentos = TEMPLATES.resolve("fragments");
+        List<String> diretoriosInesperados;
+        try (Stream<Path> caminhos = Files.list(fragmentos)) {
+            diretoriosInesperados = caminhos
+                    .filter(Files::isDirectory)
+                    .map(caminho -> caminho.getFileName().toString())
+                    .filter(nome -> !nome.equals("preferences"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertTrue(
+                diretoriosInesperados.isEmpty(),
+                () -> "Partes exclusivas nao pertencem a templates/fragments: "
+                        + String.join(", ", diretoriosInesperados));
+    }
+
+    @Test
+    void headerPublicoDeveSerCompiladoComoBundleCompartilhado()
+            throws IOException {
+
+        String entrada = Files.readString(
+                CSS.resolve("entries").resolve("header.css"),
+                StandardCharsets.UTF_8);
+        int importacaoAnterior = -1;
+        for (String modulo : List.of(
+                "header/foundation.css",
+                "header/notifications.css",
+                "header/account.css",
+                "header/responsive.css")) {
+            int importacaoAtual = entrada.indexOf(
+                    "@import \"../components/" + modulo + "\";");
+            assertTrue(
+                    importacaoAtual > importacaoAnterior,
+                    () -> "Modulo ausente ou fora da cascata do header: " + modulo);
+            importacaoAnterior = importacaoAtual;
+        }
+
+        for (String template : List.of(
+                "acervo.html", "estante.html", "index.html", "perfil.html")) {
+            String conteudo = Files.readString(
+                    TEMPLATES.resolve(template),
+                    StandardCharsets.UTF_8);
+            assertTrue(conteudo.contains("@{/css/bundles/header.min.css}"));
+            assertTrue(!conteudo.contains("@{/css/components/header.css}"));
+        }
+    }
+
+    @Test
+    void sidebarAdministrativaDeveSerCompiladaComoBundleCompartilhado()
+            throws IOException {
+
+        String entrada = Files.readString(
+                CSS.resolve("entries").resolve("sidebar.css"),
+                StandardCharsets.UTF_8);
+        int importacaoAnterior = -1;
+        for (String modulo : List.of(
+                "preferences/foundation.css",
+                "preferences/branding-library.css",
+                "preferences/image-crop.css",
+                "preferences/branding-controls.css",
+                "preferences/theme-interface.css",
+                "preferences/actions.css",
+                "preferences/neutral-theme.css",
+                "preferences/responsive.css",
+                "sidebar/foundation.css")) {
+            int importacaoAtual = entrada.indexOf(
+                    "@import \"../components/" + modulo + "\";");
+            assertTrue(
+                    importacaoAtual > importacaoAnterior,
+                    () -> "Modulo ausente ou fora da cascata da sidebar: " + modulo);
+            importacaoAnterior = importacaoAtual;
+        }
+
+        for (String template : List.of(
+                "usuarios.html", "emprestimos.html", "repositorio.html")) {
+            String conteudo = Files.readString(
+                    TEMPLATES.resolve(template),
+                    StandardCharsets.UTF_8);
+            assertTrue(conteudo.contains("@{/css/bundles/sidebar.min.css}"));
+            assertTrue(!conteudo.contains("@{/css/components/sidebar.css}"));
+            assertTrue(!conteudo.contains("@{/css/components/preferences-modal.css}"));
+        }
+    }
+
+    @Test
+    void preferenciasDevemSepararPaineisEEditorEmFragmentos()
+            throws IOException {
+
+        Path fragmentos = TEMPLATES.resolve("fragments").resolve("preferences");
+        String shell = Files.readString(
+                TEMPLATES.resolve("fragments").resolve("preferences.html"),
+                StandardCharsets.UTF_8);
+
+        Map<String, String> contratos = Map.of(
+                "painel-identidade", "painelIdentidade",
+                "painel-tema", "painelTema",
+                "painel-acessibilidade", "painelAcessibilidade",
+                "painel-personalizacao", "painelPersonalizacao",
+                "editor-imagem", "editorImagem");
+
+        for (Map.Entry<String, String> contrato : contratos.entrySet()) {
+            String arquivo = contrato.getKey();
+            String fragmento = contrato.getValue();
+            assertTrue(shell.contains(
+                    "fragments/preferences/" + arquivo + " :: " + fragmento));
+            String conteudo = Files.readString(
+                    fragmentos.resolve(arquivo + ".html"),
+                    StandardCharsets.UTF_8);
+            assertTrue(
+                    conteudo.contains("th:fragment=\"" + fragmento + "\""),
+                    () -> "Fragmento de preferencias sem contrato: " + arquivo);
+        }
+    }
+
+    @Test
+    void repositorioDeveIsolarFormularioEConfirmacaoEmFragmentos()
+            throws IOException {
+
+        String pagina = Files.readString(
+                TEMPLATES.resolve("repositorio.html"),
+                StandardCharsets.UTF_8);
+        Path partesRepositorio = TEMPLATES.resolve("repositorio")
+                .resolve("partes");
+        String formulario = Files.readString(
+                partesRepositorio.resolve("formulario-obra.html"),
+                StandardCharsets.UTF_8);
+        String confirmacao = Files.readString(
+                partesRepositorio.resolve("confirmacao-exclusao.html"),
+                StandardCharsets.UTF_8);
+
+        assertTrue(pagina.contains(
+                "repositorio/partes/formulario-obra :: formularioObra"));
+        assertTrue(pagina.contains(
+                "repositorio/partes/confirmacao-exclusao :: confirmacaoExclusao"));
+        for (String id : List.of(
+                "modalObra",
+                "modalTitulo",
+                "fecharModal",
+                "importadorOpenLibrary",
+                "salvarObra")) {
+            assertTrue(
+                    formulario.contains("id=\"" + id + "\""),
+                    () -> "Contrato do formulario de obra ausente: " + id);
+        }
+        for (String id : List.of(
+                "modalExcluirObra",
+                "tituloModalExcluirObra",
+                "textoModalExcluirObra",
+                "avisoModalExcluirObra",
+                "cancelarExclusaoObra",
+                "confirmarExclusaoObra")) {
+            assertTrue(
+                    confirmacao.contains("id=\"" + id + "\""),
+                    () -> "Contrato do dialogo de exclusao ausente: " + id);
+        }
+    }
+
+    @Test
+    void perfilDeveSepararRegioesEDialogosEmFragmentos()
+            throws IOException {
+
+        String pagina = Files.readString(
+                TEMPLATES.resolve("perfil.html"),
+                StandardCharsets.UTF_8);
+        Path partes = TEMPLATES.resolve("perfil").resolve("partes");
+        Map<String, String> contratos = Map.of(
+                "cabecalho-e-abas", "cabecalhoEAbas",
+                "paineis", "paineis",
+                "barra-lateral", "barraLateral",
+                "modal-avatar", "modalAvatar",
+                "modal-emprestimo", "modalEmprestimo",
+                "modal-cancelamento-reserva", "modalCancelamentoReserva");
+
+        StringBuilder conteudoFragmentos = new StringBuilder();
+        for (Map.Entry<String, String> contrato : contratos.entrySet()) {
+            String arquivo = contrato.getKey();
+            String fragmento = contrato.getValue();
+            assertTrue(pagina.contains(
+                    "perfil/partes/" + arquivo + " :: " + fragmento));
+            String conteudo = Files.readString(
+                    partes.resolve(arquivo + ".html"),
+                    StandardCharsets.UTF_8);
+            assertTrue(
+                    conteudo.contains("th:fragment=\"" + fragmento + "\""),
+                    () -> "Fragmento do perfil sem contrato: " + arquivo);
+            conteudoFragmentos.append(conteudo);
+        }
+
+        for (String id : List.of(
+                "profileAvatarButton",
+                "profileLoansList",
+                "profileDataForm",
+                "avatarCropModal",
+                "loanModal",
+                "reservationCancelModal")) {
+            assertTrue(
+                    conteudoFragmentos.toString().contains("id=\"" + id + "\""),
+                    () -> "Contrato funcional do perfil ausente: " + id);
+            assertTrue(
+                    !pagina.contains("id=\"" + id + "\""),
+                    () -> "Contrato funcional voltou ao shell do perfil: " + id);
+        }
+    }
+
+    @Test
     void entradaCssDeUsuariosDevePreservarOrdemArquitetural()
             throws IOException {
 
@@ -213,7 +454,7 @@ class FrontendArchitectureTest {
                 "usuarios",
                 "usuarios.html",
                 MODULOS_CSS_USUARIOS,
-                "css/components/sidebar.css",
+                "css/bundles/sidebar.min.css",
                 true);
     }
 
@@ -254,7 +495,7 @@ class FrontendArchitectureTest {
                 "emprestimos",
                 "emprestimos.html",
                 modulos,
-                "css/components/sidebar.css",
+                "css/bundles/sidebar.min.css",
                 true);
     }
 
@@ -266,7 +507,7 @@ class FrontendArchitectureTest {
                 "repositorio",
                 "repositorio.html",
                 MODULOS_CSS_REPOSITORIO,
-                "css/components/sidebar.css",
+                "css/bundles/sidebar.min.css",
                 true);
     }
 
@@ -278,7 +519,7 @@ class FrontendArchitectureTest {
                 "acervo",
                 "acervo.html",
                 MODULOS_CSS_ACERVO,
-                "css/components/header.css",
+                "css/bundles/header.min.css",
                 false);
     }
 
@@ -290,7 +531,7 @@ class FrontendArchitectureTest {
                 "estante",
                 "estante.html",
                 MODULOS_CSS_ESTANTE,
-                "css/components/header.css",
+                "css/bundles/header.min.css",
                 false);
     }
 
@@ -326,7 +567,7 @@ class FrontendArchitectureTest {
                 "index",
                 "index.html",
                 MODULOS_CSS_INDEX,
-                "css/components/header.css",
+                "css/bundles/header.min.css",
                 false);
     }
 
@@ -338,7 +579,7 @@ class FrontendArchitectureTest {
                 "perfil",
                 "perfil.html",
                 MODULOS_CSS_PERFIL,
-                "css/components/header.css",
+                "css/bundles/header.min.css",
                 false);
     }
 

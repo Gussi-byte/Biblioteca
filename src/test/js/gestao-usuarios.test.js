@@ -8,7 +8,7 @@ import {
   normalizarTexto,
   paginarUsuarios,
   rotuloPerfil,
-} from "../../main/resources/static/js/usuario/gestao/regras-gestao-usuarios.js";
+} from "../../main/resources/static/js/usuario/gestao/regras/regras-gestao-usuarios.js";
 
 const usuarios = [
   { nomeUsuario: "Álvaro Lima", email: "alvaro@example.com", telefone: "64999990001", perfil: "LEITOR", ativo: true },
@@ -62,12 +62,29 @@ test("reajusta a página quando a lista fica menor após uma exclusão", () => {
 });
 
 test("usa confirmação acessível e pré-verifica exclusões sem pop-up nativo", () => {
-  const codigo = readFileSync(
+  const codigoPrincipal = readFileSync(
+    new URL("../../main/resources/static/js/usuario/gestao/usuarios.js", import.meta.url),
+    "utf8",
+  );
+  const codigoApi = readFileSync(
+    new URL("../../main/resources/static/js/usuario/gestao/api/api-gestao-usuarios.js", import.meta.url),
+    "utf8",
+  );
+
+  assert.doesNotMatch(codigoPrincipal, /window\.(confirm|alert)\s*\(/);
+  assert.match(codigoPrincipal, /criarDialogoConfirmacao/);
+  assert.match(codigoPrincipal, /consultarExclusaoUsuario\(usuario\.id\)/);
+  assert.match(codigoApi, /\$\{ENDPOINT\}\/\$\{usuarioId\}\/exclusao/);
+});
+
+test("mantém transporte HTTP e componentes fora do orquestrador da tela", () => {
+  const codigoPrincipal = readFileSync(
     new URL("../../main/resources/static/js/usuario/gestao/usuarios.js", import.meta.url),
     "utf8",
   );
 
-  assert.doesNotMatch(codigo, /window\.(confirm|alert)\s*\(/);
-  assert.match(codigo, /actionConfirmDialog/);
-  assert.match(codigo, /\$\{endpoint\}\/\$\{usuario\.id\}\/exclusao/);
+  assert.doesNotMatch(codigoPrincipal, /\bfetch\s*\(/);
+  assert.doesNotMatch(codigoPrincipal, /requisicaoComCsrf|lerRespostaHttp/);
+  assert.match(codigoPrincipal, /criarControladorHistorico/);
+  assert.match(codigoPrincipal, /criarDialogoMensagem/);
 });

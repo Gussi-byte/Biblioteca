@@ -1,0 +1,126 @@
+.branding-asset-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  padding: 13px 0;
+}
+
+.branding-asset-fields .preferences-field-group + .preferences-field-group {
+  margin-top: 0;
+}
+
+.branding-slots {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.branding-slots legend {
+  margin-bottom: 7px;
+  color: #4f665c;
+  font-size: 0.67rem;
+  font-weight: 750;
+}
+
+.branding-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid #e1eae5;
+  border-radius: 11px;
+  background: #fbfdfc;
+}
+
+.branding-slot.is-enabled {
+  border-color: #c4e2d2;
+  background: #f3faf6;
+}
+
+.branding-slot > label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.branding-slot > label > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.branding-slot > label > input:checked + .preference-switch {
+  background: var(--preferences-primary);
+}
+
+.branding-slot > label > input:checked + .preference-switch::after {
+  transform: translateX(16px);
+}
+
+.branding-slot > label > input:focus-visible + .preference-switch {
+  outline: 3px solid rgba(22, 132, 91, 0.22);
+  outline-offset: 2px;
+}
+
+.branding-slot > label > span:last-child {
+  min-width: 0;
+}
+
+.branding-slot strong,
+.branding-slot small {
+  display: block;
+}
+
+.branding-slot strong {
+  color: #35554a;
+  font-size: 0.68rem;
+}
+
+.branding-slot small {
+  margin-top: 2px;
+  color: #829188;
+  font-size: 0.58rem;
+}
+
+.branding-slot select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #d6e3dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #4c6359;
+  font: inherit;
+  font-size: 0.62rem;
+}
+
+.branding-slot select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.branding-slot-note,
+.theme-scope-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  margin-top: 10px;
+  border-radius: 9px;
+  background: #f1f6f3;
+  color: #6e8077;
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.branding-slot-note i,
+.theme-scope-note i {
+  color: #4d9677;
+}

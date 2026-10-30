@@ -39,11 +39,11 @@ test("mantém a navegação institucional dentro da biblioteca selecionada", () 
   );
   const header = template("fragments/header.html");
   const sidebar = template("fragments/sidebar.html");
-  const perfil = template("perfil.html");
+  const barraLateralPerfil = template("perfil/partes/barra-lateral.html");
 
   assert.doesNotMatch(header, /th:href="@\{\/\}"/);
   assert.match(header, /th:href="@\{\/inicio\}"/);
   assert.match(header, /th:href="@\{\/inicio#servicos\}"/);
   assert.match(sidebar, /th:href="@\{\/inicio\}"/);
-  assert.match(perfil, /th:href="@\{\/inicio\}"/);
+  assert.match(barraLateralPerfil, /th:href="@\{\/inicio\}"/);
 });

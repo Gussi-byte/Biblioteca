@@ -14,7 +14,7 @@ import { compartilharOuCopiar } from "../compartilhado/utilitarios/compartilhame
 import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
 import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import { buscarObraDoAcervo } from "./api/api-acervo-publico.js";
-import { criarApresentacaoEstante } from "./componentes/components-estante/apresentacao-estante.js";
+import { criarApresentacaoEstante } from "./componentes/estante/apresentacao-estante.js";
 
 const liberarCarregamentoEstante = manterCarregamentoPagina(
   "detalhes-da-obra",

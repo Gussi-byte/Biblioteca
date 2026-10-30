@@ -14,9 +14,9 @@ import { obterUrlCapa } from "../compartilhado/utilitarios/recursos.js";
 import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
 import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import { listarObrasDoAcervo } from "./api/api-acervo-publico.js";
-import { criarControleVisualizacaoAcervo } from "./componentes/components-acervo/controle-visualizacao-acervo.js";
-import { criarListaObrasAcervo } from "./componentes/components-acervo/lista-obras-acervo.js";
-import { criarPainelFiltrosAcervo } from "./componentes/components-acervo/painel-filtros-acervo.js";
+import { criarControleVisualizacaoAcervo } from "./componentes/catalogo/controle-visualizacao-acervo.js";
+import { criarListaObrasAcervo } from "./componentes/catalogo/lista-obras-acervo.js";
+import { criarPainelFiltrosAcervo } from "./componentes/catalogo/painel-filtros-acervo.js";
 import {
   filtrarObras,
   formatarTipoObra,

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="barraLateral">
+        <aside class="sidebar">
+          <section class="side-card summary-card">
+            <h2>Resumo da conta</h2>
+            <div class="usage-box">
+              <div class="usage-heading">
+                <span> Limite de empr&eacute;stimos </span>
+                <strong>
+                  <b> — </b>
+                  / 5
+                </strong>
+              </div>
+              <div
+                aria-label="3 de 5 empr&eacute;stimos utilizados"
+                class="progress-track"
+              >
+                <span style="width: 60%"> </span>
+              </div>
+              <small> Voc&ecirc; ainda pode retirar 2 obras. </small>
+            </div>
+            <div class="summary-grid">
+              <article class="summary-item green">
+                <span> Empr&eacute;stimos </span>
+                <strong> 3 </strong>
+                <small> ativos </small>
+              </article>
+              <article class="summary-item blue">
+                <span> Reservas </span>
+                <strong> 1 </strong>
+                <small> ativa </small>
+              </article>
+              <article class="summary-item red">
+                <span> Atrasos </span>
+                <strong> 0 </strong>
+                <small> pendentes </small>
+              </article>
+            </div>
+          </section>
+          <section class="side-card quick-card">
+            <h2>Mais para voc&ecirc;</h2>
+            <a href="/acervo" th:href="@{/acervo}">
+              <span>
+                <strong> Explorar o acervo </strong>
+                <small> Descubra novas leituras no acervo da biblioteca </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
+            <a href="#">
+              <span>
+                <strong> Ajuda e suporte </strong>
+                <small>
+                  Tire d&uacute;vidas ou fale com a equipe da biblioteca
+                </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
+            <a
+              href="/perfil#dados-pessoais"
+              th:href="@{/perfil#dados-pessoais}"
+            >
+              <span>
+                <strong> Configura&ccedil;&otilde;es </strong>
+                <small>
+                  Atualize seus dados e informa&ccedil;&otilde;es da conta
+                </small>
+              </span>
+              <i class="fa-solid fa-chevron-right"> </i>
+            </a>
+          </section>
+          <section
+            aria-label="Destaque da Biblioteca Municipal"
+            class="library-promo library-promo--compact"
+          >
+            <img
+              alt="Fachada da Biblioteca Municipal de Pires do Rio"
+              src="../img/biblioteca.png"
+            />
+            <div class="library-promo-overlay"></div>
+            <div class="library-promo-content">
+              <span class="promo-kicker"> Biblioteca Municipal </span>
+              <h2>Descubra o que est&aacute; acontecendo por aqui.</h2>
+              <a class="promo-button" href="/inicio" th:href="@{/inicio}">
+                Ver novidades
+                <i class="fa-solid fa-arrow-right"> </i>
+              </a>
+            </div>
+          </section>
+        </aside>
+    </th:block>
+  </body>
+</html>

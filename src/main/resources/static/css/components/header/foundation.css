@@ -1,0 +1,296 @@
+/* =========================================================
+   HEADER COMPARTILHADO — BIBLIOTECA MUNICIPAL
+   Responsividade fluida:
+   - Desktop amplo: composição completa.
+   - Notebook: redução progressiva com clamp().
+   - <= 1400px: drawer/toggle para notebook, tablet e mobile.
+   - Drawer usa 100dvh + scroll para telas de pouca altura.
+   ========================================================= */
+
+.site-header {
+  --header-green: #2e7d32;
+  --header-green-dark: #236b2a;
+  --header-green-light: #12b94f;
+  --header-action-bg: #12b94f;
+  --header-action-hover-bg: #159e47;
+  --header-action-text: #ffffff;
+  --header-white: #ffffff;
+  --header-text-dark: #243229;
+  --header-border: #dce7df;
+  --header-soft: #f3f8f4;
+  --header-shadow: 0 4px 18px rgba(18, 63, 50, 0.18);
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+
+  /* Mantém o componente no topo durante o scroll sem retirá-lo
+     do fluxo da página, evitando a necessidade de padding compensatório. */
+  isolation: isolate;
+}
+
+.site-header *,
+.site-header *::before,
+.site-header *::after {
+  box-sizing: border-box;
+}
+
+.site-header a {
+  text-decoration: none;
+}
+
+.site-header button {
+  font: inherit;
+  border: 0;
+}
+
+/* =========================================================
+   DESKTOP / NOTEBOOK
+   As três colunas mantêm o menu geometricamente centralizado.
+   ========================================================= */
+
+.navbar {
+  width: 100%;
+  min-height: clamp(72px, 4.5vw, 82px);
+  padding-block: 8px;
+  padding-inline: clamp(18px, 3vw, 64px);
+
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
+  align-items: center;
+  column-gap: clamp(14px, 1.8vw, 30px);
+
+  overflow: visible;
+
+  background: var(--header-green);
+  box-shadow: var(--header-shadow);
+}
+
+/* =========================
+   MARCA
+   ========================= */
+
+.logo-area {
+  min-width: 0;
+  justify-self: start;
+
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(7px, 0.8vw, 11px);
+
+  color: var(--header-white);
+}
+
+.logo-area:hover {
+  color: var(--header-white);
+}
+
+.logo-area img {
+  width: clamp(48px, 3.2vw, 58px);
+  height: clamp(48px, 3.2vw, 58px);
+  flex: 0 0 auto;
+
+  display: block;
+  object-fit: contain;
+
+  padding: 3px;
+  background: var(--header-white);
+  border-radius: 50%;
+}
+
+.brand-title {
+  color: var(--header-white);
+
+  font-size: clamp(0.78rem, 0.32vw + 0.68rem, 0.98rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+
+  white-space: nowrap;
+}
+
+/* =========================
+   NAVEGAÇÃO CENTRAL
+   ========================= */
+
+.nav-links {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  justify-self: center;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(13px, 1.65vw, 34px);
+
+  list-style: none;
+}
+
+.nav-links > li {
+  position: relative;
+  min-width: 0;
+}
+
+.nav-links a,
+.dropdown-toggle {
+  padding: 10px 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  color: var(--header-white);
+  background: transparent;
+
+  font-size: clamp(0.78rem, 0.28vw + 0.69rem, 0.95rem);
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.nav-links a:hover,
+.dropdown-toggle:hover {
+  color: #dff3e4;
+}
+
+/* A marca funciona como Home no desktop. */
+.mobile-home {
+  display: none;
+}
+
+/* =========================
+   DROPDOWN
+   ========================= */
+
+.dropdown-menu {
+  min-width: 220px;
+  margin: 0;
+  padding: 9px;
+
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+
+  background: var(--header-white);
+  border: 1px solid var(--header-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(20, 55, 30, 0.18);
+
+  list-style: none;
+
+  transform: translateX(-50%);
+}
+
+.dropdown.open .dropdown-menu {
+  display: flex;
+}
+
+.dropdown-menu a {
+  width: 100%;
+  padding: 11px 13px;
+
+  color: var(--header-text-dark);
+  border-radius: 7px;
+
+  font-size: 0.88rem;
+}
+
+.dropdown-menu a:hover {
+  color: var(--header-green-dark);
+  background: var(--header-soft);
+}
+
+/* =========================
+   AÇÕES À DIREITA
+   ========================= */
+
+.desktop-actions {
+  min-width: 0;
+  justify-self: end;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(6px, 0.55vw, 9px);
+}
+
+.login-btn {
+  min-height: clamp(40px, 2.5vw, 44px);
+  padding-inline: clamp(15px, 1.15vw, 21px);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  color: var(--header-action-text);
+  background: var(--header-action-bg);
+  border-radius: 999px;
+
+  font-size: clamp(0.84rem, 0.25vw + 0.76rem, 0.95rem);
+  font-weight: 700;
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login-btn:hover {
+  color: var(--header-action-text);
+  background: var(--header-action-hover-bg);
+  transform: translateY(-1px);
+}
+
+.authenticated-actions {
+  gap: clamp(5px, 0.5vw, 8px);
+}
+
+.header-action-button {
+  position: relative;
+
+  width: clamp(38px, 2.35vw, 42px);
+  height: clamp(38px, 2.35vw, 42px);
+  flex: 0 0 auto;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.12);
+
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.header-action-button:hover {
+  color: var(--header-white);
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.notification-button {
+  appearance: none;
+}
+
+/* =========================
+   CENTRAL DE NOTIFICAÇÕES
+   ========================= */
