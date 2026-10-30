@@ -165,7 +165,7 @@ class ResourceIntegrityTest {
                         nomesSql(MIGRATIONS).stream(),
                         nomesSql(MIGRATIONS_POSTGRESQL).stream())
                 .map(VERSAO_MIGRATION::matcher)
-                .filter(Matcher::matches)
+                .filter(matcher -> matcher.matches())
                 .mapToInt(matcher -> Integer.parseInt(matcher.group(1)))
                 .max()
                 .orElseThrow(() -> new IllegalStateException(
@@ -178,6 +178,34 @@ class ResourceIntegrityTest {
         assertTrue(
                 workflow.contains("EXPECTED_FLYWAY_VERSION: \"" + ultimaVersao + "\""),
                 () -> "O deploy deve esperar Flyway V" + ultimaVersao);
+    }
+
+    @Test
+    void buildDockerDeveDisponibilizarImagensAoCompiladorCss() throws IOException {
+        String dockerfile = Files.readString(
+                Path.of("Dockerfile"),
+                StandardCharsets.UTF_8);
+
+        assertTrue(
+                dockerfile.contains(
+                        "COPY src/main/resources/static/img "
+                                + "./src/main/resources/static/img"),
+                "O build frontend do Docker deve copiar imagens referenciadas pelo CSS");
+    }
+
+    @Test
+    void deployDeveValidarRememberMeAntesDeOperarOServidor() throws IOException {
+        String workflow = Files.readString(
+                Path.of(".github", "workflows", "deploy.yml"),
+                StandardCharsets.UTF_8);
+        String validacao = "if [ \"${#REMEMBER_ME_KEY}\" -lt 32 ]; then";
+
+        assertTrue(
+                workflow.contains(validacao),
+                "O deploy deve rejeitar uma REMEMBER_ME_KEY curta");
+        assertTrue(
+                workflow.indexOf(validacao) < workflow.indexOf("docker compose"),
+                "A chave deve ser validada antes de operar banco e containers");
     }
 
     private static List<Path> arquivosDeTexto(Path raiz) throws IOException {

@@ -1,0 +1,100 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+              <div
+                th:fragment="painelAcessibilidade"
+                class="preferences-panel"
+                id="painelAcessibilidade"
+                role="tabpanel"
+                aria-labelledby="abaAcessibilidade"
+                data-preferences-panel="acessibilidade"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">Experi&ecirc;ncia inclusiva</p>
+                  <h3>Acessibilidade</h3>
+                  <p>Ajuste a leitura e o movimento da interface</p>
+                </div>
+
+                <div class="accessibility-list">
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i
+                        class="fa-solid fa-circle-half-stroke"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Alto contraste</strong>
+                      <small
+                        >Aumenta a diferen&ccedil;a entre textos, fundos e
+                        controles</small
+                      >
+                    </span>
+                    <input id="altoContrastePreferencias" type="checkbox" />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i
+                        class="fa-solid fa-person-walking-arrow-right"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Reduzir anima&ccedil;&otilde;es</strong>
+                      <small>Reduz transi&ccedil;&otilde;es e movimentos</small>
+                    </span>
+                    <input id="reduzirAnimacoesPreferencias" type="checkbox" />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-link" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Sublinhar links</strong>
+                      <small
+                        >Destaca links sem depender apenas da cor</small
+                      >
+                    </span>
+                    <input
+                      id="sublinharLinksPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+
+                <div class="preferences-setting-card font-scale-card">
+                  <div>
+                    <h4>Tamanho base do texto</h4>
+                    <p>Ajuste o tamanho padr&atilde;o dos textos</p>
+                  </div>
+                  <div class="font-scale-control">
+                    <span aria-hidden="true">A</span>
+                    <input
+                      id="escalaFontePreferencias"
+                      type="range"
+                      min="90"
+                      max="120"
+                      step="5"
+                      value="100"
+                      aria-label="Tamanho base do texto"
+                    />
+                    <span class="font-scale-control__large" aria-hidden="true"
+                      >A</span
+                    >
+                    <output id="valorEscalaFonte" for="escalaFontePreferencias"
+                      >100%</output
+                    >
+                  </div>
+                </div>
+              </div>
+  </body>
+</html>

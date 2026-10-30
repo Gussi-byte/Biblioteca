@@ -302,7 +302,7 @@ class ApplicationContextTest {
                         .cookie(cookie)
                         .header(csrfLogout.getHeaderName(), csrfLogout.getToken()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/inicio"))
                 .andReturn();
 
         var cookieRememberMeRemovido = resultadoLogout.getResponse()
@@ -444,6 +444,9 @@ class ApplicationContextTest {
                         "/cadastro?biblioteca=biblioteca-municipal"));
         mvc.perform(get("/bibliotecas/biblioteca-reservada/login"))
                 .andExpect(status().isNotFound());
+        mvc.perform(get("/bibliotecas/biblioteca-municipal/administracao"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
     }
 
     @Test
@@ -1100,6 +1103,10 @@ class ApplicationContextTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"perfil\":\"LEITOR\"}"))
                 .andExpect(status().isForbidden());
+
+        mvc.perform(get("/api/gestao/usuarios/{id}/exclusao", 1L)
+                        .session(sessao))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -1190,6 +1197,12 @@ class ApplicationContextTest {
                 .andExpect(jsonPath("$.usuarioId").value(leitor.getId()))
                 .andExpect(jsonPath("$.totalEmprestimos").value(0))
                 .andExpect(jsonPath("$.totalReservas").value(0));
+
+        mvc.perform(get("/api/gestao/usuarios/{id}/exclusao", descartavel.getId())
+                        .session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permitida").value(true))
+                .andExpect(jsonPath("$.motivo").isEmpty());
 
         mvc.perform(delete("/api/gestao/usuarios/{id}", descartavel.getId())
                         .session(sessao)

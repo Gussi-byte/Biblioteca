@@ -1,0 +1,83 @@
+@media (max-width: 860px) {
+  .preferences-modal-overlay { padding: 14px; }
+  .preferences-modal { height: calc(100dvh - 28px); min-height: 0; border-radius: 20px; }
+  .preferences-modal__body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .preferences-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(130px, 1fr));
+    padding: 11px 14px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--preferences-line);
+  }
+  .preferences-tabs__label,
+  .preferences-tabs__tip { display: none; }
+  .preferences-tab { min-width: 130px; padding: 9px; }
+  .preferences-tab small { display: none; }
+  .color-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .branding-library__layout { grid-template-columns: 1fr; }
+  .branding-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 190px;
+    border-right: 0;
+    border-bottom: 1px solid var(--preferences-line);
+  }
+}
+
+@media (max-width: 650px) {
+  .preferences-modal-overlay { padding: 12px; }
+  .preferences-modal {
+    width: 100%;
+    height: calc(100dvh - 24px);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    border-radius: 18px;
+  }
+  .preferences-modal__header { padding: 15px 16px; }
+  .preferences-heading__icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .preferences-heading p,
+  .preferences-admin-badge { display: none; }
+  .preferences-panel { padding: 22px 16px 30px; }
+  .preferences-grid--identity,
+  .theme-options,
+  .font-scale-card { grid-template-columns: 1fr; }
+  .branding-asset-fields,
+  .font-options { grid-template-columns: 1fr; }
+  .branding-slot { grid-template-columns: 1fr; }
+  .brand-live-preview__content { grid-template-columns: 1fr; }
+  .brand-live-preview__cards { display: none; }
+  .preferences-modal__footer { padding: 11px 14px; }
+  .preferences-modal__footer > p { display: none; }
+  .preferences-modal__footer > div { width: 100%; }
+  .preferences-secondary-button,
+  .preferences-primary-button { flex: 1; }
+}
+
+@media (max-width: 430px) {
+  .preferences-tabs { grid-template-columns: repeat(4, minmax(54px, 1fr)); }
+  .preferences-tab { min-width: 54px; justify-content: center; }
+  .preferences-tab > span:last-child { display: none; }
+  .preferences-logo-editor { align-items: flex-start; flex-direction: column; }
+  .preferences-logo-preview { width: 100%; }
+  .brand-live-preview__content { padding: 14px; }
+  .color-inputs,
+  .interface-options-grid { grid-template-columns: 1fr; }
+  .brand-live-preview__topbar nav { display: none; }
+  .branding-gallery { grid-template-columns: 1fr; }
+  .preferences-upload-zone { grid-template-columns: auto 1fr; }
+  .preferences-upload-zone .preferences-upload-button {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preferences-modal-overlay,
+  .preferences-modal,
+  .preferences-panel,
+  .preferences-close,
+  .theme-option {
+    animation: none;
+    transition: none;
+  }
+}

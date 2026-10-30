@@ -1,0 +1,353 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+              <div
+                th:fragment="painelIdentidade"
+                class="preferences-panel is-active"
+                id="painelIdentidade"
+                role="tabpanel"
+                aria-labelledby="abaIdentidade"
+                data-preferences-panel="identidade"
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">
+                    Marca da institui&ccedil;&atilde;o
+                  </p>
+                  <h3>Identidade visual</h3>
+                  <p>
+                    Configure como a biblioteca aparece no sistema
+                  </p>
+                </div>
+
+                <div class="preferences-grid preferences-grid--identity">
+                  <div class="preferences-setting-card preferences-logo-card">
+                    <div class="preferences-setting-card__heading">
+                      <span class="preferences-card-icon">
+                        <i class="fa-regular fa-image" aria-hidden="true"></i>
+                      </span>
+                      <div>
+                        <h4>Logo principal</h4>
+                        <p>PNG, JPG ou WebP com at&eacute; 2 MB</p>
+                      </div>
+                    </div>
+
+                    <div class="preferences-upload-zone">
+                      <i class="fa-regular fa-images" aria-hidden="true"></i>
+                      <div>
+                        <strong>Adicione uma imagem &agrave; galeria</strong>
+                        <small
+                          >Dispon&iacute;vel para uso nas &aacute;reas abaixo</small
+                        >
+                      </div>
+                      <label
+                        class="preferences-upload-button"
+                        for="logoPreferencias"
+                      >
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        Adicionar
+                      </label>
+                      <input
+                        class="sr-only"
+                        id="logoPreferencias"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                      />
+                    </div>
+                    <small
+                      class="preferences-upload-status"
+                      id="statusLogoPreferencias"
+                      role="status"
+                    >
+                      As imagens ser&atilde;o salvas ao confirmar as altera&ccedil;&otilde;es
+                    </small>
+                  </div>
+
+                  <div class="preferences-setting-card">
+                    <div class="preferences-setting-card__heading">
+                      <span class="preferences-card-icon">
+                        <i class="fa-solid fa-signature" aria-hidden="true"></i>
+                      </span>
+                      <div>
+                        <h4>Nome da biblioteca</h4>
+                        <p>Usado em cabe&ccedil;alhos e mensagens</p>
+                      </div>
+                    </div>
+                    <div class="preferences-field-group">
+                      <label for="nomeBibliotecaPreferencias"
+                        >Nome principal</label
+                      >
+                      <input
+                        id="nomeBibliotecaPreferencias"
+                        type="text"
+                        value="Biblioteca Digital"
+                        maxlength="60"
+                      />
+                    </div>
+                    <div class="preferences-field-group">
+                      <label for="sloganBibliotecaPreferencias">Slogan</label>
+                      <input
+                        id="sloganBibliotecaPreferencias"
+                        type="text"
+                        value="Conhecimento ao alcance de todos"
+                        maxlength="100"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="branding-library">
+                  <div class="branding-library__heading">
+                    <div>
+                      <p class="preferences-eyebrow">Galeria de imagens</p>
+                      <h4>Escolha uma imagem para configurar</h4>
+                    </div>
+                    <span
+                      id="contadorImagensMarca"
+                      th:text="|${#lists.size(identidadeVisual.imagens)} imagens|"
+                      >2 imagens</span
+                    >
+                  </div>
+
+                  <div class="branding-library__layout">
+                    <div
+                      class="branding-gallery"
+                      id="galeriaImagensMarca"
+                      aria-label="Imagens dispon&iacute;veis"
+                    >
+                      <button
+                        th:each="imagem, iteracao : ${identidadeVisual.imagens}"
+                        class="branding-asset"
+                        th:classappend="${iteracao.first} ? ' is-selected'"
+                        type="button"
+                        th:attr="data-brand-asset=${imagem.id},
+                          data-name=${imagem.nome},
+                          data-slots=${imagem.destinosCsv()},
+                          data-alt=${imagem.textoAlternativo},
+                          data-effect=${imagem.efeito},
+                          data-crop-shape=${imagem.formatoRecorte},
+                          data-metadata=${imagem.metadados},
+                          data-default-resource=${imagem.recursoPadrao},
+                          data-removable=${imagem.removivel},
+                          data-public-header-size=${imagem.cabecalhoPublicoTamanho},
+                          data-admin-sidebar-size=${imagem.menuAdministrativoTamanho},
+                          data-auth-pages-size=${imagem.paginasAcessoTamanho},
+                          data-footer-size=${imagem.rodapePublicoTamanho}"
+                      >
+                        <span
+                          class="branding-asset__thumbnail"
+                          th:attr="data-shape=${imagem.formatoRecorte}"
+                        >
+                          <img
+                            th:src="${imagem.url}"
+                            alt=""
+                            th:attr="data-effect=${imagem.efeito}"
+                          />
+                        </span>
+                        <span class="branding-asset__info">
+                          <strong th:text="${imagem.nome}">Imagem da marca</strong>
+                          <small>Destino configurado</small>
+                        </span>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                      </button>
+                    </div>
+
+                    <section
+                      class="branding-asset-editor"
+                      aria-labelledby="tituloEditorImagem"
+                    >
+                      <header class="branding-asset-editor__header">
+                        <span class="branding-asset-editor__thumbnail">
+                          <img
+                            id="imagemSelecionadaMarca"
+                            th:src="@{/img/logo_generica.png}"
+                            alt="Minha Biblioteca"
+                          />
+                        </span>
+                        <div>
+                          <small>Imagem selecionada</small>
+                          <h4 id="tituloEditorImagem">Logo gen&eacute;rica</h4>
+                          <span id="metadadosImagemMarca"
+                            >Imagem padr&atilde;o do sistema</span
+                          >
+                        </div>
+                        <button
+                          class="branding-edit-crop-button"
+                          id="editarRecorteMarca"
+                          type="button"
+                          aria-label="Editar recorte da imagem"
+                          title="Editar recorte"
+                        >
+                          <i class="fa-solid fa-crop-simple" aria-hidden="true"></i>
+                        </button>
+                        <button
+                          class="branding-remove-button"
+                          id="removerImagemMarca"
+                          type="button"
+                          aria-label="Remover imagem selecionada"
+                        >
+                          <i
+                            class="fa-regular fa-trash-can"
+                            aria-hidden="true"
+                          ></i>
+                        </button>
+                      </header>
+
+                      <div class="branding-asset-fields">
+                        <div class="preferences-field-group">
+                          <label for="nomeImagemMarca">Nome da imagem</label>
+                          <input
+                            id="nomeImagemMarca"
+                            type="text"
+                            maxlength="60"
+                          />
+                        </div>
+                        <div class="preferences-field-group">
+                          <label for="altImagemMarca">Texto alternativo</label>
+                          <input
+                            id="altImagemMarca"
+                            type="text"
+                            maxlength="120"
+                            placeholder="Descreva a marca para leitores de tela"
+                          />
+                        </div>
+                        <div class="preferences-field-group">
+                          <label for="efeitoImagemMarca"
+                            >Efeito visual</label
+                          >
+                          <select id="efeitoImagemMarca">
+                            <option value="none" selected>Nenhum</option>
+                            <option value="soft-shadow">Sombra suave</option>
+                            <option value="monochrome">
+                              Monocrom&aacute;tico
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <fieldset class="branding-slots">
+                        <legend>Onde aplicar esta imagem</legend>
+                        <div
+                          class="branding-slot"
+                          data-brand-slot="publicHeader"
+                        >
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="publicHeader"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Cabe&ccedil;alho p&uacute;blico</strong>
+                              <small>Topo do site e menu m&oacute;vel</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="publicHeader"
+                            aria-label="Tamanho no cabe&ccedil;alho p&uacute;blico"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div
+                          class="branding-slot"
+                          data-brand-slot="adminSidebar"
+                        >
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="adminSidebar"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Menu administrativo</strong>
+                              <small>Painel da equipe</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="adminSidebar"
+                            aria-label="Tamanho no menu administrativo"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div class="branding-slot" data-brand-slot="authPages">
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-slot-toggle="authPages"
+                            />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Login e cadastro</strong>
+                              <small>Telas de entrada no sistema</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="authPages"
+                            aria-label="Tamanho nas telas de acesso"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                        <div class="branding-slot" data-brand-slot="footer">
+                          <label>
+                            <input type="checkbox" data-slot-toggle="footer" />
+                            <span
+                              class="preference-switch"
+                              aria-hidden="true"
+                            ></span>
+                            <span>
+                              <strong>Rodap&eacute; p&uacute;blico</strong>
+                              <small>Final das p&aacute;ginas p&uacute;blicas</small>
+                            </span>
+                          </label>
+                          <select
+                            data-slot-size="footer"
+                            aria-label="Tamanho no rodap&eacute;"
+                          >
+                            <option value="compact">Compacto</option>
+                            <option value="standard" selected>
+                              Padr&atilde;o recomendado
+                            </option>
+                            <option value="large">Amplo</option>
+                          </select>
+                        </div>
+                      </fieldset>
+                      <div class="branding-slot-note">
+                        <i
+                          class="fa-solid fa-circle-info"
+                          aria-hidden="true"
+                        ></i>
+                        O tamanho &eacute; definido para cada &aacute;rea
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+  </body>
+</html>

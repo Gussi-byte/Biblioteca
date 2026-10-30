@@ -187,6 +187,11 @@ jobs:
               false
             fi
 
+            if [ "${#REMEMBER_ME_KEY}" -lt 32 ]; then
+              echo "O secret REMEMBER_ME_KEY deve possuir pelo menos 32 caracteres."
+              false
+            fi
+
             echo "=== Efetuando login no GHCR ==="
             echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 

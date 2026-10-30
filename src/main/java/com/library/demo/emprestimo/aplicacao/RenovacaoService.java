@@ -22,6 +22,7 @@ import com.library.demo.reserva.dominio.StatusReserva;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 
 /**
  * Aplica as regras de solicitação e decisão de renovação. Locks e validações
@@ -36,11 +37,13 @@ public class RenovacaoService {
   private final Clock clock;
   private final int diasRenovacao;
   private final ServicoBibliotecaAtual bibliotecaAtual;
+  private final ServicoVinculoBiblioteca vinculos;
 
   public RenovacaoService(EmprestimoRepository emprestimos, SolicitacaoRenovacaoRepository pedidos,
       ReservaRepository reservas, ServicoNotificacao notificacoes, Clock clock,
       PropriedadesRenovacao propriedadesRenovacao,
-      ServicoBibliotecaAtual bibliotecaAtual) {
+      ServicoBibliotecaAtual bibliotecaAtual,
+      ServicoVinculoBiblioteca vinculos) {
     this.emprestimos = emprestimos;
     this.pedidos = pedidos;
     this.reservas = reservas;
@@ -48,6 +51,7 @@ public class RenovacaoService {
     this.clock = clock;
     this.diasRenovacao = propriedadesRenovacao.getPrazoDias();
     this.bibliotecaAtual = bibliotecaAtual;
+    this.vinculos = vinculos;
   }
 
   /** Abre um pedido pendente somente para o dono de um empréstimo renovável. */
@@ -126,6 +130,7 @@ public class RenovacaoService {
   }
 
   private void validarRenovavel(Emprestimo e) {
+    vinculos.exigirVinculoAtivo(e.getUsuario());
     if (e.getStatus() != StatusEmprestimo.ATIVO)
       throw new ExcecaoConflitoNegocio("Somente empréstimos ativos podem ser renovados.");
     if (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)))

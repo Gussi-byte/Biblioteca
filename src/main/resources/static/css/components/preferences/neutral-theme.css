@@ -1,0 +1,337 @@
+/*
+ * A interface de configuração permanece neutra em todos os temas. As cores
+ * institucionais ficam restritas às amostras e às prévias de resultado.
+ */
+.preferences-modal-overlay {
+  background: rgba(23, 26, 28, 0.66);
+}
+
+.preferences-modal,
+.image-crop-modal {
+  border-color: rgba(255, 255, 255, 0.72);
+  color: var(--preferences-ink);
+  box-shadow: 0 30px 80px rgb(var(--preferences-shadow-rgb) / 30%);
+}
+
+.preferences-heading__icon {
+  background: linear-gradient(145deg, #3b4145, #202427);
+  box-shadow: 0 8px 20px rgb(var(--preferences-shadow-rgb) / 22%);
+}
+
+.preferences-heading h2,
+.preferences-section-heading h3,
+.preferences-setting-card h4,
+.preferences-setting-card__heading h4,
+.preferences-upload-zone strong,
+.preferences-field-group label,
+.branding-library__heading h4,
+.branding-asset__info strong,
+.branding-asset-editor__header h4,
+.crop-format-options legend,
+.crop-format-options strong,
+.crop-live-preview__heading strong,
+.branding-slots legend,
+.branding-slot strong,
+.theme-fieldset legend,
+.theme-option__description strong,
+.font-option strong,
+.font-option em,
+.preference-switch-card__text strong,
+.font-scale-control,
+.preferences-modal__footer > p strong,
+.image-crop-modal__header h2 {
+  color: var(--preferences-ink);
+}
+
+.preferences-heading p,
+.preferences-setting-card p,
+.preferences-setting-card__heading p,
+.preferences-upload-zone small,
+.preferences-upload-status,
+.preferences-field-group > small,
+.branding-library__heading > span,
+.branding-asset__info small,
+.branding-asset-editor__header span,
+.crop-format-options small,
+.crop-live-preview__heading small,
+.crop-live-preview__surface > span,
+.crop-editor-status,
+.branding-slot small,
+.branding-slot-note,
+.theme-scope-note,
+.theme-option__description em,
+.font-option small,
+.preference-switch-card__text small,
+.preferences-modal__footer > p,
+.image-crop-modal__header p:last-child {
+  color: var(--preferences-muted);
+}
+
+.preferences-admin-badge,
+.branding-library__heading > span,
+.theme-option__description small {
+  border-color: var(--preferences-line);
+  background: var(--preferences-selection);
+  color: #555d62;
+}
+
+.preferences-close,
+.preferences-tabs,
+.preferences-tab__icon,
+.preferences-upload-zone,
+.branding-gallery,
+.branding-asset-editor__thumbnail,
+.image-crop-options,
+.branding-slot,
+.color-input-wrap,
+.font-option,
+.preferences-secondary-button:hover {
+  background: var(--preferences-surface-alt);
+}
+
+.preferences-close {
+  color: #626a70;
+}
+
+.preferences-close:hover {
+  background: #e5e8ea;
+  color: var(--preferences-ink);
+}
+
+.preferences-tabs__label,
+.preferences-tab small,
+.preferences-logo-actions small,
+.preferences-field-group > small {
+  color: #7c858b;
+}
+
+.preferences-tab,
+.branding-asset,
+.preferences-secondary-button {
+  color: #4e565b;
+}
+
+.preferences-tab:hover,
+.branding-asset:hover {
+  border-color: var(--preferences-line);
+  background: #f1f3f4;
+  color: var(--preferences-ink);
+}
+
+.preferences-tab.is-active,
+.branding-asset.is-selected,
+.crop-format-options input:checked + span,
+.branding-slot.is-enabled,
+.font-option:has(input:checked) {
+  border-color: var(--preferences-selection-border);
+  background: var(--preferences-selection);
+  color: var(--preferences-ink);
+  box-shadow: 0 0 0 2px rgb(var(--preferences-shadow-rgb) / 6%);
+}
+
+.preferences-tab.is-active .preferences-tab__icon {
+  background: #fff;
+  color: var(--preferences-primary);
+  box-shadow: 0 3px 10px rgb(var(--preferences-shadow-rgb) / 10%);
+}
+
+.preferences-tabs__tip,
+.preferences-setting-card,
+.branding-library,
+.preference-switch-card {
+  border-color: var(--preferences-line);
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(var(--preferences-shadow-rgb) / 4%);
+}
+
+.preferences-tabs__tip {
+  color: var(--preferences-muted);
+}
+
+.preferences-content {
+  scrollbar-color: #b9bec2 transparent;
+}
+
+.preferences-tabs__tip strong,
+.preferences-upload-button,
+.preferences-text-button,
+.color-input-wrap output {
+  color: #4e565b;
+}
+
+.preferences-logo-preview,
+.preferences-upload-zone {
+  border-color: #bfc5c9;
+  background-color: var(--preferences-surface-alt);
+}
+
+.brand-live-preview {
+  border-color: var(--preferences-line);
+  box-shadow: 0 6px 22px rgb(var(--preferences-shadow-rgb) / 5%);
+}
+
+.brand-live-preview__browser {
+  background: #f0f2f3;
+}
+
+.brand-live-preview__browser span {
+  background: #bcc2c6;
+}
+
+.brand-live-preview__browser small {
+  color: #747d82;
+}
+
+.preferences-upload-zone > i {
+  background: var(--preferences-selection);
+  color: var(--preferences-primary);
+}
+
+.preferences-upload-button {
+  border-color: #cbd0d3;
+  background: #fff;
+}
+
+.preferences-upload-button:hover,
+.branding-edit-crop-button:hover {
+  border-color: #949ca1;
+  background: #f1f3f4;
+}
+
+.preferences-field-group input,
+.preferences-field-group textarea,
+.preferences-field-group select,
+.branding-slot select,
+.color-input-wrap {
+  border-color: #cfd4d7;
+  background: #fff;
+  color: var(--preferences-ink);
+}
+
+.preferences-field-group input:focus,
+.preferences-field-group textarea:focus,
+.preferences-field-group select:focus {
+  border-color: var(--preferences-focus);
+  box-shadow: 0 0 0 3px rgb(47 111 235 / 14%);
+}
+
+.branding-asset__thumbnail,
+.branding-asset-editor__thumbnail,
+.crop-format-options label > span,
+.crop-live-preview__surface,
+.crop-live-preview__frame {
+  border-color: var(--preferences-line);
+  background: #fff;
+}
+
+.branding-asset-editor__header,
+.branding-slot,
+.font-option {
+  border-color: var(--preferences-line);
+}
+
+.branding-edit-crop-button {
+  border-color: #cfd4d7;
+  color: var(--preferences-primary);
+}
+
+.image-crop-modal-overlay {
+  background: rgba(17, 19, 21, 0.76);
+}
+
+.image-crop-workspace {
+  background: #202326;
+}
+
+.image-crop-stage {
+  background-color: #111315;
+}
+
+.crop-format-options label > span > i {
+  color: #727b81;
+}
+
+.crop-format-options input:focus-visible + span,
+.branding-slot > label > input:focus-visible + .preference-switch,
+.preference-switch-card input:focus-visible + .preference-switch,
+.preferences-modal button:focus-visible,
+.image-crop-modal button:focus-visible,
+.preferences-modal label[for="logoPreferencias"]:focus-within,
+.preferences-tab:focus-visible {
+  outline: 3px solid rgb(47 111 235 / 24%);
+  outline-offset: 2px;
+}
+
+.branding-slot-note,
+.theme-scope-note {
+  background: #f0f2f3;
+}
+
+.branding-slot-note i,
+.theme-scope-note i,
+.contrast-status {
+  color: #555d62;
+}
+
+.theme-option:hover {
+  border-color: #aab1b5;
+}
+
+.theme-option.is-selected {
+  border-color: var(--preferences-selection-border);
+  box-shadow: 0 0 0 2px rgb(var(--preferences-shadow-rgb) / 7%);
+}
+
+.color-inputs > label > span:first-child,
+.preferences-inline-range label,
+.preferences-inline-range output {
+  color: #555d62;
+}
+
+.preference-switch {
+  background: #bfc5c9;
+}
+
+.preference-switch::after {
+  box-shadow: 0 2px 5px rgb(var(--preferences-shadow-rgb) / 22%);
+}
+
+.preferences-secondary-button {
+  border-color: #cbd0d3;
+  background: #fff;
+}
+
+.preferences-primary-button {
+  color: #fff;
+  box-shadow: 0 7px 18px rgb(var(--preferences-shadow-rgb) / 20%);
+}
+
+.preferences-primary-button.is-confirmed {
+  border-color: var(--preferences-primary-dark);
+  background: var(--preferences-primary-dark);
+}
+
+.preferences-upload-status.has-error,
+.preferences-logo-actions small.has-error,
+.crop-editor-status.has-error,
+.preferences-modal__footer > p span.has-error {
+  color: var(--preferences-danger);
+}
+
+.contrast-status.is-warning,
+.preferences-tabs__tip > i,
+.preferences-modal__footer > p i {
+  color: var(--preferences-warning);
+}
+
+.sr-only {
+  width: 1px !important;
+  height: 1px !important;
+  position: absolute !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

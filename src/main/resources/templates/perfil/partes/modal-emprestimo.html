@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="modalEmprestimo">
+    <div class="modal-backdrop" hidden="" id="loanModal">
+      <section
+        aria-labelledby="loanModalTitle"
+        aria-modal="true"
+        class="loan-modal"
+        role="dialog"
+        tabindex="-1"
+      >
+        <header class="loan-modal__header">
+          <div>
+            <span class="modal-eyebrow"> Empr&eacute;stimo atual </span>
+            <h2 id="loanModalTitle">Detalhes da obra</h2>
+          </div>
+          <button
+            aria-label="Fechar detalhes"
+            class="modal-close"
+            type="button"
+          >
+            <i class="fa-solid fa-xmark"> </i>
+          </button>
+        </header>
+        <div class="loan-modal__body">
+          <div class="modal-book">
+            <img alt="" id="modalCover" src="" />
+            <div class="modal-book__intro">
+              <h3 id="modalBookTitle"></h3>
+              <p id="modalAuthor"></p>
+              <div aria-label="Tags da obra" class="modal-tags" id="modalTags">
+                <span class="modal-category" id="modalCategory"> </span>
+              </div>
+            </div>
+          </div>
+          <dl class="book-meta">
+            <div>
+              <dt>Ano</dt>
+              <dd id="modalYear"></dd>
+            </div>
+            <div>
+              <dt>Edi&ccedil;&atilde;o</dt>
+              <dd id="modalEdition"></dd>
+            </div>
+            <div>
+              <dt>ISBN</dt>
+              <dd id="modalIsbn"></dd>
+            </div>
+            <div>
+              <dt>P&aacute;ginas</dt>
+              <dd id="modalPages"></dd>
+            </div>
+            <div>
+              <dt>Idioma</dt>
+              <dd id="modalLanguage"></dd>
+            </div>
+          </dl>
+          <div class="modal-summary">
+            <h4>Sobre a obra</h4>
+            <p id="modalSummary"></p>
+          </div>
+          <div class="loan-data-box">
+            <div>
+              <span> Data do empr&eacute;stimo </span>
+              <strong id="modalLoanDate"> </strong>
+            </div>
+            <div>
+              <span> Devolu&ccedil;&atilde;o prevista </span>
+              <strong id="modalReturnDate"> </strong>
+            </div>
+            <div class="loan-data-status">
+              <span> Status </span>
+              <strong id="modalRemaining"> </strong>
+            </div>
+          </div>
+        </div>
+        <footer class="loan-modal__footer">
+          <button class="modal-renew" type="button">
+            <i class="fa-solid fa-rotate"> </i>
+            Renovar empr&eacute;stimo
+          </button>
+          <p class="modal-renewal-status" id="modalRenewalStatus" hidden></p>
+          <button class="modal-cancel-loan" type="button">
+            <i class="fa-regular fa-circle-xmark"> </i>
+            Cancelar empr&eacute;stimo
+          </button>
+        </footer>
+      </section>
+    </div>
+    </th:block>
+  </body>
+</html>

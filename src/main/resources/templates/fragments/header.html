@@ -11,7 +11,7 @@
 
         <!-- MARCA / HOME -->
         <a
-          th:href="@{/}"
+          th:href="@{/inicio}"
           class="logo-area"
           aria-label="Biblioteca Municipal - Início"
         >
@@ -45,7 +45,7 @@
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/}"
+            <a class="desktop-nav-action" th:href="@{/inicio}"
               ><i
                 class="fa-solid fa-house mobile-nav-icon"
                 aria-hidden="true"
@@ -65,7 +65,7 @@
           </li>
 
           <li>
-            <a class="desktop-nav-action" th:href="@{/#servicos}"
+            <a class="desktop-nav-action" th:href="@{/inicio#servicos}"
               ><i
                 class="fa-solid fa-signs-post mobile-nav-icon"
                 aria-hidden="true"
@@ -88,7 +88,7 @@
             </button>
 
             <ul class="dropdown-menu">
-              <li><a th:href="@{/#biblioteca}">Sobre a biblioteca</a></li>
+              <li><a th:href="@{/inicio#biblioteca}">Sobre a biblioteca</a></li>
               <li><a th:href="@{/acervo}">Acervo</a></li>
             </ul>
           </li>
