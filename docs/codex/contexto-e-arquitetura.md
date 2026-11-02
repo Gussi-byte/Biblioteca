@@ -1,18 +1,22 @@
 # Contexto e arquitetura
 
-> Estado técnico registrado em 30/10/2026. Confirme Git, banco, remoto e
+> Estado técnico atualizado em 02/11/2026. Confirme Git, banco, remoto e
 > infraestrutura antes de qualquer operação.
 
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- release Maven atual: `0.3.0`;
+- release Maven candidata: `0.3.1`;
 - schema versionado: Flyway V1–V15;
-- branch de trabalho no checkpoint: `refactor/modularizacao-componentes`;
-- worktree: refatoração local ainda não commitada;
+- branch de trabalho no checkpoint: `feature/multibiblioteca`;
+- SHA observado antes desta atualização documental:
+  `6ea4e9b602dbbcbb6567c92ef9ad9932b53e8719`;
+- worktree observada antes desta atualização: limpa e sincronizada com
+  `origin/feature/multibiblioteca`;
 - CSS: 12 entradas/bundles Lightning reproduzíveis;
-- JavaScript: 81 testes aprovados no gate atual;
-- Maven: 296 testes, 0 falhas, 0 erros e 1 integração opcional ignorada;
+- JavaScript: 81 testes aprovados na auditoria de 30/10/2026;
+- Maven na mesma auditoria: 296 testes, 0 falhas, 0 erros e 1 integração
+  opcional ignorada;
 - arquitetura, recursos frontend e 12 bundles: aprovados após a reorganização;
 - barreira de integridade: 680 arquivos aprovados;
 - Verifly ainda deve ser executado depois do commit autorizado.
@@ -54,6 +58,115 @@ domínio e autoridades derivadas desse contexto.
 
 Toda consulta/mutação institucional resolve biblioteca e vínculo no servidor.
 Um `bibliotecaId` do cliente nunca é autorização.
+
+### Decisão registrada em 02/11/2026
+
+Autenticação será central no Portal de Bibliotecas. `login.html` e
+`cadastro.html` serão preservados como base funcional e responsiva, mas passarão
+a usar identidade visual neutra do portal. Bibliotecas não possuirão cadastros
+ou credenciais duplicadas; suas páginas apenas encaminharão ao fluxo central e
+preservarão um destino interno validado.
+
+Modelo de autoridade desejado:
+
+```text
+identidade global autenticada
+        +
+papel global do portal
+        +
+biblioteca resolvida no servidor
+        +
+VinculoUsuarioBiblioteca ativo
+        =
+autoridade efetiva da requisição
+```
+
+Regras invariantes:
+
+- conta do portal não recebe vínculos com todas as instituições no cadastro;
+- ao primeiro acesso a uma biblioteca pública, criar vínculo `LEITOR` ausente
+  de forma transacional e idempotente;
+- biblioteca privada exige convite/aprovação;
+- aprovação de nova biblioteca cria a instituição e o vínculo
+  `ADMINISTRADOR` do solicitante na mesma transação;
+- os demais vínculos desse usuário não mudam;
+- perfil institucional vem de `VinculoUsuarioBiblioteca`, nunca de parâmetro do
+  cliente;
+- papel de administrador do portal não equivale automaticamente a
+  `ADMINISTRADOR` de todas as bibliotecas;
+- conta global desativada bloqueia autenticação; vínculo suspenso bloqueia
+  somente operações institucionais daquela biblioteca;
+- rotas de retorno não podem permitir redirecionamento externo aberto.
+
+### Lacunas confirmadas no backend atual
+
+1. `ServicoDetalhesUsuario` exige vínculo com a biblioteca padrão para concluir
+   login local.
+2. `ServicoUsuarioOidcGoogle` também deriva autoridade do vínculo padrão.
+3. `ServicoBibliotecaAtual` resolve apenas `BIBLIOTECA_SLUG_PADRAO`.
+4. sucessos de login local e Google redirecionam sempre para `/inicio`.
+5. `Usuario.perfil` ainda convive com o perfil do vínculo e é consultado por
+   partes de `GestaoUsuarioService`.
+6. não existem ainda papel de portal, solicitação de biblioteca, fila de análise
+   ou aprovação transacional.
+7. o parâmetro `biblioteca` já chega ao login/cadastro pelos atalhos do portal,
+   mas ainda não determina o contexto após autenticação.
+
+Pontos já preparados:
+
+- `Usuario` é uma conta única e e-mail é validado como identidade global;
+- `usuario_biblioteca` possui unicidade por usuário/biblioteca;
+- biblioteca, acervo, empréstimo, reserva, renovação, preferências e histórico
+  já persistem ou filtram `biblioteca_id` em partes relevantes;
+- portal já lista somente instituições públicas e ativas;
+- login local, Google, BCrypt, CSRF, remember-me e limitação de tentativas devem
+  ser preservados.
+
+### Ordem futura obrigatória
+
+#### Checkpoint estável
+
+1. concluir esta documentação;
+2. revisar diff e executar gates proporcionais e completos;
+3. integrar e publicar o patch atual pelo fluxo `develop → main`;
+4. verificar deploy, Flyway, saúde e logs;
+5. registrar SHA/tag implantado;
+6. criar backup externo verificável do código estável, sem `.git`, secrets,
+   uploads, logs, `target`, `node_modules` ou bundles gerados;
+7. se houver mudança de schema/dados, preservar também dump PostgreSQL
+   restaurável em armazenamento separado.
+
+#### Interface primeiro
+
+1. definir SVG oficial neutro do portal; manter o ícone 3D apenas decorativo;
+2. adaptar `portal.html`, `login.html` e `cadastro.html`;
+3. remover identidade white label das telas centrais sem retirar validações;
+4. trocar ações dos cards por acesso à biblioteca, sem cadastro institucional;
+5. desenhar estados anônimo, autenticado, sem vínculo, ativo, suspenso e
+   solicitação pendente;
+6. prototipar conta do portal, bibliotecas do usuário, solicitação e painel do
+   administrador;
+7. preservar acessibilidade, responsividade, OAuth, CSRF, remember-me, toasts e
+   navegação por teclado.
+
+#### Integração posterior
+
+1. criar contratos e testes antes das migrations;
+2. separar papel do portal de perfil institucional;
+3. tornar autenticação independente de vínculo;
+4. introduzir resolvedor confiável de contexto institucional;
+5. migrar autorizações globais de biblioteca para validação contextual;
+6. criar solicitação/aprovação de biblioteca e vínculo inicial;
+7. manter aliases/redirecionamentos das rotas antigas durante a transição;
+8. testar duas bibliotecas com papéis diferentes para o mesmo usuário;
+9. testar isolamento de leitura e escrita, suspensão local e concorrência na
+   criação do vínculo;
+10. só remover `Usuario.perfil` e o fallback da biblioteca padrão após migração,
+    backfill, compatibilidade e recuperação comprovados.
+
+Não implementar interface administrativa falsa como se estivesse funcional.
+Enquanto não houver API, ações mutáveis devem permanecer identificadas como
+protótipo, desabilitadas ou atrás de ambiente de desenvolvimento.
 
 ## Catálogo e acervo
 
