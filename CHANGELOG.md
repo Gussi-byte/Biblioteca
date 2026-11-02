@@ -2,6 +2,28 @@
 
 Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
+## [0.3.1 Experimental] - 2026-11-02
+
+### Corrigido
+
+- Navegação interna da biblioteca preserva a página institucional em vez de
+  retornar indevidamente ao portal global.
+- Vínculos suspensos não podem solicitar renovação e recebem mensagens de
+  autorização mais claras nas operações de circulação.
+- Exclusão administrativa de contas usa pré-verificação e confirmação próprias,
+  evitando confusão com registros que precisam preservar histórico.
+- Ações da gestão de usuários deixam de depender de diálogos nativos do
+  navegador nos fluxos ajustados.
+
+### Alterado
+
+- Componentes HTML, JavaScript e CSS extensos foram separados por feature e
+  responsabilidade, preservando os contratos e o resultado visual validado.
+- Documentação técnica foi consolidada e registra a evolução futura para uma
+  identidade central no Portal de Bibliotecas.
+- Bundles Lightning CSS e testes arquiteturais foram atualizados para refletir
+  a estrutura modular do frontend.
+
 ## [0.3.0 Experimental] - 2026-10-29
 
 ### Adicionado

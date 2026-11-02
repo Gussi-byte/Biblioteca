@@ -138,3 +138,17 @@ absorvido no destino.
 8. rollback automático ou preservação do estado em falha.
 
 Não improvisar correção destrutiva no servidor.
+
+### Checkpoint anterior à autenticação central
+
+Antes de iniciar a mudança de identidade do Portal de Bibliotecas:
+
+1. publicar o patch estável anterior e validar o ambiente real;
+2. registrar SHA, tag/imagem e versão Flyway efetivamente implantados;
+3. produzir cópia externa do fonte versionado sem `.git` e sem artefatos;
+4. produzir dump restaurável se o próximo lote alterar schema ou dados;
+5. comprovar hashes e procedimento de restauração;
+6. iniciar a evolução em branch própria, sem reutilizar o checkpoint de release.
+
+O backup não substitui Git, tag, imagem publicada ou dump do banco. Cada um
+protege um tipo de estado diferente.
