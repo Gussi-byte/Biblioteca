@@ -29,6 +29,8 @@ Branch, SHA, worktree, banco e infraestrutura são voláteis: confirme-os.
    institucionais pertencem ao vínculo e à biblioteca resolvida no servidor.
    Nunca exigir vínculo apenas para reconhecer a identidade central nem usar
    `Usuario.perfil` como autoridade final de uma operação institucional.
+   `login.html` e `cadastro.html` pertencem ao portal: devem usar
+   `portal-auth-theme.css` e nunca herdar tema, logo ou marca white label.
 5. **Preservar segurança:** não enfraquecer CSRF, autenticação, autorização,
    validação, logs ou isolamento para facilitar desenvolvimento.
 6. **Evoluir dados com segurança:** Flyway é a fonte do schema; migration

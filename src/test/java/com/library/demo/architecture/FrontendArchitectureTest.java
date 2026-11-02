@@ -544,7 +544,8 @@ class FrontendArchitectureTest {
                 "login.html",
                 MODULOS_CSS_LOGIN,
                 "css/components/oauth-login.css",
-                true);
+                true,
+                "css/components/portal-auth-theme.css");
     }
 
     @Test
@@ -556,7 +557,8 @@ class FrontendArchitectureTest {
                 "cadastro.html",
                 MODULOS_CSS_CADASTRO,
                 "css/components/oauth-login.css",
-                true);
+                true,
+                "css/components/portal-auth-theme.css");
     }
 
     @Test
@@ -604,6 +606,23 @@ class FrontendArchitectureTest {
             String estiloCompartilhado,
             boolean compartilhadoDepoisDoBundle) throws IOException {
 
+        assertEntradaCssEConsumoDoBundle(
+                pagina,
+                nomeTemplate,
+                modulos,
+                estiloCompartilhado,
+                compartilhadoDepoisDoBundle,
+                "css/components/theme.css");
+    }
+
+    private static void assertEntradaCssEConsumoDoBundle(
+            String pagina,
+            String nomeTemplate,
+            List<String> modulos,
+            String estiloCompartilhado,
+            boolean compartilhadoDepoisDoBundle,
+            String estiloTema) throws IOException {
+
         Path entrada = CSS.resolve("entries").resolve(pagina + ".css");
         String conteudoEntrada = Files.readString(entrada, StandardCharsets.UTF_8);
         int posicaoAnterior = -1;
@@ -632,7 +651,7 @@ class FrontendArchitectureTest {
         String conteudoTemplate = Files.readString(template, StandardCharsets.UTF_8);
         String bundle = "@{/css/bundles/" + pagina + ".min.css}";
         String referenciaCompartilhada = "@{/" + estiloCompartilhado + "}";
-        String referenciaTema = "@{/css/components/theme.css}";
+        String referenciaTema = "@{/" + estiloTema + "}";
         int posicaoBundle = conteudoTemplate.indexOf(bundle);
         int posicaoCompartilhado = conteudoTemplate.indexOf(referenciaCompartilhada);
         int posicaoTema = conteudoTemplate.indexOf(referenciaTema);
@@ -649,7 +668,7 @@ class FrontendArchitectureTest {
                         + relativo(template) + ": " + referenciaCompartilhada);
         assertTrue(
                 posicaoTema > posicaoBundle,
-                () -> "Tema whitelabel deve permanecer depois do bundle em "
+                () -> "Tema da página deve permanecer depois do bundle em "
                         + relativo(template) + ": " + referenciaTema);
 
         for (String modulo : modulos) {

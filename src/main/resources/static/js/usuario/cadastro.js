@@ -6,6 +6,7 @@
 import { configurarBotoesSenha } from "../compartilhado/componentes/campo-senha.js";
 import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
 import { notificar } from "../compartilhado/componentes/toast.js";
+import { destinoLoginDepoisDoCadastro } from "./regras/navegacao-portal.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.querySelector("#registerForm");
@@ -97,7 +98,9 @@ async function cadastrarUsuario(evento) {
     );
 
     setTimeout(() => {
-      window.location.href = "/login";
+      window.location.href = destinoLoginDepoisDoCadastro(
+        window.location.search,
+      );
     }, 1900);
   } catch (erro) {
     console.error("Erro ao cadastrar usuário:", erro);

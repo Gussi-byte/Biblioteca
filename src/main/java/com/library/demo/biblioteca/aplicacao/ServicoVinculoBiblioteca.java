@@ -38,7 +38,7 @@ public class ServicoVinculoBiblioteca {
                 .orElseGet(() -> vinculos.save(new VinculoUsuarioBiblioteca(
                         usuario,
                         biblioteca,
-                        perfilInicial(usuario))));
+                        perfilInicial(usuario, biblioteca))));
     }
 
     /** Obtém o vínculo atual mesmo quando o acesso institucional está suspenso. */
@@ -80,7 +80,13 @@ public class ServicoVinculoBiblioteca {
                 .toList();
     }
 
-    private PerfilUsuario perfilInicial(Usuario usuario) {
+    private PerfilUsuario perfilInicial(
+            Usuario usuario,
+            Biblioteca biblioteca) {
+        if (!bibliotecaAtual.ehBibliotecaPadrao(biblioteca)) {
+            return PerfilUsuario.LEITOR;
+        }
+
         return usuario.getPerfil() == null
                 ? PerfilUsuario.LEITOR
                 : usuario.getPerfil();

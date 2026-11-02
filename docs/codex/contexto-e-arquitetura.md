@@ -6,19 +6,18 @@
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- release Maven candidata: `0.3.1`;
+- release implantada: `v0.3.1`;
 - schema versionado: Flyway V1–V15;
-- branch de trabalho no checkpoint: `feature/multibiblioteca`;
-- SHA observado antes desta atualização documental:
-  `6ea4e9b602dbbcbb6567c92ef9ad9932b53e8719`;
-- worktree observada antes desta atualização: limpa e sincronizada com
-  `origin/feature/multibiblioteca`;
+- branch de trabalho: `feature/autenticacao-central-portal`;
+- base estável da branch:
+  `15c59d79b98024fdaff5889a8f4adf41d87b9222` (`v0.3.1`);
+- worktree: implementação do acesso central, ainda sem integração em `develop`;
 - CSS: 12 entradas/bundles Lightning reproduzíveis;
-- JavaScript: 81 testes aprovados na auditoria de 30/10/2026;
-- Maven na mesma auditoria: 296 testes, 0 falhas, 0 erros e 1 integração
+- JavaScript: 83 testes aprovados;
+- Maven: 299 testes, 0 falhas, 0 erros e 1 integração
   opcional ignorada;
 - arquitetura, recursos frontend e 12 bundles: aprovados após a reorganização;
-- barreira de integridade: 680 arquivos aprovados;
+- barreira de integridade: 665 arquivos aprovados;
 - Verifly ainda deve ser executado depois do commit autorizado.
 
 Nunca deduza o estado atual apenas desta seção. Execute
@@ -51,21 +50,21 @@ web/controller → aplicacao → dominio
 por instituição. `Biblioteca` possui visibilidade `PUBLICA` ou `PRIVADA`;
 novas instituições são privadas por padrão.
 
-Portal e atalhos expõem somente bibliotecas públicas e ativas. Entretanto, a
-resolução protegida ainda usa `BIBLIOTECA_SLUG_PADRAO`. Não ativar múltiplas
-instituições reais até existir contexto confiável por requisição, sessão ou
-domínio e autoridades derivadas desse contexto.
+Portal e atalhos expõem somente bibliotecas públicas e ativas. A seleção
+validada é armazenada em sessão por `ContextoBibliotecaSessao` e priorizada por
+`ServicoBibliotecaAtual`; `BIBLIOTECA_SLUG_PADRAO` é somente fallback. Ainda não
+declarar multitenancy completa enquanto fluxos privados, papéis do portal e os
+usos legados de `Usuario.perfil` não forem removidos.
 
 Toda consulta/mutação institucional resolve biblioteca e vínculo no servidor.
 Um `bibliotecaId` do cliente nunca é autorização.
 
 ### Decisão registrada em 02/11/2026
 
-Autenticação será central no Portal de Bibliotecas. `login.html` e
-`cadastro.html` serão preservados como base funcional e responsiva, mas passarão
-a usar identidade visual neutra do portal. Bibliotecas não possuirão cadastros
-ou credenciais duplicadas; suas páginas apenas encaminharão ao fluxo central e
-preservarão um destino interno validado.
+Autenticação é central no Portal de Bibliotecas. `login.html` e `cadastro.html`
+preservam validações, OAuth, CSRF e responsividade, mas usam
+`portal-auth-theme.css`, marca neutra e paleta grafite fixa. É proibido voltar a
+carregar `theme.css`, `configuracaoVisual` ou `identidadeVisual` nessas telas.
 
 Modelo de autoridade desejado:
 
@@ -98,19 +97,28 @@ Regras invariantes:
   somente operações institucionais daquela biblioteca;
 - rotas de retorno não podem permitir redirecionamento externo aberto.
 
-### Lacunas confirmadas no backend atual
+### Estado e lacunas confirmadas no backend atual
 
-1. `ServicoDetalhesUsuario` exige vínculo com a biblioteca padrão para concluir
-   login local.
-2. `ServicoUsuarioOidcGoogle` também deriva autoridade do vínculo padrão.
-3. `ServicoBibliotecaAtual` resolve apenas `BIBLIOTECA_SLUG_PADRAO`.
-4. sucessos de login local e Google redirecionam sempre para `/inicio`.
-5. `Usuario.perfil` ainda convive com o perfil do vínculo e é consultado por
-   partes de `GestaoUsuarioService`.
-6. não existem ainda papel de portal, solicitação de biblioteca, fila de análise
-   ou aprovação transacional.
-7. o parâmetro `biblioteca` já chega ao login/cadastro pelos atalhos do portal,
-   mas ainda não determina o contexto após autenticação.
+Implementado neste estágio:
+
+- clique em biblioteca pública valida o slug no servidor e seleciona o contexto
+  na sessão;
+- identidade anônima ou não reconhecida segue para o cadastro central;
+- login local e Google garantem o vínculo ausente na biblioteca selecionada;
+- vínculos de bibliotecas adicionais nascem como `LEITOR`;
+- a autoridade da sessão é recalculada ao trocar de biblioteca pelo portal.
+
+Lacunas restantes:
+
+1. sucessos de login local e Google ainda redirecionam sempre para `/inicio`;
+2. o cadastro ainda cria um vínculo operacional com a biblioteca resolvida; a
+   separação estrita entre identidade central e primeiro vínculo não terminou;
+3. `Usuario.perfil` ainda convive com o perfil do vínculo e é consultado por
+   partes de `GestaoUsuarioService`;
+4. não existem papel de portal, solicitação de biblioteca, fila de análise ou
+   aprovação transacional;
+5. bibliotecas privadas ainda não possuem fluxo de convite/entrada;
+6. o isolamento integral precisa ser homologado com duas instituições reais.
 
 Pontos já preparados:
 
@@ -136,18 +144,15 @@ Pontos já preparados:
 7. se houver mudança de schema/dados, preservar também dump PostgreSQL
    restaurável em armazenamento separado.
 
-#### Interface primeiro
+#### Interface central concluída neste estágio
 
-1. definir SVG oficial neutro do portal; manter o ícone 3D apenas decorativo;
-2. adaptar `portal.html`, `login.html` e `cadastro.html`;
-3. remover identidade white label das telas centrais sem retirar validações;
-4. trocar ações dos cards por acesso à biblioteca, sem cadastro institucional;
-5. desenhar estados anônimo, autenticado, sem vínculo, ativo, suspenso e
-   solicitação pendente;
-6. prototipar conta do portal, bibliotecas do usuário, solicitação e painel do
-   administrador;
-7. preservar acessibilidade, responsividade, OAuth, CSRF, remember-me, toasts e
-   navegação por teclado.
+1. `portal.html`, `login.html` e `cadastro.html` usam identidade central;
+2. login/cadastro não consomem configurações white label;
+3. cards possuem somente expansão e entrada, sem cadastro institucional;
+4. estados anônimo, conta reconhecida, vínculo novo e vínculo suspenso possuem
+   decisão no servidor;
+5. acessibilidade, OAuth, CSRF, remember-me, toasts e navegação por teclado são
+   invariantes obrigatórias.
 
 #### Integração posterior
 

@@ -418,6 +418,13 @@ class ApplicationContextTest {
                 """,
                 "Biblioteca Reservada",
                 "biblioteca-reservada");
+        jdbc.update("""
+                INSERT INTO bibliotecas (
+                    nome, slug, ativa, visibilidade, criado_em, atualizado_em
+                ) VALUES (?, ?, TRUE, 'PUBLICA', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """,
+                "Biblioteca Comunitária",
+                "biblioteca-comunitaria");
 
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -431,17 +438,67 @@ class ApplicationContextTest {
                         "Expandir")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("Biblioteca Reservada"))))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"/cadastro\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString(
+                                "/bibliotecas/biblioteca-municipal/cadastro"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("theme.css"))));
 
         mvc.perform(get("/bibliotecas/biblioteca-municipal/login"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(
-                        "/login?biblioteca=biblioteca-municipal"));
+                        "/cadastro?biblioteca=biblioteca-municipal&origem=portal"));
         mvc.perform(get("/bibliotecas/biblioteca-municipal/cadastro"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(
-                        "/cadastro?biblioteca=biblioteca-municipal"));
+                        "/cadastro?biblioteca=biblioteca-municipal&origem=portal"));
+
+        var sessaoDesconhecida = sessaoComPapel(
+                "conta-ausente@portal.test",
+                "ROLE_LEITOR");
+        mvc.perform(get("/bibliotecas/biblioteca-municipal/login")
+                        .session(sessaoDesconhecida))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/cadastro?biblioteca=biblioteca-municipal&origem=portal"));
+
+        Usuario contaCentral = new Usuario();
+        contaCentral.setNomeUsuario("Administrador do Portal");
+        contaCentral.setEmail("admin-portal@biblioteca.test");
+        contaCentral.setSenha("senha-codificada-para-teste");
+        contaCentral.setPerfil(PerfilUsuario.ADMINISTRADOR);
+        contaCentral.setAtivo(true);
+        contaCentral = usuarios.saveAndFlush(contaCentral);
+
+        var sessaoCentral = sessaoComPapel(
+                contaCentral.getEmail(),
+                "ROLE_ADMINISTRADOR");
+        mvc.perform(get("/bibliotecas/biblioteca-comunitaria/login")
+                        .session(sessaoCentral))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inicio"));
+
+        var contextoCentral = (org.springframework.security.core.context.SecurityContext)
+                sessaoCentral.getAttribute(
+                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        assertNotNull(contextoCentral);
+        assertTrue(contextoCentral.getAuthentication().getAuthorities().stream()
+                .anyMatch(autoridade ->
+                        autoridade.getAuthority().equals("ROLE_LEITOR")));
+
+        String perfilNaNovaBiblioteca = jdbc.queryForObject("""
+                SELECT ub.perfil
+                  FROM usuario_biblioteca ub
+                  JOIN bibliotecas b ON b.id = ub.biblioteca_id
+                 WHERE ub.usuario_id = ? AND b.slug = ?
+                """,
+                String.class,
+                contaCentral.getId(),
+                "biblioteca-comunitaria");
+        assertEquals("LEITOR", perfilNaNovaBiblioteca);
+
         mvc.perform(get("/bibliotecas/biblioteca-reservada/login"))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/bibliotecas/biblioteca-municipal/administracao"))
@@ -458,11 +515,17 @@ class ApplicationContextTest {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("/img/logo_generica.png")));
+                        org.hamcrest.Matchers.containsString("Portal de Bibliotecas")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString(
+                                "/css/components/theme.css"))));
         mvc.perform(get("/cadastro"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("/img/logo_generica.png")));
+                        org.hamcrest.Matchers.containsString("Portal de Bibliotecas")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString(
+                                "/css/components/theme.css"))));
 
         var contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(

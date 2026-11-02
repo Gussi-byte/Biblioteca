@@ -43,7 +43,7 @@
           <a href="#bibliotecas">Bibliotecas</a>
           <a href="#sobre">Como funciona</a>
         </nav>
-        <a class="portal-header__access" href="#bibliotecas">
+        <a class="portal-header__access" th:href="@{/cadastro}">
           <i class="fa-solid fa-user" aria-hidden="true"></i>
           <span>Entrar / Criar conta</span>
         </a>
@@ -87,7 +87,7 @@
           </h1>
           <p>
             Consulte instituições públicas, conheça seus serviços e escolha onde
-            deseja entrar ou criar sua conta.
+            deseja acessar com sua conta central.
           </p>
 
           <form
@@ -263,12 +263,6 @@
                   >
                     Entrar
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                  </a>
-                  <a
-                    class="portal-button portal-button--secondary"
-                    th:href="@{/bibliotecas/{slug}/cadastro(slug=${biblioteca.slug})}"
-                  >
-                    Criar conta
                   </a>
                 </div>
               </div>

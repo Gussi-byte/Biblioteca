@@ -58,17 +58,23 @@ O portal lista somente bibliotecas `PUBLICA` e ativas. Novas instituições são
 `PRIVADA` por padrão. O servidor, nunca o cliente, resolve a biblioteca ativa
 e verifica o vínculo antes de ler ou alterar dados institucionais.
 
-A resolução ainda usa `BIBLIOTECA_SLUG_PADRAO`; o parâmetro do portal prepara
-o fluxo, mas ainda não estabelece contexto institucional por sessão/domínio.
-Não trate a aplicação como multitenant completa até essa fronteira ser concluída.
+A escolha validada no portal é mantida na sessão e passa a ser priorizada por
+`ServicoBibliotecaAtual`; `BIBLIOTECA_SLUG_PADRAO` permanece como fallback para
+requisições sem seleção. Não trate a aplicação como multitenant completa até
+todo acesso institucional e os fluxos privados passarem pelos mesmos gates.
 
 ### Decisão: identidade central do portal
 
-O login e o cadastro serão centralizados no Portal de Bibliotecas. As páginas
-`login.html` e `cadastro.html` serão reaproveitadas com identidade visual neutra,
-sem pertencer a uma biblioteca específica. Páginas institucionais poderão
-encaminhar o usuário ao login central preservando o `slug` de origem, mas não
-terão credenciais ou contas próprias.
+O login e o cadastro são centralizados no Portal de Bibliotecas. As páginas
+`login.html` e `cadastro.html` usam identidade fixa em grafite, separada de
+`theme.css`, logos e preferências white label. Bibliotecas não possuem
+credenciais ou páginas de cadastro próprias.
+
+Ao selecionar **Entrar**, o servidor valida a biblioteca pública e ativa. Uma
+sessão sem identidade central reconhecida segue obrigatoriamente para o cadastro;
+uma conta autenticada recebe ou reutiliza o vínculo e entra na instituição. Um
+novo vínculo em biblioteca diferente da padrão nasce como `LEITOR`, sem herdar
+o papel administrativo mantido em outra instituição.
 
 As responsabilidades permanecem separadas:
 
@@ -98,18 +104,19 @@ white label só aparecem após a entrada no contexto de uma biblioteca.
 
 ### Evolução planejada
 
-1. consolidar, validar, publicar e preservar o estado estável anterior;
-2. adaptar portal, login e cadastro sem alterar inicialmente as regras de
-   autenticação;
-3. prototipar `Minha conta`, `Minhas bibliotecas`, solicitação de biblioteca e
+Concluído neste estágio: identidade visual central, seleção por sessão, vínculo
+público idempotente, perfil `LEITOR` em instituições adicionais e remoção do
+cadastro por card.
+
+Próximos passos:
+
+1. prototipar `Minha conta`, `Minhas bibliotecas`, solicitação de biblioteca e
    administração do portal;
-4. definir os contratos HTTP dessas telas;
-5. autenticar `Usuario` sem exigir vínculo com a biblioteca padrão;
-6. introduzir papéis próprios do portal e o fluxo de solicitação/aprovação;
-7. resolver a biblioteca por contexto confiável da requisição;
-8. criar vínculos públicos sob demanda e vínculos administrativos na aprovação;
-9. migrar usos de `Usuario.perfil` para `VinculoUsuarioBiblioteca.perfil`;
-10. integrar frontend/backend e testar isolamento entre bibliotecas.
+2. definir os contratos HTTP e papéis próprios do portal;
+3. separar a criação da identidade central do primeiro vínculo operacional;
+4. criar convite/acesso para bibliotecas privadas;
+5. migrar usos restantes de `Usuario.perfil` para o vínculo institucional;
+6. testar isolamento completo entre duas bibliotecas e papéis diferentes.
 
 Durante a transição, rotas antigas de login/cadastro devem redirecionar para o
 portal sem quebrar favoritos. O parâmetro de retorno só pode apontar para rotas

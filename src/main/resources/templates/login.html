@@ -2,13 +2,17 @@
 <html
   lang="pt-BR"
   xmlns:th="http://www.thymeleaf.org"
-  th:attr="data-theme=${configuracaoVisual.tema}"
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login | Biblioteca Municipal</title>
-    <th:block th:replace="~{fragments/head :: favicon}"></th:block>
+    <title>Login | Portal de Bibliotecas</title>
+    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <link rel="stylesheet" th:href="@{/css/components/page-loader.css}" />
+    <script
+      type="module"
+      th:src="@{/js/compartilhado/componentes/page-loader.js}"
+    ></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +33,10 @@
       rel="stylesheet"
       th:href="@{/css/components/oauth-login.css}"
     />
-    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
+    <link
+      rel="stylesheet"
+      th:href="@{/css/components/portal-auth-theme.css}"
+    />
   </head>
 
   <body>
@@ -39,29 +46,27 @@
         <div class="brand-content">
           <div class="library-logo">
             <img
-              class="brand-image"
-              th:classappend="| brand-image--${identidadeVisual.paginasAcesso.tamanho}|"
-              th:src="${identidadeVisual.paginasAcesso.url}"
-              th:alt="${identidadeVisual.paginasAcesso.textoAlternativo}"
-              th:attr="data-brand-effect=${identidadeVisual.paginasAcesso.efeito}"
+              class="brand-image brand-image--large"
+              th:src="@{/img/icone-livro-vidro-3d.png}"
+              alt="Portal de Bibliotecas"
             />
           </div>
 
           <h1>
-            Biblioteca Municipal
-            <strong>Dr. Cyleneo de Araújo</strong>
+            Portal de Bibliotecas
+            <strong>Acesso central</strong>
           </h1>
 
           <div class="brand-divider"></div>
 
           <p class="brand-description">
-            Conhecimento que conecta<br />
-            histórias e pessoas.
+            Uma conta para acessar<br />
+            diferentes bibliotecas.
           </p>
 
           <div class="brand-badge">
             <i class="fa-solid fa-book-open"></i>
-            <span>Explore. Leia. Descubra.</span>
+            <span>Entre. Escolha. Conecte-se.</span>
           </div>
         </div>
 
@@ -79,20 +84,20 @@
       <section class="form-panel">
         <div class="login-card">
           <a
-            th:href="@{/}"
+            th:href="@{/portal}"
             class="back-home"
-            aria-label="Voltar para a página principal"
+            aria-label="Voltar para o Portal de Bibliotecas"
           >
             <i class="fa-solid fa-arrow-left"></i>
             <span>Voltar</span>
           </a>
 
           <header class="login-header">
-            <span class="login-kicker">Área de acesso</span>
+            <span class="login-kicker">Acesso ao portal</span>
 
             <h2>Bem-vindo de volta</h2>
 
-            <p>Entre com seus dados para acessar o sistema da biblioteca.</p>
+            <p>Entre com sua conta central e escolha a biblioteca que deseja acessar.</p>
           </header>
 
           <div
@@ -223,7 +228,9 @@
 
             <div class="register-prompt">
               <span>Ainda não possui uma conta?</span>
-              <a th:href="@{/cadastro}">Criar conta</a>
+              <a
+                th:href="@{/cadastro(biblioteca=${param.biblioteca != null ? param.biblioteca[0] : null})}"
+              >Criar conta</a>
             </div>
           </form>
 

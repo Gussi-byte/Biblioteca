@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,7 +23,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 
-import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
 import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
@@ -197,24 +195,19 @@ class GoogleAccountServiceTest {
     }
 
     @Test
-    void deveRecusarLoginGoogleSemVinculoInstitucional() {
+    void deveCriarVinculoAoEntrarComContaGoogleCentral() {
         Usuario usuario = usuarioExistente(true);
         usuario.setGoogleSubject("google-sem-vinculo");
         when(usuarios.findByGoogleSubject("google-sem-vinculo"))
                 .thenReturn(Optional.of(usuario));
-        doThrow(new ExcecaoAcessoBiblioteca("Vínculo ausente."))
-                .when(servicoVinculo)
-                .obterVinculoAtual(usuario);
 
-        OAuth2AuthenticationException erro = assertThrows(
-                OAuth2AuthenticationException.class,
-                () -> service.autenticar(
-                        "google-sem-vinculo",
-                        "admin@example.com",
-                        true));
+        Usuario resultado = service.autenticar(
+                "google-sem-vinculo",
+                "admin@example.com",
+                true);
 
-        assertEquals("biblioteca_acesso_negado",
-                erro.getError().getErrorCode());
+        assertSame(usuario, resultado);
+        verify(servicoVinculo).garantirVinculoAtual(usuario);
     }
 
     @Test

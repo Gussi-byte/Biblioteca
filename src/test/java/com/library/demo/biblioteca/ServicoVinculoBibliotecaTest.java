@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.util.Optional;
 
@@ -45,6 +46,8 @@ class ServicoVinculoBibliotecaTest {
         service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual);
         when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         when(biblioteca.getId()).thenReturn(7L);
+        lenient().when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca))
+                .thenReturn(true);
     }
 
     @Test
@@ -84,6 +87,21 @@ class ServicoVinculoBibliotecaTest {
         assertSame(existente, resultado);
         assertEquals(PerfilUsuario.LEITOR, resultado.getPerfil());
         verify(vinculos, never()).save(any());
+    }
+
+    @Test
+    void deveCriarLeitorAoVincularContaAOutraBiblioteca() {
+        Usuario usuario = usuario(12L, PerfilUsuario.ADMINISTRADOR);
+        when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca)).thenReturn(false);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(12L, 7L))
+                .thenReturn(Optional.empty());
+        when(vinculos.save(any(VinculoUsuarioBiblioteca.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        VinculoUsuarioBiblioteca resultado =
+                service.garantirVinculoAtual(usuario);
+
+        assertEquals(PerfilUsuario.LEITOR, resultado.getPerfil());
     }
 
     @Test
