@@ -1,14 +1,25 @@
-import { requisicaoComCsrf } from "../../compartilhado/api/csrf.js";
-import { lerRespostaHttp } from "../../compartilhado/api/http.js";
 import { notificar } from "../../compartilhado/componentes/toast.js";
+import {
+  alterarPerfilUsuario,
+  alterarStatusUsuario,
+  consultarExclusaoUsuario,
+  excluirUsuario,
+  listarUsuarios,
+} from "./api/api-gestao-usuarios.js";
+import {
+  atualizarIconePerfil,
+} from "./componentes/apresentacao-usuario.js";
+import { criarDialogoConfirmacao } from "./componentes/dialogo-confirmacao.js";
+import { criarControladorHistorico } from "./componentes/historico-usuario.js";
+import { criarDialogoMensagem } from "./componentes/dialogo-mensagem.js";
+import { criarRenderizadorUsuario } from "./componentes/linha-usuario.js";
 import {
   calcularMetricas,
   filtrarUsuarios,
   paginarUsuarios,
   rotuloPerfil,
-} from "./regras-gestao-usuarios.js";
+} from "./regras/regras-gestao-usuarios.js";
 
-const endpoint = "/api/gestao/usuarios";
 const elementos = {
   lista: document.getElementById("usersList"),
   carregando: document.getElementById("usersLoading"),
@@ -39,516 +50,56 @@ const elementos = {
   paginaIndicador: document.getElementById("usersPageIndicator"),
   paginaAnterior: document.getElementById("previousUsersPage"),
   proximaPagina: document.getElementById("nextUsersPage"),
+  confirmacaoDialogo: document.getElementById("actionConfirmDialog"),
+  confirmacaoFormulario: document.getElementById("actionConfirmForm"),
+  confirmacaoFechar: document.getElementById("closeActionConfirmDialog"),
+  confirmacaoCancelar: document.getElementById("cancelActionConfirm"),
+  confirmacaoExecutar: document.getElementById("confirmAction"),
+  confirmacaoTitulo: document.getElementById("actionConfirmTitle"),
+  confirmacaoMensagem: document.getElementById("actionConfirmMessage"),
 };
 
 const USUARIOS_POR_PAGINA = 10;
 let usuarios = [];
 let carregando = false;
-let destinatarioMensagem = null;
 let paginaAtual = 1;
 
-function obterIniciais(nome) {
-  return String(nome ?? "U")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join("") || "U";
-}
+const dialogoConfirmacao = criarDialogoConfirmacao({
+  dialogo: elementos.confirmacaoDialogo,
+  formulario: elementos.confirmacaoFormulario,
+  fechar: elementos.confirmacaoFechar,
+  cancelar: elementos.confirmacaoCancelar,
+  executar: elementos.confirmacaoExecutar,
+  titulo: elementos.confirmacaoTitulo,
+  mensagem: elementos.confirmacaoMensagem,
+});
 
-function preencherAvatar(elemento, usuario) {
-  elemento.replaceChildren();
-  if (!usuario.fotoPerfilUrl) {
-    elemento.textContent = obterIniciais(usuario.nomeUsuario);
-    return;
-  }
-  const imagem = document.createElement("img");
-  imagem.src = usuario.fotoPerfilUrl;
-  imagem.alt = "";
-  imagem.addEventListener("error", () => {
-    elemento.replaceChildren(document.createTextNode(obterIniciais(usuario.nomeUsuario)));
-  }, { once: true });
-  elemento.append(imagem);
-}
+const dialogoMensagem = criarDialogoMensagem({
+  dialogo: elementos.mensagemDialogo,
+  formulario: elementos.mensagemFormulario,
+  fechar: elementos.mensagemFechar,
+  cancelar: elementos.mensagemCancelar,
+  enviar: elementos.mensagemEnviar,
+  texto: elementos.mensagemTexto,
+  contador: elementos.mensagemContador,
+  nome: elementos.mensagemNome,
+  email: elementos.mensagemEmail,
+  avatar: elementos.mensagemAvatar,
+});
 
-function criarAvatar(usuario) {
-  const avatar = document.createElement("span");
-  avatar.className = "user-avatar";
-  preencherAvatar(avatar, usuario);
-  return avatar;
-}
+const controladorHistorico = criarControladorHistorico({
+  confirmar: (opcoes) => dialogoConfirmacao.abrir(opcoes),
+  aoAtualizar: () => carregarUsuarios(),
+});
 
-function classeIconePerfil(perfil) {
-  if (perfil === "ADMINISTRADOR") return "fa-solid fa-crown";
-  if (perfil === "BIBLIOTECARIO") return "fa-solid fa-book-open-reader";
-  return "fa-solid fa-glasses";
-}
-
-function atualizarIconePerfil(icone, perfil) {
-  icone.className = classeIconePerfil(perfil);
-}
-
-function criarIdentidade(usuario) {
-  const identidade = document.createElement("div");
-  identidade.className = "user-identity";
-  const copia = document.createElement("div");
-  copia.className = "user-copy";
-  const nome = document.createElement("strong");
-  nome.textContent = usuario.nomeUsuario;
-  const email = document.createElement("span");
-  email.textContent = usuario.email;
-  const metadados = document.createElement("div");
-  metadados.className = "user-meta";
-  const origem = document.createElement("small");
-  origem.className = `user-account-tag user-account-tag--${usuario.googleVinculado ? "google" : "local"}`;
-  const iconeOrigem = document.createElement("i");
-  iconeOrigem.className = usuario.googleVinculado
-    ? "fa-brands fa-google"
-    : "fa-solid fa-desktop";
-  iconeOrigem.setAttribute("aria-hidden", "true");
-  const origemTexto = usuario.googleVinculado ? "Google vinculado" : "Conta local";
-  const textoOrigem = document.createElement("span");
-  textoOrigem.textContent = origemTexto;
-  origem.append(iconeOrigem, textoOrigem);
-  metadados.append(origem);
-  copia.append(nome, email, metadados);
-  identidade.append(criarAvatar(usuario), copia);
-  return identidade;
-}
-
-function criarPerfil(usuario) {
-  const campo = document.createElement("div");
-  campo.className = "user-permission";
-  const rotulo = document.createElement("span");
-  rotulo.className = "user-field-label";
-  rotulo.textContent = "Perfil institucional";
-  if (!usuario.podeAlterarPerfil) {
-    const perfil = document.createElement("span");
-    perfil.className = "role-badge";
-    const icone = document.createElement("i");
-    atualizarIconePerfil(icone, usuario.perfil);
-    icone.setAttribute("aria-hidden", "true");
-    const texto = document.createElement("span");
-    texto.textContent = rotuloPerfil(usuario.perfil);
-    perfil.append(icone, texto);
-    campo.append(rotulo, perfil);
-    return campo;
-  }
-
-  const seletor = document.createElement("select");
-  seletor.className = "user-role-select";
-  seletor.disabled = !usuario.contaAtiva;
-  ["LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR"].forEach((perfil) => {
-    const opcao = document.createElement("option");
-    opcao.value = perfil;
-    opcao.textContent = rotuloPerfil(perfil);
-    seletor.append(opcao);
-  });
-  seletor.value = usuario.perfil;
-  const controle = document.createElement("div");
-  controle.className = "role-control";
-  const icone = document.createElement("i");
-  atualizarIconePerfil(icone, usuario.perfil);
-  icone.setAttribute("aria-hidden", "true");
-  seletor.addEventListener("change", () => {
-    atualizarIconePerfil(icone, seletor.value);
-    alterarPerfil(usuario, seletor, icone);
-  });
-  controle.append(icone, seletor);
-  campo.append(rotulo, controle);
-  return campo;
-}
-
-function criarDataCriacao(usuario) {
-  const campo = document.createElement("div");
-  campo.className = "user-created";
-  const rotulo = document.createElement("span");
-  rotulo.className = "user-field-label";
-  rotulo.textContent = "Data de criação";
-  const valor = document.createElement("time");
-  valor.className = "user-created__value";
-  if (usuario.criadoEm) valor.dateTime = usuario.criadoEm;
-  const icone = document.createElement("i");
-  icone.className = "fa-regular fa-calendar";
-  icone.setAttribute("aria-hidden", "true");
-  const texto = document.createElement("span");
-  texto.textContent = formatarData(usuario.criadoEm);
-  valor.append(icone, texto);
-  campo.append(rotulo, valor);
-  return campo;
-}
-
-function criarStatus(usuario) {
-  const campo = document.createElement("div");
-  campo.className = "user-access-status";
-  const rotulo = document.createElement("span");
-  rotulo.className = "user-field-label";
-  rotulo.textContent = "Estado do acesso";
-  const badge = document.createElement("span");
-  badge.className = `status-badge status-badge--${usuario.ativo ? "active" : "suspended"}`;
-  badge.textContent = usuario.ativo ? "Ativo" : "Suspenso";
-  const detalhe = document.createElement("small");
-  detalhe.className = "status-detail";
-  detalhe.textContent = !usuario.contaAtiva
-    ? "Conta desativada no sistema"
-    : usuario.ativo
-      ? "Circulação liberada"
-      : "Reservas e empréstimos bloqueados";
-  campo.append(rotulo, badge, detalhe);
-  return campo;
-}
-
-function criarAcao(usuario) {
-  const campo = document.createElement("div");
-  campo.className = "user-actions-field";
-  const acoes = document.createElement("details");
-  acoes.className = "user-actions-menu";
-  const resumo = document.createElement("summary");
-  resumo.className = "user-actions-menu__trigger";
-  const textoResumo = document.createElement("span");
-  textoResumo.textContent = "Ações";
-  const seta = document.createElement("i");
-  seta.className = "fa-solid fa-chevron-down";
-  seta.setAttribute("aria-hidden", "true");
-  resumo.append(textoResumo, seta);
-  const menu = document.createElement("div");
-  menu.className = "user-actions-menu__content";
-  menu.setAttribute("role", "menu");
-
-  const acesso = document.createElement("button");
-  acesso.className = `action-menu-item${usuario.ativo ? " action-menu-item--danger" : ""}`;
-  acesso.type = "button";
-  acesso.setAttribute("role", "menuitem");
-  acesso.disabled = !usuario.podeAlterarStatus
-    || (!usuario.contaAtiva && !usuario.ativo);
-  acesso.textContent = usuario.ativo ? "Suspender acesso" : "Reativar acesso";
-  if (!usuario.podeAlterarStatus) {
-    acesso.setAttribute("aria-disabled", "true");
-    acesso.title = usuario.perfil === "ADMINISTRADOR"
-      ? "Contas administrativas têm o acesso protegido."
-      : "Seu perfil não permite alterar este acesso.";
-  }
-  acesso.addEventListener("click", () => {
-    acoes.open = false;
-    alterarStatus(usuario, acesso);
-  });
-
-  const historico = document.createElement("button");
-  historico.className = "history-button action-menu-item";
-  historico.type = "button";
-  historico.setAttribute("role", "menuitem");
-  historico.textContent = "Ver histórico";
-  historico.setAttribute("aria-expanded", "false");
-  historico.setAttribute("aria-controls", `user-history-${usuario.id}`);
-  historico.addEventListener("click", () => {
-    acoes.open = false;
-    alternarHistorico(usuario, historico);
-  });
-
-  const mensagem = document.createElement("button");
-  mensagem.className = "message-row-button action-menu-item";
-  mensagem.type = "button";
-  mensagem.setAttribute("role", "menuitem");
-  mensagem.disabled = !usuario.contaAtiva;
-  mensagem.title = usuario.contaAtiva
-    ? `Enviar mensagem para ${usuario.nomeUsuario}`
-    : "A conta está desativada e não pode acessar notificações.";
-  mensagem.textContent = "Mensagem";
-  mensagem.addEventListener("click", () => {
-    acoes.open = false;
-    abrirMensagem(usuario);
-  });
-
-  menu.append(acesso, mensagem, historico);
-  if (usuario.podeExcluir || usuario.perfil === "ADMINISTRADOR") {
-    const separador = document.createElement("span");
-    separador.className = "action-menu-divider";
-    separador.setAttribute("role", "separator");
-    const excluir = document.createElement("button");
-    excluir.className = "action-menu-item action-menu-item--delete";
-    excluir.type = "button";
-    excluir.setAttribute("role", "menuitem");
-    excluir.textContent = "Excluir conta";
-    excluir.disabled = !usuario.podeExcluir;
-    if (!usuario.podeExcluir) {
-      excluir.setAttribute("aria-disabled", "true");
-      excluir.title = "Contas administrativas não podem ser excluídas.";
-    }
-    excluir.addEventListener("click", () => {
-      acoes.open = false;
-      excluirConta(usuario, excluir);
-    });
-    menu.append(separador, excluir);
-  }
-  acoes.addEventListener("toggle", () => {
-    if (acoes.open) fecharOutrosMenus(acoes);
-  });
-  acoes.append(resumo, menu);
-  campo.append(acoes);
-  return campo;
-}
-
-function fecharOutrosMenus(menuAtual = null) {
-  document.querySelectorAll(".user-actions-menu[open]").forEach((menu) => {
-    if (menu !== menuAtual) menu.open = false;
-  });
-}
-
-function criarPainelHistorico(usuario) {
-  const painel = document.createElement("section");
-  painel.className = "user-history";
-  painel.id = `user-history-${usuario.id}`;
-  painel.hidden = true;
-  painel.setAttribute("aria-live", "polite");
-  return painel;
-}
-
-function criarLinha(usuario) {
-  const linha = document.createElement("article");
-  linha.className = `user-row${usuario.ativo ? "" : " user-row--suspended"}`;
-  linha.dataset.userId = usuario.id;
-  linha.append(
-    criarIdentidade(usuario),
-    criarPerfil(usuario),
-    criarStatus(usuario),
-    criarDataCriacao(usuario),
-    criarAcao(usuario),
-    criarPainelHistorico(usuario),
-  );
-  return linha;
-}
-
-function formatarData(valor) {
-  if (!valor) return "Data não informada";
-  const data = new Date(valor);
-  return Number.isNaN(data.getTime())
-    ? "Data não informada"
-    : new Intl.DateTimeFormat("pt-BR").format(data);
-}
-
-function atualizarContadorMensagem() {
-  elementos.mensagemContador.textContent = `${elementos.mensagemTexto.value.length}/240`;
-}
-
-function fecharMensagem() {
-  if (elementos.mensagemDialogo.open) elementos.mensagemDialogo.close();
-}
-
-function abrirMensagem(usuario) {
-  destinatarioMensagem = usuario;
-  elementos.mensagemNome.textContent = usuario.nomeUsuario;
-  elementos.mensagemEmail.textContent = usuario.email;
-  preencherAvatar(elementos.mensagemAvatar, usuario);
-  elementos.mensagemFormulario.reset();
-  atualizarContadorMensagem();
-  elementos.mensagemDialogo.showModal();
-  elementos.mensagemTexto.focus();
-}
-
-async function enviarMensagem(evento) {
-  evento.preventDefault();
-  if (!destinatarioMensagem) return;
-  const mensagem = elementos.mensagemTexto.value.trim();
-  if (!mensagem) {
-    notificar("warning", "Escreva uma mensagem antes de enviar.", {
-      title: "Mensagem vazia",
-    });
-    elementos.mensagemTexto.focus();
-    return;
-  }
-
-  elementos.mensagemEnviar.disabled = true;
-  try {
-    const resposta = await requisicaoComCsrf(
-      `${endpoint}/${destinatarioMensagem.id}/notificacoes`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem }),
-      },
-    );
-    await lerRespostaHttp(resposta);
-    fecharMensagem();
-    notificar("success", "A mensagem já está na central de notificações do usuário.", {
-      title: "Mensagem enviada",
-    });
-  } catch (erro) {
-    notificar("error", erro.message, { title: "Mensagem não enviada" });
-  } finally {
-    elementos.mensagemEnviar.disabled = false;
-  }
-}
-
-function renderizarHistorico(painel, historico, botaoAlternancia) {
-  const cabecalho = document.createElement("div");
-  cabecalho.className = "history-summary";
-  const identidade = document.createElement("div");
-  identidade.className = "history-summary__identity";
-  const iconeCabecalho = document.createElement("span");
-  iconeCabecalho.className = "history-summary__icon";
-  const desenhoCabecalho = document.createElement("i");
-  desenhoCabecalho.className = "fa-solid fa-clock-rotate-left";
-  desenhoCabecalho.setAttribute("aria-hidden", "true");
-  iconeCabecalho.append(desenhoCabecalho);
-  const copiaCabecalho = document.createElement("div");
-  const titulo = document.createElement("strong");
-  titulo.textContent = "Histórico de atividades";
-  const usuario = document.createElement("small");
-  usuario.textContent = historico.nomeUsuario;
-  copiaCabecalho.append(titulo, usuario);
-  identidade.append(iconeCabecalho, copiaCabecalho);
-  const totais = document.createElement("div");
-  totais.className = "history-totals";
-  [
-    [historico.totalEmprestimos, "Empréstimos"],
-    [historico.totalReservas, "Reservas"],
-    [historico.totalAlteracoes, "Alterações"],
-  ].forEach(([quantidade, rotulo]) => {
-    const total = document.createElement("span");
-    const numero = document.createElement("strong");
-    numero.textContent = quantidade;
-    const texto = document.createElement("small");
-    texto.textContent = rotulo;
-    total.append(numero, texto);
-    totais.append(total);
-  });
-  const controles = document.createElement("div");
-  controles.className = "history-summary__controls";
-  const ocultar = document.createElement("button");
-  ocultar.type = "button";
-  ocultar.className = "history-collapse-button";
-  ocultar.textContent = "Ocultar histórico";
-  ocultar.setAttribute("aria-controls", painel.id);
-  ocultar.addEventListener("click", () => {
-    ocultarHistorico(painel, botaoAlternancia);
-    botaoAlternancia
-      .closest(".user-actions-menu")
-      ?.querySelector(".user-actions-menu__trigger")
-      ?.focus();
-  });
-  controles.append(totais, ocultar);
-  cabecalho.append(identidade, controles);
-
-  const lista = document.createElement("div");
-  lista.className = "history-list";
-  historico.itens.forEach((item) => {
-    const linha = document.createElement("div");
-    const emprestimo = item.tipo === "EMPRESTIMO";
-    const gestao = item.tipo.startsWith("GESTAO_");
-    const classeTipo = gestao ? "management" : emprestimo ? "loan" : "reservation";
-    linha.className = `history-item history-item--${classeTipo}`;
-    const icone = document.createElement("span");
-    icone.className = "history-icon";
-    const desenho = document.createElement("i");
-    desenho.className = gestao
-      ? "fa-solid fa-user-gear"
-      : emprestimo
-        ? "fa-solid fa-book-arrow-right"
-        : "fa-solid fa-bookmark";
-    desenho.setAttribute("aria-hidden", "true");
-    icone.append(desenho);
-    const conteudo = document.createElement("div");
-    conteudo.className = "history-content";
-    const obra = document.createElement("strong");
-    obra.textContent = item.titulo;
-    const detalhe = document.createElement("small");
-    detalhe.textContent = gestao
-      ? `Alteração por ${item.operador ?? "administrador"} · ${formatarData(item.ocorridoEm)}`
-      : `${emprestimo ? "Empréstimo" : "Reserva"} em ${formatarData(item.ocorridoEm)}`;
-    conteudo.append(obra, detalhe);
-    const estado = document.createElement("span");
-    estado.className = "history-status";
-    estado.textContent = item.status.replaceAll("_", " ");
-    const acoes = document.createElement("div");
-    acoes.className = "history-item-actions";
-    acoes.append(estado);
-    if (item.reversivel) {
-      const reverter = document.createElement("button");
-      reverter.type = "button";
-      reverter.className = "history-revert";
-      reverter.textContent = "Reverter";
-      reverter.addEventListener("click", () => reverterAlteracao(
-        historico.usuarioId,
-        item,
-        reverter,
-      ));
-      acoes.append(reverter);
-    }
-    linha.append(icone, conteudo, acoes);
-    lista.append(linha);
-  });
-  if (!historico.itens.length) {
-    const vazio = document.createElement("div");
-    vazio.className = "history-empty";
-    const icone = document.createElement("span");
-    const desenho = document.createElement("i");
-    desenho.className = "fa-regular fa-folder-open";
-    desenho.setAttribute("aria-hidden", "true");
-    icone.append(desenho);
-    const copia = document.createElement("div");
-    const titulo = document.createElement("strong");
-    titulo.textContent = "Nenhuma movimentação registrada";
-    const descricao = document.createElement("p");
-    descricao.textContent = "Empréstimos, reservas e alterações administrativas aparecerão aqui.";
-    copia.append(titulo, descricao);
-    vazio.append(icone, copia);
-    lista.append(vazio);
-  }
-  painel.replaceChildren(cabecalho, lista);
-}
-
-function ocultarHistorico(painel, botao) {
-  painel.hidden = true;
-  botao.textContent = "Ver histórico";
-  botao.setAttribute("aria-expanded", "false");
-}
-
-async function reverterAlteracao(usuarioId, item, botao) {
-  if (!window.confirm(`Reverter esta alteração?\n\n${item.titulo}`)) return;
-  botao.disabled = true;
-  try {
-    const resposta = await requisicaoComCsrf(
-      `${endpoint}/${usuarioId}/historico/${item.id}/reverter`,
-      { method: "POST" },
-    );
-    await lerRespostaHttp(resposta);
-    notificar("success", "A alteração administrativa foi revertida.", {
-      title: "Estado restaurado",
-    });
-    await carregarUsuarios();
-  } catch (erro) {
-    botao.disabled = false;
-    notificar("error", erro.message, { title: "Reversão não concluída" });
-  }
-}
-
-async function alternarHistorico(usuario, botao) {
-  const painel = document.getElementById(`user-history-${usuario.id}`);
-  if (!painel.hidden) {
-    ocultarHistorico(painel, botao);
-    return;
-  }
-  painel.hidden = false;
-  botao.setAttribute("aria-expanded", "true");
-  botao.disabled = true;
-  painel.textContent = "Carregando histórico…";
-  try {
-    const resposta = await fetch(`${endpoint}/${usuario.id}/historico`, {
-      headers: { Accept: "application/json" },
-    });
-    renderizarHistorico(
-      painel,
-      await lerRespostaHttp(resposta, { redirecionarParaLogin: true }),
-      botao,
-    );
-    botao.textContent = "Ocultar histórico";
-  } catch (erro) {
-    painel.textContent = erro.message;
-    botao.textContent = "Tentar histórico";
-  } finally {
-    botao.disabled = false;
-  }
-}
+const renderizadorUsuario = criarRenderizadorUsuario({
+  aoAlterarPerfil: (usuario, seletor, icone) => alterarPerfil(usuario, seletor, icone),
+  aoAlterarStatus: (usuario, botao) => alterarStatus(usuario, botao),
+  aoExcluir: (usuario, botao) => excluirConta(usuario, botao),
+  aoEnviarMensagem: (usuario) => dialogoMensagem.abrir(usuario),
+  aoAlternarHistorico: (usuario, botao) => controladorHistorico.alternar(usuario, botao),
+  criarPainelHistorico: (usuario) => controladorHistorico.criarPainel(usuario),
+});
 
 function atualizarMetricas() {
   const metricas = calcularMetricas(usuarios);
@@ -589,7 +140,7 @@ function renderizar() {
   );
   paginaAtual = paginacao.pagina;
   const pagina = paginacao.itens;
-  elementos.lista.replaceChildren(...pagina.map(criarLinha));
+  elementos.lista.replaceChildren(...pagina.map(renderizadorUsuario.criarLinha));
   elementos.contador.textContent = String(filtrados.length);
   elementos.vazio.hidden = filtrados.length !== 0 || carregando;
   atualizarPaginacao(paginacao.total, paginacao.quantidadeVisivel);
@@ -605,19 +156,19 @@ async function alterarPerfil(usuario, seletor, icone) {
   const perfilAnterior = usuario.perfil;
   const novoPerfil = seletor.value;
   if (novoPerfil === perfilAnterior) return;
-  if (!window.confirm(`Alterar ${usuario.nomeUsuario} para ${rotuloPerfil(novoPerfil)}?`)) {
+  const confirmado = await dialogoConfirmacao.abrir({
+    titulo: "Alterar perfil institucional",
+    mensagem: `${usuario.nomeUsuario} passará a ter o perfil ${rotuloPerfil(novoPerfil)}.`,
+    rotulo: "Alterar perfil",
+  });
+  if (!confirmado) {
     seletor.value = perfilAnterior;
     atualizarIconePerfil(icone, perfilAnterior);
     return;
   }
   seletor.disabled = true;
   try {
-    const resposta = await requisicaoComCsrf(`${endpoint}/${usuario.id}/perfil`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ perfil: novoPerfil }),
-    });
-    substituirUsuario(await lerRespostaHttp(resposta));
+    substituirUsuario(await alterarPerfilUsuario(usuario.id, novoPerfil));
     notificar("success", "Perfil institucional atualizado.", { title: "Usuário atualizado" });
   } catch (erro) {
     seletor.value = perfilAnterior;
@@ -629,16 +180,18 @@ async function alterarPerfil(usuario, seletor, icone) {
 
 async function alterarStatus(usuario, botao) {
   const proximoEstado = !usuario.vinculoAtivo;
-  const acao = proximoEstado ? "reativar" : "suspender";
-  if (!window.confirm(`Deseja ${acao} o acesso de ${usuario.nomeUsuario}?`)) return;
+  const confirmado = await dialogoConfirmacao.abrir({
+    titulo: `${proximoEstado ? "Reativar" : "Suspender"} acesso`,
+    mensagem: proximoEstado
+      ? `${usuario.nomeUsuario} voltará a poder reservar, renovar e solicitar empréstimos nesta biblioteca.`
+      : `${usuario.nomeUsuario} continuará podendo entrar, consultar o perfil e ver notificações, mas não poderá reservar, renovar ou solicitar empréstimos.`,
+    rotulo: proximoEstado ? "Reativar acesso" : "Suspender acesso",
+    perigo: !proximoEstado,
+  });
+  if (!confirmado) return;
   botao.disabled = true;
   try {
-    const resposta = await requisicaoComCsrf(`${endpoint}/${usuario.id}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ativo: proximoEstado }),
-    });
-    substituirUsuario(await lerRespostaHttp(resposta));
+    substituirUsuario(await alterarStatusUsuario(usuario.id, proximoEstado));
     notificar("success", `Acesso ${proximoEstado ? "reativado" : "suspenso"}.`, { title: "Usuário atualizado" });
   } catch (erro) {
     botao.disabled = false;
@@ -647,17 +200,38 @@ async function alterarStatus(usuario, botao) {
 }
 
 async function excluirConta(usuario, botao) {
-  const confirmado = window.confirm(
-    `Excluir permanentemente a conta de ${usuario.nomeUsuario}?\n\n`
-      + "Esta operação só será concluída se a conta não possuir histórico institucional e não poderá ser desfeita.",
-  );
-  if (!confirmado) return;
   botao.disabled = true;
+  let verificacao;
   try {
-    const resposta = await requisicaoComCsrf(`${endpoint}/${usuario.id}`, {
-      method: "DELETE",
+    verificacao = await consultarExclusaoUsuario(usuario.id);
+  } catch (erro) {
+    notificar("error", erro.message, { title: "Não foi possível validar a exclusão" });
+    botao.disabled = false;
+    return;
+  }
+
+  if (!verificacao.permitida) {
+    notificar("warning", verificacao.motivo, {
+      title: "Conta preservada",
+      duration: 7000,
     });
-    await lerRespostaHttp(resposta);
+    botao.disabled = false;
+    return;
+  }
+
+  const confirmado = await dialogoConfirmacao.abrir({
+    titulo: "Excluir conta permanentemente",
+    mensagem: `A conta de ${usuario.nomeUsuario} não possui histórico impeditivo e será removida de forma permanente. Esta operação não poderá ser desfeita.`,
+    rotulo: "Excluir conta",
+    perigo: true,
+  });
+  if (!confirmado) {
+    botao.disabled = false;
+    return;
+  }
+
+  try {
+    await excluirUsuario(usuario.id);
     usuarios = usuarios.filter((item) => item.id !== usuario.id);
     renderizar();
     notificar("success", "A conta e seus dados sem histórico foram removidos.", {
@@ -678,8 +252,7 @@ async function carregarUsuarios() {
   elementos.lista.replaceChildren();
   elementos.atualizar.disabled = true;
   try {
-    const resposta = await fetch(endpoint, { headers: { Accept: "application/json" } });
-    usuarios = await lerRespostaHttp(resposta, { redirecionarParaLogin: true });
+    usuarios = await listarUsuarios();
   } catch (erro) {
     usuarios = [];
     elementos.erro.querySelector("p").textContent = erro.message;
@@ -712,17 +285,8 @@ function limparFiltros() {
 elementos.atualizar.addEventListener("click", carregarUsuarios);
 elementos.tentarNovamente.addEventListener("click", carregarUsuarios);
 elementos.limparFiltros.addEventListener("click", limparFiltros);
-elementos.mensagemFechar.addEventListener("click", fecharMensagem);
-elementos.mensagemCancelar.addEventListener("click", fecharMensagem);
-elementos.mensagemTexto.addEventListener("input", atualizarContadorMensagem);
-elementos.mensagemFormulario.addEventListener("submit", enviarMensagem);
-elementos.mensagemDialogo.addEventListener("close", () => {
-  destinatarioMensagem = null;
-  elementos.mensagemFormulario.reset();
-  atualizarContadorMensagem();
-});
 elementos.mensagemDialogo.addEventListener("click", (evento) => {
-  if (evento.target === elementos.mensagemDialogo) fecharMensagem();
+  if (evento.target === elementos.mensagemDialogo) elementos.mensagemDialogo.close();
 });
 elementos.paginaAnterior.addEventListener("click", () => {
   if (paginaAtual <= 1) return;
@@ -736,10 +300,12 @@ elementos.proximaPagina.addEventListener("click", () => {
   elementos.lista.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 document.addEventListener("click", (evento) => {
-  if (!evento.target.closest?.(".user-actions-menu")) fecharOutrosMenus();
+  if (!evento.target.closest?.(".user-actions-menu")) {
+    renderizadorUsuario.fecharOutrosMenus();
+  }
 });
 document.addEventListener("keydown", (evento) => {
-  if (evento.key === "Escape") fecharOutrosMenus();
+  if (evento.key === "Escape") renderizadorUsuario.fecharOutrosMenus();
 });
 
 carregarUsuarios();

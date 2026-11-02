@@ -1,0 +1,183 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+              <div
+                th:fragment="painelPersonalizacao"
+                class="preferences-panel"
+                id="painelPersonalizacao"
+                role="tabpanel"
+                aria-labelledby="abaPersonalizacao"
+                data-preferences-panel="personalizacao"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">
+                    Detalhes da experi&ecirc;ncia
+                  </p>
+                  <h3>Personaliza&ccedil;&atilde;o</h3>
+                  <p>Personalize textos e elementos da interface</p>
+                </div>
+
+                <div class="preferences-setting-card welcome-message-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-regular fa-message" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Mensagem de boas-vindas</h4>
+                      <p>Exibida na p&aacute;gina inicial</p>
+                    </div>
+                  </div>
+                  <div class="preferences-field-group">
+                    <label for="mensagemBoasVindas">Mensagem principal</label>
+                    <textarea id="mensagemBoasVindas" rows="3" maxlength="180">
+Descubra novos mundos, encontre suas pr&oacute;ximas leituras e aproveite todos os servi&ccedil;os da nossa biblioteca.</textarea
+                    >
+                    <small>M&aacute;ximo de 180 caracteres</small>
+                  </div>
+                </div>
+
+                <div class="preferences-setting-card interface-options-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-font" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Fonte do sistema</h4>
+                      <p>Escolha a fonte do sistema</p>
+                    </div>
+                  </div>
+                  <div
+                    class="font-options"
+                    role="radiogroup"
+                    aria-label="Fonte do sistema"
+                  >
+                    <label class="font-option font-option--google">
+                      <input
+                        type="radio"
+                        name="fonteSistema"
+                        value="google"
+                        checked
+                      />
+                      <span>
+                        <strong>Google Sans Flex</strong>
+                        <small
+                          >Atual &middot; flex&iacute;vel e
+                          contempor&acirc;nea</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--system">
+                      <input type="radio" name="fonteSistema" value="system" />
+                      <span>
+                        <strong>Fonte do sistema</strong>
+                        <small>Nativa &middot; r&aacute;pida e familiar</small>
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--arial">
+                      <input type="radio" name="fonteSistema" value="arial" />
+                      <span>
+                        <strong>Arial</strong>
+                        <small
+                          >Cl&aacute;ssica &middot; ampla compatibilidade</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--verdana">
+                      <input type="radio" name="fonteSistema" value="verdana" />
+                      <span>
+                        <strong>Verdana</strong>
+                        <small
+                          >Leg&iacute;vel &middot; espa&ccedil;amento
+                          generoso</small
+                        >
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                    <label class="font-option font-option--georgia">
+                      <input type="radio" name="fonteSistema" value="georgia" />
+                      <span>
+                        <strong>Georgia</strong>
+                        <small>Editorial &middot; tradicional e cultural</small>
+                        <em>Biblioteca Municipal &mdash; Aa 0123456789</em>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div
+                    class="interface-options-grid interface-options-grid--behavior"
+                  >
+                    <div class="preferences-field-group">
+                      <label for="densidadePreferencias">Densidade</label>
+                      <select id="densidadePreferencias">
+                        <option value="comfortable" selected>
+                          Confort&aacute;vel
+                        </option>
+                        <option value="compact">Compacta</option>
+                      </select>
+                    </div>
+                    <div class="preferences-inline-range">
+                      <label for="arredondamentoPreferencias"
+                        >Arredondamento</label
+                      >
+                      <input
+                        id="arredondamentoPreferencias"
+                        type="range"
+                        min="4"
+                        max="24"
+                        step="2"
+                        value="14"
+                      />
+                      <output
+                        id="valorArredondamento"
+                        for="arredondamentoPreferencias"
+                        >14 px</output
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <div class="accessibility-list">
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-border-all" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Cart&otilde;es arredondados</strong>
+                      <small
+                        >Suaviza os cantos dos cart&otilde;es e pain&eacute;is</small
+                      >
+                    </span>
+                    <input
+                      id="cardsArredondadosPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="preference-switch-card">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-icons" aria-hidden="true"></i>
+                    </span>
+                    <span class="preference-switch-card__text">
+                      <strong>Exibir &iacute;cones de apoio</strong>
+                      <small>Exibe &iacute;cones nas a&ccedil;&otilde;es principais</small>
+                    </span>
+                    <input
+                      id="iconesApoioPreferencias"
+                      type="checkbox"
+                      checked
+                    />
+                    <span class="preference-switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+  </body>
+</html>

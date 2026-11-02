@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { deveExibirLoaderParaLink } from "../../main/resources/static/js/compartilhado/componentes/regras-navegacao-loader.js";
+import { deveExibirLoaderParaLink } from "../../main/resources/static/js/compartilhado/regras/regras-navegacao-loader.js";
 
 const atual = "http://localhost:8080/usuarios?pagina=1";
 

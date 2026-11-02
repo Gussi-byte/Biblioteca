@@ -14,7 +14,7 @@ import { compartilharOuCopiar } from "../compartilhado/utilitarios/compartilhame
 import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
 import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import { buscarObraDoAcervo } from "./api/api-acervo-publico.js";
-import { criarApresentacaoEstante } from "./componentes/components-estante/apresentacao-estante.js";
+import { criarApresentacaoEstante } from "./componentes/estante/apresentacao-estante.js";
 
 const liberarCarregamentoEstante = manterCarregamentoPagina(
   "detalhes-da-obra",
@@ -103,6 +103,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
 
       await lerRespostaHttp(resposta, {
         mensagemPadrao: "Não foi possível realizar a reserva.",
+        mensagemAcessoNegado: "Seu acesso à biblioteca está suspenso ou não permite reservas. Solicite a reativação à equipe.",
         redirecionarParaLogin: true,
       });
 

@@ -7,10 +7,9 @@ registro operacional extenso.
 
 - [Primeiros passos](desenvolvedor/Guia_Dev.md)
 - [Arquitetura da aplicação](desenvolvedor/arquitetura.md)
-- [Arquitetura CSS](desenvolvedor/arquitetura-css.md)
-- [Classes e responsabilidades](desenvolvedor/classes.md)
-- [Testes e verificações](desenvolvedor/testes.md)
-- [Banco de dados e Flyway](desenvolvedor/banco-de-dados.md)
+- [Frontend](desenvolvedor/frontend.md)
+- [Banco e deploy](desenvolvedor/banco-e-deploy.md)
+- [Testes e contribuição](desenvolvedor/testes-e-contribuicao.md)
 
 Esses documentos são curtos e explicam o estado vigente do código. Histórico de
 branch, comandos de recuperação e controles internos não pertencem a essa área.
@@ -18,13 +17,10 @@ branch, comandos de recuperação e controles internos não pertencem a essa ár
 ## Codex e automações
 
 - [Guia operacional](codex/Guia_Codex.md)
-- [Contexto atual](codex/contexto-do-projeto.md)
-- [Nomenclatura](codex/nomenclatura.md)
-- [CSS e pipeline](codex/css-e-pipeline.md)
-- [Git e pull requests](codex/git-e-prs.md)
-- [Workflow seguro](codex/workflow.md)
-- [Autenticação, identidade e convites](codex/autenticacao-e-convites.md)
-- [Incidentes críticos](codex/incidentes-criticos.md)
+- [Contexto e arquitetura](codex/contexto-e-arquitetura.md)
+- [Workflow, qualidade e Git](codex/workflow-qualidade-git.md)
+- [Frontend e pipeline](codex/frontend-e-pipeline.md)
+- [Segurança e recuperação](codex/seguranca-e-recuperacao.md)
 
 Esses documentos são deliberadamente mais técnicos. Eles registram invariantes,
 gates e procedimentos de recuperação usados por pessoas e assistentes de IA.

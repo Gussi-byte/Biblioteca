@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="cabecalhoEAbas">
+          <section aria-labelledby="profileName" class="user-profile-card">
+            <div class="avatar-column">
+              <button
+                aria-label="Editar foto de perfil"
+                aria-controls="avatarCropModal"
+                aria-haspopup="dialog"
+                class="profile-avatar-trigger"
+                id="profileAvatarButton"
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  class="user-profile-avatar"
+                  data-profile-avatar
+                  id="profileAvatar"
+                >
+                  <img
+                    alt=""
+                    data-avatar-image
+                    id="profileAvatarImage"
+                    referrerpolicy="no-referrer"
+                    th:hidden="${usuarioLogado == null or usuarioLogado.fotoPerfilUrlResolvida == null}"
+                    th:src="${usuarioLogado != null ? usuarioLogado.fotoPerfilUrlResolvida : null}"
+                  />
+                  <span
+                    data-avatar-initials
+                    id="profileAvatarInitials"
+                    th:hidden="${usuarioLogado != null and usuarioLogado.fotoPerfilUrlResolvida != null}"
+                    th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null and !#strings.isEmpty(#strings.trim(usuarioLogado.nomeUsuario))
+                      ? #strings.toUpperCase(#strings.substring(#strings.trim(usuarioLogado.nomeUsuario), 0, 1))
+                      : 'U'}"
+                    >U</span
+                  >
+                </span>
+                <span aria-hidden="true" class="profile-avatar-edit-overlay">
+                  Editar
+                </span>
+                <span aria-hidden="true" class="profile-avatar-edit-badge">
+                  <i class="fa-solid fa-camera"></i>
+                </span>
+              </button>
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                id="profileAvatarInput"
+                type="file"
+                hidden
+              />
+            </div>
+            <div class="identity-column">
+              <h2 id="profileName">Carregando perfil...</h2>
+              <span class="role-pill" id="profileRole">
+                <i class="fa-solid fa-user"> </i>
+                Leitor
+              </span>
+              <ul class="identity-list">
+                <li>
+                  <i class="fa-regular fa-envelope"> </i>
+                  <span id="profileEmail"> Carregando e-mail... </span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-phone"> </i>
+                  <span id="profilePhone"> Telefone não informado </span>
+                </li>
+                <li class="member-since">
+                  <i class="fa-regular fa-calendar"> </i>
+                  <span id="profileSince"> Membro desde — </span>
+                </li>
+              </ul>
+            </div>
+            <div class="library-card">
+              <div class="library-card-header">
+                <span> Carteirinha </span>
+                <i class="fa-solid fa-ellipsis-vertical"> </i>
+              </div>
+              <strong class="member-id" id="profileMemberId"> #------ </strong>
+              <div
+                aria-label="C&oacute;digo de barras ilustrativo"
+                class="barcode"
+              ></div>
+              <span class="library-name"> Biblioteca Municipal </span>
+              <small> LEITURA &middot; CULTURA &middot; COMUNIDADE </small>
+            </div>
+          </section>
+          <nav
+            aria-label="Se&ccedil;&otilde;es do perfil"
+            class="profile-tabs"
+            role="tablist"
+          >
+            <a
+              aria-controls="painel-emprestimos"
+              aria-selected="true"
+              class="active"
+              data-profile-tab="emprestimos"
+              href="#emprestimos"
+              id="aba-emprestimos"
+              role="tab"
+              tabindex="0"
+            >
+              <i class="fa-solid fa-book-open"> </i>
+              <span> Meus Empr&eacute;stimos </span>
+            </a>
+            <a
+              aria-controls="painel-reservas"
+              aria-selected="false"
+              data-profile-tab="reservas"
+              href="#reservas"
+              id="aba-reservas"
+              role="tab"
+              tabindex="-1"
+            >
+              <i class="fa-regular fa-clock"> </i>
+              <span> Minhas Reservas </span>
+            </a>
+            <a
+              aria-controls="painel-historico"
+              aria-selected="false"
+              data-profile-tab="historico"
+              href="#historico"
+              id="aba-historico"
+              role="tab"
+              tabindex="-1"
+            >
+              <i class="fa-solid fa-clock-rotate-left"> </i>
+              <span> Hist&oacute;rico </span>
+            </a>
+            <a
+              aria-controls="painel-eventos"
+              aria-selected="false"
+              data-profile-tab="eventos"
+              href="#eventos"
+              id="aba-eventos"
+              role="tab"
+              tabindex="-1"
+            >
+              <i class="fa-regular fa-calendar-days"> </i>
+              <span> Eventos Inscritos </span>
+            </a>
+            <a
+              aria-controls="painel-dados-pessoais"
+              aria-selected="false"
+              data-profile-tab="dados-pessoais"
+              href="#dados-pessoais"
+              id="aba-dados-pessoais"
+              role="tab"
+              tabindex="-1"
+            >
+              <i class="fa-regular fa-user"> </i>
+              <span> Dados Pessoais </span>
+            </a>
+          </nav>
+    </th:block>
+  </body>
+</html>

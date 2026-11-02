@@ -31,6 +31,8 @@ import com.library.demo.acervo.dominio.Exemplar;
 import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
+import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
 import com.library.demo.emprestimo.configuracao.PropriedadesRenovacao;
 import com.library.demo.emprestimo.aplicacao.dto.RenovacaoDecisaoRequest;
 import com.library.demo.emprestimo.dominio.Emprestimo;
@@ -54,6 +56,7 @@ class RenovacaoServiceTest {
     @Mock ReservaRepository reservas;
     @Mock ServicoNotificacao notificacoes;
     @Mock ServicoBibliotecaAtual bibliotecaAtual;
+    @Mock ServicoVinculoBiblioteca vinculos;
     @Mock Biblioteca biblioteca;
     @Mock Exemplar exemplar;
     @Mock RegistroAcervo registro;
@@ -147,6 +150,26 @@ class RenovacaoServiceTest {
 
         assertThrows(ExcecaoConflitoNegocio.class, () -> service.solicitar(10L, 2L));
 
+        verify(pedidos, never()).save(any());
+    }
+
+    @Test
+    void deveImpedirRenovacaoQuandoAcessoInstitucionalEstaSuspenso() {
+        RenovacaoService service = service(7);
+        Emprestimo emprestimo = emprestimo();
+        when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
+                .thenReturn(Optional.of(emprestimo));
+        when(vinculos.exigirVinculoAtivo(emprestimo.getUsuario()))
+                .thenThrow(new ExcecaoAcessoBiblioteca(
+                        "A conta não possui vínculo ativo com esta biblioteca."));
+
+        ExcecaoAcessoBiblioteca erro = assertThrows(
+                ExcecaoAcessoBiblioteca.class,
+                () -> service.solicitar(10L, 2L));
+
+        assertEquals(
+                "A conta não possui vínculo ativo com esta biblioteca.",
+                erro.getMessage());
         verify(pedidos, never()).save(any());
     }
 
@@ -288,7 +311,7 @@ class RenovacaoServiceTest {
         propriedades.setPrazoDias(dias);
         return new RenovacaoService(
                 emprestimos, pedidos, reservas, notificacoes, clock, propriedades,
-                bibliotecaAtual);
+                bibliotecaAtual, vinculos);
     }
 
     private SolicitacaoRenovacao pedidoPendente() {

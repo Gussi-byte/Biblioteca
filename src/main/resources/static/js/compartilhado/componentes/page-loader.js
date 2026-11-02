@@ -1,4 +1,4 @@
-import { deveExibirLoaderParaLink } from "./regras-navegacao-loader.js";
+import { deveExibirLoaderParaLink } from "../regras/regras-navegacao-loader.js";
 
   const raiz = document.documentElement;
   const inicio = performance.now();

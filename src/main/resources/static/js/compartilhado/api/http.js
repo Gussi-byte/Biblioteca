@@ -4,9 +4,29 @@ function extrairMensagemErro(corpo) {
   return corpo.mensagem || corpo.message || corpo.error;
 }
 
+function resolverMensagemErro(
+  status,
+  corpo,
+  mensagemPadrao,
+  mensagemAcessoNegado,
+) {
+  const mensagemRecebida = extrairMensagemErro(corpo);
+  const acessoNegadoGenerico = status === 403
+    && (!mensagemRecebida
+      || /^(forbidden|acesso negado)$/i.test(String(mensagemRecebida).trim()));
+
+  if (acessoNegadoGenerico) {
+    return mensagemAcessoNegado
+      || "Seu acesso atual não permite realizar esta ação.";
+  }
+
+  return mensagemRecebida || mensagemPadrao;
+}
+
 async function lerRespostaHttp(resposta, opcoes = {}) {
   const {
     mensagemPadrao = `Não foi possível concluir a operação. HTTP ${resposta.status}`,
+    mensagemAcessoNegado,
     redirecionarParaLogin = false,
   } = opcoes;
   const tipoConteudo = resposta.headers.get("content-type") || "";
@@ -33,10 +53,15 @@ async function lerRespostaHttp(resposta, opcoes = {}) {
   }
 
   if (!resposta.ok) {
-    throw new Error(extrairMensagemErro(corpo) || mensagemPadrao);
+    throw new Error(resolverMensagemErro(
+      resposta.status,
+      corpo,
+      mensagemPadrao,
+      mensagemAcessoNegado,
+    ));
   }
 
   return corpo;
 }
 
-export { lerRespostaHttp };
+export { lerRespostaHttp, resolverMensagemErro };

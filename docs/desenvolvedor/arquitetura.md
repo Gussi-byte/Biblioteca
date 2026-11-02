@@ -2,140 +2,120 @@
 
 ## Visão geral
 
-A aplicação é um monólito modular Spring Boot organizado por funcionalidade.
-Cada pacote diretamente abaixo de `com.library.demo` representa um módulo ou
-uma responsabilidade transversal. Subpacotes só são criados quando separam
-responsabilidades existentes.
-
-O fluxo mais comum é:
+A aplicação é um monólito modular Spring Boot organizado por funcionalidade
+(package by feature):
 
 ```text
 requisição → web/controller → aplicação → domínio
                          ↘ persistência → PostgreSQL
 ```
 
-- **Web/controller:** recebe HTTP e encaminha a operação.
-- **Aplicação:** executa o caso de uso, controla a transação e possui seus
-  contratos `Request` e `Response`.
-- **Domínio:** representa os conceitos e protege regras do próprio objeto.
-- **Persistência:** consulta ou grava dados.
-- **Request/Response:** define os dados aceitos ou devolvidos pela API.
+- controller adapta HTTP;
+- aplicação coordena casos de uso e transações;
+- domínio protege invariantes;
+- persistência consulta e grava;
+- contratos `Request`/`Response` pertencem à aplicação quando são usados
+  pelo caso de uso.
 
-Controllers não devem conter consultas ao banco ou regras extensas. Repositories
-não decidem permissões. Services coordenam essas partes sem assumir detalhes de
-HTML ou HTTP.
+Controllers não consultam banco diretamente, repositories não decidem
+permissões e entidades não dependem de web.
 
-## Domínios
+## Módulos principais
 
-| Pacote | Responsabilidade |
+| Módulo | Responsabilidade |
 | --- | --- |
-| `catalogo` | Obra bibliográfica, edição, autoria e metadados compartilháveis |
-| `acervo` | Registros e exemplares pertencentes a cada biblioteca |
-| `biblioteca` | Instituição, vínculo do usuário e biblioteca ativa |
-| `usuario` | Conta, cadastro, login local e Google |
-| `emprestimo` | Empréstimos e renovações |
-| `reserva` | Solicitação e ciclo de vida de reservas |
-| `notificacao` | Avisos e tarefas de lembrete |
-| `preferencia` | Tema, marca e identidade visual |
-| `compartilhado` | Erros e componentes usados por mais de um domínio |
-| `configuracao` | Segurança, web, senha e agendamento |
+| `biblioteca` | instituição, visibilidade e vínculo institucional |
+| `usuario` | conta global, login local/Google e gestão |
+| `catalogo` | obra bibliográfica, edição, autoria e metadados |
+| `acervo` | registro e exemplar de cada biblioteca |
+| `emprestimo` | retirada, devolução e renovação |
+| `reserva` | solicitação, aprovação, cancelamento e expiração |
+| `notificacao` | avisos e tarefas |
+| `preferencia` | tema e identidade visual |
+| `compartilhado` | recursos realmente usados por vários módulos |
+| `configuracao` | segurança, web, senha e agendamento |
 
-## Convenções de organização
-
-A estrutura segue **package by feature**: os módulos de negócio aparecem
-diretamente abaixo do pacote raiz e cada módulo possui apenas as camadas de que
-realmente precisa.
-
-```text
-com.library.demo
-├── acervo
-├── biblioteca
-├── catalogo
-├── emprestimo
-├── notificacao
-├── preferencia
-├── reserva
-├── usuario
-├── compartilhado
-├── configuracao
-└── AplicacaoBiblioteca.java
-```
-
-Não usamos um agrupador intermediário como `com.library.demo.modulo`. Embora
-seja válido em Java, ele acrescentaria um nível apenas visual, aumentaria os
-nomes dos imports e esconderia as funcionalidades principais. Manter os módulos
-logo abaixo do pacote raiz também segue a descoberta padrão usada pelo Spring
-Modulith caso essa validação seja adotada no futuro.
-
-Dentro de um módulo, a estrutura disponível é:
+Estrutura interna quando necessária:
 
 ```text
 modulo/
-├── aplicacao
-│   └── dto
+├── aplicacao/dto
 ├── dominio
 ├── persistencia
-└── web
-    └── controller
+└── web/controller
 ```
 
-Pacotes específicos, como `seguranca`, `agendamento`, `capa`, `configuracao` e
-`compatibilidade`, só existem quando representam uma responsabilidade concreta.
-Não criamos antecipadamente `servico`, `casodeuso`, `util` ou
-`infraestrutura` vazios.
-
-As convenções Java adotadas são:
-
-- nomes de pacote totalmente em letras minúsculas;
-- no máximo um tipo público principal por arquivo, com o mesmo nome do arquivo;
-- contratos nomeados por intenção, como `CriacaoRequest`,
-  `AtualizacaoRequest` e `Response`, em vez do sufixo genérico `DTO`;
-- cada pacote documentado por `package-info.java`;
-- `aplicacao` não depende da camada `web` do próprio módulo;
-- domínio e persistência não dependem das camadas superiores;
-- nenhum subpacote é criado apenas para reduzir visualmente a quantidade de
-  itens exibidos no editor.
-
-`PackageArchitectureTest` protege essas decisões e impede o retorno silencioso
-dos pacotes legados.
+Não crie pacote intermediário `modulo`, camadas vazias ou utilitários
+genéricos. `PackageArchitectureTest` protege as dependências.
 
 ## Multibiblioteca
 
-`Usuario` é a conta global. `VinculoUsuarioBiblioteca` informa em quais
-bibliotecas essa pessoa participa e qual é seu perfil em cada uma.
+`Usuario` é identidade global. `VinculoUsuarioBiblioteca` define perfil e
+estado em cada `Biblioteca`. Suspender um vínculo não deve apagar nem bloquear
+a conta global.
 
-`Biblioteca` é dona dos dados institucionais e possui visibilidade `PUBLICA` ou
-`PRIVADA`. Novas instituições são privadas por padrão. O portal global consulta
-somente bibliotecas públicas e ativas; um slug privado ou inativo recebe 404 e
-não é revelado na listagem.
+O portal lista somente bibliotecas `PUBLICA` e ativas. Novas instituições são
+`PRIVADA` por padrão. O servidor, nunca o cliente, resolve a biblioteca ativa
+e verifica o vínculo antes de ler ou alterar dados institucionais.
 
-Cada card público pode expandir uma ficha com descrição, localização, cidade e
-país mantidos pela própria instituição. A quantidade do acervo não é um número
-manual: o portal calcula os registros ativos vinculados à biblioteca. Esses
-metadados são somente informativos e não substituem a resolução segura da
-biblioteca atual nos casos de uso protegidos.
+A resolução ainda usa `BIBLIOTECA_SLUG_PADRAO`; o parâmetro do portal prepara
+o fluxo, mas ainda não estabelece contexto institucional por sessão/domínio.
+Não trate a aplicação como multitenant completa até essa fronteira ser concluída.
 
-`ServicoBibliotecaAtual` ainda resolve a instituição pelo slug configurado e
-`ServicoVinculoBiblioteca` exige um vínculo ativo nos fluxos protegidos. O
-parâmetro `biblioteca` enviado pelo portal prepara o fluxo de acesso, mas ainda
-não substitui a resolução institucional por sessão, domínio ou requisição.
+### Decisão: identidade central do portal
 
-Ainda falta selecionar a instituição por domínio, subdomínio ou sessão. Até o
-contexto existir por requisição, não apresente o sistema como pronto para várias
-instituições simultâneas.
+O login e o cadastro serão centralizados no Portal de Bibliotecas. As páginas
+`login.html` e `cadastro.html` serão reaproveitadas com identidade visual neutra,
+sem pertencer a uma biblioteca específica. Páginas institucionais poderão
+encaminhar o usuário ao login central preservando o `slug` de origem, mas não
+terão credenciais ou contas próprias.
 
-## Acervo
+As responsabilidades permanecem separadas:
 
-Catálogo e acervo são módulos diferentes. O catálogo não depende do acervo
-institucional. O acervo pode usar uma obra e uma edição do catálogo para criar
-o vínculo e os exemplares pertencentes à biblioteca ativa.
+```text
+Usuario                         = identidade global do portal
+VinculoUsuarioBiblioteca        = perfil e estado em uma biblioteca
+papel futuro do portal          = administração da plataforma
+```
 
-Contratos recebidos terminam em `Request`; contratos devolvidos terminam em
-`Response`. No acervo, eles pertencem à aplicação para que os casos de uso não
-dependam da camada HTTP. Objetos externos da Open Library ou Google Books
-permanecem isolados em integração e não substituem contratos da aplicação.
+Regras aprovadas:
 
-O modelo separa metadados compartilhados do acervo local:
+- cadastro no portal cria somente a identidade global;
+- primeiro acesso a uma biblioteca pública cria, de forma idempotente, um
+  vínculo ativo com perfil `LEITOR`;
+- biblioteca privada exige convite ou aprovação;
+- ao aprovar a criação de uma biblioteca, o solicitante recebe
+  `ADMINISTRADOR` somente nela;
+- o mesmo usuário pode ser leitor, bibliotecário ou administrador em
+  bibliotecas diferentes;
+- suspensão institucional não bloqueia a conta global nem outros vínculos;
+- a restrição única `(usuario_id, biblioteca_id)` deve ser preservada;
+- empréstimo, reserva, renovação e gestão validam a biblioteca resolvida e o
+  vínculo correspondente no servidor.
+
+O ícone vetorial neutro de livro aberto será a marca oficial do portal. Marcas
+white label só aparecem após a entrada no contexto de uma biblioteca.
+
+### Evolução planejada
+
+1. consolidar, validar, publicar e preservar o estado estável anterior;
+2. adaptar portal, login e cadastro sem alterar inicialmente as regras de
+   autenticação;
+3. prototipar `Minha conta`, `Minhas bibliotecas`, solicitação de biblioteca e
+   administração do portal;
+4. definir os contratos HTTP dessas telas;
+5. autenticar `Usuario` sem exigir vínculo com a biblioteca padrão;
+6. introduzir papéis próprios do portal e o fluxo de solicitação/aprovação;
+7. resolver a biblioteca por contexto confiável da requisição;
+8. criar vínculos públicos sob demanda e vínculos administrativos na aprovação;
+9. migrar usos de `Usuario.perfil` para `VinculoUsuarioBiblioteca.perfil`;
+10. integrar frontend/backend e testar isolamento entre bibliotecas.
+
+Durante a transição, rotas antigas de login/cadastro devem redirecionar para o
+portal sem quebrar favoritos. O parâmetro de retorno só pode apontar para rotas
+internas previamente validadas.
+
+## Catálogo, acervo e circulação
 
 ```text
 ObraBibliografica
@@ -144,41 +124,50 @@ ObraBibliografica
         └── Exemplar
 ```
 
-- `ObraBibliografica` guarda identidade, descrição e autoria.
-- `Edicao` guarda ISBN e metadados da publicação.
-- `RegistroAcervo` vincula a edição à biblioteca e guarda dados locais.
-- `Exemplar` guarda tombo, condição, disponibilidade e localização.
+- ISBN identifica edição, não obra;
+- registro vincula edição e biblioteca;
+- exemplar representa a cópia física;
+- empréstimo aponta para o exemplar entregue;
+- reserva aponta para o registro do acervo.
 
-ISBN identifica edição, não obra. Empréstimos apontam para o exemplar entregue;
-reservas apontam para o registro do acervo. Constraints compostas e
-`CirculacaoAcervoService` preservam a cadeia institucional. `Obra` e o
-sincronizador legado permanecem somente enquanto existirem consumidores do
-modelo anterior.
+`Obra`, `ObraService` e `SincronizadorAcervoLegado` ainda sustentam
+consumidores antigos. Só remova a compatibilidade após migrar e testar todos.
+
+Classes de referência: `ServicoBibliotecaAtual`,
+`ServicoVinculoBiblioteca`, `GestaoUsuarioService`,
+`CirculacaoAcervoService`, `EmprestimoService`, `RenovacaoService`,
+`ReservaService`, `IdentidadeVisualService` e `ServicoNotificacao`.
 
 ## Segurança
 
-Spring Security protege rotas por `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`.
-Login local e Google carregam o perfil do vínculo com a biblioteca ativa.
-O login local pode criar um token persistente e revogável quando `Lembrar-me`
-for selecionado; senha nunca é armazenada no navegador.
+- Spring Security controla autenticação, autorização e CSRF;
+- papéis institucionais: `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`;
+- senhas locais usam BCrypt;
+- Google usa OIDC, `email_verified` e o `sub` como identificador estável;
+- Remember-Me usa token persistente revogável, nunca senha no navegador;
+- JPA e JDBC parametrizado evitam concatenação de entrada em SQL;
+- Thymeleaf escapa texto por padrão;
+- upload é limitado, decodificado e reencodado;
+- logs de segurança não devem conter senha, token, cookie, e-mail ou telefone
+  completos.
 
-O login local limita tentativas repetidas por conta/origem e por origem enquanto
-a aplicação opera em uma única instância. Eventos de sucesso, falha e limitação
-são pseudonimizados. Uploads de capa PNG/JPEG são decodificados, limitados e
-reencodados; extensão e MIME enviados pelo cliente não são aceitos isoladamente
-como prova do conteúdo.
+Uma operação institucional não aceita `bibliotecaId` do cliente como
+autorização.
 
-Uma operação institucional nunca deve aceitar um `bibliotecaId` enviado pelo
-cliente como autorização. O servidor resolve a biblioteca e verifica o vínculo.
+## Dados e integrações
 
-## Banco e arquivos
+PostgreSQL é o banco de produção; H2 apoia testes isolados. Flyway é a fonte do
+schema e Hibernate usa `ddl-auto=validate`.
 
-Flyway controla o schema e Hibernate usa `ddl-auto=validate`. Uploads ficam fora
-do classpath, no diretório configurado por `UPLOAD_DIR`.
+Integrações atuais: Google OIDC e Open Library. Objetos externos ficam isolados
+em integração e não substituem contratos da aplicação.
+
+Uploads ficam fora do classpath no diretório `UPLOAD_DIR`. Caminhos públicos
+já persistidos são contratos e não devem ser movidos sem compatibilidade.
 
 ## Frontend
 
-Thymeleaf compõe páginas e fragments, JavaScript usa módulos por domínio e o
-Lightning CSS produz os bundles de página. Componentes compartilhados e o tema
-whitelabel mantêm carregamento independente. Consulte a
-[arquitetura CSS](arquitetura-css.md).
+Thymeleaf usa shells de rota, partes exclusivas por feature e fragments
+compartilhados. JavaScript usa ES Modules por feature/camada. Lightning CSS
+produz bundles reproduzíveis com CSS Modules desabilitado. Consulte
+[Frontend](frontend.md).

@@ -165,7 +165,7 @@ class ResourceIntegrityTest {
                         nomesSql(MIGRATIONS).stream(),
                         nomesSql(MIGRATIONS_POSTGRESQL).stream())
                 .map(VERSAO_MIGRATION::matcher)
-                .filter(Matcher::matches)
+                .filter(matcher -> matcher.matches())
                 .mapToInt(matcher -> Integer.parseInt(matcher.group(1)))
                 .max()
                 .orElseThrow(() -> new IllegalStateException(

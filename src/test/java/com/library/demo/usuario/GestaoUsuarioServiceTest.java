@@ -265,6 +265,22 @@ class GestaoUsuarioServiceTest {
     }
 
     @Test
+    void deveInformarAntesDaExclusaoQuandoHistoricoExigePreservacao() {
+        Usuario leitor = usuario(21L, "Conta com historico", true);
+        var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
+                .thenReturn(Optional.of(vinculoLeitor));
+        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
+        when(reservas.existsByUsuarioId(21L)).thenReturn(true);
+
+        var resposta = service.consultarExclusao(10L, 21L);
+
+        assertFalse(resposta.permitida());
+        assertTrue(resposta.motivo().contains("auditoria"));
+        verify(fotos, never()).remover(21L);
+    }
+
+    @Test
     void devePreservarContaQuePossuiHistoricoInstitucional() {
         Usuario leitor = usuario(21L, "Conta com historico", true);
         var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
@@ -278,7 +294,7 @@ class GestaoUsuarioServiceTest {
                 () -> service.excluirConta(10L, 21L));
 
         assertEquals(
-                "A conta possui histórico institucional e não pode ser excluída. Suspenda o acesso para preservar a auditoria.",
+                "A conta possui histórico institucional e deve ser preservada para auditoria. Suspenda o acesso em vez de excluir.",
                 erro.getMessage());
         verify(fotos, never()).remover(21L);
         verify(usuarios, never()).delete(any());

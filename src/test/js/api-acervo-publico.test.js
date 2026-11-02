@@ -5,6 +5,7 @@ import {
   buscarObraDoAcervo,
   listarObrasDoAcervo,
 } from "../../main/resources/static/js/acervo/api/api-acervo-publico.js";
+import { resolverMensagemErro } from "../../main/resources/static/js/compartilhado/api/http.js";
 
 test("consulta a coleção pública do acervo", async () => {
   const fetchOriginal = globalThis.fetch;
@@ -46,4 +47,26 @@ test("consulta uma obra pública pelo identificador", async () => {
   } finally {
     globalThis.fetch = fetchOriginal;
   }
+});
+
+test("traduz resposta Forbidden genérica para uma orientação de acesso", () => {
+  const mensagem = resolverMensagemErro(
+    403,
+    { error: "Forbidden" },
+    "Falha na operação.",
+    "Seu acesso está suspenso.",
+  );
+
+  assert.equal(mensagem, "Seu acesso está suspenso.");
+});
+
+test("preserva mensagem de negócio específica em respostas proibidas", () => {
+  const mensagem = resolverMensagemErro(
+    403,
+    { mensagem: "A reserva pertence a outro usuário." },
+    "Falha na operação.",
+    "Seu acesso está suspenso.",
+  );
+
+  assert.equal(mensagem, "A reserva pertence a outro usuário.");
 });

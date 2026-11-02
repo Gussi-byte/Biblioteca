@@ -1,0 +1,185 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <body>
+              <div
+                th:fragment="painelTema"
+                class="preferences-panel"
+                id="painelTema"
+                role="tabpanel"
+                aria-labelledby="abaTema"
+                data-preferences-panel="tema"
+                hidden
+              >
+                <div class="preferences-section-heading">
+                  <p class="preferences-eyebrow">Apar&ecirc;ncia do sistema</p>
+                  <h3>Tema geral</h3>
+                  <p>Escolha um tema para o sistema</p>
+                </div>
+
+                <fieldset class="theme-fieldset">
+                  <legend>Temas sugeridos</legend>
+                  <div class="theme-options">
+                    <label
+                      class="theme-option is-selected"
+                      data-theme-card="verde"
+                    >
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="verde"
+                        checked
+                      />
+                      <span class="theme-option__preview theme-preview--green">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Verde institucional</strong
+                          ><small>Atual</small></span
+                        >
+                        <em>Natural, acolhedor e familiar</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="azul">
+                      <input type="radio" name="temaBiblioteca" value="azul" />
+                      <span class="theme-option__preview theme-preview--blue">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Azul sereno</strong
+                          ><small>Claro</small></span
+                        >
+                        <em>Confi&aacute;vel, leve e contempor&acirc;neo</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="monocromatico">
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="monocromatico"
+                      />
+                      <span class="theme-option__preview theme-preview--mono">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Preto e branco</strong
+                          ><small>Editorial</small></span
+                        >
+                        <em>S&oacute;brio, direto e atemporal</em>
+                      </span>
+                    </label>
+                    <label class="theme-option" data-theme-card="amarelo">
+                      <input
+                        type="radio"
+                        name="temaBiblioteca"
+                        value="amarelo"
+                      />
+                      <span class="theme-option__preview theme-preview--yellow">
+                        <i></i><i></i><i></i><i></i>
+                      </span>
+                      <span class="theme-option__description">
+                        <span
+                          ><strong>Grafite e amarelo</strong
+                          ><small>Vibrante</small></span
+                        >
+                        <em>Expressivo, urbano e marcante</em>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="preferences-setting-card custom-colors-card">
+                  <div class="preferences-setting-card__heading">
+                    <span class="preferences-card-icon">
+                      <i class="fa-solid fa-eye-dropper" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <h4>Cores por &aacute;rea</h4>
+                      <p>Ajuste as cores principais da interface</p>
+                    </div>
+                  </div>
+                  <div class="color-inputs">
+                    <label>
+                      <span>Cabe&ccedil;alho p&uacute;blico</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corPrincipal"
+                          type="color"
+                          value="#2e7d32"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corPrincipal">#2E7D32</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Destaques e detalhes</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corDestaque"
+                          type="color"
+                          value="#78b83c"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corDestaque">#78B83C</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Fundo do site</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corFundo"
+                          type="color"
+                          value="#f7faf7"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corFundo">#F7FAF7</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Texto do site</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corTexto"
+                          type="color"
+                          value="#263238"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corTexto">#263238</output>
+                      </span>
+                    </label>
+                    <label>
+                      <span>Menu administrativo</span>
+                      <span class="color-input-wrap">
+                        <input
+                          id="corSidebarAdmin"
+                          type="color"
+                          value="#fafcfb"
+                          aria-describedby="escopoCoresPersonalizadas"
+                          disabled
+                        />
+                        <output for="corSidebarAdmin">#FAFCFB</output>
+                      </span>
+                    </label>
+                  </div>
+                  <div
+                    class="theme-scope-note"
+                    id="escopoCoresPersonalizadas"
+                  >
+                    <i class="fa-solid fa-fill"></i>
+                    As cores personalizadas ainda n&atilde;o est&atilde;o
+                    dispon&iacute;veis. Use um tema predefinido.
+                  </div>
+                </div>
+              </div>
+  </body>
+</html>
