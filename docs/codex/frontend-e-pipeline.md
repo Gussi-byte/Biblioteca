@@ -1,29 +1,51 @@
 # Frontend e pipeline
 
-## Regra de localização
+## Fronteiras de localização
 
 | Recurso | Compartilhado | Exclusivo |
 | --- | --- | --- |
 | HTML | `templates/fragments/` | `templates/<contexto>/<modulo>/` |
 | CSS | `static/css/components/` | `static/css/pages/<pagina>/` |
 | JS | `static/js/compartilhado/` | `static/js/<feature>/` |
-| assets | URL pública estável | mover só com compatibilidade |
+| assets | URL pública estável | pasta da feature quando não compartilhado |
 
-Shell de rota pertence a `templates/portal/` ou `templates/biblioteca/`,
-organizado por módulo funcional. Login e cadastro são identidade central e
-ficam em `portal/autenticacao/`. Partes exclusivas ficam em `partes/` junto ao
-shell que as consome. Preservar `id`, `name`, `data-*`, `aria-*`, `th:*`,
-`sec:*`, forms, CSRF, ordem de scripts e contexto Thymeleaf.
+## HTML
 
-`fragments/` não é depósito de qualquer trecho: contém somente reutilização
-entre páginas. Componentes compostos compartilhados podem ter subdiretório
-explicitamente protegido por teste.
+Raiz permitida:
 
-A raiz de `templates/` aceita somente `portal/`, `biblioteca/` e `fragments/`.
-Movimentar um shell exige atualizar a view name do controller, referências
-Thymeleaf, testes de arquitetura e renderização das rotas.
+```text
+templates/
+├── portal/
+│   ├── inicio.html
+│   └── autenticacao/
+├── biblioteca/
+│   ├── inicio.html
+│   ├── acervo/
+│   ├── circulacao/
+│   └── usuario/
+└── fragments/
+```
 
-## ES Modules
+Regras:
+
+- não criar HTML solto na raiz;
+- shell pertence ao contexto e ao módulo funcional;
+- parte exclusiva fica em `partes/` junto ao shell;
+- `fragments/` exige reutilização entre páginas;
+- view names Spring usam caminho sem `.html`;
+- preservar IDs, names, `data-*`, ARIA, `th:*`, `sec:*`, forms e CSRF;
+- URLs HTTP não precisam acompanhar o caminho físico do template.
+
+Ao mover template:
+
+1. mover com histórico Git;
+2. atualizar view name;
+3. atualizar `th:replace`/`th:insert`;
+4. atualizar testes que leem arquivo diretamente;
+5. executar `FrontendArchitectureTest`, `ResourceIntegrityTest` e smoke;
+6. validar visualmente.
+
+## JavaScript ES Modules
 
 ```text
 js/<feature>/
@@ -33,79 +55,68 @@ js/<feature>/
 └── componentes/
 ```
 
-- `api`: HTTP;
-- `regras`: funções sem DOM/rede;
-- `componentes`: estado/interação de uma região;
-- raiz: composição e inicialização;
-- `compartilhado`: consumo por múltiplas features.
+- `api`: fetch, contrato e tradução de erro;
+- `regras`: funções determinísticas sem DOM/rede;
+- `componentes`: estado e interação local;
+- orquestrador: composição, preferencialmente sem transporte;
+- `compartilhado`: somente consumo por múltiplas features.
 
-Evitar `components-<feature>`, API/regra na raiz e dependência de
-`compartilhado` para domínio.
+Evitar handler inline, `window.foo`, DOM em regra pura e dependência de
+`compartilhado` para uma feature concreta. Imports relativos devem resolver com
+extensão `.js`.
 
 ## CSS
 
-- Lightning CSS: compilação;
-- BEM: componentes novos;
-- SMACSS: responsabilidade;
-- ITCSS: ordem da cascata.
+Responsabilidades oficiais:
 
-Invariantes:
+- Lightning CSS: bundling, minificação e compatibilidade;
+- BEM: classes novas;
+- SMACSS: base, layout, componente, estado e tema;
+- ITCSS: ordem de especificidade e cascata;
+- CSS Modules: desabilitado.
 
-1. `cssModules: false`;
-2. `entries/*.css` contém imports em ordem contratual;
-3. `bundles/*.min.css` é gerado/ignorado;
-4. página não importa módulo de outra página;
-5. compartilhado fica em `components`;
-6. componente composto ganha diretório; singleton fica arquivo;
-7. `theme.css` carrega depois do bundle;
-8. `url()` local precisa existir;
-9. separação não muda seletor, valor, especificidade ou ordem;
-10. refinamento visual ocorre em checkpoint posterior.
+`entries/<pagina>.css` contém imports em ordem contratual. `bundles/*.min.css`
+é saída descartável, ignorada pelo Git. `theme.css` fica depois do bundle para
+white label e não recebe estrutura.
 
-Componentes atuais:
+Não mover `url()` sem confirmar resolução após bundling. Componentes compostos
+podem usar diretório; singleton permanece arquivo.
 
-```text
-components/
-├── header/{foundation,notifications,account,responsive}.css
-├── sidebar/foundation.css
-├── preferences/*.css
-├── toast.css
-├── page-loader.css
-└── theme.css
-```
+## Portal versus biblioteca
 
-## Modularização mecânica
+- portal e autenticação usam paleta e marca neutras;
+- biblioteca usa `theme.css` e identidade resolvida no servidor;
+- nunca carregar `configuracaoVisual`/`identidadeVisual` no login central;
+- navegação institucional aponta para `/inicio`, não para `/`;
+- somente o fluxo explícito de retorno deve levar ao portal.
 
-1. registrar fonte, hash/blob e contagem;
-2. mapear blocos, imports, URLs e media queries;
-3. mover lote coeso sem refinar;
-4. usar UTF-8 explícito no Windows;
-5. comparar conteúdo com a fonte, não apenas tamanho;
-6. atualizar entradas, templates, imports e testes;
-7. compilar e validar;
-8. somente depois deduplicar/renomear.
-
-Comandos:
+## Build e testes
 
 ```powershell
-npm.cmd run build:css
-npm.cmd run check:css
-npm.cmd run test:js
-.\mvnw.cmd "-Dtest=FrontendArchitectureTest,ResourceIntegrityTest" test
-git diff --check
+npm ci
+npm run build:css
+npm run check:css
+npm run test:js
+mvn.cmd "-Dtest=FrontendArchitectureTest,ResourceIntegrityTest" test
 ```
 
-Validar desktop, notebook, tablet, celular, foco, teclado, modal, erro e ao menos
-dois temas quando aplicável.
+Testes arquiteturais protegem cascata, consumo de bundle, resolução de imports,
+localização de templates e integridade de recursos. Eles não substituem revisão
+visual, acessibilidade ou teste real do navegador.
 
-## Assets
+## Checklist visual
 
-`static/img` e `static/uploads` podem estar em CSS, banco, migrations ou
-conteúdo publicado. Caminho é contrato. Migração exige inventário, fallback ou
-redirect e teste de dados persistidos.
+- desktop, tablet e mobile;
+- foco visível, teclado e ordem de tabulação;
+- contraste e tema padrão/white label;
+- loader encerrado em navegação inválida;
+- dialogs com foco, fechamento e mensagens claras;
+- imagens ausentes ou quebradas com fallback;
+- animações respeitando `prefers-reduced-motion`;
+- nenhum conteúdo escapando do container.
 
-## Bloqueios
+## Assets e conteúdo gerado
 
-Pare em bundle divergente, import ausente, ID perdido, URL quebrada, mojibake,
-mudança de especificidade ou visual inesperado. Restaure a fonte íntegra e
-reaplique o primeiro corte.
+Preservar URLs públicas de `img`, `images`, `assets` e `uploads`. Imagem nova
+deve ter origem conhecida, tamanho apropriado e alternativa acessível. Bundles,
+`node_modules`, relatórios e outputs não são fonte e não entram no Git.

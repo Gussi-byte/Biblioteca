@@ -2,90 +2,63 @@
 
 ## Flyway
 
-Flyway é a fonte do schema. Hibernate usa `ddl-auto=validate`. Migrations
-comuns ficam em `src/main/resources/db/migration`; variantes reais de dialeto
-usam `migration-postgresql` e equivalentes H2 ficam nos testes.
+As migrations comuns ficam em `db/migration`; variantes PostgreSQL ficam em
+`db/migration-postgresql`. O estado atual vai de V1 a V15.
 
-Formato:
+Regras:
 
-```text
-V16__descricao_curta.sql
-```
+- migration publicada é imutável;
+- a próxima mudança usa uma nova versão;
+- SQL deve funcionar no banco suportado ou possuir variante equivalente;
+- backfill e restrições devem considerar dados existentes;
+- `ddl-auto=validate` nunca substitui Flyway;
+- baseline só é permitido para banco legado previamente inspecionado.
 
-Migrations publicadas são imutáveis. Para corrigir, crie uma versão nova.
+Teste migrations em banco vazio e, quando aplicável, sobre a versão anterior.
 
-## Criar uma migration
+## Containers e portas
 
-1. confirme a última versão e `flyway_schema_history`;
-2. prefira mudanças aditivas;
-3. faça backfill antes de `NOT NULL` ou FK;
-4. crie índices das novas consultas;
-5. preserve estruturas enquanto houver consumidores;
-6. teste a transição da versão anterior em PostgreSQL;
-7. descreva risco, backup e recuperação no PR.
+| Serviço | Interna | Host padrão |
+| --- | ---: | ---: |
+| aplicação | 8080 | 8080 |
+| PostgreSQL | 5432 | 5433 |
 
-`FLYWAY_BASELINE_ON_MIGRATE=true` só adota banco legado já preenchido e sem
-histórico Flyway. Exige backup e autorização; não corrige checksum.
+O Dockerfile possui estágios separados para Lightning CSS, build Java e
+runtime. Uploads são montados em `/app/uploads`. O banco usa volume nomeado
+`biblioteca_pgdata` e rede externa `biblioteca-network`.
 
-## Estado do schema
+## Pipeline atual
 
-O projeto contém V1–V15:
+`.github/workflows/deploy.yml` executa:
 
-| Faixa | Evolução |
-| --- | --- |
-| V1 | schema inicial |
-| V2–V6 | bibliotecas, vínculos, obras e preferências |
-| V7–V9 | catálogo, edições, registros, exemplares e circulação |
-| V10 | integrações externas |
-| V11 | empréstimo originado de reserva |
-| V12 | auditoria da gestão de usuários |
-| V13 | login persistente revogável |
-| V14 | visibilidade pública/privada |
-| V15 | metadados públicos da biblioteca |
+1. barreira de integridade;
+2. Java 26 e Node 24;
+3. build e verificação dos bundles CSS;
+4. testes JavaScript;
+5. testes Java com PostgreSQL 16;
+6. build da imagem e publicação no GHCR quando `main` é atualizado;
+7. backup do banco antes de migration pendente;
+8. deploy via SSH, validação de startup e Flyway;
+9. restauração da imagem anterior se a aplicação não iniciar.
 
-Arquivo no Git não prova aplicação em produção. Consulte o histórico real.
+O rollback da imagem não desfaz migrations. Alteração incompatível de banco
+precisa de estratégia própria de recuperação.
 
-## Deploy atual
+## Secrets de produção
 
-O workflow `.github/workflows/deploy.yml`:
+- `SERVER_HOST`, `SERVER_PORT`, `SERVER_USER`, `SSH_PRIVATE_KEY`;
+- `DB_PASSWORD`;
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`;
+- `REMEMBER_ME_KEY` com pelo menos 32 caracteres.
 
-1. sobe PostgreSQL 16 descartável;
-2. instala Node e gera/verifica CSS;
-3. executa JavaScript e Maven com PostgreSQL;
-4. publica imagem no GHCR;
-5. copia `docker-compose.prod.yml` ao servidor;
-6. acessa por SSH;
-7. sobe o banco, detecta migration pendente e cria `pg_dump`;
-8. inicia a aplicação nova;
-9. confirma startup e Flyway;
-10. restaura a imagem anterior se o deploy falhar.
+Secrets ficam no GitHub Actions ou no ambiente do servidor, nunca no Git.
 
-Portas:
+## Persistência e backup
 
-- aplicação: host `8080` → container `8080`;
-- PostgreSQL: host `5433` → container `5432`;
-- SSH: secret `SERVER_PORT`, padrão `22`.
+- banco: volume Docker;
+- uploads: `~/biblioteca-infra/uploads` no servidor;
+- dumps anteriores ao Flyway: `~/biblioteca-infra/backups`;
+- código: Git e imagem publicada no GHCR.
 
-O PostgreSQL não deve ficar exposto publicamente. A aplicação deve ser
-publicada atrás de proxy HTTPS quando sair de homologação.
-
-## Backups e uploads
-
-Antes de migration pendente, o deploy cria dump custom em
-`~/biblioteca-infra/backups`; arquivo vazio ou falha interrompe o deploy.
-Retenção padrão: 30 dias pelo workflow `retencao-backups.yml`.
-
-Uploads persistem em `~/biblioteca-infra/uploads:/app/uploads`. Não os inclua
-no Git nem trate backup no mesmo disco como cópia independente.
-
-## Validação
-
-```powershell
-$env:TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5432/biblioteca_test"
-$env:TEST_POSTGRES_USERNAME = "biblioteca_test"
-$env:TEST_POSTGRES_PASSWORD = "biblioteca_test"
-.\mvnw.cmd clean verify
-```
-
-Mudança de banco termina somente após migration, backfill, constraints, saúde
-da aplicação e recuperação terem sido verificados.
+Um backup só é confiável após confirmar arquivo não vazio e procedimento de
+restauração. Código, banco e uploads exigem mecanismos separados.

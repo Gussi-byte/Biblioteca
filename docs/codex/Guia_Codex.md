@@ -1,103 +1,103 @@
 # Guia operacional do Codex
 
-Este documento contém os pilares que não podem ser diluídos durante uma tarefa.
-Ele complementa os guias objetivos de `docs/desenvolvedor`.
+Este arquivo contém os pilares obrigatórios de coordenação. Leia-o antes dos
+guias especializados.
 
 ## Fontes de verdade
 
-Antes de agir, leia:
+Ordem de precedência:
 
-1. este guia;
-2. [contexto e arquitetura](contexto-e-arquitetura.md);
-3. o documento especializado da tarefa:
-   - [workflow, qualidade e Git](workflow-qualidade-git.md);
+1. pedido atual e limites de autorização;
+2. código, testes, migrations e configuração executável;
+3. este guia;
+4. [contexto e arquitetura](contexto-e-arquitetura.md);
+5. guia especializado:
    - [frontend e pipeline](frontend-e-pipeline.md);
-   - [segurança e recuperação](seguranca-e-recuperacao.md).
+   - [segurança e recuperação](seguranca-e-recuperacao.md);
+   - [workflow, qualidade e Git](workflow-qualidade-git.md).
 
-Código, testes, migrations e configuração prevalecem sobre texto desatualizado.
-Branch, SHA, worktree, banco e infraestrutura são voláteis: confirme-os.
+Branch, SHA, worktree, banco, deploy e infraestrutura são voláteis. Sempre
+confirme antes de agir.
+
+## Protocolo inicial
+
+1. confirmar `Get-Location` e usar `C:\Pasta_programador\Biblioteca`;
+2. executar `git status --short --branch`;
+3. identificar mudanças preexistentes e preservá-las;
+4. localizar consumidores, testes e regras arquiteturais;
+5. delimitar o menor lote coerente;
+6. não mutar Git remoto, deploy ou dados sem autorização.
 
 ## Pilares
 
-1. **Preservar integridade:** não substituir uma fonte íntegra por conteúdo sem
-   procedência; checkpoints e backups só são confiáveis após validação.
-2. **Respeitar autorização:** não fazer commit, push, branch, PR, merge, release,
-   deploy ou mudança externa além do pedido.
-3. **Separar responsabilidades:** package by feature no Java; feature/camada em
-   ES Modules; contextos `portal`/`biblioteca`, módulos, partes e fragments no
-   HTML; ITCSS/SMACSS no CSS.
-4. **Proteger multibiblioteca:** autenticação é global; papel, estado e dados
-   institucionais pertencem ao vínculo e à biblioteca resolvida no servidor.
-   Nunca exigir vínculo apenas para reconhecer a identidade central nem usar
-   `Usuario.perfil` como autoridade final de uma operação institucional.
-   Os templates em `portal/autenticacao/` pertencem ao portal: devem usar
-   `portal-auth-theme.css` e nunca herdar tema, logo ou marca white label.
-5. **Preservar segurança:** não enfraquecer CSRF, autenticação, autorização,
-   validação, logs ou isolamento para facilitar desenvolvimento.
-6. **Evoluir dados com segurança:** Flyway é a fonte do schema; migration
-   publicada é imutável; toda mudança de dados precisa de teste e recuperação.
-7. **Trabalhar incrementalmente:** uma responsabilidade por lote, teste próximo
-   primeiro, suíte completa antes de integrar.
-8. **Distinguir evidência:** relatar fato observado, hipótese e decisão
-   separadamente; ausência de achado não prova ausência de defeito.
-9. **Preservar trabalho do usuário:** worktree suja não autoriza limpeza,
-   sobrescrita ou descarte.
-10. **Manter rastreabilidade:** informar arquivos, testes, riscos e pendências.
+1. **Integridade antes de velocidade.** Não trocar fonte íntegra por conteúdo
+   sem procedência. Checkpoint só existe após validação.
+2. **Autorização explícita.** Commit, push, PR, merge, release, deploy,
+   exclusão remota e operação destrutiva não são implícitos.
+3. **Mudança incremental.** Uma responsabilidade por lote; separar movimento
+   mecânico de alteração funcional sempre que possível.
+4. **Arquitetura honesta.** O sistema é monólito modular pragmático, não DDD
+   puro nem microserviços. Pacotes não provam isolamento.
+5. **Multibiblioteca no servidor.** Conta é global; perfil, estado e dados
+   institucionais pertencem ao vínculo e à biblioteca resolvida no backend.
+6. **Portal neutro.** Autenticação central não herda tema, logo ou preferências
+   white label de uma instituição.
+7. **Segurança não é atalho.** Não enfraquecer CSRF, autorização, validação,
+   cookies, logs ou isolamento para facilitar teste.
+8. **Flyway é o schema.** Migration publicada é imutável; mudança de dados
+   exige teste, backup e estratégia de recuperação.
+9. **Contratos de frontend são código.** Preservar IDs, `data-*`, ARIA,
+   Thymeleaf, ordem de scripts, cascata e URLs públicas.
+10. **Evidência proporcional.** Teste próximo primeiro; suíte completa e
+    barreira antes de integração.
+11. **Preservar trabalho do usuário.** Worktree suja não autoriza descarte,
+    limpeza ou sobrescrita.
+12. **Fato, hipótese e decisão são diferentes.** Ausência de achado não prova
+    ausência de defeito.
 
-## Limites operacionais
+## Convenções obrigatórias
 
-- Não imprimir, alterar ou versionar secrets reais.
-- Não preparar `Auth.env`, dumps, backups, uploads, logs, `target`,
-  `node_modules` ou bundles gerados.
-- Não executar `reset --hard`, `clean`, `gc`, `prune`, rebase ou
-  force-push como tentativa improvisada de reparo.
-- Não editar migration já aplicada.
-- Não copiar `.git` entre cópias do projeto.
-- Não executar scanner ofensivo contra produção ou host externo sem autorização,
-  escopo e janela formal.
-- Não modificar configuração do Verifly dentro da Biblioteca sem pedido.
-- Não criar issue para hipótese; primeiro confirme e peça revisão.
-
-## Convenções de código
-
-- Português brasileiro para conceitos do domínio; sem acentos em identificadores
-  e nomes de arquivo.
-- Classe: substantivo/papel; método: ação; booleano: pergunta; teste:
-  comportamento esperado.
-- Evitar `Util`, `Helper`, `Manager`, `dados`, `item`, `novo`,
-  `v2` ou `final` quando houver responsabilidade precisa.
-- Seguir o padrão predominante do módulo legado; renomeação ampla é refactor
-  próprio.
-- Comentários explicam decisão, risco ou motivo, não a linha seguinte.
-- Não criar pacote ou diretório apenas para reduzir visualmente uma lista.
+- Java: package-by-feature com `dominio`, `aplicacao`, `persistencia`, `web` e
+  `configuracao` quando necessários;
+- compartilhado não importa módulos de negócio;
+- JavaScript: ES Modules por feature, com `api`, `regras`, `componentes` e
+  orquestrador fino;
+- HTML: contextos `portal` e `biblioteca`, módulos internos e `fragments`
+  somente para reutilização real;
+- CSS: Lightning CSS oficial, BEM preferencial, SMACSS por responsabilidade e
+  ITCSS para cascata;
+- PostgreSQL em produção, H2 apenas em testes isolados;
+- português para domínio/documentação e nomes técnicos consistentes.
 
 ## Validação mínima
 
-Conforme o escopo:
+```powershell
+npm run build:css
+npm run check:css
+npm run test:js
+mvn.cmd test
+git diff --check
+powershell.exe -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
+```
 
-- teste unitário/integração do comportamento;
-- caminho permitido e negado para autorização;
-- testes JavaScript;
-- build e check CSS;
-- arquitetura e integridade de recursos;
-- `git diff --check`;
-- barreira de integridade;
-- validação visual/funcional;
-- suíte completa antes de integração;
-- Verifly sobre SHA commitado e worktree limpa, quando operacional.
+Escolha testes direcionados antes da suíte. Alteração visual requer inspeção
+manual responsiva. Migration exige PostgreSQL real ou serviço equivalente no CI.
 
 ## Paradas obrigatórias
 
-Interrompa e investigue ao encontrar:
+Pare e peça direção quando houver:
 
-- objeto Git ilegível, marcador de merge ou histórico divergente;
-- NUL, UTF-8 inválido, mojibake ou conteúdo de outra linguagem;
-- checksum Flyway alterado;
-- secret, dump ou artefato preparado para commit;
-- bundle não reproduzível ou import ausente;
-- diferença visual inesperada numa separação mecânica;
-- arquivo do usuário sobreposto;
-- teste que falha por causa ainda não isolada.
+- alvo destrutivo, branch ou origem ambígua;
+- secret real, dado pessoal, dump ou credencial no diff;
+- migration já publicada sendo editada;
+- conflito com mudança do usuário;
+- necessidade de ampliar escopo, autoridade ou exposição de rede;
+- falha repetida sem hipótese nova;
+- evidência de corrupção, objeto Git ilegível ou escrita fora da workspace.
 
-Não empilhe correções até “ficar verde”. Identifique a primeira divergência,
-restaure a última fonte íntegra e reaplique a mudança de forma verificável.
+## Regra documental
+
+`docs/desenvolvedor` é curto e operacional. `docs/codex` registra invariantes,
+riscos e decisões. Não criar relatório datado quando a informação pertence a
+um guia definitivo; checkpoint temporário deve ser consolidado ou removido.

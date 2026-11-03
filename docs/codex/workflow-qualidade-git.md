@@ -2,36 +2,37 @@
 
 ## Fluxo por tarefa
 
-1. **Entender:** pedido, documentos, branch, worktree, consumidores e testes.
-2. **Delimitar:** menor entrega útil; separar decisão arquitetural de mecânica.
-3. **Implementar:** preservar contratos, dados e mudanças do usuário.
-4. **Validar:** teste próximo, diff, gate dirigido, suíte completa e barreira.
-5. **Entregar:** relatar resultado, riscos e pendências; mutações externas só
-   com autorização.
+1. **Confirmar:** cwd, branch, status, pedido e autorização.
+2. **Investigar:** consumidores, dados, testes e riscos.
+3. **Delimitar:** menor lote verificável.
+4. **Implementar:** preservar contratos e mudanças do usuário.
+5. **Validar:** teste próximo, diff, suíte, visual e barreira.
+6. **Registrar:** resultado, limitações e recuperação.
+7. **Integrar:** commit, push, PR, merge e deploy somente quando autorizados.
 
-Não misture separação física e mudança funcional no mesmo checkpoint.
+Não misturar migration, refactor mecânico e feature sem necessidade comprovada.
 
 ## Matriz de validação
 
-| Mudança | Evidência |
+| Mudança | Evidência mínima |
 | --- | --- |
-| domínio/service | comportamento, erro e transação |
+| domínio/aplicação | comportamento, erro e transação |
 | endpoint/autorização | permitido, negado e isolamento |
-| autenticação | sucesso, falha, limite, recuperação e privacidade |
-| upload | bytes, MIME falso, dimensões, recodificação e traversal |
+| autenticação | sucesso, falha, limite e privacidade |
+| upload | bytes, formato falso, dimensão e recodificação |
 | JavaScript | teste em `src/test/js` e imports válidos |
-| CSS/HTML | bundle, arquitetura, URLs e visual |
-| migration | versão anterior em PostgreSQL, backfill e recovery |
-| configuração | default seguro e ambiente de produção |
+| CSS/HTML | build, arquitetura, rotas e visual |
+| migration | banco vazio, upgrade, backfill e recovery |
+| configuração | default seguro e produção |
 | segurança | controle e caminho legítimo equivalente |
 
-Comandos principais:
+Comandos de gate:
 
 ```powershell
-npm.cmd run build:css
-npm.cmd run check:css
-npm.cmd run test:js
-.\mvnw.cmd clean verify
+npm run build:css
+npm run check:css
+npm run test:js
+mvn.cmd clean verify
 git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
@@ -39,60 +40,65 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 
 ## Branches
 
-Não criar branch sem autorização. Fluxo:
-
 ```text
 feature/*, fix/* ou refactor/* → develop → main
 hotfix/* → main → develop
 ```
 
-Antes de sincronizar: `git fetch`, compare histórico e worktree. Não executar
-`pull` sobre mudanças locais sem avaliar. Não reutilizar branch concluída nem
-criar subbranch sem responsabilidade independente.
+Não criar branch sem autorização. Antes de sincronizar:
+
+- `git fetch`;
+- comparar histórico local/remoto;
+- confirmar worktree;
+- evitar `pull` sobre mudanças locais não avaliadas;
+- não excluir branch antes de confirmar que o SHA foi absorvido.
+
+Branch atual de refatoração: `refactor/arquitetura-performance`, criada sobre o
+checkpoint central do portal e ainda sem upstream no momento desta revisão.
 
 ## Commits
 
-Conventional Commits, uma mudança lógica:
+Conventional Commits e uma mudança lógica:
 
 ```text
 feat(biblioteca): adiciona seleção institucional
-fix(reserva): bloqueia renovação de vínculo suspenso
-refactor(frontend): organiza componentes por feature
+fix(reserva): bloqueia ação de vínculo suspenso
+refactor(frontend): organiza templates por contexto
 test(flyway): cobre backfill
 docs: consolida documentação
-ci(deploy): valida Flyway
+ci(deploy): valida schema remoto
 ```
 
 Antes do commit:
 
 1. revisar status e diff;
 2. executar testes proporcionais;
-3. preparar somente a entrega;
+3. preparar somente o lote;
 4. excluir secrets, dumps, backups e gerados;
 5. executar barreira staged;
-6. registrar validação visual.
+6. registrar validação visual quando necessária.
 
-Instalação do hook:
+Hook:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File scripts\git\instalar-hooks.ps1
+  -File .\scripts\git\instalar-hooks.ps1
 ```
 
 A barreira bloqueia; não repara. `--no-verify` exige inspeção e justificativa.
 
 ## Checkpoints
 
-Criar antes de migration, refactor amplo, dependência, manutenção de disco ou
-operação Git destrutiva, e ao concluir unidade lógica.
+Criar antes de migration, dependência, refactor amplo, manutenção de disco ou
+operação destrutiva, e ao concluir unidade lógica.
 
-Checkpoint confiável:
+Checkpoint confiável contém:
 
-- commit pequeno e identificável, quando autorizado;
-- integridade e testes aprovados;
-- status, SHA e pendências registrados;
-- remoto atualizado quando autorizado;
-- cópia externa com hash para trabalho crítico;
+- commit pequeno, quando autorizado;
+- testes e integridade aprovados;
+- branch, SHA e pendências registrados;
+- remoto atualizado, quando autorizado;
+- cópia externa com hash para estado crítico;
 - dump restaurável antes de transformação de dados.
 
 Não copiar `.git` para fabricar checkpoint.
@@ -109,46 +115,37 @@ Verifly aprova SHA, não worktree:
 6. push autorizado.
 
 Falha de configuração do Verifly não reprova automaticamente o código. Não
-enfraquecer separação de volumes nem gerar backup no mesmo volume apenas para
-obter status verde.
+gerar backup no mesmo volume apenas para obter status verde.
 
-## Pull requests
+## Pull request
 
-PR pequena e completa, com:
+PR pequena informa:
 
-- objetivo/problema;
-- solução;
-- testes;
-- riscos e pendências;
+- objetivo e problema;
+- solução e arquivos relevantes;
+- testes e validação visual;
+- riscos, limitações e pendências;
 - migration, backfill, backup e recuperação quando houver banco.
 
-Feature normalmente usa squash em `develop`. Release `develop → main` contém
-somente commits já aprovados. Não excluir branch antes de comprovar que o SHA foi
-absorvido no destino.
+Fluxo normal: feature para `develop`; release de `develop` para `main`. CI deve
+estar verde antes do merge.
 
-## Release
+## Release e deploy
 
-1. PR para `develop` e CI;
-2. PR `develop → main`;
-3. repetição de testes em `main`;
-4. build/publicação da imagem;
-5. backup se houver migration pendente;
-6. deploy;
-7. validação de startup, Flyway e saúde;
-8. rollback automático ou preservação do estado em falha.
+1. sincronizar e revisar `develop`;
+2. PR para `main`;
+3. repetir gates;
+4. publicar imagem imutável;
+5. gerar backup se houver migration pendente;
+6. implantar;
+7. validar startup, Flyway e saúde;
+8. preservar logs e restaurar aplicação anterior em falha.
 
-Não improvisar correção destrutiva no servidor.
+Rollback da imagem não é rollback do banco. Nunca improvisar correção destrutiva
+no servidor.
 
-### Checkpoint anterior à autenticação central
+## Documentação
 
-Antes de iniciar a mudança de identidade do Portal de Bibliotecas:
-
-1. publicar o patch estável anterior e validar o ambiente real;
-2. registrar SHA, tag/imagem e versão Flyway efetivamente implantados;
-3. produzir cópia externa do fonte versionado sem `.git` e sem artefatos;
-4. produzir dump restaurável se o próximo lote alterar schema ou dados;
-5. comprovar hashes e procedimento de restauração;
-6. iniciar a evolução em branch própria, sem reutilizar o checkpoint de release.
-
-O backup não substitui Git, tag, imagem publicada ou dump do banco. Cada um
-protege um tipo de estado diferente.
+Atualize o guia definitivo no mesmo lote. Evite checkpoint datado após a decisão
+ser incorporada. Não registre segredo, dado pessoal ou caminho externo efêmero
+como requisito permanente.
