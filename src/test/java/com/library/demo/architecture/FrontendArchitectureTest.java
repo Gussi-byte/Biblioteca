@@ -241,6 +241,31 @@ class FrontendArchitectureTest {
     }
 
     @Test
+    void perfilDadosDevePermanecerComoOrquestradorDeModulos() throws IOException {
+        Path usuario = JAVASCRIPT.resolve("usuario");
+        Path orquestrador = usuario.resolve("perfil-dados.js");
+        List<Path> responsabilidades = List.of(
+                usuario.resolve("api/api-perfil.js"),
+                usuario.resolve("regras/regras-dados-perfil.js"),
+                usuario.resolve("componentes/editor-dados-perfil.js"),
+                usuario.resolve("componentes/painel-emprestimos-perfil.js"));
+
+        for (Path responsabilidade : responsabilidades) {
+            assertTrue(
+                    Files.isRegularFile(responsabilidade),
+                    () -> "Módulo do perfil ausente: " + relativo(responsabilidade));
+        }
+
+        String conteudo = Files.readString(orquestrador, StandardCharsets.UTF_8);
+        assertTrue(conteudo.lines().count() <= 40,
+                "perfil-dados.js deve apenas compor os módulos da página");
+        assertTrue(!conteudo.contains("fetch("),
+                "perfil-dados.js não deve implementar transporte HTTP");
+        assertTrue(conteudo.contains("./componentes/editor-dados-perfil.js"));
+        assertTrue(conteudo.contains("./componentes/painel-emprestimos-perfil.js"));
+    }
+
+    @Test
     void diretoriosDeFragmentosCompostosDevemSerCompartilhados()
             throws IOException {
 
