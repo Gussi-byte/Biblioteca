@@ -23,6 +23,26 @@ class FrontendArchitectureTest {
     private static final Path JAVASCRIPT = RESOURCES.resolve("static", "js");
     private static final Path CSS = RESOURCES.resolve("static", "css");
 
+    private static final String TEMPLATE_PORTAL = "portal/inicio.html";
+    private static final String TEMPLATE_LOGIN =
+            "portal/autenticacao/login.html";
+    private static final String TEMPLATE_CADASTRO =
+            "portal/autenticacao/cadastro.html";
+    private static final String TEMPLATE_INICIO_BIBLIOTECA =
+            "biblioteca/inicio.html";
+    private static final String TEMPLATE_CATALOGO =
+            "biblioteca/acervo/catalogo.html";
+    private static final String TEMPLATE_ESTANTE =
+            "biblioteca/acervo/estante.html";
+    private static final String TEMPLATE_REPOSITORIO =
+            "biblioteca/acervo/administracao/repositorio.html";
+    private static final String TEMPLATE_EMPRESTIMOS =
+            "biblioteca/circulacao/emprestimos.html";
+    private static final String TEMPLATE_GESTAO_USUARIOS =
+            "biblioteca/usuario/gestao.html";
+    private static final String TEMPLATE_PERFIL =
+            "biblioteca/usuario/perfil/pagina.html";
+
     private static final Pattern HANDLER_INLINE = Pattern.compile(
             "(?i)\\son(?:click|change|input|submit|keydown|keyup|load)\\s*=");
 
@@ -287,6 +307,28 @@ class FrontendArchitectureTest {
     }
 
     @Test
+    void templatesDevemSerOrganizadosPorContextoFuncional()
+            throws IOException {
+
+        List<String> itensNaRaiz;
+        try (Stream<Path> caminhos = Files.list(TEMPLATES)) {
+            itensNaRaiz = caminhos
+                    .map(caminho -> caminho.getFileName().toString())
+                    .sorted()
+                    .toList();
+        }
+
+        assertTrue(
+                itensNaRaiz.equals(List.of(
+                        "biblioteca",
+                        "fragments",
+                        "portal")),
+                () -> "A raiz de templates deve conter somente os contextos "
+                        + "portal, biblioteca e fragments compartilhados: "
+                        + String.join(", ", itensNaRaiz));
+    }
+
+    @Test
     void headerPublicoDeveSerCompiladoComoBundleCompartilhado()
             throws IOException {
 
@@ -308,7 +350,10 @@ class FrontendArchitectureTest {
         }
 
         for (String template : List.of(
-                "acervo.html", "estante.html", "index.html", "perfil.html")) {
+                TEMPLATE_CATALOGO,
+                TEMPLATE_ESTANTE,
+                TEMPLATE_INICIO_BIBLIOTECA,
+                TEMPLATE_PERFIL)) {
             String conteudo = Files.readString(
                     TEMPLATES.resolve(template),
                     StandardCharsets.UTF_8);
@@ -344,7 +389,9 @@ class FrontendArchitectureTest {
         }
 
         for (String template : List.of(
-                "usuarios.html", "emprestimos.html", "repositorio.html")) {
+                TEMPLATE_GESTAO_USUARIOS,
+                TEMPLATE_EMPRESTIMOS,
+                TEMPLATE_REPOSITORIO)) {
             String conteudo = Files.readString(
                     TEMPLATES.resolve(template),
                     StandardCharsets.UTF_8);
@@ -389,9 +436,11 @@ class FrontendArchitectureTest {
             throws IOException {
 
         String pagina = Files.readString(
-                TEMPLATES.resolve("repositorio.html"),
+                TEMPLATES.resolve(TEMPLATE_REPOSITORIO),
                 StandardCharsets.UTF_8);
-        Path partesRepositorio = TEMPLATES.resolve("repositorio")
+        Path partesRepositorio = TEMPLATES.resolve("biblioteca")
+                .resolve("acervo")
+                .resolve("administracao")
                 .resolve("partes");
         String formulario = Files.readString(
                 partesRepositorio.resolve("formulario-obra.html"),
@@ -401,9 +450,11 @@ class FrontendArchitectureTest {
                 StandardCharsets.UTF_8);
 
         assertTrue(pagina.contains(
-                "repositorio/partes/formulario-obra :: formularioObra"));
+                "biblioteca/acervo/administracao/partes/formulario-obra"
+                        + " :: formularioObra"));
         assertTrue(pagina.contains(
-                "repositorio/partes/confirmacao-exclusao :: confirmacaoExclusao"));
+                "biblioteca/acervo/administracao/partes/confirmacao-exclusao"
+                        + " :: confirmacaoExclusao"));
         for (String id : List.of(
                 "modalObra",
                 "modalTitulo",
@@ -432,9 +483,12 @@ class FrontendArchitectureTest {
             throws IOException {
 
         String pagina = Files.readString(
-                TEMPLATES.resolve("perfil.html"),
+                TEMPLATES.resolve(TEMPLATE_PERFIL),
                 StandardCharsets.UTF_8);
-        Path partes = TEMPLATES.resolve("perfil").resolve("partes");
+        Path partes = TEMPLATES.resolve("biblioteca")
+                .resolve("usuario")
+                .resolve("perfil")
+                .resolve("partes");
         Map<String, String> contratos = Map.of(
                 "cabecalho-e-abas", "cabecalhoEAbas",
                 "paineis", "paineis",
@@ -448,7 +502,8 @@ class FrontendArchitectureTest {
             String arquivo = contrato.getKey();
             String fragmento = contrato.getValue();
             assertTrue(pagina.contains(
-                    "perfil/partes/" + arquivo + " :: " + fragmento));
+                    "biblioteca/usuario/perfil/partes/"
+                            + arquivo + " :: " + fragmento));
             String conteudo = Files.readString(
                     partes.resolve(arquivo + ".html"),
                     StandardCharsets.UTF_8);
@@ -480,7 +535,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "usuarios",
-                "usuarios.html",
+                TEMPLATE_GESTAO_USUARIOS,
                 MODULOS_CSS_USUARIOS,
                 "css/bundles/sidebar.min.css",
                 true);
@@ -505,7 +560,7 @@ class FrontendArchitectureTest {
         }
 
         String template = Files.readString(
-                TEMPLATES.resolve("portal.html"),
+                TEMPLATES.resolve(TEMPLATE_PORTAL),
                 StandardCharsets.UTF_8);
         assertTrue(template.contains("@{/css/bundles/portal.min.css}"));
         assertTrue(!template.contains("@{/css/components/theme.css}"),
@@ -521,7 +576,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "emprestimos",
-                "emprestimos.html",
+                TEMPLATE_EMPRESTIMOS,
                 modulos,
                 "css/bundles/sidebar.min.css",
                 true);
@@ -533,7 +588,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "repositorio",
-                "repositorio.html",
+                TEMPLATE_REPOSITORIO,
                 MODULOS_CSS_REPOSITORIO,
                 "css/bundles/sidebar.min.css",
                 true);
@@ -545,7 +600,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "acervo",
-                "acervo.html",
+                TEMPLATE_CATALOGO,
                 MODULOS_CSS_ACERVO,
                 "css/bundles/header.min.css",
                 false);
@@ -557,7 +612,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "estante",
-                "estante.html",
+                TEMPLATE_ESTANTE,
                 MODULOS_CSS_ESTANTE,
                 "css/bundles/header.min.css",
                 false);
@@ -569,7 +624,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "login",
-                "login.html",
+                TEMPLATE_LOGIN,
                 MODULOS_CSS_LOGIN,
                 "css/components/oauth-login.css",
                 true,
@@ -582,7 +637,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "cadastro",
-                "cadastro.html",
+                TEMPLATE_CADASTRO,
                 MODULOS_CSS_CADASTRO,
                 "css/components/oauth-login.css",
                 true,
@@ -595,7 +650,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "index",
-                "index.html",
+                TEMPLATE_INICIO_BIBLIOTECA,
                 MODULOS_CSS_INDEX,
                 "css/bundles/header.min.css",
                 false);
@@ -607,7 +662,7 @@ class FrontendArchitectureTest {
 
         assertEntradaCssEConsumoDoBundle(
                 "perfil",
-                "perfil.html",
+                TEMPLATE_PERFIL,
                 MODULOS_CSS_PERFIL,
                 "css/bundles/header.min.css",
                 false);

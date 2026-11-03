@@ -4,18 +4,24 @@
 
 | Recurso | Compartilhado | Exclusivo |
 | --- | --- | --- |
-| HTML | `templates/fragments/` | `templates/<feature>/partes/` |
+| HTML | `templates/fragments/` | `templates/<contexto>/<modulo>/` |
 | CSS | `static/css/components/` | `static/css/pages/<pagina>/` |
 | JS | `static/js/compartilhado/` | `static/js/<feature>/` |
 | assets | URL pública estável | mover só com compatibilidade |
 
-Shell de rota fica em `templates/<pagina>.html` e compõe as partes. Preservar
-`id`, `name`, `data-*`, `aria-*`, `th:*`, `sec:*`, forms, CSRF,
-ordem de scripts e contexto Thymeleaf.
+Shell de rota pertence a `templates/portal/` ou `templates/biblioteca/`,
+organizado por módulo funcional. Login e cadastro são identidade central e
+ficam em `portal/autenticacao/`. Partes exclusivas ficam em `partes/` junto ao
+shell que as consome. Preservar `id`, `name`, `data-*`, `aria-*`, `th:*`,
+`sec:*`, forms, CSRF, ordem de scripts e contexto Thymeleaf.
 
 `fragments/` não é depósito de qualquer trecho: contém somente reutilização
 entre páginas. Componentes compostos compartilhados podem ter subdiretório
 explicitamente protegido por teste.
+
+A raiz de `templates/` aceita somente `portal/`, `biblioteca/` e `fragments/`.
+Movimentar um shell exige atualizar a view name do controller, referências
+Thymeleaf, testes de arquitetura e renderização das rotas.
 
 ## ES Modules
 

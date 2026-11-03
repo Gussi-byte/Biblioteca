@@ -38,16 +38,16 @@
       </section>
       <div class="content-grid">
         <div class="primary-column">
-          <th:block th:replace="~{perfil/partes/cabecalho-e-abas :: cabecalhoEAbas}"></th:block>
-          <th:block th:replace="~{perfil/partes/paineis :: paineis}"></th:block>
+          <th:block th:replace="~{biblioteca/usuario/perfil/partes/cabecalho-e-abas :: cabecalhoEAbas}"></th:block>
+          <th:block th:replace="~{biblioteca/usuario/perfil/partes/paineis :: paineis}"></th:block>
         </div>
-        <th:block th:replace="~{perfil/partes/barra-lateral :: barraLateral}"></th:block>
+        <th:block th:replace="~{biblioteca/usuario/perfil/partes/barra-lateral :: barraLateral}"></th:block>
       </div>
     </main>
-    <th:block th:replace="~{perfil/partes/modal-avatar :: modalAvatar}"></th:block>
-    <th:block th:replace="~{perfil/partes/modal-emprestimo :: modalEmprestimo}"></th:block>
+    <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-avatar :: modalAvatar}"></th:block>
+    <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-emprestimo :: modalEmprestimo}"></th:block>
     <div aria-live="polite" class="toast" id="profileToast" role="status"></div>
-    <th:block th:replace="~{perfil/partes/modal-cancelamento-reserva :: modalCancelamentoReserva}"></th:block>
+    <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-cancelamento-reserva :: modalCancelamentoReserva}"></th:block>
     <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
     <script type="module" th:src="@{/js/usuario/componentes/abas-perfil.js}"></script>
     <script type="module" th:src="@{/js/reserva/perfil-reservas.js}"></script>

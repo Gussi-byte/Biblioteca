@@ -36,7 +36,8 @@ Nunca deduza o estado atual apenas desta seção. Execute
 
 ### Escopo local concluído
 
-- acesso central do portal preparado em `login.html` e `cadastro.html`, com
+- acesso central do portal preparado em `portal/autenticacao/login.html` e
+  `portal/autenticacao/cadastro.html`, com
   identidade visual grafite independente do white label institucional;
 - portal redesenhado com banner, hero responsivo, carrossel acessível de quatro
   imagens, controles manuais e respeito a movimento reduzido;
@@ -112,8 +113,8 @@ Um `bibliotecaId` do cliente nunca é autorização.
 
 ### Decisão registrada em 02/11/2026
 
-Autenticação é central no Portal de Bibliotecas. `login.html` e `cadastro.html`
-preservam validações, OAuth, CSRF e responsividade, mas usam
+Autenticação é central no Portal de Bibliotecas. Os templates em
+`portal/autenticacao/` preservam validações, OAuth, CSRF e responsividade, mas usam
 `portal-auth-theme.css`, marca neutra e paleta grafite fixa. É proibido voltar a
 carregar `theme.css`, `configuracaoVisual` ou `identidadeVisual` nessas telas.
 
@@ -197,7 +198,7 @@ Pontos já preparados:
 
 #### Interface central concluída neste estágio
 
-1. `portal.html`, `login.html` e `cadastro.html` usam identidade central;
+1. `portal/inicio.html` e `portal/autenticacao/` usam identidade central;
 2. login/cadastro não consomem configurações white label;
 3. cards possuem somente expansão e entrada, sem cadastro institucional;
 4. estados anônimo, conta reconhecida, vínculo novo e vínculo suspenso possuem
@@ -269,8 +270,9 @@ Não usar e-mail, slug, URL ou `localStorage` como fonte de autorização.
 
 ## Frontend
 
-- HTML: shell em `templates/<pagina>.html`, partes exclusivas em
-  `templates/<feature>/partes`, compartilhados em `templates/fragments`;
+- HTML: shells em `templates/portal/` ou `templates/biblioteca/`, separados por
+  módulo; partes exclusivas junto ao shell em `partes/`; compartilhados em
+  `templates/fragments`;
 - JS: orquestrador na raiz da feature; `api`, `regras` e `componentes`;
 - CSS: `entries`, `pages`, `components` e bundles gerados;
 - Lightning CSS oficial; CSS Modules desabilitado;

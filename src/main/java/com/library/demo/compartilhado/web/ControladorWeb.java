@@ -9,41 +9,41 @@ public class ControladorWeb implements PaginaComIdentidadeVisual {
 
     @GetMapping("/inicio")
     public String index() {
-        return "index";
+        return "biblioteca/inicio";
     }
 
     @GetMapping("/acervo")
     public String acervo() {
-        return "acervo";
+        return "biblioteca/acervo/catalogo";
     }
 
     @GetMapping("/estante/{id}")
     public String estante() {
-        return "estante";
+        return "biblioteca/acervo/estante";
     }
 
     @GetMapping("/login")
     public String login() {
-        return "login";
+        return "portal/autenticacao/login";
     }
 
     @GetMapping("/cadastro")
     public String cadastro() {
-        return "cadastro";
+        return "portal/autenticacao/cadastro";
     }
 
     @GetMapping("/emprestimos")
     public String emprestimos() {
-        return "emprestimos";
+        return "biblioteca/circulacao/emprestimos";
     }
 
     @GetMapping("/perfil")
     public String perfil() {
-        return "perfil";
+        return "biblioteca/usuario/perfil/pagina";
     }
 
     @GetMapping("/usuarios")
     public String usuarios() {
-        return "usuarios";
+        return "biblioteca/usuario/gestao";
     }
 }

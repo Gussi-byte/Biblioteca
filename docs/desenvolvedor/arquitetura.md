@@ -66,7 +66,8 @@ todo acesso institucional e os fluxos privados passarem pelos mesmos gates.
 ### Decisão: identidade central do portal
 
 O login e o cadastro são centralizados no Portal de Bibliotecas. As páginas
-`login.html` e `cadastro.html` usam identidade fixa em grafite, separada de
+`portal/autenticacao/login.html` e `portal/autenticacao/cadastro.html` usam
+identidade fixa em grafite, separada de
 `theme.css`, logos e preferências white label. Bibliotecas não possuem
 credenciais ou páginas de cadastro próprias.
 

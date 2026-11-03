@@ -24,12 +24,13 @@ Branch, SHA, worktree, banco e infraestrutura são voláteis: confirme-os.
 2. **Respeitar autorização:** não fazer commit, push, branch, PR, merge, release,
    deploy ou mudança externa além do pedido.
 3. **Separar responsabilidades:** package by feature no Java; feature/camada em
-   ES Modules; shells/partes/fragments no HTML; ITCSS/SMACSS no CSS.
+   ES Modules; contextos `portal`/`biblioteca`, módulos, partes e fragments no
+   HTML; ITCSS/SMACSS no CSS.
 4. **Proteger multibiblioteca:** autenticação é global; papel, estado e dados
    institucionais pertencem ao vínculo e à biblioteca resolvida no servidor.
    Nunca exigir vínculo apenas para reconhecer a identidade central nem usar
    `Usuario.perfil` como autoridade final de uma operação institucional.
-   `login.html` e `cadastro.html` pertencem ao portal: devem usar
+   Os templates em `portal/autenticacao/` pertencem ao portal: devem usar
    `portal-auth-theme.css` e nunca herdar tema, logo ou marca white label.
 5. **Preservar segurança:** não enfraquecer CSRF, autenticação, autorização,
    validação, logs ou isolamento para facilitar desenvolvimento.

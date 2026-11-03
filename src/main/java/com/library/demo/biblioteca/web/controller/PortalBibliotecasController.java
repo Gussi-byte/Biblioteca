@@ -42,7 +42,7 @@ public class PortalBibliotecasController {
                 .flatMap(portal::localizarPublicaAtiva)
                 .orElse(null);
         modelo.addAttribute("ultimaBiblioteca", ultimaBiblioteca);
-        return "portal";
+        return "portal/inicio";
     }
 
     /**

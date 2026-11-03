@@ -16,7 +16,9 @@ test("mantém a navegação institucional dentro da biblioteca selecionada", () 
   );
   const header = template("fragments/header.html");
   const sidebar = template("fragments/sidebar.html");
-  const barraLateralPerfil = template("perfil/partes/barra-lateral.html");
+  const barraLateralPerfil = template(
+    "biblioteca/usuario/perfil/partes/barra-lateral.html",
+  );
 
   assert.doesNotMatch(header, /th:href="@\{\/\}"/);
   assert.match(header, /th:href="@\{\/inicio\}"/);

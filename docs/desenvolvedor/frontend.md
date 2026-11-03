@@ -4,9 +4,15 @@
 
 ```text
 templates/
-├── <pagina>.html                 shell da rota
-├── <feature>/partes/             HTML exclusivo
-└── fragments/                    componentes compartilhados
+├── portal/
+│   ├── inicio.html
+│   └── autenticacao/             login e cadastro centrais
+├── biblioteca/
+│   ├── inicio.html
+│   ├── acervo/                   catálogo, estante e administração
+│   ├── circulacao/               empréstimos e reservas
+│   └── usuario/                  perfil e gestão institucional
+└── fragments/                    componentes realmente compartilhados
 
 static/js/
 ├── compartilhado/
@@ -23,8 +29,10 @@ static/css/
 └── bundles/                      saída gerada
 ```
 
-`fragments/` é reservado a elementos reutilizados entre páginas. Partes de
-Perfil e Repositório pertencem a `perfil/partes` e `repositorio/partes`.
+Os shells ficam dentro do contexto e do módulo funcional. `fragments/` é
+reservado a elementos reutilizados entre páginas; partes exclusivas permanecem
+ao lado do seu shell, em `partes/`. Não crie páginas HTML soltas na raiz de
+`templates/`.
 
 No JavaScript, `api` contém transporte, `regras` funções sem DOM/rede,
 `componentes` controla regiões da interface e a raiz inicializa a feature.

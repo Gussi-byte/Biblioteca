@@ -55,7 +55,7 @@ public class RepositorioController implements PaginaComIdentidadeVisual {
         model.addAttribute("statusObra", StatusObra.values());
         model.addAttribute("categorias", categoriaRepository.findAll());
 
-        return "repositorio";
+        return "biblioteca/acervo/administracao/repositorio";
     }
 
     /**
