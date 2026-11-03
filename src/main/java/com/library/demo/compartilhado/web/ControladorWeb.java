@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /** Mapeia as rotas de navegação para seus templates Thymeleaf. */
 @Controller
-public class ControladorWeb {
+public class ControladorWeb implements PaginaComIdentidadeVisual {
 
     @GetMapping("/inicio")
     public String index() {

@@ -1,20 +1,17 @@
-package com.library.demo.compartilhado.web;
+package com.library.demo.preferencia.web;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import com.library.demo.acervo.web.controller.RepositorioController;
-import com.library.demo.preferencia.aplicacao.dto.ConfiguracaoVisualResponse;
-import com.library.demo.preferencia.aplicacao.dto.IdentidadeVisualResponse;
+import com.library.demo.compartilhado.web.PaginaComIdentidadeVisual;
 import com.library.demo.preferencia.aplicacao.ConfiguracaoVisualService;
 import com.library.demo.preferencia.aplicacao.IdentidadeVisualService;
+import com.library.demo.preferencia.aplicacao.dto.ConfiguracaoVisualResponse;
+import com.library.demo.preferencia.aplicacao.dto.IdentidadeVisualResponse;
 
-/** Disponibiliza o tema somente aos controllers que renderizam páginas. */
-@ControllerAdvice(assignableTypes = {
-        ControladorWeb.class,
-        RepositorioController.class
-})
+/** Disponibiliza a identidade somente às páginas institucionais marcadas. */
+@ControllerAdvice(assignableTypes = PaginaComIdentidadeVisual.class)
 public class AtributosVisuaisGlobais {
 
     private static final String GOOGLE_OAUTH_DESATIVADO =

@@ -259,6 +259,44 @@ class PackageArchitectureTest {
     }
 
     @Test
+    void compartilhadoNaoDeveDependerDeModulosDeNegocio()
+            throws IOException {
+        Set<String> modulosDeNegocio = Set.of(
+                "acervo",
+                "biblioteca",
+                "catalogo",
+                "emprestimo",
+                "integracao",
+                "notificacao",
+                "preferencia",
+                "reserva",
+                "usuario");
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path arquivo : arquivosJava()) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String pacote = extrairPackage(conteudo);
+            if (pacote == null
+                    || !pacote.startsWith("com.library.demo.compartilhado")) {
+                continue;
+            }
+
+            conteudo.lines()
+                    .map(String::trim)
+                    .filter(linha -> modulosDeNegocio.stream().anyMatch(
+                            modulo -> linha.startsWith(
+                                    "import com.library.demo." + modulo + ".")))
+                    .forEach(importacao -> violacoes.add(
+                            relativo(arquivo) + " -> " + importacao));
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "O pacote compartilhado depende de modulos de negocio:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
     void contratosNovosDevemExplicitarSeuPapel() throws IOException {
         List<String> violacoes = new ArrayList<>();
 

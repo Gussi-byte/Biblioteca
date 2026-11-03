@@ -1,11 +1,11 @@
-package com.library.demo.compartilhado.web;
-
-import com.library.demo.usuario.dominio.Usuario;
-import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
+package com.library.demo.usuario.web;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+
+import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 
 /** Disponibiliza o usuário logado para todos os templates renderizados. */
 @ControllerAdvice
@@ -19,7 +19,6 @@ public class AtributosGlobaisUsuario {
 
     @ModelAttribute("usuarioLogado")
     public Usuario adicionarUsuarioLogado(Authentication authentication) {
-        return usuarioAutenticado.localizar(authentication)
-                .orElse(null);
+        return usuarioAutenticado.localizar(authentication).orElse(null);
     }
 }
