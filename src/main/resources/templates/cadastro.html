@@ -48,27 +48,23 @@
         <div class="brand-content">
           <div class="library-logo">
             <img
-              class="brand-image brand-image--large"
-              th:src="@{/img/icone-livro-vidro-3d.png}"
-              alt="Portal de Bibliotecas"
+              class="brand-image brand-image--portal"
+              th:src="@{/img/icone-portal-bibliotecas-3d.png}"
+              alt="Bibliotecas conectadas pelo portal"
             />
           </div>
 
-          <h1>
-            Portal de Bibliotecas
-            <strong>Identidade central</strong>
-          </h1>
+          <h1>Portal de Bibliotecas</h1>
 
           <div class="brand-divider"></div>
 
           <p class="brand-description">
-            Uma conta para acessar<br />
-            diferentes bibliotecas.
+            Seu acesso único ao conhecimento.
           </p>
 
           <div class="brand-badge">
             <i class="fa-solid fa-book-open"></i>
-            <span>Cadastre. Escolha. Conecte-se.</span>
+            <span>Cadastre. Explore. Escolha.</span>
           </div>
         </div>
 
@@ -139,6 +135,7 @@
             class="google-auth-form"
             method="post"
             th:action="@{/conta/google/cadastrar}"
+            th:if="${googleOAuthHabilitado}"
           >
             <button class="google-auth-button" type="submit">
               <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -163,7 +160,9 @@
             </button>
           </form>
 
-          <div class="auth-divider"><span>ou preencha seus dados</span></div>
+          <div class="auth-divider" th:if="${googleOAuthHabilitado}">
+            <span>ou preencha seus dados</span>
+          </div>
 
           <!-- =================================================
                FORMULÁRIO

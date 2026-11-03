@@ -71,4 +71,20 @@ class PortalBibliotecasServiceTest {
                 "biblioteca-privada",
                 VisibilidadeBiblioteca.PUBLICA);
     }
+
+    @Test
+    void deveLocalizarUltimaBibliotecaSomenteQuandoPublicaEAtiva() {
+        Biblioteca municipal = new Biblioteca(
+                Biblioteca.NOME_PADRAO,
+                Biblioteca.SLUG_PADRAO);
+        municipal.publicar();
+        when(bibliotecas.findBySlugAndAtivaTrueAndVisibilidade(
+                Biblioteca.SLUG_PADRAO,
+                VisibilidadeBiblioteca.PUBLICA))
+                .thenReturn(Optional.of(municipal));
+
+        var resultado = portal.localizarPublicaAtiva(Biblioteca.SLUG_PADRAO);
+
+        assertEquals(Biblioteca.SLUG_PADRAO, resultado.orElseThrow().slug());
+    }
 }

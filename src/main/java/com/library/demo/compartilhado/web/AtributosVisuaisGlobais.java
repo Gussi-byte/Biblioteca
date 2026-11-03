@@ -17,17 +17,26 @@ import com.library.demo.preferencia.aplicacao.IdentidadeVisualService;
 })
 public class AtributosVisuaisGlobais {
 
+    private static final String GOOGLE_OAUTH_DESATIVADO =
+            "google-cliente-desativado";
+
     private final ConfiguracaoVisualService configuracaoVisual;
     private final IdentidadeVisualService identidadeVisual;
     private final String versaoAplicacao;
+    private final boolean googleOAuthHabilitado;
 
     public AtributosVisuaisGlobais(
             ConfiguracaoVisualService configuracaoVisual,
             IdentidadeVisualService identidadeVisual,
-            @Value("${biblioteca.versao}") String versaoAplicacao) {
+            @Value("${biblioteca.versao}") String versaoAplicacao,
+            @Value("${spring.security.oauth2.client.registration.google.client-id:google-cliente-desativado}")
+            String googleClientId) {
         this.configuracaoVisual = configuracaoVisual;
         this.identidadeVisual = identidadeVisual;
         this.versaoAplicacao = versaoAplicacao;
+        this.googleOAuthHabilitado = googleClientId != null
+                && !googleClientId.isBlank()
+                && !GOOGLE_OAUTH_DESATIVADO.equals(googleClientId.trim());
     }
 
     @ModelAttribute("configuracaoVisual")
@@ -43,5 +52,10 @@ public class AtributosVisuaisGlobais {
     @ModelAttribute("versaoAplicacao")
     public String adicionarVersaoAplicacao() {
         return versaoAplicacao;
+    }
+
+    @ModelAttribute("googleOAuthHabilitado")
+    public boolean adicionarDisponibilidadeGoogleOAuth() {
+        return googleOAuthHabilitado;
     }
 }

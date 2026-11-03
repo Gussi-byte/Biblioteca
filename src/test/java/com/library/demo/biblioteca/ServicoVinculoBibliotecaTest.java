@@ -26,6 +26,7 @@ import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoVinculoBibliotecaTest {
@@ -37,13 +38,16 @@ class ServicoVinculoBibliotecaTest {
     private ServicoBibliotecaAtual bibliotecaAtual;
 
     @Mock
+    private UsuarioRepository usuarios;
+
+    @Mock
     private Biblioteca biblioteca;
 
     private ServicoVinculoBiblioteca service;
 
     @BeforeEach
     void configurar() {
-        service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual);
+        service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual, usuarios);
         when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         when(biblioteca.getId()).thenReturn(7L);
         lenient().when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca))
@@ -136,6 +140,8 @@ class ServicoVinculoBibliotecaTest {
         Usuario usuario = new Usuario();
         usuario.setId(id);
         usuario.setPerfil(perfil);
+        lenient().when(usuarios.findByIdForUpdate(id))
+                .thenReturn(Optional.of(usuario));
         return usuario;
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.library.demo.biblioteca.aplicacao.PortalBibliotecasService;
@@ -37,13 +38,24 @@ public class PortalBibliotecasController {
 
     @GetMapping({"/", "/portal"})
     public String exibirPortal(Model modelo) {
-        var bibliotecas = portal.listarPublicas();
-        modelo.addAttribute("bibliotecas", bibliotecas);
-        modelo.addAttribute("totalBibliotecas", bibliotecas.size());
+        var ultimaBiblioteca = contextoBiblioteca.slugSelecionado()
+                .flatMap(portal::localizarPublicaAtiva)
+                .orElse(null);
+        modelo.addAttribute("ultimaBiblioteca", ultimaBiblioteca);
         return "portal";
     }
 
+    /**
+     * Mantém compatibilidade com links antigos sem alterar sessão ou persistência.
+     * A entrada efetiva exige POST com CSRF em {@link #acessar}.
+     */
     @GetMapping("/bibliotecas/{slug}/login")
+    public String acessoLegado(@PathVariable String slug) {
+        BibliotecaPortalResponse biblioteca = portal.obterPublicaAtiva(slug);
+        return redirecionarCadastro(biblioteca.slug());
+    }
+
+    @PostMapping("/bibliotecas/{slug}/acessar")
     public String acessar(
             @PathVariable String slug,
             Authentication autenticacao,
@@ -64,11 +76,8 @@ public class PortalBibliotecasController {
     }
 
     @GetMapping("/bibliotecas/{slug}/cadastro")
-    public String cadastrar(
-            @PathVariable String slug,
-            HttpSession sessao) {
+    public String cadastrar(@PathVariable String slug) {
         BibliotecaPortalResponse biblioteca = portal.obterPublicaAtiva(slug);
-        contextoBiblioteca.selecionar(sessao, biblioteca.slug());
         return redirecionarCadastro(biblioteca.slug());
     }
 

@@ -35,13 +35,16 @@
         <span class="portal-brand__icon" aria-hidden="true">
           <i class="fa-solid fa-book-open"></i>
         </span>
-        <span>Portal de Bibliotecas</span>
+        <span class="portal-brand__label" aria-hidden="true">
+          <span class="portal-brand__label-short">PB</span>
+          <span class="portal-brand__label-full">Portal de Bibliotecas</span>
+        </span>
       </a>
 
       <div class="portal-header__actions">
         <nav class="portal-header__nav" aria-label="Navegação do portal">
           <a href="#bibliotecas">Bibliotecas</a>
-          <a href="#sobre">Como funciona</a>
+          <a href="#ajuda">Como funciona</a>
         </nav>
         <a class="portal-header__access" th:href="@{/cadastro}">
           <i class="fa-solid fa-user" aria-hidden="true"></i>
@@ -57,6 +60,9 @@
           <span class="portal-banner__line portal-banner__line--two"></span>
           <span class="portal-banner__line portal-banner__line--three"></span>
           <span class="portal-banner__line portal-banner__line--four"></span>
+          <span class="portal-banner__orb portal-banner__orb--one"></span>
+          <span class="portal-banner__orb portal-banner__orb--two"></span>
+          <span class="portal-banner__orb portal-banner__orb--three"></span>
         </div>
 
         <div class="portal-banner__brand">
@@ -72,121 +78,180 @@
       </section>
 
       <section class="portal-hero" aria-labelledby="portal-title">
-        <img
-          class="portal-hero__waves"
-          th:src="@{/img/portal-hero-waves.svg}"
-          alt=""
+        <svg
+          class="portal-hero__architecture"
+          viewBox="0 0 1600 760"
+          preserveAspectRatio="none"
           aria-hidden="true"
-        />
+        >
+          <defs>
+            <linearGradient id="portal-hero-curve" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ffffff" stop-opacity="0.72" />
+              <stop offset="0.52" stop-color="#d9d4e1" stop-opacity="0.34" />
+              <stop offset="1" stop-color="#c7cdd2" stop-opacity="0.18" />
+            </linearGradient>
+            <pattern id="portal-hero-grid" width="34" height="34" patternUnits="userSpaceOnUse">
+              <path d="M34 0H0V34" fill="none" stroke="#5f4b78" stroke-opacity="0.08" />
+            </pattern>
+          </defs>
+          <rect width="1600" height="760" fill="url(#portal-hero-grid)" />
+          <path d="M-80 620C270 430 490 690 820 532C1128 384 1306 432 1680 194V820H-80Z" fill="url(#portal-hero-curve)" />
+          <path d="M-60 684C308 512 568 748 902 574C1198 420 1400 500 1660 350" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+          <circle cx="1390" cy="128" r="204" fill="none" stroke="#5f4b78" stroke-opacity="0.09" />
+          <circle cx="1390" cy="128" r="146" fill="none" stroke="#5f4b78" stroke-opacity="0.08" stroke-dasharray="8 14" />
+        </svg>
 
         <div class="portal-hero__content">
-          <span class="portal-eyebrow">Leitura conectada à comunidade</span>
+          <span class="portal-eyebrow portal-hero__eyebrow">
+            <i class="fa-solid fa-circle-nodes" aria-hidden="true"></i>
+            Uma entrada leva a diversos acervos
+          </span>
           <h1 id="portal-title">
-            Encontre a biblioteca
-            <span>certa para você.</span>
+            Sua jornada de leitura
+            <span>começa por aqui.</span>
           </h1>
           <p>
-            Consulte instituições públicas, conheça seus serviços e escolha onde
-            deseja acessar com sua conta central.
+            Encontre bibliotecas, conheça o que cada uma oferece e acesse
+            diferentes acervos usando a mesma conta.
           </p>
 
-          <form
-            class="portal-hero-search"
-            data-library-search-form
-            th:if="${!bibliotecas.isEmpty()}"
-          >
-            <label class="portal-visually-hidden" for="librarySearch">
-              Buscar biblioteca, cidade ou serviço
-            </label>
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input
-              id="librarySearch"
-              type="search"
-              placeholder="Buscar biblioteca, cidade ou serviço..."
-              autocomplete="off"
-              data-library-search
-            />
-            <button type="submit">
-              Buscar
-              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
-          </form>
+          <div class="portal-hero__actions">
+            <a class="portal-hero__primary-action" href="#bibliotecas">
+              Encontrar bibliotecas
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </a>
+          </div>
 
-          <div class="portal-benefits" id="sobre">
-            <div class="portal-benefit">
+          <ul class="portal-benefits" id="sobre" aria-label="Vantagens do portal">
+            <li class="portal-benefit">
               <span aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
               <div>
-                <strong>Acesso público</strong>
-                <small>Instituições disponíveis para a comunidade</small>
+                <strong>Uma conta só</strong>
+                <small>Use o mesmo acesso em diferentes bibliotecas</small>
               </div>
-            </div>
-            <div class="portal-benefit">
+            </li>
+            <li class="portal-benefit">
               <span aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
               <div>
-                <strong>Acervos independentes</strong>
-                <small>Cada biblioteca preserva sua própria identidade</small>
+                <strong>Acervos diferentes</strong>
+                <small>Conheça o que cada biblioteca tem para oferecer</small>
               </div>
-            </div>
-            <div class="portal-benefit">
+            </li>
+            <li class="portal-benefit">
               <span aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
               <div>
-                <strong>Escolha segura</strong>
-                <small>Bibliotecas privadas não aparecem nesta busca</small>
+                <strong>Você no controle</strong>
+                <small>Escolha as bibliotecas das quais quer participar</small>
               </div>
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
 
-        <div class="portal-hero__visual" aria-hidden="true">
-          <div class="portal-hero-scene">
-            <svg
-              class="portal-hero-scene__photo"
-              viewBox="0 0 720 560"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
+        <div class="portal-hero__visual">
+          <div
+            class="portal-showcase"
+            data-hero-carousel
+            role="region"
+            aria-roledescription="carrossel"
+            aria-label="Recursos do Portal de Bibliotecas"
+          >
+            <svg class="portal-showcase__backdrop" viewBox="0 0 620 680" aria-hidden="true">
               <defs>
-                <clipPath id="portal-library-wave">
-                  <path
-                    d="M72 70C213 4 493 13 648 70C719 96 739 168 704 245C674 311 696 374 744 422C672 489 555 526 411 508C274 491 158 419 31 442C-5 344 4 157 72 70Z"
-                  />
-                </clipPath>
-                <linearGradient
-                  id="portal-library-tone"
-                  x1="90"
-                  y1="62"
-                  x2="655"
-                  y2="504"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop stop-color="#FFFFFF" stop-opacity="0.28" />
-                  <stop offset="0.5" stop-color="#DDE5ED" stop-opacity="0.12" />
-                  <stop offset="1" stop-color="#162A41" stop-opacity="0.3" />
+                <linearGradient id="portal-showcase-panel" x1="80" y1="20" x2="560" y2="660">
+                  <stop stop-color="#596572" />
+                  <stop offset="0.5" stop-color="#303943" />
+                  <stop offset="1" stop-color="#20272f" />
                 </linearGradient>
+                <radialGradient id="portal-showcase-light" cx="0" cy="0" r="1" gradientTransform="translate(448 156) rotate(130) scale(310 360)">
+                  <stop stop-color="#89749f" stop-opacity="0.52" />
+                  <stop offset="1" stop-color="#89749f" stop-opacity="0" />
+                </radialGradient>
               </defs>
-              <g clip-path="url(#portal-library-wave)">
-                <image
-                  th:href="@{/img/livros.png}"
-                  width="720"
-                  height="560"
-                  preserveAspectRatio="xMidYMid slice"
-                />
-                <rect width="720" height="560" fill="url(#portal-library-tone)" />
-              </g>
-              <path
-                d="M72 70C213 4 493 13 648 70C719 96 739 168 704 245C674 311 696 374 744 422C672 489 555 526 411 508C274 491 158 419 31 442C-5 344 4 157 72 70Z"
-                class="portal-hero-scene__photo-outline"
-              />
+              <rect width="620" height="680" fill="url(#portal-showcase-panel)" />
+              <circle cx="448" cy="156" r="310" fill="url(#portal-showcase-light)" />
+              <path d="M-30 458C120 374 220 510 356 436C474 372 554 396 680 300V720H-30Z" fill="#ffffff" fill-opacity="0.06" />
+              <path d="M-10 526C128 438 250 554 394 478C504 420 570 432 652 372" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" />
+              <path d="M72 112H548M72 166H548" stroke="#ffffff" stroke-opacity="0.06" stroke-dasharray="5 12" />
             </svg>
-            <span class="portal-hero-scene__arc portal-hero-scene__arc--one"></span>
-            <span class="portal-hero-scene__arc portal-hero-scene__arc--two"></span>
-            <span class="portal-hero-scene__orbit"></span>
-            <div class="portal-hero-scene__emblem">
-              <img
-                th:src="@{/img/icone-livro-vidro-3d.png}"
-                alt=""
-              />
+
+            <div class="portal-showcase__topbar">
+              <span><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Conheça o portal</span>
+              <span class="portal-showcase__position" data-hero-position>01 / 04</span>
             </div>
+
+            <div class="portal-showcase__stage">
+              <svg class="portal-showcase__orbit" viewBox="0 0 420 420" aria-hidden="true">
+                <circle class="portal-showcase__orbit-line portal-showcase__orbit-line--outer" cx="210" cy="210" r="184" />
+                <circle class="portal-showcase__orbit-line portal-showcase__orbit-line--inner" cx="210" cy="210" r="146" />
+                <circle class="portal-showcase__orbit-node" cx="394" cy="210" r="6" />
+                <circle class="portal-showcase__orbit-node portal-showcase__orbit-node--small" cx="64" cy="210" r="4" />
+              </svg>
+
+              <div class="portal-showcase__slides">
+                <figure
+                  class="portal-showcase__slide portal-showcase__slide--primary is-active"
+                  data-hero-slide
+                  data-kicker="Tudo em um só lugar"
+                  data-title="Sua leitura começa com uma conta"
+                  data-description="Entre uma vez e descubra bibliotecas com histórias e acervos próprios."
+                >
+                  <img th:src="@{/img/icone-livro-vidro-3d.png}" alt="Livro aberto representando o acesso aos acervos" />
+                </figure>
+                <figure
+                  class="portal-showcase__slide portal-showcase__slide--network"
+                  data-hero-slide
+                  data-kicker="Mais perto de você"
+                  data-title="Bibliotecas que conversam entre si"
+                  data-description="Passe de uma instituição para outra usando sempre o mesmo acesso."
+                  aria-hidden="true"
+                >
+                  <img th:src="@{/img/portal-slide-rede.png}" alt="Bibliotecas conectadas por uma plataforma digital" loading="lazy" />
+                </figure>
+                <figure
+                  class="portal-showcase__slide portal-showcase__slide--location"
+                  data-hero-slide
+                  data-kicker="Encontre seu espaço"
+                  data-title="Descubra bibliotecas perto de você"
+                  data-description="Veja onde cada biblioteca está e conheça os serviços que ela oferece."
+                  aria-hidden="true"
+                >
+                  <img th:src="@{/img/portal-slide-localizacoes.png}" alt="Mapa com marcadores de localização de bibliotecas" loading="lazy" />
+                </figure>
+                <figure
+                  class="portal-showcase__slide portal-showcase__slide--content"
+                  data-hero-slide
+                  data-kicker="Sempre algo novo"
+                  data-title="Leituras para todos os momentos"
+                  data-description="Explore livros e coleções reunidos por diferentes comunidades."
+                  aria-hidden="true"
+                >
+                  <img th:src="@{/img/portal-slide-conteudos.png}" alt="Cartões digitais representando diferentes tipos de conteúdo" loading="lazy" />
+                </figure>
+              </div>
+            </div>
+
+            <div class="portal-showcase__footer">
+              <div class="portal-showcase__copy">
+                <span data-hero-kicker>Tudo em um só lugar</span>
+                <strong data-hero-title>Sua leitura começa com uma conta</strong>
+                <p data-hero-description>
+                  Entre uma vez e descubra bibliotecas com histórias e acervos próprios.
+                </p>
+              </div>
+              <div class="portal-showcase__controls" aria-label="Controles do carrossel">
+                <button type="button" data-hero-previous aria-label="Imagem anterior">
+                  <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-hero-toggle aria-pressed="false">
+                  <i class="fa-solid fa-pause" data-hero-toggle-icon aria-hidden="true"></i>
+                  <span class="portal-visually-hidden" data-hero-toggle-label>Pausar animação</span>
+                </button>
+                <button type="button" data-hero-next aria-label="Próxima imagem">
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <p class="portal-visually-hidden" data-hero-live aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -199,23 +264,43 @@
       >
         <div class="portal-catalog__heading">
           <div>
-            <span class="portal-eyebrow">Instituições disponíveis</span>
-            <h2 id="catalog-title">Bibliotecas públicas</h2>
-            <p>Escolha uma instituição para acessar seus serviços digitais.</p>
+            <span class="portal-eyebrow">Acesso rápido</span>
+            <h2 id="catalog-title">Continue de onde parou</h2>
+            <p>Volte para a última biblioteca que você acessou.</p>
           </div>
-          <span class="portal-count" aria-live="polite">
-            <strong data-visible-count th:text="${totalBibliotecas}">0</strong>
-            <span th:text="${totalBibliotecas == 1 ? 'biblioteca' : 'bibliotecas'}">
-              bibliotecas
-            </span>
-          </span>
+          <svg
+            class="portal-catalog__ornament"
+            viewBox="0 0 180 58"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="catalog-ornament-line" x1="12" y1="48" x2="168" y2="10">
+                <stop stop-color="#737c85" stop-opacity="0.22" />
+                <stop offset="1" stop-color="#5f4b78" stop-opacity="0.72" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M8 43C42 14 66 53 99 26C124 6 146 16 172 7"
+              stroke="url(#catalog-ornament-line)"
+            />
+            <circle cx="35" cy="29" r="5" />
+            <circle cx="68" cy="38" r="3" />
+            <circle cx="99" cy="26" r="7" />
+            <circle cx="126" cy="15" r="3" />
+            <circle cx="151" cy="12" r="4" />
+            <circle cx="171" cy="7" r="2.5" />
+          </svg>
         </div>
 
-        <div class="library-grid" data-library-grid th:if="${!bibliotecas.isEmpty()}">
+        <div
+          class="library-grid"
+          data-library-grid
+          th:if="${ultimaBiblioteca != null}"
+          th:with="biblioteca=${ultimaBiblioteca}"
+        >
           <article
             class="library-card"
             data-library-card
-            th:each="biblioteca : ${bibliotecas}"
             th:attr="data-library-name=${biblioteca.nome}"
           >
             <div class="library-card__summary">
@@ -225,8 +310,8 @@
                   th:alt="|Fachada de ${biblioteca.nome}|"
                 />
                 <span class="library-card__status">
-                  <i class="fa-solid fa-circle" aria-hidden="true"></i>
-                  Pública
+                  <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                  Último acesso
                 </span>
               </div>
 
@@ -242,8 +327,7 @@
                 </div>
 
                 <p>
-                  Acesse o acervo e os serviços digitais disponibilizados por esta
-                  instituição.
+                  Volte ao acervo e aos serviços digitais desta biblioteca.
                 </p>
 
                 <div class="library-card__actions">
@@ -257,13 +341,24 @@
                     <span data-expand-label>Expandir</span>
                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                   </button>
-                  <a
-                    class="portal-button portal-button--primary"
-                    th:href="@{/bibliotecas/{slug}/login(slug=${biblioteca.slug})}"
+                  <form
+                    class="library-card__access-form"
+                    method="post"
+                    th:action="@{/bibliotecas/{slug}/acessar(slug=${biblioteca.slug})}"
                   >
-                    Entrar
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                  </a>
+                    <input
+                      type="hidden"
+                      th:name="${_csrf.parameterName}"
+                      th:value="${_csrf.token}"
+                    />
+                    <button
+                      type="submit"
+                      class="portal-button portal-button--primary"
+                    >
+                      Acessar novamente
+                      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                  </form>
                 </div>
               </div>
             </div>
@@ -324,23 +419,179 @@
           </article>
         </div>
 
-        <div class="portal-empty" data-filter-empty hidden>
-          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-          <strong>Nenhuma biblioteca encontrada</strong>
-          <p>Tente buscar usando outro nome.</p>
+        <div class="portal-empty" th:if="${ultimaBiblioteca == null}">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          <strong>Sua próxima biblioteca aparecerá aqui</strong>
+          <p>Depois do primeiro acesso, você poderá voltar por este atalho.</p>
+        </div>
+      </section>
+
+      <section class="portal-guidance" id="ajuda" aria-labelledby="guidance-title">
+        <svg
+          class="portal-guidance__ornament"
+          viewBox="0 0 520 260"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="guidance-orbit-line" x1="48" y1="218" x2="468" y2="36">
+              <stop stop-color="#737c85" stop-opacity="0.08" />
+              <stop offset="0.58" stop-color="#5f4b78" stop-opacity="0.22" />
+              <stop offset="1" stop-color="#49385f" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M18 211C132 102 235 266 338 139C397 67 445 85 512 24"
+            stroke="url(#guidance-orbit-line)"
+          />
+          <path
+            d="M84 248C173 139 284 242 373 116C420 50 464 49 516 8"
+            stroke="url(#guidance-orbit-line)"
+          />
+          <circle cx="123" cy="160" r="9" />
+          <circle cx="76" cy="199" r="4" />
+          <circle cx="218" cy="199" r="5" />
+          <circle cx="338" cy="139" r="13" />
+          <circle cx="454" cy="73" r="7" />
+          <circle cx="373" cy="116" r="4" />
+          <circle cx="487" cy="40" r="3" />
+        </svg>
+        <div class="portal-guidance__heading">
+          <span class="portal-eyebrow">Orientação rápida</span>
+          <h2 id="guidance-title">Dúvidas antes de começar?</h2>
+          <p>
+            Entenda como o portal conecta sua conta às instituições e quais
+            possibilidades serão disponibilizadas nas próximas etapas.
+          </p>
         </div>
 
-        <div class="portal-empty" th:if="${bibliotecas.isEmpty()}">
-          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-          <strong>Nenhuma biblioteca pública disponível</strong>
-          <p>Novas instituições aparecerão aqui quando forem publicadas.</p>
+        <div class="portal-guidance__layout">
+          <div class="portal-faq" aria-label="Perguntas frequentes">
+            <details class="portal-faq__item">
+              <summary>
+                <span class="portal-faq__number" aria-hidden="true">01</span>
+                <strong>Para que serve o Portal de Bibliotecas?</strong>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </summary>
+              <div class="portal-faq__answer">
+                <p>
+                  Ele reúne as bibliotecas participantes em um só lugar. Você usa a
+                  mesma conta para entrar, mas cada biblioteca continua cuidando do
+                  próprio acervo e dos seus serviços.
+                </p>
+              </div>
+            </details>
+
+            <details class="portal-faq__item">
+              <summary>
+                <span class="portal-faq__number" aria-hidden="true">02</span>
+                <strong>Como entro em uma biblioteca?</strong>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </summary>
+              <div class="portal-faq__answer">
+                <p>
+                  Escolha uma biblioteca no catálogo e clique em
+                  <strong>Entrar</strong>. Se você ainda não tiver uma conta, o portal
+                  mostrará o caminho para fazer o cadastro primeiro.
+                </p>
+              </div>
+            </details>
+
+            <details class="portal-faq__item">
+              <summary>
+                <span class="portal-faq__number" aria-hidden="true">03</span>
+                <strong>Posso criar minha própria biblioteca?</strong>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </summary>
+              <div class="portal-faq__answer">
+                <p>
+                  Essa opção ainda está sendo preparada. Quando ela chegar, você
+                  poderá enviar um pedido e, depois da aprovação, cuidar da nova
+                  biblioteca como primeiro administrador.
+                </p>
+              </div>
+            </details>
+
+            <details class="portal-faq__item">
+              <summary>
+                <span class="portal-faq__number" aria-hidden="true">04</span>
+                <strong>Por que não vejo bibliotecas privadas?</strong>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </summary>
+              <div class="portal-faq__answer">
+                <p>
+                  Não. Elas ficam fora da lista pública e, futuramente, poderão
+                  liberar o acesso por convite.
+                </p>
+              </div>
+            </details>
+
+            <details class="portal-faq__item">
+              <summary>
+                <span class="portal-faq__number" aria-hidden="true">05</span>
+                <strong>Como o portal protege meus dados?</strong>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </summary>
+              <div class="portal-faq__answer">
+                <p>
+                  Seus dados de cadastro e de uso servem para manter sua conta,
+                  confirmar o acesso e oferecer os serviços das bibliotecas. Sua
+                  senha é protegida com BCrypt e não fica visível em texto comum;
+                  os registros de segurança também não devem expor senhas, tokens,
+                  cookies, e-mail ou telefone. Veja os detalhes na futura
+                  <a class="portal-faq__link" href="#transparencia">
+                    seção de transparência
+                  </a>.
+                </p>
+              </div>
+            </details>
+          </div>
+
+          <aside class="portal-feedback" aria-labelledby="feedback-title">
+            <span class="portal-feedback__icon" aria-hidden="true">
+              <i class="fa-regular fa-message"></i>
+            </span>
+            <span class="portal-feedback__eyebrow">Evolução contínua</span>
+            <h3 id="feedback-title">Ajude a construir uma experiência melhor</h3>
+            <p>
+              Em breve, você poderá contar o que funcionou bem e o que ainda pode
+              melhorar no portal.
+            </p>
+            <ul aria-label="Categorias futuras de feedback">
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Experiência de navegação</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Acessibilidade do portal</li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i> Correção de informações</li>
+            </ul>
+            <span class="portal-feedback__status">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i>
+              Canal central em preparação
+            </span>
+          </aside>
         </div>
       </section>
     </main>
 
     <footer class="portal-footer">
-      <span>Portal de Bibliotecas</span>
-      <p>Um ponto de acesso neutro para instituições e leitores.</p>
+      <div class="portal-footer__inner">
+        <a class="portal-footer__brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
+          @Portal da Biblioteca
+        </a>
+
+        <div class="portal-footer__credit">
+          <p>
+            Feito por membros da
+            <strong>Universidade Estadual de Goiás</strong>
+          </p>
+          <a
+            class="portal-footer__institution-mark"
+            href="https://www.ueg.br/piresdorio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Acessar o site oficial da Universidade Estadual de Goiás, campus Pires do Rio"
+          >
+            <img th:src="@{/img/logo-ueg-branca.png}" alt="" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </footer>
 
     <script type="module" th:src="@{/js/portal/portal.js}"></script>

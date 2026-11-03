@@ -1,0 +1,16 @@
+# Uploads legados incorporados antes da separação do armazenamento de runtime.
+# Novos arquivos não devem ser adicionados a esta lista: use UPLOAD_DIR externo.
+869bef735601b8b26638ba635aadb1b2e148ed76723806d8235b9df1ef0e29b9  src/main/resources/static/uploads/1783460752982_Quarta-Capa-Frente-1.jpg
+be7c78837d45ea5b0c3a4325546d2166d3bed7f7c19ce09270be769a32b40b56  src/main/resources/static/uploads/1783461360546_capa.jpg
+f4eb286b58ff2ed3b544fa27272abef790dbf5d94f55f06f3d0933c4dac8d981  src/main/resources/static/uploads/1783462598235_zz7-flyer-personalizavel-para-capas-de-livros.webp
+77b2261d32d46679c25a21ca5693a41666237cea7a04abf07e7cdbe84e2ac57d  src/main/resources/static/uploads/1783784311028_Captura de tela 2026-07-06 155740.png
+f4eb286b58ff2ed3b544fa27272abef790dbf5d94f55f06f3d0933c4dac8d981  src/main/resources/static/uploads/1783784481031_zz7-flyer-personalizavel-para-capas-de-livros.webp
+242c3593dbc6b4e9838e896caf90d3423bfbf0c3218eabbd7b7cb1ae82cce87d  src/main/resources/static/uploads/1783899874016_1984.jpg
+242c3593dbc6b4e9838e896caf90d3423bfbf0c3218eabbd7b7cb1ae82cce87d  src/main/resources/static/uploads/1784040335379_1984.jpg
+f4eb286b58ff2ed3b544fa27272abef790dbf5d94f55f06f3d0933c4dac8d981  src/main/resources/static/uploads/1784040374363_zz7-flyer-personalizavel-para-capas-de-livros.webp
+242c3593dbc6b4e9838e896caf90d3423bfbf0c3218eabbd7b7cb1ae82cce87d  src/main/resources/static/uploads/1784040391561_1984.jpg
+be7c78837d45ea5b0c3a4325546d2166d3bed7f7c19ce09270be769a32b40b56  src/main/resources/static/uploads/1784040807978_capa.jpg
+77b2261d32d46679c25a21ca5693a41666237cea7a04abf07e7cdbe84e2ac57d  src/main/resources/static/uploads/1785114918790_Captura de tela 2026-07-06 155740.png
+336fde542bb2571a9b4463554e17f95d01ae376bea9d8a577115ab064e99968e  src/main/resources/static/uploads/1788542620269_Memórias Póstumas de Brás Cubas.png
+afe7a89034c5563cbb9cdf195576d124666cbe34b7cdc8821d1869778f218adc  src/main/resources/static/uploads/1788908143937_717L62QlT6L._SY425_.avif
+a63407aef979d91f0d6ff95b82491d8841d354c4dd90e468b9c07278d3aeb882  src/main/resources/static/uploads/1790002536765_Dom Casmurro.jpg

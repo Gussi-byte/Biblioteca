@@ -23,6 +23,57 @@
 Nunca deduza o estado atual apenas desta seção. Execute
 `git status --short --branch` e consulte `flyway_schema_history`.
 
+## Checkpoint de parada — 02/11/2026
+
+### Identidade Git
+
+- branch: `feature/autenticacao-central-portal`;
+- upstream: `origin/feature/autenticacao-central-portal`;
+- HEAD no momento da parada: `ddd3c00` (`feat(portal): centraliza acesso e
+  contexto institucional`);
+- worktree contém alterações locais ainda sem commit e sem push;
+- não integrar em `develop` ou `main` antes de nova revisão e autorização.
+
+### Escopo local concluído
+
+- acesso central do portal preparado em `login.html` e `cadastro.html`, com
+  identidade visual grafite independente do white label institucional;
+- portal redesenhado com banner, hero responsivo, carrossel acessível de quatro
+  imagens, controles manuais e respeito a movimento reduzido;
+- seção principal convertida em atalho para a última biblioteca pública e ativa
+  selecionada na sessão;
+- FAQ e área de orientação adicionados, incluindo referência futura à seção de
+  transparência;
+- rodapé modularizado em `footer.css`, com assinatura
+  `@Portal da Biblioteca`, crédito destacado à Universidade Estadual de Goiás e
+  link externo para `https://www.ueg.br/piresdorio/`;
+- ornamentos SVG/CSS do banner e das demais seções ajustados sem participação na
+  árvore de acessibilidade;
+- todos os itens do FAQ iniciam fechados; somente a interação do usuário altera
+  o estado de cada elemento `details`.
+
+### Validações registradas
+
+- `npm.cmd run check:css`: 12 entradas/bundles aprovados;
+- `FrontendArchitectureTest`: 21 testes aprovados;
+- `ResourceIntegrityTest`: 8 testes aprovados;
+- validação combinada mais recente: 29 testes, 0 falhas e 0 erros;
+- `git diff --check`: aprovado;
+- validações anteriores deste estágio registraram 86 testes JavaScript
+  aprovados e os testes direcionados do portal/backend aprovados.
+
+### Retomada segura
+
+1. executar `git status --short --branch` e confirmar que o trabalho permanece
+   na branch acima;
+2. iniciar a aplicação e concluir a revisão visual em desktop e mobile,
+   principalmente banner, carrossel, FAQ, acesso recente e rodapé;
+3. revisar todo o diff, incluindo arquivos não rastreados e ativos PNG;
+4. executar novamente CSS, JavaScript, testes direcionados e suíte Maven
+   proporcional ao commit pretendido;
+5. executar a inspeção do Verifly sem gerar backup no mesmo volume;
+6. somente então preparar commit e push mediante autorização explícita.
+
 ## Backend
 
 Monólito modular Spring Boot com Spring Security, Data JPA, Thymeleaf e Flyway.

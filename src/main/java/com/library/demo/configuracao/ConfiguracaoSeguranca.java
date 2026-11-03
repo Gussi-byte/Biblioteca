@@ -145,6 +145,10 @@ public class ConfiguracaoSeguranca {
                                 "/assets/**",
                                 "/uploads/**")
                         .permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/bibliotecas/*/acessar")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/acervo/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/preferencias/tema")

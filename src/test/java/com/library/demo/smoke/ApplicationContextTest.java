@@ -410,7 +410,7 @@ class ApplicationContextTest {
 
     @Test
     @Transactional
-    void portalDeveListarSomenteBibliotecasPublicasEValidarAcesso() throws Exception {
+    void portalDeveExibirUltimaBibliotecaPublicaEValidarAcesso() throws Exception {
         jdbc.update("""
                 INSERT INTO bibliotecas (
                     nome, slug, ativa, visibilidade, criado_em, atualizado_em
@@ -431,11 +431,9 @@ class ApplicationContextTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Portal de Bibliotecas")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Biblioteca Municipal")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Pires do Rio - GO")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Expandir")))
+                        "Sua próxima biblioteca aparecerá aqui")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Biblioteca Municipal"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("Biblioteca Reservada"))))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
@@ -463,6 +461,32 @@ class ApplicationContextTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(
                         "/cadastro?biblioteca=biblioteca-municipal&origem=portal"));
+        mvc.perform(get("/portal").session(sessaoDesconhecida))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Biblioteca Municipal"))));
+
+        var portalContaAusente = mvc.perform(get("/portal")
+                        .session(sessaoDesconhecida))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrfContaAusente = (CsrfToken) portalContaAusente.getRequest()
+                .getAttribute("_csrf");
+        assertNotNull(csrfContaAusente);
+        mvc.perform(post("/bibliotecas/biblioteca-municipal/acessar")
+                        .session(sessaoDesconhecida)
+                        .header(
+                                csrfContaAusente.getHeaderName(),
+                                csrfContaAusente.getToken()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/cadastro?biblioteca=biblioteca-municipal&origem=portal"));
+        mvc.perform(get("/portal").session(sessaoDesconhecida))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Biblioteca Municipal")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Expandir")));
 
         Usuario contaCentral = new Usuario();
         contaCentral.setNomeUsuario("Administrador do Portal");
@@ -478,7 +502,44 @@ class ApplicationContextTest {
         mvc.perform(get("/bibliotecas/biblioteca-comunitaria/login")
                         .session(sessaoCentral))
                 .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/cadastro?biblioteca=biblioteca-comunitaria&origem=portal"));
+        Integer vinculosAntesDoPost = jdbc.queryForObject("""
+                SELECT COUNT(*)
+                  FROM usuario_biblioteca ub
+                  JOIN bibliotecas b ON b.id = ub.biblioteca_id
+                 WHERE ub.usuario_id = ? AND b.slug = ?
+                """,
+                Integer.class,
+                contaCentral.getId(),
+                "biblioteca-comunitaria");
+        assertEquals(0, vinculosAntesDoPost);
+
+        mvc.perform(post("/bibliotecas/biblioteca-comunitaria/acessar")
+                        .session(sessaoCentral))
+                .andExpect(status().isForbidden());
+        var portalContaCentral = mvc.perform(get("/portal")
+                        .session(sessaoCentral))
+                .andExpect(status().isOk())
+                .andReturn();
+        var csrfContaCentral = (CsrfToken) portalContaCentral.getRequest()
+                .getAttribute("_csrf");
+        assertNotNull(csrfContaCentral);
+        mvc.perform(post("/bibliotecas/biblioteca-comunitaria/acessar")
+                        .session(sessaoCentral)
+                        .header(
+                                csrfContaCentral.getHeaderName(),
+                                csrfContaCentral.getToken()))
+                .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/inicio"));
+        mvc.perform(get("/portal").session(sessaoCentral))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Biblioteca Comunitária")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Biblioteca Municipal"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Biblioteca Reservada"))));
 
         var contextoCentral = (org.springframework.security.core.context.SecurityContext)
                 sessaoCentral.getAttribute(
@@ -500,6 +561,12 @@ class ApplicationContextTest {
         assertEquals("LEITOR", perfilNaNovaBiblioteca);
 
         mvc.perform(get("/bibliotecas/biblioteca-reservada/login"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/bibliotecas/biblioteca-reservada/acessar")
+                        .session(sessaoCentral)
+                        .header(
+                                csrfContaCentral.getHeaderName(),
+                                csrfContaCentral.getToken()))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/bibliotecas/biblioteca-municipal/administracao"))
                 .andExpect(status().is3xxRedirection())

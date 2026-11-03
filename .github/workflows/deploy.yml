@@ -298,6 +298,7 @@ jobs:
                 -e BIBLIOTECA_SLUG_PADRAO="$BIBLIOTECA_SLUG_PADRAO" \
                 -e GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-google-cliente-desativado}" \
                 -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
+                -e DEBUG=false \
                 -e REMEMBER_ME_KEY="$REMEMBER_ME_KEY" \
                 -e REMEMBER_ME_SECURE_COOKIE=true \
                 -e SESSION_COOKIE_SECURE=true \

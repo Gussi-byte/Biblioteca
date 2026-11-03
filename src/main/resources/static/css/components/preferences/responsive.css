@@ -44,8 +44,6 @@
   .branding-asset-fields,
   .font-options { grid-template-columns: 1fr; }
   .branding-slot { grid-template-columns: 1fr; }
-  .brand-live-preview__content { grid-template-columns: 1fr; }
-  .brand-live-preview__cards { display: none; }
   .preferences-modal__footer { padding: 11px 14px; }
   .preferences-modal__footer > p { display: none; }
   .preferences-modal__footer > div { width: 100%; }
@@ -57,12 +55,8 @@
   .preferences-tabs { grid-template-columns: repeat(4, minmax(54px, 1fr)); }
   .preferences-tab { min-width: 54px; justify-content: center; }
   .preferences-tab > span:last-child { display: none; }
-  .preferences-logo-editor { align-items: flex-start; flex-direction: column; }
-  .preferences-logo-preview { width: 100%; }
-  .brand-live-preview__content { padding: 14px; }
   .color-inputs,
   .interface-options-grid { grid-template-columns: 1fr; }
-  .brand-live-preview__topbar nav { display: none; }
   .branding-gallery { grid-template-columns: 1fr; }
   .preferences-upload-zone { grid-template-columns: auto 1fr; }
   .preferences-upload-zone .preferences-upload-button {

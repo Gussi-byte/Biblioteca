@@ -43,8 +43,11 @@ class FrontendArchitectureTest {
     private static final List<String> MODULOS_CSS_PORTAL = List.of(
             "css/pages/portal/foundation.css",
             "css/pages/portal/header.css",
+            "css/pages/portal/banner.css",
             "css/pages/portal/hero.css",
             "css/pages/portal/catalog.css",
+            "css/pages/portal/guidance.css",
+            "css/pages/portal/footer.css",
             "css/pages/portal/responsive.css");
 
     private static final List<String> MODULOS_CSS_EMPRESTIMOS = List.of(

@@ -5,7 +5,7 @@
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
     "check:css": "node scripts/build-css.mjs --check",
-    "test:js": "node --test src/test/js/acervo-exibicao.test.js src/test/js/acesso-portal.test.js src/test/js/api-acervo-publico.test.js src/test/js/api-emprestimos.test.js src/test/js/avatar-fallback.test.js src/test/js/biblioteca.test.js src/test/js/changelog.test.js src/test/js/compartilhamento.test.js src/test/js/gestao-usuarios.test.js src/test/js/importacao-open-library.test.js src/test/js/page-loader.test.js src/test/js/portal.test.js src/test/js/preferencias.test.js src/test/js/regras-avatar.test.js src/test/js/regras-emprestimos.test.js src/test/js/regras-notificacoes.test.js src/test/js/regras-reservas.test.js src/test/js/repositorio.test.js"
+    "test:js": "node --test src/test/js/acervo-exibicao.test.js src/test/js/acesso-portal.test.js src/test/js/api-acervo-publico.test.js src/test/js/api-emprestimos.test.js src/test/js/avatar-fallback.test.js src/test/js/biblioteca.test.js src/test/js/changelog.test.js src/test/js/compartilhamento.test.js src/test/js/gestao-usuarios.test.js src/test/js/importacao-open-library.test.js src/test/js/page-loader.test.js src/test/js/portal-carrossel.test.js src/test/js/portal.test.js src/test/js/preferencias.test.js src/test/js/regras-avatar.test.js src/test/js/regras-emprestimos.test.js src/test/js/regras-notificacoes.test.js src/test/js/regras-reservas.test.js src/test/js/repositorio.test.js"
   },
   "devDependencies": {
     "lightningcss": "^1.33.0"
