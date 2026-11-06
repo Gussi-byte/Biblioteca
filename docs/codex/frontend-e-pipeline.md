@@ -163,6 +163,13 @@ Testes arquiteturais protegem cascata, consumo de bundle, resolução de imports
 localização de templates e integridade de recursos. Eles não substituem revisão
 visual, acessibilidade ou teste real do navegador.
 
+Templates extensos com POST e CSRF precisam também de regressão HTTP em
+container real, sem sessão/cookies prévios. Usar `PortalRenderingHttpTest`
+para conferir recebimento integral do documento e funcionamento do token.
+Status 200 ou renderização parcial em MockMvc não provam integridade da
+transferência. Materializar CSRF antes da renderização quando o primeiro
+formulário aparece após o buffer de resposta; não contornar desativando CSRF.
+
 ## Checklist visual
 
 - desktop, tablet e mobile;

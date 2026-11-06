@@ -3,10 +3,10 @@
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- versão do projeto: `0.4.1` (preparação de release, ainda não publicada);
+- versão do projeto: `0.4.2`, hotfix da renderização HTTP da galeria;
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- branch de trabalho: `feature/multibiblioteca`, acompanhando o mesmo nome no remoto;
+- branch do patch: `hotfix/0.4.2`, baseada em `main` da release 0.4.1;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;
@@ -17,6 +17,15 @@ Checkpoint de preparação de release: 06/11/2026, sobre a base Git `2e854a2`.
 Release escolhida pelo usuário: `0.4.1`. A versão é definida em `pom.xml` e
 propagada ao runtime, rodapé, changelog e User-Agent da Open Library pelo build.
 Preparação local não significa merge, imagem publicada, tag remota ou deploy.
+
+Publicação concluída: tag `v0.4.1` e `main` no SHA
+`04aa96fd01d6947027d445b1bc2e6ea5ee1d5c37`; origem de develop
+`26ef380801f2eae583ac30894985affd3f4c4c06`. CI, imagem e deploy foram aprovados.
+Patch posterior em andamento: materializar CSRF antes de renderizar a galeria,
+pois primeira visita sem sessão truncava a resposta HTTP. A reprodução e a
+regressão HTTP real constam em `seguranca-e-recuperacao.md`. A publicação da
+correção como 0.4.2 foi autorizada; acompanhar Verifly, CI e deploy para
+confirmar o resultado. O patch não altera schema nem a política CSRF.
 
 ## Produto e contextos
 
