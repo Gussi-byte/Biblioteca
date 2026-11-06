@@ -1,0 +1,104 @@
+package com.library.demo.smoke;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+
+/** Exercita o container real: MockMvc não reproduz o commit parcial da resposta. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "server.address=127.0.0.1",
+        "spring.datasource.url=jdbc:h2:mem:portal_http_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.jpa.show-sql=false",
+        "logging.level.root=WARN",
+        "spring.main.banner-mode=off",
+        "spring.security.oauth2.client.registration.google.client-id=test-client-id",
+        "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
+})
+class PortalRenderingHttpTest {
+
+    @Value("${local.server.port}")
+    private int port;
+
+    @Test
+    void primeiraVisitaSemCookiesDeveReceberGaleriaCompletaComCsrf() throws Exception {
+        HttpResponse<String> resposta = carregarGaleria(novoCliente());
+        assertEquals(200, resposta.statusCode());
+        assertTrue(resposta.body().contains("</html>"));
+        assertTrue(resposta.body().contains("data-gallery-search"));
+        assertTrue(resposta.body().contains("directory-card__access"));
+        assertTrue(resposta.body().contains("name=\"_csrf\""));
+        assertTrue(resposta.body().contains("/js/portal/galeria.js"));
+        assertTrue(resposta.body().contains("portal-footer__version"));
+        assertTrue(resposta.headers().allValues("set-cookie").stream()
+                .anyMatch(cookie -> cookie.startsWith("JSESSIONID=")));
+    }
+
+    @Test
+    void tokenDaGaleriaDevePermitirSelecaoSemDesativarProtecaoCsrf() throws Exception {
+        HttpClient cliente = novoCliente();
+        String html = carregarGaleria(cliente).body();
+        var token = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"")
+                .matcher(html);
+        assertTrue(token.find(), "O formulário precisa conter o token CSRF.");
+        URI entrada = URI.create(baseUrl() + "/bibliotecas/biblioteca-municipal/acessar");
+        var semToken = cliente.send(HttpRequest.newBuilder(entrada)
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.noBody()).build(),
+                HttpResponse.BodyHandlers.ofString());
+        // O container pode encaminhar o 403 a /error e o Security redirecionar ao login.
+        if (semToken.statusCode() == 302) {
+            assertEquals("/login", URI.create(semToken.headers()
+                    .firstValue("location").orElseThrow()).getPath());
+        } else {
+            assertEquals(403, semToken.statusCode());
+        }
+        var portalSemSelecao = cliente.send(HttpRequest.newBuilder(URI.create(baseUrl() + "/portal"))
+                .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertTrue(portalSemSelecao.body().contains("Sua próxima biblioteca aparecerá aqui"));
+        var comToken = cliente.send(HttpRequest.newBuilder(entrada)
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("_csrf="
+                        + URLEncoder.encode(token.group(1), StandardCharsets.UTF_8)))
+                .build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(302, comToken.statusCode());
+        URI destino = URI.create(comToken.headers().firstValue("location").orElseThrow());
+        assertEquals("/cadastro", destino.getPath());
+        assertEquals("biblioteca=biblioteca-municipal&origem=portal", destino.getRawQuery());
+    }
+
+    private HttpClient novoCliente() {
+        return HttpClient.newBuilder()
+                .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
+                .connectTimeout(Duration.ofSeconds(5))
+                .followRedirects(HttpClient.Redirect.NEVER).build();
+    }
+
+    private HttpResponse<String> carregarGaleria(HttpClient cliente) throws Exception {
+        return cliente.send(HttpRequest.newBuilder(URI.create(baseUrl() + "/portal/bibliotecas"))
+                .timeout(Duration.ofSeconds(10)).GET().build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }
+
+    private String baseUrl() {
+        return "http://127.0.0.1:" + port;
+    }
+}
