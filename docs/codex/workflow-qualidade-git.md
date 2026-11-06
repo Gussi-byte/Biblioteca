@@ -53,8 +53,9 @@ Não criar branch sem autorização. Antes de sincronizar:
 - evitar `pull` sobre mudanças locais não avaliadas;
 - não excluir branch antes de confirmar que o SHA foi absorvido.
 
-Branch atual de refatoração: `refactor/arquitetura-performance`, criada sobre o
-checkpoint central do portal e ainda sem upstream no momento desta revisão.
+Checkpoint de 06/11/2026: branch `feature/multibiblioteca`, com upstream de mesmo
+nome. A base anterior ao lote é `2e854a2`; confirmar o HEAD e a divergência antes
+de qualquer integração. Não reaplicar instruções de branches já encerradas.
 
 ## Commits
 
@@ -117,6 +118,36 @@ Verifly aprova SHA, não worktree:
 Falha de configuração do Verifly não reprova automaticamente o código. Não
 gerar backup no mesmo volume apenas para obter status verde.
 
+No diagnóstico deste checkpoint, `Doctor` identificou alteração preexistente
+em `C:\Pasta_programador\Verifly\AGENTS.md`; ela foi preservada. O destino de
+backup configurado também fica em C:, o mesmo volume do projeto. Não criar
+backup nem alterar essas regras para obter aprovação. A worktree do projeto
+precisa estar limpa após o commit; repetir inspeção depois de resolver a
+pendência do próprio Verifly. Um `Doctor` executado não equivale a um `Inspect`
+aprovado. O adaptador ainda chama `mvnw.cmd`, sujeito à limitação Windows
+documentada em contexto-e-arquitetura; não substituir essa etapa por texto de
+sucesso ou reaproveitar uma aprovação de outro SHA.
+
+## Evidências do checkpoint de 06/11/2026
+
+| Verificação | Resultado local |
+| --- | --- |
+| `mvn.cmd clean verify` | 309 testes contabilizados; zero falhas/erros; um teste PostgreSQL ignorado por ausência de ambiente |
+| `npm run test:js` | 98 testes aprovados |
+| Lightning CSS | 13 bundles compilados/verificados |
+| barreira Repository | aprovada, 692 arquivos antes da consolidação documental |
+| `git fsck --full` | exit 0; apenas objetos dangling, sem erro de integridade |
+| `npm audit --json` | zero vulnerabilidades informadas |
+| Verifly Doctor | configuração e Git legíveis; pendências de worktrees e destino de backup no mesmo volume |
+
+Artefato Java gerado: `target/library-demo-0.3.1.jar`; não versionar. Os testes
+usaram dados sintéticos e bancos isolados. Avisos de chave Remember-Me temporária
+pertencem ao perfil de testes; produção continua exigindo chave externa estável.
+Detalhes de cobertura e lacunas estão em `seguranca-e-recuperacao.md`.
+
+Release não liberada por esse resultado: ainda requer inspeção válida do SHA,
+CI PostgreSQL, revisão das dependências Java/imagem e aprovação da integração.
+
 ## Pull request
 
 PR pequena informa:
@@ -131,6 +162,40 @@ Fluxo normal: feature para `develop`; release de `develop` para `main`. CI deve
 estar verde antes do merge.
 
 ## Release e deploy
+
+### Preparação de 0.4.1
+
+Versão solicitada em 06/11/2026. Escopo: galeria pública, filtros locais,
+paginação de 12 cards, modal, shell compartilhado do portal, changelog/rodapé
+com versão global e devoluções mensais sem apagar histórico. Não anunciar
+criação/aprovação de bibliotecas, convites privados, distância ou aberto/fechado
+como recursos entregues.
+
+`pom.xml` é a fonte da versão. `application.properties` é filtrado pelo Maven
+para o runtime e o User-Agent padrão da Open Library; templates exibem
+`versaoAplicacao`, sem fallback de versão fixa. A chave de visualização do
+changelog permanece `portal.changelog.ultima-versao`; a mudança de versão deve
+exibir as novidades uma vez, sem apagar o armazenamento do usuário.
+
+Artefato esperado: `target/library-demo-0.4.1.jar`. Não versionar JAR, bundles,
+logs, credenciais ou estado do Verifly. Schema permanece V15. CI e Docker leem o
+POM; não é necessário fixar a versão no YAML. A imagem recebe tags de versão e
+SHA; a implantação usa SHA. Antes do merge para `main`, registrar SHA/digest da
+imagem anterior como rollback da aplicação e validar recuperação de dados.
+
+Pendências do diagnóstico anterior continuam válidas: Verifly sem aprovação,
+PostgreSQL local não executado e SCA Java/imagem a completar. Nenhuma tag,
+release remota, PR ou implantação é comprovada apenas por preparar este lote.
+
+Validação da preparação: `clean verify` concluído com 309 testes Java, zero
+falhas/erros e um skip PostgreSQL; 99 testes JavaScript aprovados após incluir
+a regressão de exibição única do changelog 0.4.1. CSS e barreira Repository
+aprovados. O JAR foi aberto e conferido: versão `0.4.1`, User-Agent atualizado,
+template da galeria e bundle CSS presentes. SHA-256 deste artefato local:
+`41732e1354c93b9651920015e65fa746d8e0faab81d3d3099c95427ade77b04d`.
+Esse hash não identifica uma imagem publicada nem substitui a aprovação do SHA
+Git pelo Verifly. GitHub CLI autenticado na verificação local; confirmar de novo
+antes de mutações remotas.
 
 1. sincronizar e revisar `develop`;
 2. PR para `main`;

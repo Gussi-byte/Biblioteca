@@ -3,20 +3,20 @@
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- versão do projeto: `0.3.1`;
+- versão do projeto: `0.4.1` (preparação de release, ainda não publicada);
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- branch de trabalho: `refactor/arquitetura-performance`, sem upstream;
+- branch de trabalho: `feature/multibiblioteca`, acompanhando o mesmo nome no remoto;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;
   - `f803b4a`: pacote compartilhado sem dependência de negócio;
   - `1adbc00`: templates por contexto funcional.
 
-Na validação anterior a esta consolidação: 304 testes Java sem falha ou erro,
-um skip condicional de PostgreSQL, 89 testes JavaScript aprovados e barreira do
-repositório aprovada. Esses números são evidência do checkpoint, não promessa
-permanente; devem ser recalculados após mudanças.
+Checkpoint de preparação de release: 06/11/2026, sobre a base Git `2e854a2`.
+Release escolhida pelo usuário: `0.4.1`. A versão é definida em `pom.xml` e
+propagada ao runtime, rodapé, changelog e User-Agent da Open Library pelo build.
+Preparação local não significa merge, imagem publicada, tag remota ou deploy.
 
 ## Produto e contextos
 
@@ -100,6 +100,21 @@ Invariantes:
 - primeiro acesso autenticado pode garantir vínculo idempotente `LEITOR`;
 - a última biblioteca válida pode aparecer como atalho no portal.
 
+A descoberta fica em `/portal/bibliotecas`: filtros locais por texto, cidade e
+bairro/endereço; ordenação por nome; paginação de 12 cards; detalhes em `dialog`
+nativo; entrada por POST com CSRF. Somente bibliotecas públicas ativas são
+publicadas. A aba privada ainda é uma explicação sem dados reais. Horários,
+distância e status aberto/fechado não são calculados: o modal mostra
+“Não informado” e filtros futuros permanecem desativados.
+
+Conta local nova recebe `Usuario.perfil = LEITOR`, independentemente de campo
+extra `perfil` enviado no cadastro. A entrada em outra biblioteca cria vínculo
+LEITOR mesmo para conta com perfil legado administrativo. **Exceção atual:** na
+biblioteca padrão, `ServicoVinculoBiblioteca.perfilInicial` preserva o perfil
+legado de uma conta administrativa sem vínculo. Vínculos existentes não são
+promovidos, rebaixados ou reativados pela entrada. Não remover essa ponte de
+compatibilidade sem migração dos perfis legados e testes.
+
 ### Lacunas planejadas
 
 - papel próprio de administrador do portal;
@@ -137,6 +152,13 @@ Reserva pertence à biblioteca e ao usuário. Aprovação administrativa pode se
 atendida como empréstimo. Devolução, cancelamento e renovação preservam estado e
 histórico. Repositórios filtram por biblioteca e usam lock quando há disputa de
 disponibilidade.
+
+A fila administrativa abre em `Emprestados`, sem aba agregadora `Todos`.
+Devoluções exibidas e contabilizadas são apenas as do mês atual, considerando a
+data real de devolução. A consulta usa o relógio do servidor e o intervalo
+`[primeiro dia do mês, primeiro dia do próximo mês)`. O navegador recalcula o
+período à meia-noite e ao retomar uma aba. Não há exclusão mensal de dados:
+histórico institucional, reservas e renovações são preservados.
 
 ## Frontend
 
@@ -193,3 +215,22 @@ imagem não reverte schema.
 5. modularizar shells HTML extensos sem alterar contratos;
 6. ampliar observabilidade e supply-chain security;
 7. manter testes de arquitetura como barreira contra regressão estrutural.
+
+## Checkpoint de parada e integração
+
+Lote inclui galeria, cabeçalho/rodapé compartilhados, versão global no rodapé,
+changelog exclusivo do portal, refinamentos visuais e fila mensal de devoluções
+sem exclusão de histórico. A revisão visual foi realizada incrementalmente pelo
+usuário; responsividade ainda é um protótipo sujeito a revisão dedicada.
+
+Regressões adicionadas em `ApplicationContextTest` cobrem o HTML da galeria com
+payload persistido, seleção institucional sem CSRF e cadastro/login/entrada
+como LEITOR, incluindo tentativa de enviar perfil administrativo no cadastro.
+Testes de circulação, reserva, gestão, login e uploads fazem parte do gate
+completo. Resultados e pendências atuais estão em
+[segurança e recuperação](seguranca-e-recuperacao.md) e
+[workflow e qualidade](workflow-qualidade-git.md).
+
+Próxima sequência: concluir gate local → registrar commit → inspeção Verifly
+do SHA com ambas as worktrees limpas → push/PR autorizados para `develop` → CI
+PostgreSQL → revisão → preparação separada da release para `main`.

@@ -32,6 +32,7 @@ Regras:
 - shell pertence ao contexto e ao módulo funcional;
 - parte exclusiva fica em `partes/` junto ao shell;
 - `fragments/` exige reutilização entre páginas;
+- `fragments/portal/` contém o cabeçalho e o rodapé compartilhados do portal;
 - view names Spring usam caminho sem `.html`;
 - preservar IDs, names, `data-*`, ARIA, `th:*`, `sec:*`, forms e CSRF;
 - URLs HTTP não precisam acompanhar o caminho físico do template.
@@ -89,6 +90,64 @@ podem usar diretório; singleton permanece arquivo.
 - nunca carregar `configuracaoVisual`/`identidadeVisual` no login central;
 - navegação institucional aponta para `/inicio`, não para `/`;
 - somente o fluxo explícito de retorno deve levar ao portal.
+
+A galeria fica em `/portal/bibliotecas`, com template em
+`portal/bibliotecas/galeria.html`, entrada `entries/galeria.css` e módulos
+JavaScript sob `portal/`. A navegação “Bibliotecas” e o CTA do portal apontam
+para essa rota. Busca, cidade, bairro/endereço, ordenação por nome e paginação usam
+dados públicos reais. Detalhes abrem em `dialog` nativo; a entrada continua por
+POST com CSRF e validação da conta no servidor. A aba “Privadas” é a estrutura
+visual para futura publicação explícita de metadados, sem expor os registros
+`PRIVADA` atuais. Os filtros ficam sempre visíveis, e o contador de bibliotecas
+encontradas acompanha os resultados. Cards e modais não exibem quantidade de
+obras. O funcionamento aparece como “Horário não informado” até haver horários
+cadastrados. Distância, dias, períodos e “Aberta agora” são opções futuras,
+desativadas, e não podem simular informações de funcionamento.
+
+A paginação local usa 12 bibliotecas por página. Exibir `1 de 1` quando houver
+uma única página, desativar setas nos limites e ocultar o controle quando não
+houver resultados. Busca e filtros retornam à primeira página; a regra pura
+também limita páginas fora do intervalo. Isso limita os cards exibidos, não a
+quantidade carregada do servidor: paginação HTTP fica para evolução posterior.
+
+O fundo da busca usa `img/galeria-fundo-busca.svg`, derivado dos azulejos do
+banner: quadrados de 34 unidades, preenchimento `#8b7a9b` a 7% e traços a 13%.
+Distribuição determinística em uma matriz repetida de 1440 × 1020 unidades,
+com seis desenhos distintos por matriz, escalas entre 0.65 e 1.15 e posições
+deslocadas para ampliar os espaços vazios. Preservar menor opacidade nos grupos
+centrais e degradês leves; não gerar posições aleatórias a cada renderização.
+Alguns grupos usam variações em L/degrau e peças com degradê grafite (até 20%
+de opacidade), brilho de borda e sombra curta. Aplicar relevo pontualmente;
+os demais grupos mantêm o desenho simples e as cores do banner.
+
+### Responsividade da galeria
+
+`pages/galeria/responsive.css` concentra os ajustes do protótipo, carregados
+depois dos componentes. Não alterar o breakpoint global do portal para corrigir
+uma necessidade exclusiva da galeria: usar o escopo `.gallery-page`.
+
+- Breakpoints em `rem`: 70 (título intermediário), 62.5 (duas colunas),
+  56.25 (foto abaixo do texto), 42.5 (cabeçalho compacto), 40 (uma coluna),
+  30 (navegação em segunda linha), 23 (busca empilhada).
+- Na fonte padrão de 16px, equivalem a 1120, 1000, 900, 680, 640, 480 e
+  368px. O navegador interpreta `rem` nas media queries pela fonte inicial;
+  não presumir equivalência fixa se a preferência de fonte for alterada.
+- Usar `rem` para tipografia e espaçamentos adaptáveis; `%`, `fr`, `clamp()`
+  e limites de largura para layout. Bordas, sombras e detalhes podem usar `px`.
+  Não converter medidas legadas apenas por uniformidade.
+- Campos editáveis usam pelo menos `1rem` no mobile; controles principais
+  têm altura mínima de `2.75rem`. Não bloquear zoom no viewport.
+- Manter navegação, fechamento do modal e foco visível acessíveis; permitir
+  quebra de títulos, contador e paginação. Cards filtrados aparecem sem fade-in.
+- Validar manualmente em 320, 375, 640, 768, 1024 e 1440px, incluindo fonte
+  ampliada, zoom de 200%, textos longos, modal aberto e movimento reduzido.
+  Build e testes de arquitetura não certificam o resultado visual.
+
+Changelog é exibido somente na página inicial do portal, com paleta neutra e
+controle por versão no navegador (`portal.changelog.ultima-versao`). A versão
+do modal e da tag do rodapé vem de `biblioteca.versao`, preenchida pelo Maven;
+`AtributosGlobaisAplicacao` fornece esse metadado sem consultar preferências
+institucionais. Não duplicar uma versão fixa em templates ou JavaScript.
 
 ## Build e testes
 

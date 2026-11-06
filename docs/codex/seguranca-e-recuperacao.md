@@ -55,6 +55,46 @@ pessoal em claro. E-mail/telefone só aparecem em fluxo autorizado.
 Não declarar ausência de SQLi, XSS, SSRF ou corrupção apenas porque os testes
 atuais passaram. O correto é registrar controles testados e cobertura limitada.
 
+## Diagnóstico do lote portal/galeria — 06/11/2026
+
+Revisão estática de controllers, serviços, configuração HTTP, templates e ES
+Modules novos: nenhum achado crítico confirmado nesse escopo. Isso não é
+certificação de ausência de vulnerabilidades nem avaliação do servidor real.
+
+Evidências específicas:
+
+- `galeriaDeveListarPublicasSemExporBibliotecasPrivadasOuInativas`: catálogo
+  público não revela instituições privadas/inativas ou tema institucional;
+- `galeriaDeveEscaparMarcacaoPersistidaNosDadosPublicos`: payloads de imagem
+  com handler e de script são escapados pelo Thymeleaf no HTML renderizado;
+- `selecionarBibliotecaSemCsrfNaoDeveAlterarASessao`: POST sem token é recusado
+  e não seleciona biblioteca;
+- `cadastroCentralEEntradaPublicaDevemManterPerfilLeitor`: cadastro real,
+  login e entrada mantêm autoridade LEITOR, mesmo com `perfil=ADMINISTRADOR`
+  extra no JSON. Compatibilidade administrativa da biblioteca padrão permanece;
+- testes existentes de SQLi, XSS no cadastro, limitação de login, uploads,
+  autorização e isolamento institucional continuam no gate;
+- `npm audit --json`: zero vulnerabilidades informadas pelo registro na data
+  da consulta. Abrange dependências npm, não JARs, imagem ou CDNs.
+
+Limites antes de publicação:
+
+1. executar o teste PostgreSQL no CI; sem `TEST_POSTGRES_URL`, ele é ignorado
+   localmente. Docker não foi encontrado no PATH desta sessão;
+2. SCA Maven e scan da imagem ainda não executados neste diagnóstico;
+3. ensaio em navegador real, DAST, OAuth externo e ambiente HTTPS de produção
+   não foram executados. MockMvc valida servidor/HTML, não execução em browser;
+4. manter revisão de CSP Report-Only, observabilidade, enumeração de contas no
+   cadastro, container e exposição do banco descritas nos riscos residuais;
+5. consulta de descoberta carrega toda a coleção pública e ainda conta obras
+   por instituição no serviço, mesmo sem exibir essa contagem na galeria.
+   A paginação de 12 cards é local; rever custo antes de ampliar a rede.
+
+`git fsck` retornou sucesso, com objetos dangling. Objetos não referenciados,
+sem erro de leitura/hash, não demonstram corrupção e não devem ser apagados
+como parte desta auditoria. Banco real, uploads reais e servidor não foram
+alterados nem certificados pelos testes isolados.
+
 ## Autenticação, convites e privacidade
 
 Conta é global; vínculo é institucional. Suspender vínculo não deve desativar a

@@ -80,3 +80,16 @@ Não versione `Auth.env`, `.env`, dumps, backups, uploads, `target`,
 
 Commit, push, PR, merge e deploy dependem de autorização explícita. Mudança
 visual também depende de revisão manual.
+
+## Checkpoint atual
+
+Em 06/11/2026, o gate local contabilizou 309 testes Java, sem falhas ou erros,
+com um teste PostgreSQL ignorado, e 98 testes JavaScript aprovados. Os testes
+incluem cadastro/login com perfil leitor, circulação/reserva, isolamento,
+CSRF e escape de conteúdo na galeria. O diagnóstico completo está nos guias
+Codex. Antes de publicar, ainda são necessários CI PostgreSQL, inspeção do
+commit pelo Verifly e revisão de segurança das dependências Java/imagem.
+
+Na preparação de `0.4.1`, a suíte Java repetiu o resultado acima e a suíte
+JavaScript passou a 99 testes, incluindo a reabertura única do changelog ao
+mudar de versão. O JAR `target/library-demo-0.4.1.jar` foi gerado e conferido.

@@ -46,6 +46,11 @@ O servidor resolve a biblioteca ativa e o vínculo; um `bibliotecaId` enviado
 pelo navegador nunca é autorização. Bibliotecas públicas podem criar vínculo
 `LEITOR` no primeiro acesso. Bibliotecas privadas exigirão convite ou aprovação.
 
+O cadastro comum cria sempre um leitor. Na biblioteca padrão há compatibilidade
+para preservar o perfil de contas administrativas legadas; nas demais, um novo
+vínculo começa como leitor. Entrar novamente não altera o perfil nem reativa
+um vínculo suspenso.
+
 O papel administrativo do portal ainda é uma evolução futura e não equivale a
 `ADMINISTRADOR` de todas as bibliotecas.
 

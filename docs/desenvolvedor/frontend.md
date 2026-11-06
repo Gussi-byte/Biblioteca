@@ -22,6 +22,9 @@ entre páginas. Não crie HTML na raiz de `templates/`.
 Mover um template exige atualizar a view name do controller, referências
 Thymeleaf e testes de arquitetura.
 
+Cabeçalho e rodapé do portal são reutilizados por
+`fragments/portal/cabecalho` e `fragments/portal/rodape`.
+
 ## JavaScript
 
 ```text
@@ -82,3 +85,14 @@ npm run test:js
 
 Mudança visual também exige inspeção em desktop, tablet e mobile, com teclado e
 estado de foco visível.
+
+A galeria concentra os pontos de quebra em `pages/galeria/responsive.css`:
+três, duas e uma coluna conforme o espaço disponível. Usa `rem` para fontes,
+ajustes e breakpoints; medidas fluidas para layout; `px` para detalhes finos.
+Para revisar, experimente larguras de 320, 375, 640, 768, 1024 e 1440px e zoom
+de 200%. Confira busca, filtros, navegação, paginação e modal sem rolagem lateral.
+
+No portal, “Bibliotecas” abre `/portal/bibliotecas`. Busca por texto, cidade e
+endereço, ordenação e paginação de 12 cards usam os dados públicos carregados.
+O modal reúne endereço, cidade, país e status de funcionamento. Horários e
+distância ainda não são calculados. Bibliotecas privadas não são publicadas.

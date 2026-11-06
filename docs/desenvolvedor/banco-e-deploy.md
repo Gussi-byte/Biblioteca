@@ -44,6 +44,23 @@ runtime. Uploads são montados em `/app/uploads`. O banco usa volume nomeado
 O rollback da imagem não desfaz migrations. Alteração incompatível de banco
 precisa de estratégia própria de recuperação.
 
+## Release 0.4.1 em preparação
+
+- Versão definida em `pom.xml`; o build preenche a versão exibida no portal.
+- Inclui galeria pública com filtros e paginação, detalhes da biblioteca,
+  navegação compartilhada e melhorias na fila mensal de devoluções.
+- Schema permanece V15, sem migration nova neste lote.
+- Horários, distância, administração do portal e convites privados continuam
+  fora desta entrega; dados indisponíveis aparecem como não informados.
+- Artefato esperado: `target/library-demo-0.4.1.jar`.
+- Em `main`, o workflow existente publica imagem com tags `0.4.1`, `latest`
+  e `sha-<commit>`. O deploy usa a tag do SHA, não `latest`.
+
+Antes de publicar: commit revisado, Verifly aprovado, CI PostgreSQL verde,
+revisão das dependências Java/imagem e PRs aprovados. Preserve a imagem anterior
+por digest/SHA e confira backup externo de banco/uploads. Preparar a versão
+localmente não executa publicação nem cria backup de produção.
+
 ## Secrets de produção
 
 - `SERVER_HOST`, `SERVER_PORT`, `SERVER_USER`, `SSH_PRIVATE_KEY`;
