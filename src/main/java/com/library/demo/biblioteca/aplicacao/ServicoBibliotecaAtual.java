@@ -13,19 +13,28 @@ public class ServicoBibliotecaAtual {
 
     private final BibliotecaRepository bibliotecas;
     private final PropriedadesContextoBiblioteca propriedades;
+    private final ContextoBiblioteca contexto;
 
     public ServicoBibliotecaAtual(
             BibliotecaRepository bibliotecas,
-            PropriedadesContextoBiblioteca propriedades) {
+            PropriedadesContextoBiblioteca propriedades,
+            ContextoBiblioteca contexto) {
         this.bibliotecas = bibliotecas;
         this.propriedades = propriedades;
+        this.contexto = contexto;
     }
 
     @Transactional(readOnly = true)
     public Biblioteca obter() {
-        String slug = propriedades.getSlugPadrao();
+        String slug = contexto.slugSelecionado()
+                .orElseGet(propriedades::getSlugPadrao);
         return bibliotecas.findBySlugAndAtivaTrue(slug)
                 .orElseThrow(() -> new IllegalStateException(
                         "A biblioteca ativa configurada não foi encontrada: " + slug));
+    }
+
+    public boolean ehBibliotecaPadrao(Biblioteca biblioteca) {
+        return biblioteca != null
+                && propriedades.getSlugPadrao().equals(biblioteca.getSlug());
     }
 }

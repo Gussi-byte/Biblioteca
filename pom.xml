@@ -10,22 +10,7 @@
     </parent>
     <groupId>com.mcnz.spring</groupId>
     <artifactId>library-demo</artifactId>
-    <version>0.3.1</version>
-    <name/>
-    <description/>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
-    <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
-    </scm>
+    <version>0.4.1</version>
     <properties>
         <java.version>26</java.version>
         <h2.version>2.3.232</h2.version>

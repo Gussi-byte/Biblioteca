@@ -2,36 +2,37 @@
 
 ## Fluxo por tarefa
 
-1. **Entender:** pedido, documentos, branch, worktree, consumidores e testes.
-2. **Delimitar:** menor entrega útil; separar decisão arquitetural de mecânica.
-3. **Implementar:** preservar contratos, dados e mudanças do usuário.
-4. **Validar:** teste próximo, diff, gate dirigido, suíte completa e barreira.
-5. **Entregar:** relatar resultado, riscos e pendências; mutações externas só
-   com autorização.
+1. **Confirmar:** cwd, branch, status, pedido e autorização.
+2. **Investigar:** consumidores, dados, testes e riscos.
+3. **Delimitar:** menor lote verificável.
+4. **Implementar:** preservar contratos e mudanças do usuário.
+5. **Validar:** teste próximo, diff, suíte, visual e barreira.
+6. **Registrar:** resultado, limitações e recuperação.
+7. **Integrar:** commit, push, PR, merge e deploy somente quando autorizados.
 
-Não misture separação física e mudança funcional no mesmo checkpoint.
+Não misturar migration, refactor mecânico e feature sem necessidade comprovada.
 
 ## Matriz de validação
 
-| Mudança | Evidência |
+| Mudança | Evidência mínima |
 | --- | --- |
-| domínio/service | comportamento, erro e transação |
+| domínio/aplicação | comportamento, erro e transação |
 | endpoint/autorização | permitido, negado e isolamento |
-| autenticação | sucesso, falha, limite, recuperação e privacidade |
-| upload | bytes, MIME falso, dimensões, recodificação e traversal |
+| autenticação | sucesso, falha, limite e privacidade |
+| upload | bytes, formato falso, dimensão e recodificação |
 | JavaScript | teste em `src/test/js` e imports válidos |
-| CSS/HTML | bundle, arquitetura, URLs e visual |
-| migration | versão anterior em PostgreSQL, backfill e recovery |
-| configuração | default seguro e ambiente de produção |
+| CSS/HTML | build, arquitetura, rotas e visual |
+| migration | banco vazio, upgrade, backfill e recovery |
+| configuração | default seguro e produção |
 | segurança | controle e caminho legítimo equivalente |
 
-Comandos principais:
+Comandos de gate:
 
 ```powershell
-npm.cmd run build:css
-npm.cmd run check:css
-npm.cmd run test:js
-.\mvnw.cmd clean verify
+npm run build:css
+npm run check:css
+npm run test:js
+mvn.cmd clean verify
 git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
@@ -39,60 +40,66 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 
 ## Branches
 
-Não criar branch sem autorização. Fluxo:
-
 ```text
 feature/*, fix/* ou refactor/* → develop → main
 hotfix/* → main → develop
 ```
 
-Antes de sincronizar: `git fetch`, compare histórico e worktree. Não executar
-`pull` sobre mudanças locais sem avaliar. Não reutilizar branch concluída nem
-criar subbranch sem responsabilidade independente.
+Não criar branch sem autorização. Antes de sincronizar:
+
+- `git fetch`;
+- comparar histórico local/remoto;
+- confirmar worktree;
+- evitar `pull` sobre mudanças locais não avaliadas;
+- não excluir branch antes de confirmar que o SHA foi absorvido.
+
+Checkpoint de 06/11/2026: branch `feature/multibiblioteca`, com upstream de mesmo
+nome. A base anterior ao lote é `2e854a2`; confirmar o HEAD e a divergência antes
+de qualquer integração. Não reaplicar instruções de branches já encerradas.
 
 ## Commits
 
-Conventional Commits, uma mudança lógica:
+Conventional Commits e uma mudança lógica:
 
 ```text
 feat(biblioteca): adiciona seleção institucional
-fix(reserva): bloqueia renovação de vínculo suspenso
-refactor(frontend): organiza componentes por feature
+fix(reserva): bloqueia ação de vínculo suspenso
+refactor(frontend): organiza templates por contexto
 test(flyway): cobre backfill
 docs: consolida documentação
-ci(deploy): valida Flyway
+ci(deploy): valida schema remoto
 ```
 
 Antes do commit:
 
 1. revisar status e diff;
 2. executar testes proporcionais;
-3. preparar somente a entrega;
+3. preparar somente o lote;
 4. excluir secrets, dumps, backups e gerados;
 5. executar barreira staged;
-6. registrar validação visual.
+6. registrar validação visual quando necessária.
 
-Instalação do hook:
+Hook:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File scripts\git\instalar-hooks.ps1
+  -File .\scripts\git\instalar-hooks.ps1
 ```
 
 A barreira bloqueia; não repara. `--no-verify` exige inspeção e justificativa.
 
 ## Checkpoints
 
-Criar antes de migration, refactor amplo, dependência, manutenção de disco ou
-operação Git destrutiva, e ao concluir unidade lógica.
+Criar antes de migration, dependência, refactor amplo, manutenção de disco ou
+operação destrutiva, e ao concluir unidade lógica.
 
-Checkpoint confiável:
+Checkpoint confiável contém:
 
-- commit pequeno e identificável, quando autorizado;
-- integridade e testes aprovados;
-- status, SHA e pendências registrados;
-- remoto atualizado quando autorizado;
-- cópia externa com hash para trabalho crítico;
+- commit pequeno, quando autorizado;
+- testes e integridade aprovados;
+- branch, SHA e pendências registrados;
+- remoto atualizado, quando autorizado;
+- cópia externa com hash para estado crítico;
 - dump restaurável antes de transformação de dados.
 
 Não copiar `.git` para fabricar checkpoint.
@@ -109,46 +116,101 @@ Verifly aprova SHA, não worktree:
 6. push autorizado.
 
 Falha de configuração do Verifly não reprova automaticamente o código. Não
-enfraquecer separação de volumes nem gerar backup no mesmo volume apenas para
-obter status verde.
+gerar backup no mesmo volume apenas para obter status verde.
 
-## Pull requests
+No diagnóstico deste checkpoint, `Doctor` identificou alteração preexistente
+em `C:\Pasta_programador\Verifly\AGENTS.md`; ela foi preservada. O destino de
+backup configurado também fica em C:, o mesmo volume do projeto. Não criar
+backup nem alterar essas regras para obter aprovação. A worktree do projeto
+precisa estar limpa após o commit; repetir inspeção depois de resolver a
+pendência do próprio Verifly. Um `Doctor` executado não equivale a um `Inspect`
+aprovado. O adaptador ainda chama `mvnw.cmd`, sujeito à limitação Windows
+documentada em contexto-e-arquitetura; não substituir essa etapa por texto de
+sucesso ou reaproveitar uma aprovação de outro SHA.
 
-PR pequena e completa, com:
+## Evidências do checkpoint de 06/11/2026
 
-- objetivo/problema;
-- solução;
-- testes;
-- riscos e pendências;
+| Verificação | Resultado local |
+| --- | --- |
+| `mvn.cmd clean verify` | 309 testes contabilizados; zero falhas/erros; um teste PostgreSQL ignorado por ausência de ambiente |
+| `npm run test:js` | 98 testes aprovados |
+| Lightning CSS | 13 bundles compilados/verificados |
+| barreira Repository | aprovada, 692 arquivos antes da consolidação documental |
+| `git fsck --full` | exit 0; apenas objetos dangling, sem erro de integridade |
+| `npm audit --json` | zero vulnerabilidades informadas |
+| Verifly Doctor | configuração e Git legíveis; pendências de worktrees e destino de backup no mesmo volume |
+
+Artefato Java gerado: `target/library-demo-0.3.1.jar`; não versionar. Os testes
+usaram dados sintéticos e bancos isolados. Avisos de chave Remember-Me temporária
+pertencem ao perfil de testes; produção continua exigindo chave externa estável.
+Detalhes de cobertura e lacunas estão em `seguranca-e-recuperacao.md`.
+
+Release não liberada por esse resultado: ainda requer inspeção válida do SHA,
+CI PostgreSQL, revisão das dependências Java/imagem e aprovação da integração.
+
+## Pull request
+
+PR pequena informa:
+
+- objetivo e problema;
+- solução e arquivos relevantes;
+- testes e validação visual;
+- riscos, limitações e pendências;
 - migration, backfill, backup e recuperação quando houver banco.
 
-Feature normalmente usa squash em `develop`. Release `develop → main` contém
-somente commits já aprovados. Não excluir branch antes de comprovar que o SHA foi
-absorvido no destino.
+Fluxo normal: feature para `develop`; release de `develop` para `main`. CI deve
+estar verde antes do merge.
 
-## Release
+## Release e deploy
 
-1. PR para `develop` e CI;
-2. PR `develop → main`;
-3. repetição de testes em `main`;
-4. build/publicação da imagem;
-5. backup se houver migration pendente;
-6. deploy;
-7. validação de startup, Flyway e saúde;
-8. rollback automático ou preservação do estado em falha.
+### Preparação de 0.4.1
 
-Não improvisar correção destrutiva no servidor.
+Versão solicitada em 06/11/2026. Escopo: galeria pública, filtros locais,
+paginação de 12 cards, modal, shell compartilhado do portal, changelog/rodapé
+com versão global e devoluções mensais sem apagar histórico. Não anunciar
+criação/aprovação de bibliotecas, convites privados, distância ou aberto/fechado
+como recursos entregues.
 
-### Checkpoint anterior à autenticação central
+`pom.xml` é a fonte da versão. `application.properties` é filtrado pelo Maven
+para o runtime e o User-Agent padrão da Open Library; templates exibem
+`versaoAplicacao`, sem fallback de versão fixa. A chave de visualização do
+changelog permanece `portal.changelog.ultima-versao`; a mudança de versão deve
+exibir as novidades uma vez, sem apagar o armazenamento do usuário.
 
-Antes de iniciar a mudança de identidade do Portal de Bibliotecas:
+Artefato esperado: `target/library-demo-0.4.1.jar`. Não versionar JAR, bundles,
+logs, credenciais ou estado do Verifly. Schema permanece V15. CI e Docker leem o
+POM; não é necessário fixar a versão no YAML. A imagem recebe tags de versão e
+SHA; a implantação usa SHA. Antes do merge para `main`, registrar SHA/digest da
+imagem anterior como rollback da aplicação e validar recuperação de dados.
 
-1. publicar o patch estável anterior e validar o ambiente real;
-2. registrar SHA, tag/imagem e versão Flyway efetivamente implantados;
-3. produzir cópia externa do fonte versionado sem `.git` e sem artefatos;
-4. produzir dump restaurável se o próximo lote alterar schema ou dados;
-5. comprovar hashes e procedimento de restauração;
-6. iniciar a evolução em branch própria, sem reutilizar o checkpoint de release.
+Pendências do diagnóstico anterior continuam válidas: Verifly sem aprovação,
+PostgreSQL local não executado e SCA Java/imagem a completar. Nenhuma tag,
+release remota, PR ou implantação é comprovada apenas por preparar este lote.
 
-O backup não substitui Git, tag, imagem publicada ou dump do banco. Cada um
-protege um tipo de estado diferente.
+Validação da preparação: `clean verify` concluído com 309 testes Java, zero
+falhas/erros e um skip PostgreSQL; 99 testes JavaScript aprovados após incluir
+a regressão de exibição única do changelog 0.4.1. CSS e barreira Repository
+aprovados. O JAR foi aberto e conferido: versão `0.4.1`, User-Agent atualizado,
+template da galeria e bundle CSS presentes. SHA-256 deste artefato local:
+`41732e1354c93b9651920015e65fa746d8e0faab81d3d3099c95427ade77b04d`.
+Esse hash não identifica uma imagem publicada nem substitui a aprovação do SHA
+Git pelo Verifly. GitHub CLI autenticado na verificação local; confirmar de novo
+antes de mutações remotas.
+
+1. sincronizar e revisar `develop`;
+2. PR para `main`;
+3. repetir gates;
+4. publicar imagem imutável;
+5. gerar backup se houver migration pendente;
+6. implantar;
+7. validar startup, Flyway e saúde;
+8. preservar logs e restaurar aplicação anterior em falha.
+
+Rollback da imagem não é rollback do banco. Nunca improvisar correção destrutiva
+no servidor.
+
+## Documentação
+
+Atualize o guia definitivo no mesmo lote. Evite checkpoint datado após a decisão
+ser incorporada. Não registre segredo, dado pessoal ou caminho externo efêmero
+como requisito permanente.

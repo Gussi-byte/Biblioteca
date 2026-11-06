@@ -1,66 +1,69 @@
 # Frontend
 
-## Estrutura
+## HTML por contexto e módulo
 
 ```text
 templates/
-├── <pagina>.html                 shell da rota
-├── <feature>/partes/             HTML exclusivo
-└── fragments/                    componentes compartilhados
-
-static/js/
-├── compartilhado/
-└── <feature>/
-    ├── <orquestrador>.js
-    ├── api/
-    ├── regras/
-    └── componentes/
-
-static/css/
-├── entries/                      ordem da cascata
-├── pages/<pagina>/               estilos exclusivos
-├── components/                   estilos compartilhados
-└── bundles/                      saída gerada
+├── portal/
+│   ├── inicio.html
+│   └── autenticacao/
+├── biblioteca/
+│   ├── inicio.html
+│   ├── acervo/
+│   ├── circulacao/
+│   └── usuario/
+└── fragments/
 ```
 
-`fragments/` é reservado a elementos reutilizados entre páginas. Partes de
-Perfil e Repositório pertencem a `perfil/partes` e `repositorio/partes`.
+Shells de rota ficam no contexto funcional. Partes exclusivas ficam em
+`partes/` ao lado do shell. `fragments/` contém apenas componentes reutilizados
+entre páginas. Não crie HTML na raiz de `templates/`.
 
-No JavaScript, `api` contém transporte, `regras` funções sem DOM/rede,
-`componentes` controla regiões da interface e a raiz inicializa a feature.
+Mover um template exige atualizar a view name do controller, referências
+Thymeleaf e testes de arquitetura.
+
+Cabeçalho e rodapé do portal são reutilizados por
+`fragments/portal/cabecalho` e `fragments/portal/rodape`.
+
+## JavaScript
+
+```text
+static/js/<feature>/
+├── <orquestrador>.js
+├── api/
+├── regras/
+└── componentes/
+```
+
+- `api`: transporte HTTP;
+- `regras`: funções sem DOM ou rede;
+- `componentes`: interação de uma região da tela;
+- raiz: composição e inicialização;
+- `compartilhado`: código usado por mais de uma feature.
+
+Use ES Modules. Evite globais em `window`, handlers inline e lógica extensa no
+orquestrador.
 
 ## CSS
 
-Responsabilidades adotadas:
-
-- Lightning CSS: bundling, minificação e compatibilidade;
-- BEM: convenção preferencial para componentes novos;
-- SMACSS: separação por responsabilidade;
-- ITCSS: ordem explícita da cascata.
-
-`entries/<pagina>.css` contém somente imports em ordem contratual.
-`bundles/*.min.css` é gerado, ignorado pelo Git e nunca editado. CSS Modules
-permanece desabilitado.
-
-Componentes compostos recebem pasta própria:
-
 ```text
-components/header/
-├── foundation.css
-├── notifications.css
-├── account.css
-└── responsive.css
+static/css/
+├── entries/             ordem oficial da cascata
+├── pages/<pagina>/      estilos exclusivos
+├── components/          estilos compartilhados
+└── bundles/             saída gerada
 ```
 
-Singletons, como `toast.css`, permanecem arquivos. Não crie uma pasta sem uma
-responsabilidade composta real.
+- Lightning CSS faz bundling, minificação e compatibilidade;
+- BEM é a convenção preferencial para componentes novos;
+- SMACSS orienta responsabilidades;
+- ITCSS orienta a ordem da cascata;
+- CSS Modules permanece desabilitado;
+- `theme.css` aplica white label depois do bundle e não recebe layout.
 
-`theme.css` é carregado depois do bundle para aplicar o whitelabel. Não coloque
-layout estrutural nele.
+Não edite `bundles/*.min.css` diretamente.
 
 ## Nomenclatura
-
-BEM para código novo:
 
 ```text
 bloco
@@ -69,33 +72,27 @@ bloco--modificador
 is-estado / has-estado
 ```
 
-Prefira nomes de responsabilidade: `message-dialog`, `loan-form`,
-`availability`. Evite `novo`, `v2`, `final`, cores ou datas.
+Prefira nomes de responsabilidade. Evite nomes por cor, data, `novo`, `v2` ou
+`final`.
 
-## Build
+## Comandos
 
 ```powershell
-npm.cmd ci
-npm.cmd run build:css
-npm.cmd run check:css
-npm.cmd run test:js
-.\mvnw.cmd "-Dtest=FrontendArchitectureTest,ResourceIntegrityTest" test
+npm run build:css
+npm run check:css
+npm run test:js
 ```
 
-O build valida também cada `url()` local. GitHub Actions e Docker recompilam
-os bundles.
+Mudança visual também exige inspeção em desktop, tablet e mobile, com teclado e
+estado de foco visível.
 
-## Alterações seguras
+A galeria concentra os pontos de quebra em `pages/galeria/responsive.css`:
+três, duas e uma coluna conforme o espaço disponível. Usa `rem` para fontes,
+ajustes e breakpoints; medidas fluidas para layout; `px` para detalhes finos.
+Para revisar, experimente larguras de 320, 375, 640, 768, 1024 e 1440px e zoom
+de 200%. Confira busca, filtros, navegação, paginação e modal sem rolagem lateral.
 
-1. localize consumidores e contratos (`id`, `data-*`, `th:*`, imports);
-2. separe fisicamente sem mudar comportamento;
-3. preserve ordem, especificidade, bindings e URLs;
-4. atualize shell, entrada, build e teste no mesmo checkpoint;
-5. valide desktop, notebook, tablet, celular, foco, tema e erros;
-6. só depois faça refinamento visual ou deduplicação.
-
-Não mova `static/img` ou `static/uploads` por estética: URLs podem existir em
-CSS, banco ou conteúdo publicado. Migração exige compatibilidade.
-
-Critério de conclusão: bundle reproduzível, testes aprovados,
-`git diff --check`, barreira de integridade e validação visual.
+No portal, “Bibliotecas” abre `/portal/bibliotecas`. Busca por texto, cidade e
+endereço, ordenação e paginação de 12 cards usam os dados públicos carregados.
+O modal reúne endereço, cidade, país e status de funcionamento. Horários e
+distância ainda não são calculados. Bibliotecas privadas não são publicadas.

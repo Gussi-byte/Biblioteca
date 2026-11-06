@@ -30,6 +30,30 @@ try {
         ".properties", ".yml", ".yaml", ".md", ".txt", ".ps1", ".sh"
     ) | ForEach-Object { $null = $textExtensions.Add($_) }
 
+    $legacyClasspathUploads =
+            [System.Collections.Generic.Dictionary[string, string]]::new(
+                    [System.StringComparer]::Ordinal)
+    $legacyManifestPath = Join-Path $root "scripts/git/classpath-upload-allowlist.sha256"
+    if (!(Test-Path -LiteralPath $legacyManifestPath -PathType Leaf)) {
+        $failures.Add("Manifesto de uploads legados não encontrado.")
+    } else {
+        $manifestLines = [System.IO.File]::ReadAllLines(
+                $legacyManifestPath,
+                [System.Text.Encoding]::UTF8)
+        foreach ($manifestLine in $manifestLines) {
+            if ([string]::IsNullOrWhiteSpace($manifestLine) -or
+                $manifestLine.TrimStart().StartsWith("#")) {
+                continue
+            }
+            if ($manifestLine -notmatch '^([0-9a-fA-F]{64})\s{2}(.+)$') {
+                $failures.Add("Linha inválida no manifesto de uploads legados.")
+                continue
+            }
+            $legacyClasspathUploads[$Matches[2].Replace('\', '/')] =
+                    $Matches[1].ToLowerInvariant()
+        }
+    }
+
     function Invoke-GitBytes([string] $spec) {
         $escaped = $spec.Replace('"', '\"')
         $start = [System.Diagnostics.ProcessStartInfo]::new()
@@ -64,6 +88,9 @@ try {
         $name = [System.IO.Path]::GetFileName($normalized)
         $extension = [System.IO.Path]::GetExtension($normalized)
 
+        if ($normalized -match '^src/main/resources/static/uploads/') {
+            return !$legacyClasspathUploads.ContainsKey($normalized)
+        }
         if ($normalized -match '^(backups|target|uploads|node_modules)/') {
             return $true
         }
@@ -99,6 +126,34 @@ try {
 
         if (Test-ProhibitedPath $normalized) {
             $failures.Add("Arquivo proibido no Git: $normalized")
+            continue
+        }
+
+        if ($legacyClasspathUploads.ContainsKey($normalized)) {
+            if ($Mode -eq "Repository") {
+                $worktreePath = Join-Path $root $normalized
+                if (!(Test-Path -LiteralPath $worktreePath -PathType Leaf)) {
+                    $failures.Add("Upload legado ausente: $normalized")
+                    continue
+                }
+                $legacyBytes = [System.IO.File]::ReadAllBytes($worktreePath)
+            } else {
+                $legacyBytes = Invoke-GitBytes ($blobPrefix + $normalized)
+            }
+            if ($null -eq $legacyBytes) {
+                $failures.Add("Não foi possível ler o upload legado: $normalized")
+                continue
+            }
+            $sha256 = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $legacyHash = ([System.BitConverter]::ToString(
+                        $sha256.ComputeHash($legacyBytes))).Replace("-", "").ToLowerInvariant()
+            } finally {
+                $sha256.Dispose()
+            }
+            if ($legacyHash -ne $legacyClasspathUploads[$normalized]) {
+                $failures.Add("Upload legado alterado fora do armazenamento externo: $normalized")
+            }
             continue
         }
 

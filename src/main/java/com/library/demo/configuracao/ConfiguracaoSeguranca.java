@@ -126,6 +126,7 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(
                                 "/",
                                 "/portal",
+                                "/portal/bibliotecas",
                                 "/bibliotecas/*/login",
                                 "/bibliotecas/*/cadastro",
                                 "/inicio",
@@ -144,6 +145,10 @@ public class ConfiguracaoSeguranca {
                                 "/img/**",
                                 "/assets/**",
                                 "/uploads/**")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/bibliotecas/*/acessar")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/acervo/**")
                         .permitAll()

@@ -1,0 +1,132 @@
+.gallery-page { background: #f5f5f7; }
+.gallery-page [hidden] { display: none !important; }
+.gallery-container { width: min(calc(100% - 4rem), var(--portal-container)); margin-inline: auto; }
+.gallery-skip { position: fixed; top: 8px; left: 8px; z-index: 200; padding: 12px 18px; background: #fff; border-radius: 8px; transform: translateY(-160%); }
+.gallery-skip:focus { transform: translateY(0); }
+.gallery-page :is(button, input, select, summary, a):focus-visible { outline: 3px solid #8d73aa; outline-offset: 4px; }
+.gallery-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--portal-border); background: linear-gradient(125deg, #fff, #eeedf2); isolation: isolate; }
+.gallery-hero__architecture {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 65%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, #000 75%, transparent);
+}
+.gallery-hero__inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; padding-block: 40px 52px; }
+.gallery-back { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 2.75rem; margin-bottom: 30px; color: var(--portal-text) !important; font-size: .85rem; text-underline-offset: .25em; transition: color .18s ease; }
+.gallery-back i { transition: transform .18s ease; }
+.gallery-back:hover, .gallery-back:focus-visible { color: var(--portal-accent-strong) !important; }
+.gallery-back:hover span, .gallery-back:focus-visible span { text-decoration: underline; }
+.gallery-back:hover i, .gallery-back:focus-visible i { transform: translateX(-3px); }
+.gallery-page .gallery-back:focus-visible { outline: 2px solid #8d73aa; outline-offset: 3px; border-radius: 3px; }
+.gallery-back:active { color: var(--portal-ink) !important; }
+.gallery-hero__content {
+  position: relative;
+  left: clamp(-64px, calc((var(--portal-container) - 100vw) / 2 + 32px), 0px);
+  flex: 1;
+  min-width: 0;
+  max-width: min(45rem, 60%);
+}
+
+.gallery-hero .portal-eyebrow {
+  gap: 9px;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--portal-accent-strong);
+  background: rgb(255 255 255 / 72%);
+  border: 1px solid rgb(95 75 120 / 16%);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgb(var(--portal-shadow) / 6%);
+  backdrop-filter: blur(8px);
+}
+
+.gallery-hero .portal-eyebrow i {
+  font-size: 0.72rem;
+}
+
+.gallery-hero h1 {
+  max-width: 720px;
+  margin: 22px 0;
+  color: var(--portal-ink);
+  font-size: clamp(3.3rem, 5.2vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.058em;
+  overflow-wrap: anywhere;
+}
+
+.gallery-hero h1 span {
+  display: block;
+  margin-top: 14px;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  color: var(--portal-accent-strong);
+  background: linear-gradient(110deg, #76808a 2%, #49385f 72%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gallery-hero__content > p {
+  max-width: 600px;
+  margin: 0;
+  color: var(--portal-text);
+  font-size: clamp(1.02rem, 1.35vw, 1.2rem);
+  line-height: 1.66;
+}
+.gallery-hero__image {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 52%;
+  pointer-events: none;
+  mask-image: url("/img/galeria-recorte.svg");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  overflow: hidden;
+  background: #e9e9ee;
+}
+
+.gallery-hero__image img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 65%;
+}
+
+.gallery-hero__image::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(90deg, #f3f3f6 0%, rgb(243 243 246 / 60%) 17%, transparent 38%),
+    linear-gradient(180deg, rgb(73 56 95 / 7%), rgb(37 45 53 / 14%));
+}
+.gallery-directory-surface {
+  position: relative;
+  isolation: isolate;
+  background:
+    url("/img/galeria-fundo-busca.svg") center top / 90rem 63.75rem repeat,
+    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 85%), transparent 68%),
+    radial-gradient(ellipse at 100% 0%, rgb(139 122 155 / 8%), transparent 32%),
+    radial-gradient(ellipse at 0% 0%, rgb(118 128 138 / 6%), transparent 28%),
+    radial-gradient(ellipse at 0% 100%, rgb(95 75 120 / 8%), transparent 32%),
+    radial-gradient(ellipse at 100% 100%, rgb(48 54 64 / 6%), transparent 28%),
+    linear-gradient(90deg, rgb(91 101 119 / 5%), transparent 25%, transparent 75%, rgb(91 101 119 / 5%)),
+    linear-gradient(180deg, #fcfcfd, #eef0f5 48%, #dde2e9);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(91 101 119 / 12%);
+}
+.gallery-directory { padding-block: 44px 72px; min-height: 55vh; scroll-margin-top: 92px; }
+.gallery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; margin-bottom: 1.5625rem; }
+.gallery-heading .portal-eyebrow { font-size: .78rem; color: var(--portal-muted); }
+.gallery-heading h2 { margin: 8px 0 6px; font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.035em; }
+.gallery-heading p { max-width: 640px; margin: 0; color: var(--portal-text); line-height: 1.6; }
+.gallery-heading__count { padding: 9px 14px; background: #fff; border: 1px solid var(--portal-border); border-radius: 999px; color: var(--portal-text); font-size: .8rem; white-space: nowrap; }
+.gallery-heading__count strong { color: var(--portal-accent-strong); }
+.gallery-results { margin: 22px 0 18px; color: var(--portal-text); font-size: .85rem; }
+.gallery-empty, .gallery-private { padding: 56px 24px; border: 1px solid var(--portal-border); border-radius: 20px; background: #fff; text-align: center; }
+.gallery-empty > i, .gallery-private__icon { display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 22px; font-size: 1.5rem; background: var(--portal-accent-soft); color: var(--portal-accent-strong); border-radius: 20px; }
+.gallery-empty h3, .gallery-private h2 { margin: 14px 0; font-size: 1.5rem; letter-spacing: -.03em; }
+.gallery-empty p, .gallery-private p { max-width: 520px; margin: 0 auto 20px; color: var(--portal-text); line-height: 1.7; }
+.gallery-private .portal-eyebrow { font-size: .7rem; }
+.gallery-noscript { padding: 20px; background: #eeebf3; border-radius: 12px; }

@@ -1,243 +1,236 @@
 # Contexto e arquitetura
 
-> Estado técnico atualizado em 02/11/2026. Confirme Git, banco, remoto e
-> infraestrutura antes de qualquer operação.
-
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- release Maven candidata: `0.3.1`;
-- schema versionado: Flyway V1–V15;
-- branch de trabalho no checkpoint: `feature/multibiblioteca`;
-- SHA observado antes desta atualização documental:
-  `6ea4e9b602dbbcbb6567c92ef9ad9932b53e8719`;
-- worktree observada antes desta atualização: limpa e sincronizada com
-  `origin/feature/multibiblioteca`;
-- CSS: 12 entradas/bundles Lightning reproduzíveis;
-- JavaScript: 81 testes aprovados na auditoria de 30/10/2026;
-- Maven na mesma auditoria: 296 testes, 0 falhas, 0 erros e 1 integração
-  opcional ignorada;
-- arquitetura, recursos frontend e 12 bundles: aprovados após a reorganização;
-- barreira de integridade: 680 arquivos aprovados;
-- Verifly ainda deve ser executado depois do commit autorizado.
+- versão do projeto: `0.4.1` (preparação de release, ainda não publicada);
+- Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
+- schema: Flyway V1–V15;
+- branch de trabalho: `feature/multibiblioteca`, acompanhando o mesmo nome no remoto;
+- base funcional consolidada: `a6fb60e`;
+- refactors concluídos na branch:
+  - `263582b`: módulos de dados e empréstimos do perfil;
+  - `f803b4a`: pacote compartilhado sem dependência de negócio;
+  - `1adbc00`: templates por contexto funcional.
 
-Nunca deduza o estado atual apenas desta seção. Execute
-`git status --short --branch` e consulte `flyway_schema_history`.
+Checkpoint de preparação de release: 06/11/2026, sobre a base Git `2e854a2`.
+Release escolhida pelo usuário: `0.4.1`. A versão é definida em `pom.xml` e
+propagada ao runtime, rodapé, changelog e User-Agent da Open Library pelo build.
+Preparação local não significa merge, imagem publicada, tag remota ou deploy.
+
+## Produto e contextos
+
+Existem dois ecossistemas de interface:
+
+```text
+Portal de Bibliotecas
+  identidade global, autenticação, descoberta e acesso institucional
+
+Biblioteca selecionada
+  catálogo, acervo, circulação, perfil institucional, gestão e white label
+```
+
+O portal usa identidade neutra. Tema e marca white label começam somente após
+entrar no contexto de uma biblioteca.
 
 ## Backend
 
-Monólito modular Spring Boot com Spring Security, Data JPA, Thymeleaf e Flyway.
-Módulos diretamente sob `com.library.demo`: biblioteca, usuário, catálogo,
-acervo, empréstimo, reserva, notificação, preferência, compartilhado e
-configuração.
+O sistema é um monólito modular organizado por feature:
 
-Camadas por feature:
+| Módulo | Escopo |
+| --- | --- |
+| `biblioteca` | instituição, portal, visibilidade, sessão e vínculos |
+| `usuario` | conta global, autenticação, perfil e gestão |
+| `catalogo` | obra bibliográfica, edição e catálogo externo |
+| `acervo` | registro, exemplar, capa e compatibilidade legada |
+| `emprestimo` | empréstimo, devolução, renovação e atendimento |
+| `reserva` | solicitação e decisão administrativa |
+| `notificacao` | mensagens, eventos e lembretes |
+| `preferencia` | tema e identidade visual institucional |
+| `integracao` | registro de referências externas |
+| `compartilhado` | exceções e contratos transversais |
+| `configuracao` | segurança e infraestrutura global |
 
-```text
-web/controller → aplicacao → dominio
-                      ↘ persistencia
-```
+Camadas usuais: `dominio`, `aplicacao`, `persistencia`, `web` e
+`configuracao`. DTOs de entrada e saída ficam na aplicação. Controllers não
+devem conter regra de negócio.
 
-- aplicação não depende da web;
-- domínio/persistência não dependem de camadas superiores;
-- controller não contém consulta nem regra extensa;
-- repository não decide autorização;
-- contratos do caso de uso usam `Request` e `Response`;
-- `PackageArchitectureTest` protege fronteiras.
+### Limites reais
 
-## Multibiblioteca
+A arquitetura é parcial e pragmática:
 
-`Usuario` é conta global. `VinculoUsuarioBiblioteca` contém perfil e estado
-por instituição. `Biblioteca` possui visibilidade `PUBLICA` ou `PRIVADA`;
-novas instituições são privadas por padrão.
+- entidades de domínio usam anotações JPA;
+- `biblioteca` e `usuario` ainda se conhecem;
+- `emprestimo` e `notificacao` ainda possuem dependência bidirecional lógica;
+- `usuario` coordena dados de circulação para gestão;
+- compatibilidade do acervo preserva o modelo legado durante a transição.
 
-Portal e atalhos expõem somente bibliotecas públicas e ativas. Entretanto, a
-resolução protegida ainda usa `BIBLIOTECA_SLUG_PADRAO`. Não ativar múltiplas
-instituições reais até existir contexto confiável por requisição, sessão ou
-domínio e autoridades derivadas desse contexto.
+Não remover esses acoplamentos em massa. Introduzir portas, eventos ou serviços
+de consulta somente com caso concreto, teste e migração incremental.
 
-Toda consulta/mutação institucional resolve biblioteca e vínculo no servidor.
-Um `bibliotecaId` do cliente nunca é autorização.
+`compartilhado` está protegido por teste e não pode importar módulos de negócio.
 
-### Decisão registrada em 02/11/2026
+## Identidade central e autoridade
 
-Autenticação será central no Portal de Bibliotecas. `login.html` e
-`cadastro.html` serão preservados como base funcional e responsiva, mas passarão
-a usar identidade visual neutra do portal. Bibliotecas não possuirão cadastros
-ou credenciais duplicadas; suas páginas apenas encaminharão ao fluxo central e
-preservarão um destino interno validado.
-
-Modelo de autoridade desejado:
+Modelo atual:
 
 ```text
-identidade global autenticada
-        +
-papel global do portal
-        +
-biblioteca resolvida no servidor
-        +
-VinculoUsuarioBiblioteca ativo
-        =
-autoridade efetiva da requisição
+Usuario                       identidade global do portal
+VinculoUsuarioBiblioteca      perfil e estado na instituição
+ContextoBibliotecaSessao      biblioteca selecionada e validada
 ```
 
-Regras invariantes:
+Invariantes:
 
-- conta do portal não recebe vínculos com todas as instituições no cadastro;
-- ao primeiro acesso a uma biblioteca pública, criar vínculo `LEITOR` ausente
-  de forma transacional e idempotente;
-- biblioteca privada exige convite/aprovação;
-- aprovação de nova biblioteca cria a instituição e o vínculo
-  `ADMINISTRADOR` do solicitante na mesma transação;
-- os demais vínculos desse usuário não mudam;
-- perfil institucional vem de `VinculoUsuarioBiblioteca`, nunca de parâmetro do
-  cliente;
-- papel de administrador do portal não equivale automaticamente a
-  `ADMINISTRADOR` de todas as bibliotecas;
-- conta global desativada bloqueia autenticação; vínculo suspenso bloqueia
-  somente operações institucionais daquela biblioteca;
-- rotas de retorno não podem permitir redirecionamento externo aberto.
+- uma conta pode possuir perfis diferentes em bibliotecas diferentes;
+- autoridade institucional vem do vínculo ativo;
+- `Usuario.perfil` é compatibilidade, não fonte final desejada;
+- `bibliotecaId`, slug ou papel enviados pelo cliente não autorizam operação;
+- suspensão institucional preserva login global, perfil e notificações, mas
+  bloqueia reserva, empréstimo e renovação naquela biblioteca;
+- administradores protegidos não podem ser rebaixados pela gestão comum.
 
-### Lacunas confirmadas no backend atual
+### Portal implementado
 
-1. `ServicoDetalhesUsuario` exige vínculo com a biblioteca padrão para concluir
-   login local.
-2. `ServicoUsuarioOidcGoogle` também deriva autoridade do vínculo padrão.
-3. `ServicoBibliotecaAtual` resolve apenas `BIBLIOTECA_SLUG_PADRAO`.
-4. sucessos de login local e Google redirecionam sempre para `/inicio`.
-5. `Usuario.perfil` ainda convive com o perfil do vínculo e é consultado por
-   partes de `GestaoUsuarioService`.
-6. não existem ainda papel de portal, solicitação de biblioteca, fila de análise
-   ou aprovação transacional.
-7. o parâmetro `biblioteca` já chega ao login/cadastro pelos atalhos do portal,
-   mas ainda não determina o contexto após autenticação.
+- `/` e `/portal` exibem o portal público;
+- somente instituições públicas e ativas podem ser selecionadas;
+- seleção efetiva usa `POST /bibliotecas/{slug}/acessar` com CSRF;
+- `GET` legado apenas valida e redireciona, sem mutar sessão ou criar vínculo;
+- login e cadastro são centrais em `portal/autenticacao/`;
+- primeiro acesso autenticado pode garantir vínculo idempotente `LEITOR`;
+- a última biblioteca válida pode aparecer como atalho no portal.
 
-Pontos já preparados:
+A descoberta fica em `/portal/bibliotecas`: filtros locais por texto, cidade e
+bairro/endereço; ordenação por nome; paginação de 12 cards; detalhes em `dialog`
+nativo; entrada por POST com CSRF. Somente bibliotecas públicas ativas são
+publicadas. A aba privada ainda é uma explicação sem dados reais. Horários,
+distância e status aberto/fechado não são calculados: o modal mostra
+“Não informado” e filtros futuros permanecem desativados.
 
-- `Usuario` é uma conta única e e-mail é validado como identidade global;
-- `usuario_biblioteca` possui unicidade por usuário/biblioteca;
-- biblioteca, acervo, empréstimo, reserva, renovação, preferências e histórico
-  já persistem ou filtram `biblioteca_id` em partes relevantes;
-- portal já lista somente instituições públicas e ativas;
-- login local, Google, BCrypt, CSRF, remember-me e limitação de tentativas devem
-  ser preservados.
+Conta local nova recebe `Usuario.perfil = LEITOR`, independentemente de campo
+extra `perfil` enviado no cadastro. A entrada em outra biblioteca cria vínculo
+LEITOR mesmo para conta com perfil legado administrativo. **Exceção atual:** na
+biblioteca padrão, `ServicoVinculoBiblioteca.perfilInicial` preserva o perfil
+legado de uma conta administrativa sem vínculo. Vínculos existentes não são
+promovidos, rebaixados ou reativados pela entrada. Não remover essa ponte de
+compatibilidade sem migração dos perfis legados e testes.
 
-### Ordem futura obrigatória
+### Lacunas planejadas
 
-#### Checkpoint estável
+- papel próprio de administrador do portal;
+- solicitação, análise e aprovação de nova biblioteca;
+- criação do vínculo `ADMINISTRADOR` para o solicitante aprovado;
+- convite de uso único para bibliotecas privadas;
+- área central `Minha conta` e `Minhas bibliotecas`;
+- remoção segura dos fallbacks de `Usuario.perfil` e biblioteca padrão;
+- teste concorrente da criação do primeiro vínculo.
 
-1. concluir esta documentação;
-2. revisar diff e executar gates proporcionais e completos;
-3. integrar e publicar o patch atual pelo fluxo `develop → main`;
-4. verificar deploy, Flyway, saúde e logs;
-5. registrar SHA/tag implantado;
-6. criar backup externo verificável do código estável, sem `.git`, secrets,
-   uploads, logs, `target`, `node_modules` ou bundles gerados;
-7. se houver mudança de schema/dados, preservar também dump PostgreSQL
-   restaurável em armazenamento separado.
+## Fluxos principais
 
-#### Interface primeiro
+### Cadastro e login
 
-1. definir SVG oficial neutro do portal; manter o ícone 3D apenas decorativo;
-2. adaptar `portal.html`, `login.html` e `cadastro.html`;
-3. remover identidade white label das telas centrais sem retirar validações;
-4. trocar ações dos cards por acesso à biblioteca, sem cadastro institucional;
-5. desenhar estados anônimo, autenticado, sem vínculo, ativo, suspenso e
-   solicitação pendente;
-6. prototipar conta do portal, bibliotecas do usuário, solicitação e painel do
-   administrador;
-7. preservar acessibilidade, responsividade, OAuth, CSRF, remember-me, toasts e
-   navegação por teclado.
+Conta local usa BCrypt. Google OIDC exige identidade e e-mail verificado; login
+Google não cria conta implicitamente. Remember-Me usa token persistente JDBC,
+revogável, separado da senha. A chave precisa ser estável em produção.
 
-#### Integração posterior
+### Gestão de usuários
 
-1. criar contratos e testes antes das migrations;
-2. separar papel do portal de perfil institucional;
-3. tornar autenticação independente de vínculo;
-4. introduzir resolvedor confiável de contexto institucional;
-5. migrar autorizações globais de biblioteca para validação contextual;
-6. criar solicitação/aprovação de biblioteca e vínculo inicial;
-7. manter aliases/redirecionamentos das rotas antigas durante a transição;
-8. testar duas bibliotecas com papéis diferentes para o mesmo usuário;
-9. testar isolamento de leitura e escrita, suspensão local e concorrência na
-   criação do vínculo;
-10. só remover `Usuario.perfil` e o fallback da biblioteca padrão após migração,
-    backfill, compatibilidade e recuperação comprovados.
+Bibliotecário consulta histórico, envia mensagem e suspende/reativa vínculos.
+Administrador também altera perfil, avalia exclusão e reverte alterações
+permitidas. Exclusão global é recusada quando vínculos ou histórico exigem
+preservação.
 
-Não implementar interface administrativa falsa como se estivesse funcional.
-Enquanto não houver API, ações mutáveis devem permanecer identificadas como
-protótipo, desabilitadas ou atrás de ambiente de desenvolvimento.
+### Catálogo e acervo
 
-## Catálogo e acervo
+Catálogo representa obra e edição. Acervo representa registro institucional e
+exemplar físico. Open Library auxilia importação, mas dados externos não são
+autoridade de acesso. Capas são normalizadas antes da persistência.
 
-Modelo alvo:
+### Reserva e circulação
 
-```text
-ObraBibliografica → Edicao → RegistroAcervo → Exemplar
-```
+Reserva pertence à biblioteca e ao usuário. Aprovação administrativa pode ser
+atendida como empréstimo. Devolução, cancelamento e renovação preservam estado e
+histórico. Repositórios filtram por biblioteca e usam lock quando há disputa de
+disponibilidade.
 
-ISBN identifica edição. Reserva referencia registro; empréstimo referencia o
-exemplar entregue. `CirculacaoAcervoService` preserva a cadeia institucional.
-
-`Obra`, `ObraService` e `SincronizadorAcervoLegado` permanecem enquanto
-houver consumidores. Não remover por estética.
-
-## Autenticação
-
-- login local: Spring Security, BCrypt e limitação em memória;
-- Google: OIDC, `email_verified` e `sub` estável;
-- CSRF habilitado; chamadas mutáveis enviam token;
-- Remember-Me: tabela `persistent_logins`, cookie `HttpOnly`, token aleatório
-  e revogável;
-- produção: `REMEMBER_ME_KEY` estável (mínimo 32 caracteres), cookies
-  `Secure` e HTTPS;
-- telefone: libphonenumber, Brasil como padrão e persistência E.164;
-- validação sintática de e-mail não prova posse.
-
-Suspensão deve atingir o vínculo institucional e circulação, não apagar a conta
-global nem impedir acesso às funções públicas permitidas.
-
-## Convites planejados
-
-Convite futuro pertence à biblioteca e não é credencial:
-
-1. token aleatório; somente hash persistido;
-2. biblioteca, e-mail normalizado, perfil, criador, expiração e revogação;
-3. autenticação obrigatória antes de criar vínculo;
-4. e-mail da conta deve corresponder ao destinatário;
-5. consumo transacional, único e auditável;
-6. respostas não enumeram contas;
-7. privadas exigem convite; públicas seguem política própria.
-
-Não usar e-mail, slug, URL ou `localStorage` como fonte de autorização.
+A fila administrativa abre em `Emprestados`, sem aba agregadora `Todos`.
+Devoluções exibidas e contabilizadas são apenas as do mês atual, considerando a
+data real de devolução. A consulta usa o relógio do servidor e o intervalo
+`[primeiro dia do mês, primeiro dia do próximo mês)`. O navegador recalcula o
+período à meia-noite e ao retomar uma aba. Não há exclusão mensal de dados:
+histórico institucional, reservas e renovações são preservados.
 
 ## Frontend
 
-- HTML: shell em `templates/<pagina>.html`, partes exclusivas em
-  `templates/<feature>/partes`, compartilhados em `templates/fragments`;
-- JS: orquestrador na raiz da feature; `api`, `regras` e `componentes`;
-- CSS: `entries`, `pages`, `components` e bundles gerados;
-- Lightning CSS oficial; CSS Modules desabilitado;
-- BEM para novos componentes, SMACSS por responsabilidade e ITCSS para ordem;
-- `theme.css` permanece depois do bundle;
-- caminhos de `img` e `uploads` são contratos públicos.
+```text
+templates/
+├── portal/
+├── biblioteca/
+└── fragments/
 
-## Banco, arquivos e integrações
+static/js/<feature>/
+├── api/
+├── regras/
+├── componentes/
+└── orquestrador.js
 
-PostgreSQL em produção; H2 em testes isolados. Migrations comuns e variantes de
-dialeto devem produzir efeito equivalente. Uploads usam `UPLOAD_DIR`, fora do
-classpath.
+static/css/
+├── entries/
+├── pages/
+├── components/
+└── bundles/
+```
 
-Integrações: Google OIDC e Open Library com base configurada, timeout,
-redirecionamento desabilitado e sem URL arbitrária fornecida pelo usuário.
+Thymeleaf compõe shells e partes. ES Modules evitam globais. Lightning CSS
+preserva uma cascata explícita; bundles são gerados. Portal e autenticação não
+carregam tema institucional.
 
-## Pendências arquiteturais relevantes
+## Dados, arquivos e integrações
 
-- seleção multibiblioteca persistida e confiável;
-- remoção gradual do modelo de obra legado;
-- observabilidade e alertas;
-- endurecimento de container/rede;
-- SCA, SBOM e scan de imagem;
-- CSP ainda em `Report-Only`;
-- confirmação de e-mail e convites;
-- Verifly em modo de inspeção sem backup no mesmo volume.
+- Flyway comum em `db/migration` e PostgreSQL em `db/migration-postgresql`;
+- Hibernate somente valida o schema;
+- uploads fora do classpath e ignorados pelo Git;
+- Google OIDC pode ficar desativado localmente;
+- Open Library usa hosts fixos, timeout e intervalo mínimo;
+- PostgreSQL é obrigatório em runtime; H2 serve a testes isolados.
+
+No Windows atual, `mvnw.cmd` falha durante o bootstrap PowerShell e o Maven pode
+existir no cache sem estar no `PATH`. A execução local deve resolver o
+`mvn.cmd` instalado/cacheado e confirmar `--version`; o wrapper permanece
+funcional no CI Linux. Corrigi-lo exige lote próprio e teste nos dois ambientes.
+
+## Deploy
+
+O CI executa barreira, CSS, JavaScript, Java e PostgreSQL. `main` produz imagem
+no GHCR e aciona deploy SSH. Antes de migration pendente, o servidor gera dump
+privado não vazio. A aplicação anterior pode ser restaurada, mas rollback de
+imagem não reverte schema.
+
+## Próximas prioridades arquiteturais
+
+1. concluir a identidade central sem fallback institucional silencioso;
+2. modelar administração do portal e criação de bibliotecas;
+3. implementar convite privado seguro;
+4. reduzir ciclos backend por portas/eventos comprovados;
+5. modularizar shells HTML extensos sem alterar contratos;
+6. ampliar observabilidade e supply-chain security;
+7. manter testes de arquitetura como barreira contra regressão estrutural.
+
+## Checkpoint de parada e integração
+
+Lote inclui galeria, cabeçalho/rodapé compartilhados, versão global no rodapé,
+changelog exclusivo do portal, refinamentos visuais e fila mensal de devoluções
+sem exclusão de histórico. A revisão visual foi realizada incrementalmente pelo
+usuário; responsividade ainda é um protótipo sujeito a revisão dedicada.
+
+Regressões adicionadas em `ApplicationContextTest` cobrem o HTML da galeria com
+payload persistido, seleção institucional sem CSRF e cadastro/login/entrada
+como LEITOR, incluindo tentativa de enviar perfil administrativo no cadastro.
+Testes de circulação, reserva, gestão, login e uploads fazem parte do gate
+completo. Resultados e pendências atuais estão em
+[segurança e recuperação](seguranca-e-recuperacao.md) e
+[workflow e qualidade](workflow-qualidade-git.md).
+
+Próxima sequência: concluir gate local → registrar commit → inspeção Verifly
+do SHA com ambas as worktrees limpas → push/PR autorizados para `develop` → CI
+PostgreSQL → revisão → preparação separada da release para `main`.

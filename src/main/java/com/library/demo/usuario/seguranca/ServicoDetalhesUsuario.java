@@ -1,6 +1,5 @@
 package com.library.demo.usuario.seguranca;
 
-import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
 import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.Usuario;
@@ -43,14 +42,8 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
                     "Esta conta utiliza login pelo Google");
         }
 
-        VinculoUsuarioBiblioteca vinculo;
-        try {
-            vinculo = servicoVinculo.obterVinculoAtual(usuario);
-        } catch (ExcecaoAcessoBiblioteca excecao) {
-            throw new UsernameNotFoundException(
-                    "Usuário não encontrado",
-                    excecao);
-        }
+        VinculoUsuarioBiblioteca vinculo =
+                servicoVinculo.garantirVinculoAtual(usuario);
 
         return User.builder()
                 .username(usuario.getEmail())

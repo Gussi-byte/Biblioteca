@@ -32,7 +32,7 @@ function criarPainelEmprestimos({
     devolvidosNoMes: document.getElementById("resumoDevolvidosMes"),
   };
   let emprestimos = [];
-  let statusAba = "TODOS";
+  let statusAba = "EMPRESTADO";
 
   const obterFiltrados = () =>
     filtrarEmprestimos(emprestimos, {
@@ -64,7 +64,9 @@ function criarPainelEmprestimos({
     const visiveis = document.createElement("strong");
     const total = document.createElement("strong");
     visiveis.textContent = String(quantidade);
-    total.textContent = String(emprestimos.length);
+    total.textContent = String(
+      filtrarEmprestimos(emprestimos, { statusAba }).length,
+    );
     contador.replaceChildren(
       "Exibindo ",
       visiveis,
@@ -204,11 +206,29 @@ function criarPainelEmprestimos({
   abasStatus?.addEventListener("click", (evento) => {
     const botao = evento.target.closest("button[data-status]");
     if (!botao) return;
-    statusAba = botao.dataset.status || "TODOS";
-    abasStatus.querySelectorAll("button").forEach((item) => {
+    statusAba = botao.dataset.status || "EMPRESTADO";
+    abasStatus.querySelectorAll("button[data-status]").forEach((item) => {
       item.classList.toggle("active", item === botao);
     });
     renderizar();
+  });
+  // Recalcula o mês mesmo quando a tela permanece aberta durante a virada.
+  const atualizarPeriodo = () => {
+    renderizarResumo();
+    renderizar();
+  };
+  const agendarViradaDoDia = () => {
+    const agora = new Date();
+    const amanha = new Date(agora);
+    amanha.setHours(24, 0, 0, 0);
+    setTimeout(() => {
+      atualizarPeriodo();
+      agendarViradaDoDia();
+    }, amanha.getTime() - agora.getTime());
+  };
+  agendarViradaDoDia();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) atualizarPeriodo();
   });
   corpoTabela?.addEventListener("click", (evento) => {
     const botao = evento.target.closest("button[data-acao]");

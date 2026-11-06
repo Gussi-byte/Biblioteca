@@ -1,6 +1,7 @@
 package com.library.demo.biblioteca.aplicacao;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,11 +41,16 @@ public class PortalBibliotecasService {
 
     @Transactional(readOnly = true)
     public BibliotecaPortalResponse obterPublicaAtiva(String slug) {
+        return localizarPublicaAtiva(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<BibliotecaPortalResponse> localizarPublicaAtiva(String slug) {
         return bibliotecas.findBySlugAndAtivaTrueAndVisibilidade(
                         slug,
                         VisibilidadeBiblioteca.PUBLICA)
-                .map(this::converter)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .map(this::converter);
     }
 
     private BibliotecaPortalResponse converter(Biblioteca biblioteca) {

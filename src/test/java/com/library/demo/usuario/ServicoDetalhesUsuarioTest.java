@@ -1,7 +1,6 @@
 package com.library.demo.usuario;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -11,9 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
-import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
 import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
@@ -45,7 +41,7 @@ class ServicoDetalhesUsuarioTest {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.obterVinculoAtual(usuario)).thenReturn(vinculo);
+        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
         when(vinculo.getPerfil()).thenReturn(PerfilUsuario.ADMINISTRADOR);
         when(vinculo.getAtivo()).thenReturn(true);
 
@@ -61,7 +57,7 @@ class ServicoDetalhesUsuarioTest {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.obterVinculoAtual(usuario)).thenReturn(vinculo);
+        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
         when(vinculo.getAtivo()).thenReturn(false);
 
         var detalhes = service.loadUserByUsername(usuario.getEmail());
@@ -72,16 +68,19 @@ class ServicoDetalhesUsuarioTest {
     }
 
     @Test
-    void deveNegarLoginSemVinculoInstitucional() {
+    void deveCriarVinculoInstitucionalAoEntrarComContaCentral() {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.obterVinculoAtual(usuario))
-                .thenThrow(new ExcecaoAcessoBiblioteca("Vínculo inativo."));
+        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
+        when(vinculo.getPerfil()).thenReturn(PerfilUsuario.LEITOR);
+        when(vinculo.getAtivo()).thenReturn(true);
 
-        assertThrows(
-                UsernameNotFoundException.class,
-                () -> service.loadUserByUsername(usuario.getEmail()));
+        var detalhes = service.loadUserByUsername(usuario.getEmail());
+
+        assertEquals(
+                "ROLE_LEITOR",
+                detalhes.getAuthorities().iterator().next().getAuthority());
     }
 
     private Usuario usuarioAtivo() {

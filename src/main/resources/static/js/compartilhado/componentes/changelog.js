@@ -1,4 +1,4 @@
-const CHAVE_ULTIMA_VERSAO = "biblioteca.changelog.ultima-versao";
+const CHAVE_ULTIMA_VERSAO = "portal.changelog.ultima-versao";
 
 function deveExibirChangelog(armazenamento, versao) {
   if (!versao) return false;

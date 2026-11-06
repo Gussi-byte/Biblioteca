@@ -102,17 +102,19 @@ public class EmprestimoService {
         return Math.abs(dias) + " dias em atraso";
     }
 
-    /** Retorna a fila administrativa em ordem de movimentação mais recente. */
+    /** Lista ativos e devoluções do mês, preservando o histórico persistido. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listar() {
         Long bibliotecaId = bibliotecaAtual.obter().getId();
+        LocalDate inicioMes = LocalDate.now(clock).withDayOfMonth(1);
         Set<Long> emprestimosComHistorico = new HashSet<>(
                 solicitacaoRenovacaoRepository
                         .findEmprestimoIdsComHistoricoByBibliotecaId(bibliotecaId));
 
         return emprestimoRepository
-                .findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(
-                        bibliotecaId)
+                .consultarFilaAdministrativa(
+                        bibliotecaId, StatusEmprestimo.ATIVO,
+                        inicioMes, inicioMes.plusMonths(1))
                 .stream()
                 .map(emprestimo -> paraResposta(
                         emprestimo,

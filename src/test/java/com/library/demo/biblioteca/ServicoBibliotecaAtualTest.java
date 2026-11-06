@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.util.Optional;
 
@@ -17,6 +18,7 @@ import com.library.demo.biblioteca.configuracao.PropriedadesContextoBiblioteca;
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.persistencia.BibliotecaRepository;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.ContextoBiblioteca;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoBibliotecaAtualTest {
@@ -24,13 +26,20 @@ class ServicoBibliotecaAtualTest {
     @Mock
     private BibliotecaRepository bibliotecas;
 
+    @Mock
+    private ContextoBiblioteca contexto;
+
     private PropriedadesContextoBiblioteca propriedades;
     private ServicoBibliotecaAtual servico;
 
     @BeforeEach
     void configurar() {
         propriedades = new PropriedadesContextoBiblioteca();
-        servico = new ServicoBibliotecaAtual(bibliotecas, propriedades);
+        servico = new ServicoBibliotecaAtual(
+                bibliotecas,
+                propriedades,
+                contexto);
+        lenient().when(contexto.slugSelecionado()).thenReturn(Optional.empty());
     }
 
     @Test
@@ -55,6 +64,20 @@ class ServicoBibliotecaAtualTest {
                 .thenReturn(Optional.of(biblioteca));
 
         assertEquals(biblioteca, servico.obter());
+    }
+
+    @Test
+    void devePriorizarBibliotecaSelecionadaNoPortal() {
+        Biblioteca biblioteca = new Biblioteca(
+                "Biblioteca Comunitária",
+                "biblioteca-comunitaria");
+        when(contexto.slugSelecionado())
+                .thenReturn(Optional.of("biblioteca-comunitaria"));
+        when(bibliotecas.findBySlugAndAtivaTrue("biblioteca-comunitaria"))
+                .thenReturn(Optional.of(biblioteca));
+
+        assertEquals(biblioteca, servico.obter());
+        verify(bibliotecas).findBySlugAndAtivaTrue("biblioteca-comunitaria");
     }
 
     @Test

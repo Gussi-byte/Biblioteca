@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1020" fill="none">
+  <defs>
+    <radialGradient id="tile-highlight">
+      <stop stop-color="#8b7a9b" stop-opacity=".045" />
+      <stop offset="1" stop-color="#8b7a9b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tile-graphite" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8b7a9b" stop-opacity=".06" />
+      <stop offset="1" stop-color="#49385f" stop-opacity=".2" />
+    </linearGradient>
+    <linearGradient id="tile-raised" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".7" />
+      <stop offset=".45" stop-color="#b8aebf" stop-opacity=".08" />
+      <stop offset="1" stop-color="#5f4b78" stop-opacity=".16" />
+    </linearGradient>
+    <filter id="tile-depth" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="1" dy="2" stdDeviation="1.2" flood-color="#303640" flood-opacity=".12" />
+    </filter>
+    <g id="banner-tiles">
+      <g fill="#8b7a9b" fill-opacity=".07">
+        <rect width="34" height="34" />
+        <rect x="34" y="34" width="34" height="34" />
+        <rect x="68" width="34" height="34" />
+      </g>
+      <path d="M0 68H68V102H102" stroke="#8b7a9b" stroke-opacity=".13" />
+    </g>
+    <g id="banner-tiles-step">
+      <g fill="#8b7a9b" fill-opacity=".07">
+        <rect x="34" width="34" height="34" />
+        <rect x="68" y="34" width="34" height="34" />
+        <rect x="102" width="34" height="34" />
+      </g>
+      <path d="M0 68H34V102H102" stroke="#8b7a9b" stroke-opacity=".13" />
+    </g>
+    <g id="tiles-corner">
+      <g fill="#8b7a9b" fill-opacity=".07">
+        <rect width="34" height="34" />
+        <rect y="68" width="34" height="34" />
+      </g>
+      <rect y="34" width="34" height="34" fill="url(#tile-graphite)" />
+      <rect x="34" y="68" width="34" height="34" fill="url(#tile-raised)" filter="url(#tile-depth)" />
+      <path d="M34 0V68H68V102H0M0 34H34M0 68H34M68 68H102V34H68"
+        stroke="#8b7a9b" stroke-opacity=".13" />
+      <path d="M34 101V68H67" stroke="#ffffff" stroke-opacity=".5" />
+    </g>
+    <g id="tiles-depth-step">
+      <use href="#banner-tiles-step" />
+      <rect x="34" width="34" height="34" fill="url(#tile-graphite)" />
+      <rect x="68" y="34" width="34" height="34" fill="url(#tile-raised)" filter="url(#tile-depth)" />
+      <path d="M68 67V34H101" stroke="#ffffff" stroke-opacity=".5" />
+    </g>
+    <g id="tiles-bridge">
+      <g fill="#8b7a9b" fill-opacity=".07">
+        <rect y="34" width="34" height="34" />
+        <rect x="102" y="34" width="34" height="34" />
+      </g>
+      <rect x="34" width="34" height="34" fill="url(#tile-graphite)" />
+      <g stroke="#8b7a9b" stroke-opacity=".13">
+        <rect x="34" y="34" width="34" height="34" />
+        <rect x="68" width="34" height="34" />
+        <path d="M68 68V102H102V68H136" />
+      </g>
+    </g>
+    <g id="tiles-staircase">
+      <g fill="#8b7a9b" fill-opacity=".07">
+        <rect y="68" width="34" height="34" />
+        <rect x="34" y="34" width="34" height="34" />
+      </g>
+      <rect x="68" width="34" height="34" fill="url(#tile-raised)" />
+      <g stroke="#8b7a9b" stroke-opacity=".13">
+        <rect y="34" width="34" height="34" />
+        <path d="M34 102H68V68H102V34H136" />
+      </g>
+    </g>
+  </defs>
+  <g fill="url(#tile-highlight)">
+    <ellipse cx="1050" cy="130" rx="145" ry="120" />
+    <ellipse cx="740" cy="775" rx="160" ry="135" />
+  </g>
+  <use href="#banner-tiles" transform="translate(34 34) scale(.75)" />
+  <use href="#tiles-corner" transform="translate(1000 80) scale(1.15)" />
+  <use href="#banner-tiles-step" transform="translate(340 420) scale(.65)" opacity=".7" />
+  <use href="#tiles-bridge" transform="translate(1270 500) scale(.85)" />
+  <use href="#tiles-depth-step" transform="translate(680 720) scale(1.15)" opacity=".8" />
+  <use href="#tiles-staircase" transform="translate(68 900) scale(.8)" opacity=".7" />
+</svg>

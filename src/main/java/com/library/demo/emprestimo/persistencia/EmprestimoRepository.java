@@ -33,8 +33,19 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
                         @Param("id") Long id,
                         @Param("bibliotecaId") Long bibliotecaId);
 
-        List<Emprestimo> findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(
-                        Long bibliotecaId);
+        @Query("""
+                        select e from Emprestimo e
+                        where e.biblioteca.id = :bibliotecaId
+                          and (e.status = :ativo
+                               or (e.dataDevolucaoReal >= :inicioMes
+                                   and e.dataDevolucaoReal < :proximoMes))
+                        order by e.dataEmprestimo desc, e.id desc
+                        """)
+        List<Emprestimo> consultarFilaAdministrativa(
+                        @Param("bibliotecaId") Long bibliotecaId,
+                        @Param("ativo") StatusEmprestimo ativo,
+                        @Param("inicioMes") LocalDate inicioMes,
+                        @Param("proximoMes") LocalDate proximoMes);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores" })
         List<Emprestimo> findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(

@@ -8,7 +8,6 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.RegrasUsuario;
@@ -60,7 +59,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
-            validarAcessoInstitucional(vinculado);
+            garantirAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -107,7 +106,7 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
-            validarAcessoInstitucional(vinculado);
+            garantirAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -169,7 +168,7 @@ public class GoogleAccountService {
                         "A conta local não foi encontrada."));
 
         validarContaAtiva(usuario);
-        validarAcessoInstitucional(usuario);
+        garantirAcessoInstitucional(usuario);
 
         if (!usuario.getEmail().equalsIgnoreCase(identidade.email())) {
             throw falha("google_email_diferente",
@@ -255,12 +254,8 @@ public class GoogleAccountService {
         }
     }
 
-    private void validarAcessoInstitucional(Usuario usuario) {
-        try {
-            servicoVinculo.obterVinculoAtual(usuario);
-        } catch (ExcecaoAcessoBiblioteca excecao) {
-            throw falha("biblioteca_acesso_negado", excecao.getMessage());
-        }
+    private void garantirAcessoInstitucional(Usuario usuario) {
+        servicoVinculo.garantirVinculoAtual(usuario);
     }
 
     private String gerarNomeUnico(String nome, String email) {

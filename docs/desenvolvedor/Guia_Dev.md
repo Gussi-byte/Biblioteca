@@ -1,158 +1,164 @@
-# Guia de desenvolvimento
+# Instalar e executar localmente
 
-Este é o ponto de entrada para instalar e executar a Biblioteca Digital.
+Este é o único guia de preparação do ambiente local.
 
 ## Requisitos
 
 - Git;
 - Java 26;
-- Node.js 24 com npm;
-- PostgreSQL 16;
-- Docker ou Podman somente para validar a imagem/deploy.
+- Maven 3.9+ disponível como `mvn.cmd`;
+- Node.js 24 e npm;
+- PostgreSQL 16, local ou por Docker/Container Tools.
 
-O Maven Wrapper acompanha o repositório. Confirme as versões:
+Confirme:
 
 ```powershell
 java --version
 node --version
-npm.cmd --version
-psql --version
+npm --version
+mvn.cmd --version
+docker --version
 ```
 
-## Instalação local passo a passo
-
-1. Clone ou abra o repositório e entre na raiz:
+Se `mvn.cmd` não estiver no `PATH`, mas o wrapper já tiver baixado uma
+distribuição Maven, habilite-a na sessão atual:
 
 ```powershell
-Set-Location C:\Pasta_programador\Biblioteca
+$maven = Get-ChildItem "$env:USERPROFILE\.m2\wrapper\dists" `
+  -Recurse -Filter mvn.cmd | Sort-Object LastWriteTime -Descending `
+  | Select-Object -First 1
+if (-not $maven) { throw "Instale o Maven 3.9+ antes de continuar." }
+$env:Path = "$(Split-Path $maven.FullName);$env:Path"
+mvn.cmd --version
 ```
 
-2. Crie o arquivo local de configuração:
+Para uso permanente, instale o Maven e adicione sua pasta `bin` ao `Path` do
+usuário.
+
+## 1. Obter o projeto
+
+```powershell
+git clone https://github.com/Gussi-byte/Biblioteca.git
+Set-Location Biblioteca
+```
+
+Não copie `.git`, `target`, `node_modules`, uploads ou arquivos de ambiente de
+outra instalação.
+
+## 2. Configurar o ambiente
 
 ```powershell
 Copy-Item Auth.env.example Auth.env
 ```
 
-3. Crie banco e usuário descartáveis de desenvolvimento:
+Edite `Auth.env`. Exemplo mínimo para PostgreSQL local na porta 5432:
+
+```properties
+DB_URL=jdbc:postgresql://localhost:5432/biblioteca
+DB_USERNAME=biblioteca_user
+DB_PASSWORD=troque-esta-senha
+DB_NAME=biblioteca
+FLYWAY_BASELINE_ON_MIGRATE=false
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+REMEMBER_ME_KEY=troque-por-uma-chave-aleatoria
+REMEMBER_ME_DAYS=14
+REMEMBER_ME_SECURE_COOKIE=false
+SESSION_COOKIE_SECURE=false
+```
+
+Gere uma chave local estável:
+
+```powershell
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+Cole o resultado em `REMEMBER_ME_KEY`. `Auth.env` é ignorado pelo Git; nunca o
+commite. Google OAuth é opcional em desenvolvimento.
+
+## 3. Iniciar o PostgreSQL
+
+### Opção A — Docker
+
+O compose publica o banco na porta 5433 do host:
+
+```powershell
+docker network create biblioteca-network
+docker compose -f docker-compose-db.yml up -d
+docker compose -f docker-compose-db.yml ps
+```
+
+Nesse caso, altere:
+
+```properties
+DB_URL=jdbc:postgresql://localhost:5433/biblioteca
+```
+
+### Opção B — PostgreSQL já instalado
+
+Crie usuário e banco com uma conta administrativa:
 
 ```sql
 CREATE ROLE biblioteca_user LOGIN PASSWORD 'troque-esta-senha';
 CREATE DATABASE biblioteca OWNER biblioteca_user;
 ```
 
-4. Preencha `Auth.env`. Nunca faça commit desse arquivo.
+O Flyway cria e valida o schema ao iniciar. Não use
+`FLYWAY_BASELINE_ON_MIGRATE=true` em banco novo.
 
-```dotenv
-# Banco
-DB_URL=jdbc:postgresql://localhost:5432/biblioteca
-DB_USERNAME=biblioteca_user
-DB_PASSWORD=troque-esta-senha
-DB_NAME=biblioteca
-FLYWAY_BASELINE_ON_MIGRATE=false
-FLYWAY_ENABLED=true
-
-# Instituição e arquivos
-BIBLIOTECA_SLUG_PADRAO=biblioteca-municipal
-UPLOAD_DIR=uploads
-SERVER_PORT=8080
-
-# Google OIDC (opcional no desenvolvimento)
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# Login persistente e sessão
-REMEMBER_ME_KEY=gere-uma-chave-aleatoria-com-no-minimo-32-caracteres
-REMEMBER_ME_DAYS=14
-REMEMBER_ME_SECURE_COOKIE=false
-REMEMBER_ME_CLEANUP_MS=86400000
-SESSION_COOKIE_SECURE=false
-SESSION_TIMEOUT=30m
-
-# Proteção contra tentativas repetidas
-AUTH_LOGIN_MAX_FAILURES=5
-AUTH_LOGIN_MAX_FAILURES_PER_ORIGIN=20
-AUTH_LOGIN_WINDOW=15m
-AUTH_LOGIN_BLOCK_DURATION=1m
-AUTH_LOGIN_MAX_ENTRIES=10000
-
-# Regras e tarefas
-BIBLIOTECA_RENOVACAO_PRAZO_DIAS=7
-BIBLIOTECA_RESERVA_PRAZO_DIAS=3
-BIBLIOTECA_RESERVA_VERIFICACAO_EXPIRACAO_MS=60000
-BIBLIOTECA_NOTIFICACAO_EMPRESTIMO_AVISO_DIAS=2
-BIBLIOTECA_NOTIFICACAO_RESERVA_AVISO_HORAS=24
-BIBLIOTECA_NOTIFICACAO_VERIFICACAO_LEMBRETES_MS=60000
-
-# Open Library
-OPEN_LIBRARY_ENABLED=true
-OPEN_LIBRARY_USER_AGENT=BibliotecaHub/0.3.1
-OPEN_LIBRARY_CONTACT_EMAIL=desenvolvedor@example.com
-OPEN_LIBRARY_MIN_INTERVAL=1s
-
-# Diagnóstico JPA opcional
-JPA_SHOW_SQL=false
-JPA_FORMAT_SQL=false
-```
-
-Para gerar `REMEMBER_ME_KEY` no PowerShell:
+## 4. Preparar o frontend
 
 ```powershell
-$gerador = [Security.Cryptography.RandomNumberGenerator]::Create()
-$bytes = New-Object byte[] 48
-$gerador.GetBytes($bytes)
-[Convert]::ToBase64String($bytes)
-$gerador.Dispose()
+npm ci
+npm run build:css
+npm run check:css
 ```
 
-5. Instale dependências e gere os bundles:
+Os bundles CSS são gerados localmente e não são versionados.
+
+## 5. Executar a aplicação
 
 ```powershell
-npm.cmd ci
-npm.cmd run build:css
+mvn.cmd spring-boot:run
 ```
 
-6. Inicie a aplicação:
+O wrapper atual funciona no runner Linux do CI, mas o bootstrap de
+`mvnw.cmd` falha no Windows deste projeto. Use o Maven instalado localmente até
+que o wrapper seja corrigido em lote próprio.
+
+Acesse:
+
+- portal: `http://localhost:8080/`;
+- login central: `http://localhost:8080/login`;
+- cadastro central: `http://localhost:8080/cadastro`.
+
+## 6. Verificação rápida
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+npm run test:js
+mvn.cmd test
 ```
 
-Acesse `http://localhost:8080/`. Flyway aplica o schema e Hibernate apenas o
-valida. Sem uma `REMEMBER_ME_KEY` estável, o desenvolvimento usa chave
-temporária e logins lembrados expiram ao reiniciar.
+Confirme no terminal que o Flyway concluiu sem erro e que a aplicação iniciou
+na porta 8080.
 
-## Variáveis exclusivas de teste
+## Parar e limpar somente o ambiente local
 
-Use somente banco descartável:
+Interrompa o Spring com `Ctrl+C`. Para parar o banco Docker:
 
 ```powershell
-$env:TEST_POSTGRES_URL = "jdbc:postgresql://localhost:5432/biblioteca_test"
-$env:TEST_POSTGRES_USERNAME = "biblioteca_test"
-$env:TEST_POSTGRES_PASSWORD = "biblioteca_test"
-.\mvnw.cmd test
+docker compose -f docker-compose-db.yml down
 ```
 
-## Secrets do GitHub Actions
+Não acrescente `-v` se quiser preservar o banco local.
 
-Configure em **Settings → Secrets and variables → Actions**:
+## Problemas comuns
 
-| Secret | Exemplo/uso |
-| --- | --- |
-| `SERVER_HOST` | IP ou DNS do servidor |
-| `SERVER_PORT` | Porta SSH, normalmente `22` |
-| `SERVER_USER` | Usuário restrito de deploy |
-| `SSH_PRIVATE_KEY` | Chave privada exclusiva do deploy |
-| `DB_PASSWORD` | Senha forte do PostgreSQL remoto |
-| `GOOGLE_CLIENT_ID` | Cliente OAuth do ambiente |
-| `GOOGLE_CLIENT_SECRET` | Segredo OAuth do ambiente |
-| `REMEMBER_ME_KEY` | Chave aleatória estável, mínimo 32 caracteres |
-
-`GITHUB_TOKEN` é fornecido pelo Actions. Não copie secrets reais para
-`Auth.env.example`, documentação, issue ou log.
-
-## Próximas leituras
-
-- [Arquitetura](arquitetura.md)
-- [Frontend](frontend.md)
-- [Banco e deploy](banco-e-deploy.md)
-- [Testes e contribuição](testes-e-contribuicao.md)
+- **Porta 8080 ocupada:** defina `SERVER_PORT` em `Auth.env`.
+- **Banco recusou conexão:** confirme porta, usuário, senha e container saudável.
+- **CSS ausente:** execute `npm ci` e `npm run build:css`.
+- **OAuth indisponível:** configure as credenciais ou use login local.
+- **PowerShell bloqueou `.ps1`:** use `-ExecutionPolicy Bypass` somente no
+  processo indicado pelo guia de testes; não altere a política global.

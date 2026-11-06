@@ -107,7 +107,8 @@ class PackageArchitectureTest {
                     "com.library.demo.biblioteca.configuracao",
                     "com.library.demo.biblioteca.dominio",
                     "com.library.demo.biblioteca.persistencia",
-                    "com.library.demo.biblioteca.web.controller")),
+                    "com.library.demo.biblioteca.web.controller",
+                    "com.library.demo.biblioteca.web.sessao")),
             Map.entry("catalogo", Set.of(
                     "com.library.demo.catalogo",
                     "com.library.demo.catalogo.aplicacao",
@@ -254,6 +255,44 @@ class PackageArchitectureTest {
         assertTrue(
                 violacoes.isEmpty(),
                 () -> "O catálogo compartilhado depende do acervo institucional:\n"
+                        + String.join("\n", violacoes));
+    }
+
+    @Test
+    void compartilhadoNaoDeveDependerDeModulosDeNegocio()
+            throws IOException {
+        Set<String> modulosDeNegocio = Set.of(
+                "acervo",
+                "biblioteca",
+                "catalogo",
+                "emprestimo",
+                "integracao",
+                "notificacao",
+                "preferencia",
+                "reserva",
+                "usuario");
+        List<String> violacoes = new ArrayList<>();
+
+        for (Path arquivo : arquivosJava()) {
+            String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+            String pacote = extrairPackage(conteudo);
+            if (pacote == null
+                    || !pacote.startsWith("com.library.demo.compartilhado")) {
+                continue;
+            }
+
+            conteudo.lines()
+                    .map(linha -> linha.trim())
+                    .filter(linha -> modulosDeNegocio.stream().anyMatch(
+                            modulo -> linha.startsWith(
+                                    "import com.library.demo." + modulo + ".")))
+                    .forEach(importacao -> violacoes.add(
+                            relativo(arquivo) + " -> " + importacao));
+        }
+
+        assertTrue(
+                violacoes.isEmpty(),
+                () -> "O pacote compartilhado depende de modulos de negocio:\n"
                         + String.join("\n", violacoes));
     }
 

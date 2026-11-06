@@ -263,7 +263,9 @@ class EmprestimoServiceTest {
                 emprestimoComPrazo(3L, LocalDate.of(2026, 9, 22)),
                 emprestimoComPrazo(4L, LocalDate.of(2026, 9, 21)),
                 emprestimoComPrazo(5L, LocalDate.of(2026, 9, 20)));
-        when(emprestimos.findAllByBibliotecaIdOrderByDataEmprestimoDescIdDesc(1L))
+        when(emprestimos.consultarFilaAdministrativa(
+                1L, StatusEmprestimo.ATIVO,
+                LocalDate.of(2026, 9, 1), LocalDate.of(2026, 10, 1)))
                 .thenReturn(fila);
         when(renovacoes.findEmprestimoIdsComHistoricoByBibliotecaId(1L))
                 .thenReturn(List.of(2L));

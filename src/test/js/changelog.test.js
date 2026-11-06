@@ -31,3 +31,19 @@ test("exibe cada versão somente uma vez no navegador", () => {
 test("não abre o changelog sem uma versão definida", () => {
   assert.equal(deveExibirChangelog(criarArmazenamento(), ""), false);
 });
+
+test("mostra a release 0.4.1 uma vez mesmo após registrar a versão anterior", () => {
+  const armazenamento = criarArmazenamento();
+  registrarVisualizacao(armazenamento, "0.3.1");
+  assert.equal(deveExibirChangelog(armazenamento, "0.4.1"), true);
+  registrarVisualizacao(armazenamento, "0.4.1");
+  assert.equal(deveExibirChangelog(armazenamento, "0.4.1"), false);
+});
+
+test("primeiro acesso ao portal mostra novidades mesmo após visualização na biblioteca", () => {
+  const armazenamento = criarArmazenamento();
+  armazenamento.setItem("biblioteca.changelog.ultima-versao", "0.3.1");
+  assert.equal(deveExibirChangelog(armazenamento, "0.3.1"), true);
+  registrarVisualizacao(armazenamento, "0.3.1");
+  assert.equal(deveExibirChangelog(armazenamento, "0.3.1"), false);
+});

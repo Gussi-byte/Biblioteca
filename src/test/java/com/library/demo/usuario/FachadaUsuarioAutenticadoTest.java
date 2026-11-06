@@ -14,6 +14,8 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
+import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
@@ -77,6 +79,35 @@ class FachadaUsuarioAutenticadoTest {
                     SecurityContextHolder.getContext()
                             .getAuthentication()
                             .getName());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void deveAtualizarPerfilAoTrocarDeBibliotecaNoPortal() {
+        FachadaUsuarioAutenticado fachada = new FachadaUsuarioAutenticado(
+                mock(UsuarioRepository.class));
+        VinculoUsuarioBiblioteca vinculo = mock(VinculoUsuarioBiblioteca.class);
+        var autenticacao = UsernamePasswordAuthenticationToken.authenticated(
+                "conta@portal.test",
+                null,
+                List.of(() -> "ROLE_ADMINISTRADOR"));
+        when(vinculo.getAtivo()).thenReturn(true);
+        when(vinculo.getPerfil()).thenReturn(PerfilUsuario.LEITOR);
+        SecurityContextHolder.getContext().setAuthentication(autenticacao);
+
+        try {
+            fachada.atualizarPerfilInstitucional(autenticacao, vinculo);
+
+            assertEquals(
+                    "ROLE_LEITOR",
+                    SecurityContextHolder.getContext()
+                            .getAuthentication()
+                            .getAuthorities()
+                            .iterator()
+                            .next()
+                            .getAuthority());
         } finally {
             SecurityContextHolder.clearContext();
         }

@@ -12,6 +12,7 @@ import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaRepository;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 /** Centraliza a criação e a validação dos vínculos institucionais. */
 @Service
@@ -19,26 +20,32 @@ public class ServicoVinculoBiblioteca {
 
     private final VinculoUsuarioBibliotecaRepository vinculos;
     private final ServicoBibliotecaAtual bibliotecaAtual;
+    private final UsuarioRepository usuarios;
 
     public ServicoVinculoBiblioteca(
             VinculoUsuarioBibliotecaRepository vinculos,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            UsuarioRepository usuarios) {
         this.vinculos = vinculos;
         this.bibliotecaAtual = bibliotecaAtual;
+        this.usuarios = usuarios;
     }
 
     /** Cria o vínculo ausente sem reativar ou alterar um vínculo já existente. */
     @Transactional
     public VinculoUsuarioBiblioteca garantirVinculoAtual(Usuario usuario) {
         validarUsuarioPersistido(usuario);
+        Usuario usuarioBloqueado = usuarios.findByIdForUpdate(usuario.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "O usuário informado não existe mais."));
         Biblioteca biblioteca = bibliotecaAtual.obter();
 
         return vinculos.findByUsuarioIdAndBibliotecaId(
-                usuario.getId(), biblioteca.getId())
+                usuarioBloqueado.getId(), biblioteca.getId())
                 .orElseGet(() -> vinculos.save(new VinculoUsuarioBiblioteca(
-                        usuario,
+                        usuarioBloqueado,
                         biblioteca,
-                        perfilInicial(usuario))));
+                        perfilInicial(usuarioBloqueado, biblioteca))));
     }
 
     /** Obtém o vínculo atual mesmo quando o acesso institucional está suspenso. */
@@ -80,7 +87,13 @@ public class ServicoVinculoBiblioteca {
                 .toList();
     }
 
-    private PerfilUsuario perfilInicial(Usuario usuario) {
+    private PerfilUsuario perfilInicial(
+            Usuario usuario,
+            Biblioteca biblioteca) {
+        if (!bibliotecaAtual.ehBibliotecaPadrao(biblioteca)) {
+            return PerfilUsuario.LEITOR;
+        }
+
         return usuario.getPerfil() == null
                 ? PerfilUsuario.LEITOR
                 : usuario.getPerfil();
