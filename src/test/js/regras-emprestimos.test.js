@@ -74,13 +74,47 @@ test("identifica empréstimos com vencimento nos próximos sete dias", () => {
   );
 });
 
+test("abre somente empréstimos correntes por padrão", () => {
+  assert.deepEqual(
+    filtrarEmprestimos(emprestimos, {}, hoje).map(({ id }) => id),
+    [1],
+  );
+});
+
+test("devoluções do mês somem da fila e o contador zera ao virar o mês", () => {
+  const filtros = { statusAba: "DEVOLVIDO" };
+  assert.deepEqual(
+    filtrarEmprestimos(emprestimos, filtros, hoje).map(({ id }) => id),
+    [3],
+  );
+  const proximoMes = new Date(2026, 10, 1);
+  assert.deepEqual(filtrarEmprestimos(emprestimos, filtros, proximoMes), []);
+  assert.equal(resumirEmprestimos(emprestimos, proximoMes).devolvidosNoMes, 0);
+  assert.equal(emprestimos.length, 4);
+});
+
+test("usa a devolução real e separa dezembro de janeiro na virada do ano", () => {
+  const historico = [
+    { id: 1, status: "DEVOLVIDO", dataDevolucaoReal: "2026-12-31" },
+    { id: 2, status: "DEVOLVIDO", dataDevolucaoReal: "2027-01-01" },
+    { id: 3, status: "DEVOLVIDO", dataDevolucaoReal: null },
+  ];
+  const janeiro = new Date(2027, 0, 1);
+  assert.deepEqual(
+    filtrarEmprestimos(historico, { statusAba: "DEVOLVIDO" }, janeiro)
+      .map(({ id }) => id),
+    [2],
+  );
+  assert.equal(resumirEmprestimos(historico, janeiro).devolvidosNoMes, 1);
+});
+
 test("combina busca, status, usuário e período sem alterar a lista original", () => {
   const resultado = filtrarEmprestimos(
     emprestimos,
     {
       termo: "memorias",
       status: "EMPRESTADO",
-      statusAba: "TODOS",
+      statusAba: "EMPRESTADO",
       usuario: "10",
       dataInicial: "2026-10-01",
       dataFinal: "2026-10-20",

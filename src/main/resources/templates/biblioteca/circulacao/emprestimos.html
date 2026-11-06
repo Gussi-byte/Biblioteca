@@ -13,7 +13,6 @@
     <link rel="stylesheet" th:href="@{/css/bundles/emprestimos.min.css}" />
     <link rel="stylesheet" th:href="@{/css/bundles/sidebar.min.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
-    <th:block th:replace="~{fragments/changelog :: styles}"> </th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -152,12 +151,9 @@
           class="status-tabs"
           id="abasStatus"
         >
-          <button class="active" data-status="TODOS" type="button">
-            Todos
-          </button>
-          <button data-status="EMPRESTADO" type="button">Emprestados</button>
+          <button class="active" data-status="EMPRESTADO" type="button">Emprestados</button>
           <button data-status="ATRASADO" type="button">Atrasados</button>
-          <button data-status="DEVOLVIDO" type="button">Devolvidos</button>
+          <button data-status="DEVOLVIDO" type="button" title="Devoluções do mês atual; o histórico permanece preservado">Devolvidos no mês</button>
           <button class="requests-tab" data-status="SOLICITACOES" type="button">
             Solicita&ccedil;&otilde;es
             <span class="requests-tab__count" id="contadorSolicitacoesAba">
@@ -807,6 +803,5 @@
     <script type="module" th:src="@{/js/reserva/emprestimos-reservas.js}"></script>
     <script type="module" th:src="@{/js/compartilhado/componentes/sidebar.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"> </th:block>
-    <th:block th:replace="~{fragments/changelog :: component}"> </th:block>
   </body>
 </html>
