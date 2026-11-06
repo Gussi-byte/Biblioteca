@@ -93,3 +93,8 @@ commit pelo Verifly e revisão de segurança das dependências Java/imagem.
 Na preparação de `0.4.1`, a suíte Java repetiu o resultado acima e a suíte
 JavaScript passou a 99 testes, incluindo a reabertura única do changelog ao
 mudar de versão. O JAR `target/library-demo-0.4.1.jar` foi gerado e conferido.
+
+Para a falha de HTML truncado da galeria, execute
+`mvn.cmd "-Dtest=PortalRenderingHttpTest" test`. Esse teste inicia servidor
+HTTP real em loopback, usa H2 isolado e confirma uma primeira visita sem
+cookies e a proteção CSRF. MockMvc não cobre sozinho o envio parcial do HTML.

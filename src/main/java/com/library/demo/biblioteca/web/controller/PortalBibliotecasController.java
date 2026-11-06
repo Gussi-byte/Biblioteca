@@ -1,6 +1,7 @@
 package com.library.demo.biblioteca.web.controller;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,7 +47,9 @@ public class PortalBibliotecasController {
     }
 
     @GetMapping("/portal/bibliotecas")
-    public String exibirGaleria(Model modelo) {
+    public String exibirGaleria(Model modelo, CsrfToken csrfToken) {
+        // Materializa a sessão antes de o template grande enviar os primeiros bytes.
+        csrfToken.getToken();
         modelo.addAttribute("bibliotecas", portal.listarPublicas());
         return "portal/bibliotecas/galeria";
     }

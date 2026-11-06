@@ -97,6 +97,40 @@ alterados nem certificados pelos testes isolados.
 
 ## Autenticação, convites e privacidade
 
+### Incidente de renderização da galeria — 06/11/2026
+
+Na release 0.4.1, uma primeira visita sem sessão a `/portal/bibliotecas`
+interrompeu o HTML antes do formulário POST de entrada. A resposta já anunciava
+200; curl HTTP/1.1 retornou erro 18 (transferência truncada) e o navegador
+apresentou `ERR_HTTP2_PROTOCOL_ERROR`. Não era evidência de corrupção do Git,
+defeito do SVG ou necessariamente falha de configuração do proxy HTTP/2.
+
+Reprodução em servidor servlet real confirmou
+`IllegalStateException: Cannot create a session after the response has been committed`.
+O token CSRF é diferido; seu primeiro uso no formulário, após o envio parcial
+do template grande, tentava criar uma sessão tarde demais.
+Referência: [carregamento diferido de CSRF no Spring Security](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html).
+
+Correção local: `PortalBibliotecasController.exibirGaleria` materializa o
+`CsrfToken` antes de retornar a view. Manter o repositório de sessão, o token
+mascarado e a validação de POST; não desativar CSRF, trocar cookies de segurança
+ou aumentar buffers para esconder a falha.
+
+Regressão: `PortalRenderingHttpTest`, com servidor em loopback/porta aleatória,
+banco H2 isolado e cliente HTTP inicialmente sem cookies. Verifica HTML até
+`</html>`, formulário, script final, rodapé e cookie de sessão. Um segundo teste
+confirma POST sem token recusado e POST com token/cookie redirecionando ao
+cadastro. MockMvc isoladamente não reproduziu o commit parcial da resposta.
+
+A publicação foi autorizada como hotfix 0.4.2. Commit, integração e deploy são
+acompanhados no workflow; só declarar correção em produção depois de testar
+uma primeira requisição pública sem cookies e conferir o HTML completo.
+
+Validação local do patch: a regressão HTTP falhou antes da correção com
+transferência chunked interrompida e passou depois. `clean verify` contabilizou
+311 testes, zero falhas/erros e um skip PostgreSQL. CSS e barreira Repository
+também aprovados. Nenhuma política de autenticação/CSRF foi flexibilizada.
+
 Conta é global; vínculo é institucional. Suspender vínculo não deve desativar a
 identidade central. Produção exige `REMEMBER_ME_KEY` estável com pelo menos 32
 caracteres e cookies Secure sob HTTPS; rotação invalida logins lembrados.
