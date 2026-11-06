@@ -24,6 +24,7 @@ import org.springframework.test.context.DynamicPropertySource;
         "spring.flyway.enabled=true",
         "spring.flyway.baseline-on-migrate=false",
         "spring.jpa.show-sql=false",
+        "debug=false",
         "logging.level.root=WARN",
         "spring.main.banner-mode=off",
         "biblioteca.notificacao.verificacao-lembretes-ms=3600000",
@@ -58,7 +59,7 @@ class FlywayPostgresIntegrationTest {
         Integer migracoes = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history "
                         + "where version in ('1', '2', '3', '4', '5', '6', "
-                        + "'7', '8', '9', '10', '11', '12', '13') "
+                        + "'7', '8', '9', '10', '11', '12', '13', '14', '15') "
                         + "and success = true",
                 Integer.class);
         String tabelaObras = jdbc.queryForObject(
@@ -108,8 +109,14 @@ class FlywayPostgresIntegrationTest {
                         + "where table_schema = 'public' and table_name = 'emprestimos' "
                         + "and column_name = 'reserva_id'",
                 String.class);
+        Integer colunasPortalBibliotecas = jdbc.queryForObject(
+                "select count(*) from information_schema.columns "
+                        + "where table_schema = 'public' and table_name = 'bibliotecas' "
+                        + "and column_name in ('visibilidade', 'descricao', 'localizacao', "
+                        + "'cidade', 'pais')",
+                Integer.class);
 
-        assertEquals(13, migracoes);
+        assertEquals(15, migracoes);
         assertEquals("obras", tabelaObras);
         assertEquals("obras_bibliograficas", tabelaObrasBibliograficas);
         assertEquals("edicoes", tabelaEdicoes);
@@ -122,5 +129,6 @@ class FlywayPostgresIntegrationTest {
         assertEquals("registro_acervo_id", colunaRegistroEmprestimo);
         assertEquals("registro_acervo_id", colunaRegistroReserva);
         assertEquals("reserva_id", colunaReservaEmprestimo);
+        assertEquals(5, colunasPortalBibliotecas);
     }
 }

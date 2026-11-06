@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <header class="portal-header" th:fragment="cabecalho">
+      <a class="portal-brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
+        <span class="portal-brand__icon" aria-hidden="true">
+          <i class="fa-solid fa-book-open"></i>
+        </span>
+        <span class="portal-brand__label" aria-hidden="true">
+          <span class="portal-brand__label-short">PB</span>
+          <span class="portal-brand__label-full">Portal de Bibliotecas</span>
+        </span>
+      </a>
+      <div class="portal-header__actions">
+        <nav class="portal-header__nav" aria-label="Navegação do portal">
+          <a th:href="@{/portal/bibliotecas}">Bibliotecas</a>
+          <a th:href="@{/portal#ajuda}">Como funciona</a>
+        </nav>
+        <a class="portal-header__access" th:href="@{/cadastro}" aria-label="Entrar ou criar conta">
+          <i class="fa-solid fa-user" aria-hidden="true"></i>
+          <span>Entrar / Criar conta</span>
+        </a>
+      </div>
+    </header>
+  </body>
+</html>

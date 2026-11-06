@@ -100,7 +100,6 @@
 
 .preferences-tabs__label,
 .preferences-tab small,
-.preferences-logo-actions small,
 .preferences-field-group > small {
   color: #7c858b;
 }
@@ -154,32 +153,13 @@
 
 .preferences-tabs__tip strong,
 .preferences-upload-button,
-.preferences-text-button,
 .color-input-wrap output {
   color: #4e565b;
 }
 
-.preferences-logo-preview,
 .preferences-upload-zone {
   border-color: #bfc5c9;
   background-color: var(--preferences-surface-alt);
-}
-
-.brand-live-preview {
-  border-color: var(--preferences-line);
-  box-shadow: 0 6px 22px rgb(var(--preferences-shadow-rgb) / 5%);
-}
-
-.brand-live-preview__browser {
-  background: #f0f2f3;
-}
-
-.brand-live-preview__browser span {
-  background: #bcc2c6;
-}
-
-.brand-live-preview__browser small {
-  color: #747d82;
 }
 
 .preferences-upload-zone > i {
@@ -312,7 +292,6 @@
 }
 
 .preferences-upload-status.has-error,
-.preferences-logo-actions small.has-error,
 .crop-editor-status.has-error,
 .preferences-modal__footer > p span.has-error {
   color: var(--preferences-danger);

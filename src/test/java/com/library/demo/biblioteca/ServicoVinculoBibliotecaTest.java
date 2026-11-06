@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import java.util.Optional;
 
@@ -25,6 +26,7 @@ import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.Usuario;
+import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ServicoVinculoBibliotecaTest {
@@ -36,15 +38,20 @@ class ServicoVinculoBibliotecaTest {
     private ServicoBibliotecaAtual bibliotecaAtual;
 
     @Mock
+    private UsuarioRepository usuarios;
+
+    @Mock
     private Biblioteca biblioteca;
 
     private ServicoVinculoBiblioteca service;
 
     @BeforeEach
     void configurar() {
-        service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual);
+        service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual, usuarios);
         when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         when(biblioteca.getId()).thenReturn(7L);
+        lenient().when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca))
+                .thenReturn(true);
     }
 
     @Test
@@ -87,6 +94,21 @@ class ServicoVinculoBibliotecaTest {
     }
 
     @Test
+    void deveCriarLeitorAoVincularContaAOutraBiblioteca() {
+        Usuario usuario = usuario(12L, PerfilUsuario.ADMINISTRADOR);
+        when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca)).thenReturn(false);
+        when(vinculos.findByUsuarioIdAndBibliotecaId(12L, 7L))
+                .thenReturn(Optional.empty());
+        when(vinculos.save(any(VinculoUsuarioBiblioteca.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        VinculoUsuarioBiblioteca resultado =
+                service.garantirVinculoAtual(usuario);
+
+        assertEquals(PerfilUsuario.LEITOR, resultado.getPerfil());
+    }
+
+    @Test
     void deveRecusarUsuarioSemVinculoAtivo() {
         Usuario usuario = usuario(12L, PerfilUsuario.LEITOR);
         when(vinculos.findByUsuarioIdAndBibliotecaIdAndAtivoTrue(12L, 7L))
@@ -118,6 +140,8 @@ class ServicoVinculoBibliotecaTest {
         Usuario usuario = new Usuario();
         usuario.setId(id);
         usuario.setPerfil(perfil);
+        lenient().when(usuarios.findByIdForUpdate(id))
+                .thenReturn(Optional.of(usuario));
         return usuario;
     }
 }

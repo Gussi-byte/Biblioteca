@@ -1,125 +1,175 @@
 # Segurança e recuperação
 
-## Modelo de segurança
+## Modelo de ameaça resumido
 
-- Spring Security controla autenticação, autorização, sessão e CSRF;
-- senhas usam BCrypt;
-- Google OIDC exige e-mail verificado e usa `sub`;
-- Remember-Me armazena token aleatório revogável, não senha;
-- consultas usam JPA/JDBC parametrizado;
-- Thymeleaf escapa texto e frontend prefere `textContent`;
-- uploads são limitados, decodificados e reencodados;
-- biblioteca/vínculo são resolvidos no servidor;
-- eventos de autenticação são pseudonimizados.
+Superfícies principais:
 
-Nunca registrar senha, cookie, token, segredo OAuth/CSRF, corpo completo, e-mail
-ou telefone completos.
+- portal, cadastro, login local e OAuth;
+- APIs autenticadas e administrativas;
+- upload de capa, avatar e identidade visual;
+- cookies de sessão e Remember-Me;
+- PostgreSQL, Flyway, dumps e uploads persistentes;
+- Open Library, Google OIDC, GHCR, GitHub Actions e SSH;
+- navegador, templates e JavaScript.
 
-## Autenticação e convite
+Perfis institucionais: `LEITOR`, `BIBLIOTECARIO` e `ADMINISTRADOR`. Autoridade
+é contextual à biblioteca. Um papel futuro do portal será separado.
 
-`Usuario` é global; acesso institucional pertence a
-`VinculoUsuarioBiblioteca`. Suspensão institucional não desativa a conta.
+## Controles confirmados
 
-Produção exige `REMEMBER_ME_KEY` estável e cookie `Secure`. Rotação invalida
-cookies existentes. Telefone válido no plano brasileiro não comprova posse.
+- Spring Security com CSRF e autorização por método/rota;
+- BCrypt para senhas;
+- Google OIDC com e-mail verificado e identificação por `sub`;
+- sessão com troca de ID, cookie HttpOnly/SameSite e sem URL rewriting;
+- Remember-Me JDBC revogável, chave externa e cookie configurável como Secure;
+- rate limit local para falhas de login por conta/origem;
+- eventos de autenticação pseudonimizados;
+- JPA/JDBC parametrizado;
+- Thymeleaf escapa texto e JavaScript prefere `textContent`;
+- upload validado por conteúdo, dimensão e recodificação;
+- CSRF também na seleção efetiva de biblioteca;
+- Open Library sem URL arbitrária do usuário;
+- GitHub Actions de terceiros fixadas por SHA;
+- Actuator restrito a administrador;
+- barreira local/CI para secrets, dumps, conflitos e corrupção textual.
 
-Convite futuro:
+Nunca registrar senha, token, cookie, segredo OAuth/CSRF, corpo completo ou dado
+pessoal em claro. E-mail/telefone só aparecem em fluxo autorizado.
 
-- token de uso único; persistir hash;
-- biblioteca, destinatário, perfil, expiração, revogação e auditoria;
-- autenticação e correspondência de e-mail antes do vínculo;
-- consumo transacional;
-- resposta não enumerável;
-- privada exige convite; pública segue política.
+## Riscos residuais priorizados
 
-Verificação de e-mail é capacidade da conta global. DNS, sintaxe ou reputação
-não provam posse.
+1. CSP permanece `Report-Only` e permite estilo inline;
+2. rate limit é em memória, reinicia e não coordena múltiplas instâncias;
+3. logs não possuem centralização, retenção, métricas e alertas completos;
+4. container runtime ainda não declara usuário não-root, filesystem read-only,
+   capabilities ou limites de recurso;
+5. porta PostgreSQL é publicada no host e depende de firewall/rede do servidor;
+6. SCA Maven, Dependabot, SBOM, attestation e scan de imagem não estão no CI;
+7. criptografia de volume, banco e dumps não foi comprovada pelo repositório;
+8. rollback de imagem não reverte migration;
+9. contexto ausente ainda possui fallbacks de compatibilidade a remover;
+10. concorrência do primeiro vínculo precisa de teste dedicado;
+11. minimização de DTOs e mensagens públicas exige revisão contínua;
+12. monitoramento de CPU, memória, disco, latência e erros ainda é externo.
 
-## Proteções e lacunas
+Não declarar ausência de SQLi, XSS, SSRF ou corrupção apenas porque os testes
+atuais passaram. O correto é registrar controles testados e cobertura limitada.
 
-Proteções confirmadas: CSRF, queries parametrizadas, escape, escopo
-institucional nos fluxos principais, upload endurecido, rate limit local do
-login, cookies explícitos, CSP Report-Only, Actions por SHA, Open Library sem URL
-arbitrária e Actuator administrativo.
+## Diagnóstico do lote portal/galeria — 06/11/2026
 
-Prioridades pendentes:
+Revisão estática de controllers, serviços, configuração HTTP, templates e ES
+Modules novos: nenhum achado crítico confirmado nesse escopo. Isso não é
+certificação de ausência de vulnerabilidades nem avaliação do servidor real.
 
-1. logs centralizados, retenção, métricas e alertas;
-2. rate limit distribuído e cobertura de cadastro/upload;
-3. promover CSP somente após observar violações;
-4. retenção e revisão de uploads legados;
-5. container não-root, capabilities, read-only, limites e rotação;
-6. Dependabot/SCA/SBOM/attestation/scan;
-7. monitoramento de recursos, erros, latência, login e disco;
-8. erros públicos estáveis sem `getMessage()`;
-9. comprovar criptografia do banco e dumps;
-10. decidir auto-hospedagem/SRI para dependências do navegador.
+Evidências específicas:
 
-Segurança deve ter teste do controle e do caminho legítimo. Scanner ofensivo
-somente em ambiente efêmero, dados sintéticos, taxa limitada e autorização.
+- `galeriaDeveListarPublicasSemExporBibliotecasPrivadasOuInativas`: catálogo
+  público não revela instituições privadas/inativas ou tema institucional;
+- `galeriaDeveEscaparMarcacaoPersistidaNosDadosPublicos`: payloads de imagem
+  com handler e de script são escapados pelo Thymeleaf no HTML renderizado;
+- `selecionarBibliotecaSemCsrfNaoDeveAlterarASessao`: POST sem token é recusado
+  e não seleciona biblioteca;
+- `cadastroCentralEEntradaPublicaDevemManterPerfilLeitor`: cadastro real,
+  login e entrada mantêm autoridade LEITOR, mesmo com `perfil=ADMINISTRADOR`
+  extra no JSON. Compatibilidade administrativa da biblioteca padrão permanece;
+- testes existentes de SQLi, XSS no cadastro, limitação de login, uploads,
+  autorização e isolamento institucional continuam no gate;
+- `npm audit --json`: zero vulnerabilidades informadas pelo registro na data
+  da consulta. Abrange dependências npm, não JARs, imagem ou CDNs.
 
-## Incidente de 25/10/2026
+Limites antes de publicação:
 
-Fatos confirmados:
+1. executar o teste PostgreSQL no CI; sem `TEST_POSTGRES_URL`, ele é ignorado
+   localmente. Docker não foi encontrado no PATH desta sessão;
+2. SCA Maven e scan da imagem ainda não executados neste diagnóstico;
+3. ensaio em navegador real, DAST, OAuth externo e ambiente HTTPS de produção
+   não foram executados. MockMvc valida servidor/HTML, não execução em browser;
+4. manter revisão de CSP Report-Only, observabilidade, enumeração de contas no
+   cadastro, container e exposição do banco descritas nos riscos residuais;
+5. consulta de descoberta carrega toda a coleção pública e ainda conta obras
+   por instituição no serviço, mesmo sem exibir essa contagem na galeria.
+   A paginação de 12 cards é local; rever custo antes de ampliar a rede.
 
-- repositório original tinha packfiles/objetos ilegíveis;
+`git fsck` retornou sucesso, com objetos dangling. Objetos não referenciados,
+sem erro de leitura/hash, não demonstram corrupção e não devem ser apagados
+como parte desta auditoria. Banco real, uploads reais e servidor não foram
+alterados nem certificados pelos testes isolados.
+
+## Autenticação, convites e privacidade
+
+Conta é global; vínculo é institucional. Suspender vínculo não deve desativar a
+identidade central. Produção exige `REMEMBER_ME_KEY` estável com pelo menos 32
+caracteres e cookies Secure sob HTTPS; rotação invalida logins lembrados.
+
+Convite privado futuro:
+
+- token aleatório de uso único; persistir somente hash;
+- biblioteca, e-mail normalizado, perfil, criador, expiração e revogação;
+- autenticação e correspondência de e-mail antes do consumo;
+- consumo transacional e auditável;
+- respostas que não enumerem contas;
+- revogação e reenvio controlados.
+
+Sintaxe, DNS e libphonenumber melhoram qualidade, mas não comprovam posse de
+e-mail ou telefone.
+
+## Teste ofensivo controlado
+
+DAST, Nikto, Gobuster ou payloads de injeção somente com:
+
+- ambiente local/efêmero e autorização explícita;
+- dados sintéticos e backup descartável;
+- alvo e taxa limitados;
+- nenhuma infraestrutura de terceiros;
+- logs e critério de interrupção;
+- achado convertido em teste de regressão.
+
+Console do navegador permite JavaScript por definição e não demonstra XSS. XSS
+exige entrada controlada atravessando a aplicação e executando em outro contexto
+ou sessão.
+
+## Incidente de corrupção de 25/10/2026
+
+Fatos preservados:
+
+- o repositório original tinha objetos/packfiles ilegíveis;
 - arquivos comuns continham trechos de outras linguagens;
-- algumas substituições preservaram exatamente o tamanho;
 - clone remoto limpo passou em `git fsck`;
-- checkpoint, snapshot e cópia externa permitiram reconstrução;
-- causa raiz permaneceu inconclusiva;
-- o `.git` danificado nunca foi sobreposto ao clone limpo.
+- checkpoints e cópia externa permitiram reconstrução;
+- `.git` suspeito não foi sobreposto ao clone íntegro;
+- causa raiz permaneceu inconclusiva.
 
 Hipóteses: armazenamento/filesystem, escrita interrompida, operação em massa ou
-Git destrutivo. Nenhuma foi comprovada isoladamente.
+comando Git destrutivo. Não escolher uma causa sem evidência.
 
-Quase incidente posterior: PowerShell regravou comentários CSS com codificação
-incorreta. Comparação linha a linha detectou antes do commit. Regra permanente:
-UTF-8 explícito e equivalência de conteúdo; tamanho/linhas não bastam.
+Quase incidente posterior: uma regravação PowerShell alterou codificação de CSS.
+Regra permanente: UTF-8 explícito e comparação de conteúdo; tamanho e contagem
+de linhas não provam integridade.
 
 ## Recuperação segura
 
 1. parar escritas e preservar originais;
-2. trabalhar em cópias e calcular hashes;
-3. validar clone, repositório, snapshot, banco e uploads separadamente;
+2. calcular hashes e trabalhar em cópia;
+3. validar Git, fonte, banco e uploads separadamente;
 4. usar clone íntegro como fundação;
 5. nunca copiar `.git` suspeito;
 6. reaplicar somente conteúdo com procedência;
 7. validar uploads pelo formato real;
 8. aplicar migrations em banco isolado;
-9. executar testes e fluxos críticos;
-10. criar checkpoint novo somente após integridade.
+9. testar fluxos críticos;
+10. gerar novo checkpoint após a recuperação.
 
-Não usar `reset --hard`, `clean`, `gc`, `prune`, rebase ou force-push
-como reparo. Operação destrutiva exige alvo exato, fonte de recuperação e
-checkpoint.
+Evitar `reset --hard`, `clean`, `gc`, `prune`, rebase e force-push como método de
+reparo. Operação destrutiva exige alvo exato e recuperação comprovada.
 
-## Barreira e checkpoints
+## Backups
 
-O hook `.githooks/pre-commit` chama
-`scripts/git/verificar-integridade.ps1` e bloqueia Git inválido, conflitos,
-secrets, dumps, gerados, arquivos vazios, NUL, UTF-8 inválido, conteúdo cruzado e
-substituições suspeitas.
+Código, banco e uploads são estados diferentes:
 
-A barreira não repara. CI deve repeti-la.
+- Git remoto protege histórico versionado;
+- imagem GHCR protege artefato de aplicação;
+- dump protege dados relacionais;
+- cópia de uploads protege arquivos enviados.
 
-Checkpoint confiável: commit pequeno, testes, `git fsck`, `git diff --check`,
-cópia remota autorizada, cópia externa/hash quando necessário e dump restaurável
-antes de migration.
-
-Regra 3-2-1 para material crítico: três cópias, dois meios, uma fora da máquina.
-Duas letras de unidade no mesmo disco não são dois meios.
-
-## Hardening incremental
-
-1. baseline de endpoints, perfis, dados e ameaças;
-2. cookies/headers e CSP observável;
-3. auditoria, correlation ID e erros seguros;
-4. resistência a abuso;
-5. uploads e retenção;
-6. container/rede/supply chain;
-7. métricas, alertas e resposta;
-8. DAST controlado convertido em teste de regressão.
-
-Não aplicar WAF agressivo, MFA universal, antivírus pesado ou criptografia
-campo-a-campo sem desenho operacional e necessidade comprovada.
+Aplicar regra 3-2-1 ao material crítico. Duas letras de unidade no mesmo disco
+não são dois meios. Backup no mesmo volume não protege contra falha do volume.

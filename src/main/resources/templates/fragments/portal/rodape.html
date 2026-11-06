@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <footer class="portal-footer" th:fragment="rodape">
+      <div class="portal-footer__inner">
+        <div class="portal-footer__identity">
+          <a class="portal-footer__brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
+            @Portal da Biblioteca
+          </a>
+          <span class="portal-footer__version" th:attr="aria-label=|Versão ${versaoAplicacao}|">
+            <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+            <span th:text="|v${versaoAplicacao}|">Versão</span>
+          </span>
+        </div>
+        <div class="portal-footer__credit">
+          <p>
+            Feito por membros da
+            <strong>Universidade Estadual de Goiás</strong>
+          </p>
+          <a
+            class="portal-footer__institution-mark"
+            href="https://www.ueg.br/piresdorio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Acessar o site oficial da Universidade Estadual de Goiás, campus Pires do Rio"
+          >
+            <img th:src="@{/img/logo-ueg-branca.png}" alt="" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

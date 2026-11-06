@@ -30,7 +30,7 @@ function estaDentroDoPeriodo(dataEmprestimo, dataDevolucao, inicio, fim) {
 function filtrarEmprestimos(emprestimos, filtros, hoje = new Date()) {
   const termo = normalizarTexto(filtros.termo);
   const status = filtros.status || "TODOS";
-  const statusAba = filtros.statusAba || "TODOS";
+  const statusAba = filtros.statusAba || "EMPRESTADO";
   const usuario = filtros.usuario || "TODOS";
 
   return emprestimos.filter((emprestimo) => {
@@ -39,6 +39,7 @@ function filtrarEmprestimos(emprestimos, filtros, hoje = new Date()) {
     return (!termo || titulo.includes(termo))
       && correspondeStatus(emprestimo, status, hoje)
       && correspondeStatus(emprestimo, statusAba, hoje)
+      && (statusAba !== "DEVOLVIDO" || foiDevolvidoNoMes(emprestimo, hoje))
       && (usuario === "TODOS" || String(emprestimo.usuario?.id) === usuario)
       && estaDentroDoPeriodo(
         emprestimo.dataEmprestimo,
@@ -49,12 +50,17 @@ function filtrarEmprestimos(emprestimos, filtros, hoje = new Date()) {
   });
 }
 
-function resumirEmprestimos(emprestimos, referencia = new Date()) {
+function foiDevolvidoNoMes(emprestimo, referencia = new Date()) {
   const prefixoMes = [
     referencia.getFullYear(),
     String(referencia.getMonth() + 1).padStart(2, "0"),
   ].join("-");
 
+  return emprestimo.status === "DEVOLVIDO"
+    && String(emprestimo.dataDevolucaoReal || "").startsWith(`${prefixoMes}-`);
+}
+
+function resumirEmprestimos(emprestimos, referencia = new Date()) {
   return emprestimos.reduce(
     (resumo, emprestimo) => {
       if (emprestimo.status === "EMPRESTADO") resumo.emprestados++;
@@ -66,10 +72,7 @@ function resumirEmprestimos(emprestimos, referencia = new Date()) {
       ) {
         resumo.aVencer++;
       }
-      if (
-        emprestimo.status === "DEVOLVIDO"
-        && String(emprestimo.dataDevolucaoReal || "").startsWith(prefixoMes)
-      ) {
+      if (foiDevolvidoNoMes(emprestimo, referencia)) {
         resumo.devolvidosNoMes++;
       }
 

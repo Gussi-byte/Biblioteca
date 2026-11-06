@@ -1,32 +1,32 @@
 # Documentação
 
-A documentação é dividida por público para evitar que um guia de uso vire um
-registro operacional extenso.
+Esta pasta possui duas leituras oficiais do projeto. Código, testes, migrations
+e configuração executável prevalecem quando houver divergência.
 
 ## Desenvolvedor
 
-- [Primeiros passos](desenvolvedor/Guia_Dev.md)
-- [Arquitetura da aplicação](desenvolvedor/arquitetura.md)
-- [Frontend](desenvolvedor/frontend.md)
-- [Banco e deploy](desenvolvedor/banco-e-deploy.md)
-- [Testes e contribuição](desenvolvedor/testes-e-contribuicao.md)
-
-Esses documentos são curtos e explicam o estado vigente do código. Histórico de
-branch, comandos de recuperação e controles internos não pertencem a essa área.
+- [Instalar e executar](desenvolvedor/Guia_Dev.md): único guia de preparação
+  local, variáveis e inicialização.
+- [Arquitetura](desenvolvedor/arquitetura.md): visão curta do produto e dos
+  módulos.
+- [Frontend](desenvolvedor/frontend.md): organização de HTML, JavaScript e CSS.
+- [Banco e deploy](desenvolvedor/banco-e-deploy.md): Flyway, containers e CI/CD.
+- [Testes e contribuição](desenvolvedor/testes-e-contribuicao.md): comandos,
+  branches, commits e PRs.
 
 ## Codex e automações
 
-- [Guia operacional](codex/Guia_Codex.md)
-- [Contexto e arquitetura](codex/contexto-e-arquitetura.md)
-- [Workflow, qualidade e Git](codex/workflow-qualidade-git.md)
-- [Frontend e pipeline](codex/frontend-e-pipeline.md)
-- [Segurança e recuperação](codex/seguranca-e-recuperacao.md)
+- [Guia Codex](codex/Guia_Codex.md): pilares e limites obrigatórios.
+- [Contexto e arquitetura](codex/contexto-e-arquitetura.md): estado técnico,
+  decisões e lacunas.
+- [Frontend e pipeline](codex/frontend-e-pipeline.md): contratos estruturais.
+- [Segurança e recuperação](codex/seguranca-e-recuperacao.md): controles,
+  riscos e resposta a incidentes.
+- [Workflow, qualidade e Git](codex/workflow-qualidade-git.md): validação,
+  checkpoints, Verifly e integração.
 
-Esses documentos são deliberadamente mais técnicos. Eles registram invariantes,
-gates e procedimentos de recuperação usados por pessoas e assistentes de IA.
+## Manutenção
 
-## Regra de manutenção
-
-Documente a decisão no arquivo mais próximo do assunto. Não repita o mesmo
-procedimento em vários guias; crie um link para a fonte principal. Código,
-testes, migrations e configuração continuam sendo a fonte de verdade.
+Atualize o documento do público correto no mesmo commit da mudança. Evite
+relatórios temporários, cópias do README e números de teste como promessa
+permanente. Checkpoints voláteis devem informar data, branch e SHA.

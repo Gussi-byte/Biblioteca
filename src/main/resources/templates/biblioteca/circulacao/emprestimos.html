@@ -1,0 +1,807 @@
+<!doctype html>
+<html
+  lang="pt-br"
+  xmlns:th="http://www.thymeleaf.org"
+  th:attr="data-theme=${configuracaoVisual.tema}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <th:block th:replace="~{fragments/security :: csrf}"> </th:block>
+    <title>Biblioteca Digital | Empr&eacute;stimos</title>
+    <th:block th:replace="~{fragments/head :: favicon}"> </th:block>
+    <link rel="stylesheet" th:href="@{/css/bundles/emprestimos.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/bundles/sidebar.min.css}" />
+    <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
+    <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div th:replace="~{fragments/loading :: pageLoader}"></div>
+    <th:block th:replace="~{fragments/sidebar :: adminSidebar('emprestimos')}">
+    </th:block>
+    <main class="content">
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Gest&atilde;o de empr&eacute;stimos</p>
+          <h1>Empr&eacute;stimos de Obras</h1>
+          <p>Acompanhe e gerencie todos os empr&eacute;stimos da biblioteca.</p>
+        </div>
+        <button
+          class="primary-btn new-loan-btn"
+          id="abrirModalEmprestimo"
+          type="button"
+        >
+          <i class="fa-solid fa-plus"> </i>
+          Novo empr&eacute;stimo
+        </button>
+      </section>
+      <section aria-label="Resumo dos empr&eacute;stimos" class="summary-grid">
+        <article class="summary-card">
+          <span class="summary-icon green">
+            <i class="fa-solid fa-book-open"> </i>
+          </span>
+          <div>
+            <span> Emprestados no momento </span>
+            <strong id="resumoEmprestados"> 0 </strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon amber">
+            <i class="fa-regular fa-clock"> </i>
+          </span>
+          <div>
+            <span> A vencer nos pr&oacute;ximos 7 dias </span>
+            <strong id="resumoAVencer"> 0 </strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon red">
+            <i class="fa-solid fa-circle-exclamation"> </i>
+          </span>
+          <div>
+            <span> Atrasados </span>
+            <strong id="resumoAtrasados"> 0 </strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon mint">
+            <i class="fa-regular fa-circle-check"> </i>
+          </span>
+          <div>
+            <span> Devolvidos este m&ecirc;s </span>
+            <strong id="resumoDevolvidosMes"> 0 </strong>
+          </div>
+        </article>
+      </section>
+      <section class="filter-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Filtros e Busca</h2>
+            <p>
+              Busque rapidamente pelo t&iacute;tulo da obra e refine pelos
+              demais filtros.
+            </p>
+          </div>
+        </div>
+        <label class="search-field">
+          <i class="fa-solid fa-magnifying-glass"> </i>
+          <input
+            id="buscaEmprestimos"
+            placeholder="Buscar pelo t&iacute;tulo da obra..."
+            type="search"
+          />
+        </label>
+        <div class="filter-grid">
+          <label class="field">
+            <span> Tipo </span>
+            <select id="filtroTipo">
+              <option selected="" value="LIVRO">Livro</option>
+              <option value="JORNAL">Jornal</option>
+              <option value="REVISTA">Revista</option>
+              <option value="ARTIGO">Artigo</option>
+              <option value="TODOS">Todos os tipos</option>
+            </select>
+          </label>
+          <label class="field">
+            <span> Data inicial </span>
+            <input id="filtroDataInicial" type="date" />
+          </label>
+          <label class="field">
+            <span> Data final </span>
+            <input id="filtroDataFinal" type="date" />
+          </label>
+          <label class="field">
+            <span> Usu&aacute;rio </span>
+            <select id="filtroUsuario">
+              <option value="TODOS">Todos os usu&aacute;rios</option>
+            </select>
+          </label>
+          <button
+            class="secondary-btn more-filters-btn"
+            id="abrirMaisFiltros"
+            title="Em breve: autor, ISBN e outros filtros"
+            type="button"
+          >
+            <i class="fa-solid fa-filter"> </i>
+            Mais filtros
+          </button>
+          <div class="filter-actions">
+            <button class="secondary-btn" type="button">
+              <i class="fa-solid fa-download"> </i>
+            </button>
+            <button class="secondary-btn" type="button">
+              <i class="fa-solid fa-print"> </i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="loans-panel">
+        <nav
+          aria-label="Filtro r&aacute;pido por status"
+          class="status-tabs"
+          id="abasStatus"
+        >
+          <button class="active" data-status="EMPRESTADO" type="button">Emprestados</button>
+          <button data-status="ATRASADO" type="button">Atrasados</button>
+          <button data-status="DEVOLVIDO" type="button" title="Devoluções do mês atual; o histórico permanece preservado">Devolvidos no mês</button>
+          <button class="requests-tab" data-status="SOLICITACOES" type="button">
+            Solicita&ccedil;&otilde;es
+            <span class="requests-tab__count" id="contadorSolicitacoesAba">
+              0
+            </span>
+          </button>
+          <button
+            aria-label="Atualizar dados"
+            class="status-tabs__refresh"
+            id="atualizarPainel"
+            title="Atualizar dados"
+            type="button"
+          >
+            <i aria-hidden="true" class="fa-solid fa-rotate-right"> </i>
+            <span class="status-tabs__refresh-label"> Atualizar </span>
+          </button>
+        </nav>
+        <div class="table-wrapper" id="painelTabelaEmprestimos">
+          <table>
+            <thead>
+              <tr>
+                <th>Obra</th>
+                <th>Usu&aacute;rio</th>
+                <th>Data do empr&eacute;stimo</th>
+                <th>Data de devolu&ccedil;&atilde;o</th>
+                <th>Prazo</th>
+                <th>Status</th>
+                <th>A&ccedil;&otilde;es</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEmprestimosBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px">
+                  Carregando empr&eacute;stimos...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer
+          class="table-footer"
+          data-loan-only="true"
+          id="rodapeTabelaEmprestimos"
+        >
+          <span id="contadorEmprestimos">
+            Exibindo 0 de 0 empr&eacute;stimos
+          </span>
+        </footer>
+        <div class="requests-panel" hidden="" id="painelSolicitacoes">
+          <div class="requests-table-wrapper">
+            <table class="requests-table">
+              <thead>
+                <tr>
+                  <th>Obra</th>
+                  <th>Leitor</th>
+                  <th>Solicitada em</th>
+                  <th>Status</th>
+                  <th>A&ccedil;&otilde;es</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaSolicitacoesBody">
+                <tr>
+                  <td class="requests-table__state" colspan="5">
+                    Carregando solicita&ccedil;&otilde;es...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <footer class="table-footer requests-footer">
+            <span id="contadorSolicitacoes">
+              Exibindo 0 solicita&ccedil;&otilde;es pendentes
+            </span>
+          </footer>
+        </div>
+      </section>
+      <div aria-hidden="true" class="loan-modal-overlay" id="modalEmprestimo">
+        <section
+          aria-labelledby="modalEmprestimoTitulo"
+          aria-modal="true"
+          class="loan-modal"
+          role="dialog"
+        >
+          <header class="loan-modal-header">
+            <div>
+              <p>Novo registro</p>
+              <h2 id="modalEmprestimoTitulo">Registrar empr&eacute;stimo</h2>
+              <span id="modalEmprestimoDescricao">
+                Associe uma obra dispon&iacute;vel a um usu&aacute;rio
+                cadastrado.
+              </span>
+            </div>
+            <button
+              aria-label="Fechar"
+              class="loan-modal-close"
+              id="fecharModalEmprestimo"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"> </i>
+            </button>
+          </header>
+          <form class="loan-form" id="formNovoEmprestimo">
+            <nav
+              aria-label="Origem do empr&eacute;stimo"
+              class="loan-origin-tabs"
+              role="tablist"
+            >
+              <button
+                aria-controls="painelEmprestimoManual"
+                aria-selected="true"
+                class="loan-origin-tab active"
+                data-loan-origin="manual"
+                id="abaEmprestimoManual"
+                role="tab"
+                type="button"
+              >
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Cadastro manual
+              </button>
+              <button
+                aria-controls="painelEmprestimoReserva"
+                aria-selected="false"
+                class="loan-origin-tab"
+                data-loan-origin="reserva"
+                id="abaEmprestimoReserva"
+                role="tab"
+                tabindex="-1"
+                type="button"
+              >
+                <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                Reservas aprovadas
+                <span class="loan-origin-tab__count" data-approved-count>0</span>
+              </button>
+            </nav>
+
+            <section
+              aria-labelledby="abaEmprestimoManual"
+              class="loan-origin-panel"
+              id="painelEmprestimoManual"
+              role="tabpanel"
+            >
+              <div class="loan-form-group full">
+                <label for="buscaObraEmprestimo"> Obra </label>
+                <div
+                  class="loan-search-select"
+                  data-loan-work-picker
+                  data-searchable-select
+                >
+                  <div class="loan-search-select__control">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                    <input
+                      id="buscaObraEmprestimo"
+                      aria-autocomplete="list"
+                      aria-controls="resultadosObrasEmprestimo"
+                      aria-expanded="false"
+                      autocomplete="off"
+                      data-search-input
+                      placeholder="Buscar por t&iacute;tulo, autor ou ISBN"
+                      role="combobox"
+                      type="search"
+                    />
+                    <button
+                      aria-label="Limpar obra selecionada"
+                      class="loan-search-select__clear"
+                      data-search-clear
+                      hidden
+                      type="button"
+                    >
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="loan-search-select__options"
+                    data-search-options
+                    hidden
+                    id="resultadosObrasEmprestimo"
+                    role="listbox"
+                  ></div>
+                  <select
+                    aria-hidden="true"
+                    class="loan-native-select"
+                    data-search-native
+                    id="obraEmprestimo"
+                    name="obraId"
+                    tabindex="-1"
+                  >
+                    <option value="">Selecione uma obra dispon&iacute;vel</option>
+                  </select>
+                </div>
+                <small class="loan-field-hint">
+                  Escolha um exemplar para ser emprestado.
+                </small>
+              </div>
+              <div class="loan-form-group full">
+                <label for="buscaUsuarioEmprestimo"> Usu&aacute;rio </label>
+                <div
+                  class="loan-search-select"
+                  data-loan-user-picker
+                  data-searchable-select
+                >
+                  <div class="loan-search-select__control">
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    <input
+                      id="buscaUsuarioEmprestimo"
+                      aria-autocomplete="list"
+                      aria-controls="resultadosUsuariosEmprestimo"
+                      aria-expanded="false"
+                      autocomplete="off"
+                      data-search-input
+                      placeholder="Buscar por nome ou e-mail"
+                      role="combobox"
+                      type="search"
+                    />
+                    <button
+                      aria-label="Limpar usu&aacute;rio selecionado"
+                      class="loan-search-select__clear"
+                      data-search-clear
+                      hidden
+                      type="button"
+                    >
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="loan-search-select__options"
+                    data-search-options
+                    hidden
+                    id="resultadosUsuariosEmprestimo"
+                    role="listbox"
+                  ></div>
+                  <select
+                    aria-hidden="true"
+                    class="loan-native-select"
+                    data-search-native
+                    id="usuarioEmprestimo"
+                    name="usuarioId"
+                    tabindex="-1"
+                  >
+                    <option value="">
+                      Selecione um usu&aacute;rio cadastrado
+                    </option>
+                  </select>
+                </div>
+                <small class="loan-field-hint">
+                  Escolha o usu&aacute;rio para o empr&eacute;stimo.
+                </small>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="abaEmprestimoReserva"
+              class="loan-origin-panel loan-reservations"
+              hidden
+              id="painelEmprestimoReserva"
+              role="tabpanel"
+            >
+              <div class="loan-reservations__intro">
+                <div>
+                  <strong>Retiradas aguardando atendimento</strong>
+                  <span>
+                    Selecione uma reserva aprovada para registrar a retirada.
+                  </span>
+                </div>
+                <label class="loan-reservations__search">
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <span class="sr-only">Pesquisar reserva aprovada</span>
+                  <input
+                    autocomplete="off"
+                    data-approved-search
+                    placeholder="Buscar por obra ou leitor"
+                    type="search"
+                  />
+                </label>
+              </div>
+              <div
+                aria-label="Reservas aprovadas"
+                class="loan-reservations__list"
+                data-approved-list
+                role="radiogroup"
+              >
+                <p class="loan-reservations__state">
+                  Carregando reservas aprovadas...
+                </p>
+              </div>
+              <div
+                aria-live="polite"
+                class="loan-reservation-selection"
+                data-approved-selection
+                hidden
+              >
+                <span class="loan-reservation-selection__icon">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <small>Reserva selecionada para retirada</small>
+                  <strong data-approved-selection-text></strong>
+                </span>
+              </div>
+            </section>
+
+            <div class="loan-form-row">
+              <div class="loan-form-group">
+                <label for="dataEmprestimo"> Data do empr&eacute;stimo </label>
+                <div class="loan-input-wrap">
+                  <i class="fa-regular fa-calendar"> </i>
+                  <input
+                    id="dataEmprestimo"
+                    name="dataEmprestimo"
+                    required=""
+                    type="date"
+                  />
+                </div>
+              </div>
+              <div class="loan-form-group">
+                <label for="dataDevolucao">
+                  Previs&atilde;o de devolu&ccedil;&atilde;o
+                </label>
+                <div class="loan-input-wrap">
+                  <i class="fa-regular fa-calendar-check"> </i>
+                  <input
+                    id="dataDevolucao"
+                    name="dataDevolucaoPrevista"
+                    required=""
+                    type="date"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="loan-form-group full">
+              <label for="observacoesEmprestimo">
+                Observa&ccedil;&otilde;es
+                <span> (opcional) </span>
+              </label>
+              <textarea
+                id="observacoesEmprestimo"
+                name="observacoes"
+                placeholder="Ex.: observa&ccedil;&otilde;es sobre o exemplar ou o atendimento..."
+                rows="4"
+              ></textarea>
+            </div>
+            <div class="loan-summary">
+              <i class="fa-solid fa-circle-info"> </i>
+              <p>
+                Obras registradas s&atilde;o salvas catalogadas
+                <strong> automaticamente </strong>
+                no sistema.
+              </p>
+            </div>
+            <footer class="loan-modal-actions">
+              <button
+                class="loan-cancel-btn"
+                id="cancelarModalEmprestimo"
+                type="button"
+              >
+                Cancelar
+              </button>
+              <button class="loan-save-btn" data-loan-submit type="submit">
+                <i class="fa-solid fa-check"> </i>
+                <span data-loan-submit-label>Registrar empr&eacute;stimo</span>
+              </button>
+            </footer>
+          </form>
+        </section>
+      </div>
+      <div
+        aria-hidden="true"
+        class="loan-modal-overlay"
+        id="modalExcluirEmprestimo"
+      >
+        <section
+          aria-labelledby="modalExcluirTitulo"
+          aria-modal="true"
+          class="loan-modal confirm-delete-modal"
+          role="dialog"
+        >
+          <div class="confirm-delete-icon">
+            <i class="fa-regular fa-trash-can"> </i>
+          </div>
+          <div class="confirm-delete-content">
+            <h2 id="modalExcluirTitulo">Excluir empr&eacute;stimo?</h2>
+            <p id="textoConfirmacaoExclusao">
+              Tem certeza de que deseja excluir este empr&eacute;stimo?
+            </p>
+            <div class="confirm-delete-warning">
+              <i class="fa-solid fa-triangle-exclamation"> </i>
+              <span>
+                Esta a&ccedil;&atilde;o remover&aacute; permanentemente o
+                registro do banco de dados.
+              </span>
+            </div>
+          </div>
+          <footer class="loan-modal-actions confirm-delete-actions">
+            <button
+              class="loan-cancel-btn"
+              id="cancelarExclusaoEmprestimo"
+              type="button"
+            >
+              Cancelar
+            </button>
+            <button
+              class="delete-confirm-btn"
+              id="confirmarExclusaoEmprestimo"
+              type="button"
+            >
+              <i class="fa-regular fa-trash-can"> </i>
+              Excluir empr&eacute;stimo
+            </button>
+          </footer>
+        </section>
+      </div>
+      <div
+        aria-hidden="true"
+        class="loan-modal-overlay"
+        id="modalSolicitacaoReserva"
+        inert
+      >
+        <section
+          aria-labelledby="tituloModalSolicitacao"
+          aria-modal="true"
+          class="loan-modal reservation-request-modal"
+          role="dialog"
+        >
+          <header class="loan-modal-header reservation-request-modal__header">
+            <div>
+              <p>Solicita&ccedil;&atilde;o de reserva</p>
+              <h2 id="tituloModalSolicitacao">
+                Analisar solicita&ccedil;&atilde;o
+              </h2>
+              <span> Confira os dados antes de aprovar ou rejeitar. </span>
+            </div>
+            <button
+              aria-label="Fechar"
+              class="loan-modal-close"
+              id="fecharModalSolicitacao"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"> </i>
+            </button>
+          </header>
+          <div class="reservation-request-modal__body">
+            <div class="reservation-request-book">
+              <img
+                alt="Capa da obra"
+                id="solicitacaoCapa"
+                src="/img/vazio.gif"
+              />
+              <div>
+                <span class="reservation-request-status">
+                  <i aria-hidden="true" class="fa-solid fa-circle"> </i>
+                  Aguardando aprova&ccedil;&atilde;o
+                </span>
+                <h3 id="solicitacaoTitulo">&mdash;</h3>
+                <p id="solicitacaoAutor">&mdash;</p>
+                <span id="solicitacaoIsbn"> ISBN: &mdash; </span>
+              </div>
+            </div>
+            <div class="reservation-request-details">
+              <div class="reservation-request-detail">
+                <span> Leitor </span>
+                <strong id="solicitacaoUsuario"> &mdash; </strong>
+                <small id="solicitacaoUsuarioInfo"> &mdash; </small>
+              </div>
+              <div class="reservation-request-detail">
+                <span> Solicitada em </span>
+                <strong id="solicitacaoData"> &mdash; </strong>
+                <small> Aguardando an&aacute;lise da biblioteca </small>
+              </div>
+            </div>
+            <div class="reservation-request-info">
+              <i aria-hidden="true" class="fa-solid fa-circle-info"> </i>
+              <p>
+                Ao aprovar, a obra continuar&aacute; reservada para este leitor
+                e o prazo configurado para retirada come&ccedil;ar&aacute; a
+                contar.
+              </p>
+            </div>
+          </div>
+          <footer class="loan-modal-actions reservation-request-actions">
+            <button
+              class="reservation-reject-btn"
+              id="rejeitarSolicitacao"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"> </i>
+              Rejeitar
+            </button>
+            <button
+              class="loan-cancel-btn"
+              id="voltarSolicitacao"
+              type="button"
+            >
+              Voltar
+            </button>
+            <button class="loan-save-btn" id="aprovarSolicitacao" type="button">
+              <i class="fa-solid fa-check"> </i>
+              Aprovar reserva
+            </button>
+          </footer>
+        </section>
+      </div>
+      <div
+        aria-hidden="true"
+        class="loan-modal-overlay"
+        id="modalRejeitarSolicitacao"
+        inert
+      >
+        <section
+          aria-labelledby="tituloRejeitarSolicitacao"
+          aria-modal="true"
+          class="loan-modal confirm-delete-modal reservation-reject-modal"
+          role="dialog"
+        >
+          <div class="confirm-delete-icon">
+            <i class="fa-solid fa-ban"> </i>
+          </div>
+          <div class="confirm-delete-content">
+            <h2 id="tituloRejeitarSolicitacao">
+              Rejeitar solicita&ccedil;&atilde;o?
+            </h2>
+            <p id="textoRejeitarSolicitacao">
+              Tem certeza de que deseja rejeitar esta solicita&ccedil;&atilde;o?
+            </p>
+            <div class="confirm-delete-warning">
+              <i class="fa-solid fa-triangle-exclamation"> </i>
+              <span>
+                A obra voltar&aacute; a ficar dispon&iacute;vel para outros
+                leitores.
+              </span>
+            </div>
+          </div>
+          <footer class="loan-modal-actions confirm-delete-actions">
+            <button
+              class="loan-cancel-btn"
+              id="cancelarRejeicaoSolicitacao"
+              type="button"
+            >
+              Voltar
+            </button>
+            <button
+              class="delete-confirm-btn"
+              id="confirmarRejeicaoSolicitacao"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"> </i>
+              Rejeitar solicita&ccedil;&atilde;o
+            </button>
+          </footer>
+        </section>
+      </div>
+      <div
+        aria-hidden="true"
+        class="loan-modal-overlay"
+        id="modalSolicitacaoRenovacao"
+        inert
+      >
+        <section
+          aria-labelledby="tituloModalRenovacao"
+          aria-modal="true"
+          class="loan-modal renewal-request-modal"
+          role="dialog"
+        >
+          <header class="loan-modal-header reservation-request-modal__header">
+            <div>
+              <p>Solicita&ccedil;&atilde;o de renova&ccedil;&atilde;o</p>
+              <h2 id="tituloModalRenovacao">
+                Analisar renova&ccedil;&atilde;o
+              </h2>
+              <span
+                >Confira o empr&eacute;stimo antes de aprovar ou rejeitar.</span
+              >
+            </div>
+            <button
+              aria-label="Fechar"
+              class="loan-modal-close"
+              id="fecharModalRenovacao"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </header>
+          <div class="reservation-request-modal__body">
+            <div class="renewal-request-summary">
+              <span class="reservation-request-status"
+                ><i aria-hidden="true" class="fa-solid fa-circle"></i>
+                Aguardando aprova&ccedil;&atilde;o</span
+              >
+              <h3 id="renovacaoObra">&mdash;</h3>
+              <p id="renovacaoLeitor">&mdash;</p>
+            </div>
+            <div class="reservation-request-details">
+              <div class="reservation-request-detail">
+                <span>Devolu&ccedil;&atilde;o atual</span
+                ><strong id="renovacaoDataAtual">&mdash;</strong
+                ><small id="renovacaoSolicitadaEm">&mdash;</small>
+              </div>
+              <div class="reservation-request-detail">
+                <label for="renovacaoNovaData"
+                  >Nova data de devolu&ccedil;&atilde;o</label
+                ><input id="renovacaoNovaData" type="date" /><small
+                  >O backend validar&aacute; o limite configurado para
+                  renova&ccedil;&atilde;o.</small
+                >
+              </div>
+            </div>
+            <div class="renewal-observation-field">
+              <label for="renovacaoObservacao"
+                >Observa&ccedil;&atilde;o <span>(opcional)</span></label
+              ><textarea
+                id="renovacaoObservacao"
+                maxlength="500"
+                rows="3"
+                placeholder="Observa&ccedil;&atilde;o da an&aacute;lise"
+              ></textarea>
+            </div>
+            <div class="reservation-request-info">
+              <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
+              <p>
+                A aprova&ccedil;&atilde;o altera a data de
+                devolu&ccedil;&atilde;o do empr&eacute;stimo. A
+                rejei&ccedil;&atilde;o mant&eacute;m o prazo atual.
+              </p>
+            </div>
+          </div>
+          <footer class="loan-modal-actions reservation-request-actions">
+            <button
+              class="reservation-reject-btn"
+              id="rejeitarRenovacao"
+              type="button"
+            >
+              <i class="fa-solid fa-xmark"></i> Rejeitar
+            </button>
+            <button class="loan-cancel-btn" id="voltarRenovacao" type="button">
+              Voltar
+            </button>
+            <button class="loan-save-btn" id="aprovarRenovacao" type="button">
+              <i class="fa-solid fa-check"></i> Aprovar renova&ccedil;&atilde;o
+            </button>
+          </footer>
+        </section>
+      </div>
+    </main>
+    <script
+      type="module"
+      src="/js/emprestimo/emprestimos.js"
+      th:src="@{/js/emprestimo/emprestimos.js}"
+    ></script>
+    <script type="module" th:src="@{/js/reserva/emprestimos-reservas.js}"></script>
+    <script type="module" th:src="@{/js/compartilhado/componentes/sidebar.js}"></script>
+    <th:block th:replace="~{fragments/toast :: component}"> </th:block>
+  </body>
+</html>

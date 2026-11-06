@@ -2,43 +2,43 @@
 
 ## Ciclo de trabalho
 
-1. confira branch e `git status --short --branch`;
+1. confira branch e worktree;
 2. localize consumidores e testes;
 3. implemente uma responsabilidade;
-4. rode testes próximos;
+4. rode o teste mais próximo;
 5. revise o diff;
-6. rode suíte completa e barreira;
+6. rode suítes completas e barreira;
 7. registre validação visual quando aplicável.
 
-## Comandos
+## Comandos principais
 
 ```powershell
-npm.cmd run build:css
-npm.cmd run check:css
-npm.cmd run test:js
-.\mvnw.cmd test
-.\mvnw.cmd clean verify
-.\mvnw.cmd "-Dtest=FrontendArchitectureTest,ResourceIntegrityTest" test
+npm run build:css
+npm run check:css
+npm run test:js
+mvn.cmd test
+mvn.cmd clean verify
+git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-JaCoCo: `target/site/jacoco/index.html`.
+Relatório JaCoCo: `target/site/jacoco/index.html` após `verify`.
 
 ## Evidência mínima
 
-| Mudança | Teste mínimo |
+| Mudança | Evidência |
 | --- | --- |
-| domínio/service | comportamento e erro |
-| endpoint/autorização | permitido e negado |
-| autenticação | sucesso, falha, limite e privacidade do log |
-| upload | conteúdo, MIME falso, dimensões e recodificação |
+| domínio ou service | comportamento, erro e transação |
+| endpoint | acesso permitido, negado e isolamento |
+| autenticação | sucesso, falha, limite e privacidade |
+| upload | bytes, formato falso, dimensão e recodificação |
 | JavaScript | teste em `src/test/js` |
-| CSS/HTML | build, arquitetura e validação visual |
-| migration | versão anterior em PostgreSQL |
+| CSS ou HTML | build, arquitetura e validação visual |
+| migration | banco vazio, versão anterior e recuperação |
 | multibiblioteca | duas instituições e acesso cruzado negado |
 
-## Branch, commit e PR
+## Git
 
 Fluxo normal:
 
@@ -50,19 +50,16 @@ Use Conventional Commits:
 
 ```text
 feat(biblioteca): adiciona seleção institucional
-fix(reserva): impede renovação por vínculo suspenso
-refactor(frontend): organiza partes por feature
+fix(reserva): bloqueia operação de vínculo suspenso
+refactor(frontend): organiza templates por contexto
 test(flyway): cobre backfill
 docs: consolida guias
 ```
 
 Uma PR informa objetivo, solução, testes, riscos e pendências. Migration também
-informa versão, dados, backfill, backup e recuperação.
+informa versão, backfill, backup e recuperação.
 
-Não faça commit de `Auth.env`, dumps, backups, uploads, `target`,
-`node_modules`, bundles ou logs.
-
-## Hook e staged
+## Hook de integridade
 
 Instale uma vez por clone:
 
@@ -78,12 +75,21 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\git\verificar-integridade.ps1 -Mode Staged
 ```
 
-O hook bloqueia; não repara. `--no-verify` exige inspeção e justificativa.
+Não versione `Auth.env`, `.env`, dumps, backups, uploads, `target`,
+`node_modules`, bundles ou logs. `--no-verify` exige inspeção e justificativa.
 
-## Integração
+Commit, push, PR, merge e deploy dependem de autorização explícita. Mudança
+visual também depende de revisão manual.
 
-Features entram em `develop` após CI. Release `develop → main` contém apenas
-commits validados; o push em `main` repete testes, build e deploy.
+## Checkpoint atual
 
-Mudança visual exige aprovação manual. Commit, push, PR, merge e deploy só
-ocorrem dentro da autorização recebida.
+Em 06/11/2026, o gate local contabilizou 309 testes Java, sem falhas ou erros,
+com um teste PostgreSQL ignorado, e 98 testes JavaScript aprovados. Os testes
+incluem cadastro/login com perfil leitor, circulação/reserva, isolamento,
+CSRF e escape de conteúdo na galeria. O diagnóstico completo está nos guias
+Codex. Antes de publicar, ainda são necessários CI PostgreSQL, inspeção do
+commit pelo Verifly e revisão de segurança das dependências Java/imagem.
+
+Na preparação de `0.4.1`, a suíte Java repetiu o resultado acima e a suíte
+JavaScript passou a 99 testes, incluindo a reabertura única do changelog ao
+mudar de versão. O JAR `target/library-demo-0.4.1.jar` foi gerado e conferido.

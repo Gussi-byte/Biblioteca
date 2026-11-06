@@ -19,6 +19,7 @@ import com.library.demo.catalogo.persistencia.CategoriaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.compartilhado.excecao.ExcecaoServicoExternoIndisponivel;
+import com.library.demo.compartilhado.web.PaginaComIdentidadeVisual;
 
 /**
  * Controller responsável pela interface web do repositório. Gerencia a exibição
@@ -26,7 +27,7 @@ import com.library.demo.compartilhado.excecao.ExcecaoServicoExternoIndisponivel;
  */
 @Controller
 @RequestMapping("/repositorio")
-public class RepositorioController {
+public class RepositorioController implements PaginaComIdentidadeVisual {
 
     private final ObraService obraService;
     private final CategoriaRepository categoriaRepository;
@@ -54,7 +55,7 @@ public class RepositorioController {
         model.addAttribute("statusObra", StatusObra.values());
         model.addAttribute("categorias", categoriaRepository.findAll());
 
-        return "repositorio";
+        return "biblioteca/acervo/administracao/repositorio";
     }
 
     /**
