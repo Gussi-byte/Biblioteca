@@ -57,6 +57,8 @@
 .portal-hero h1 span {
   display: block;
   margin-top: 14px;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
   color: var(--portal-accent-strong);
   background: linear-gradient(110deg, #76808a 2%, #49385f 72%);
   background-clip: text;

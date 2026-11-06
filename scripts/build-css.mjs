@@ -36,6 +36,11 @@ const entries = [
     output: path.join(cssRoot, "bundles", "usuarios.min.css"),
   },
   {
+    name: "galeria",
+    input: path.join(cssRoot, "entries", "galeria.css"),
+    output: path.join(cssRoot, "bundles", "galeria.min.css"),
+  },
+  {
     name: "emprestimos",
     input: path.join(cssRoot, "entries", "emprestimos.css"),
     output: path.join(cssRoot, "bundles", "emprestimos.min.css"),

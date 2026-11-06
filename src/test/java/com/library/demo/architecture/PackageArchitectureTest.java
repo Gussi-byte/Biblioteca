@@ -282,7 +282,7 @@ class PackageArchitectureTest {
             }
 
             conteudo.lines()
-                    .map(String::trim)
+                    .map(linha -> linha.trim())
                     .filter(linha -> modulosDeNegocio.stream().anyMatch(
                             modulo -> linha.startsWith(
                                     "import com.library.demo." + modulo + ".")))

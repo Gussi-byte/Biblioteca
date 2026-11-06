@@ -5,6 +5,7 @@ import java.io.StringReader;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +57,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.compatibilidade.Obra;
+import com.library.demo.acervo.dominio.Exemplar;
+import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.catalogo.dominio.Edicao;
 import com.library.demo.catalogo.dominio.TipoObra;
 import com.library.demo.catalogo.aplicacao.dto.obra.ObraCriacaoRequest;
@@ -113,6 +118,9 @@ class ApplicationContextTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EmprestimoRepository emprestimos;
 
     @Autowired
     private TarefaLimpezaTokensPersistentes limpezaTokensPersistentes;
@@ -574,6 +582,176 @@ class ApplicationContextTest {
     }
 
     @Test
+    @Transactional
+    void galeriaDeveListarPublicasSemExporBibliotecasPrivadasOuInativas()
+            throws Exception {
+        jdbc.update("""
+                INSERT INTO bibliotecas (nome, slug, ativa, visibilidade, criado_em, atualizado_em)
+                VALUES ('Unidade restrita da galeria', 'galeria-restrita', TRUE,
+                        'PRIVADA', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                       ('Unidade inativa da galeria', 'galeria-inativa', FALSE,
+                        'PUBLICA', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """);
+        var resultado = mvc.perform(get("/portal/bibliotecas"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .model().attributeDoesNotExist("configuracaoVisual", "identidadeVisual"))
+                .andReturn();
+        String html = resultado.getResponse().getContentAsString();
+        assertTrue(html.contains("Biblioteca Municipal"));
+        assertTrue(html.contains("/css/bundles/galeria.min.css"));
+        assertTrue(html.contains("/bibliotecas/biblioteca-municipal/acessar"));
+        assertTrue(html.contains("gallery-details-biblioteca-municipal"));
+        assertTrue(html.contains("name=\"_csrf\""));
+        assertTrue(html.contains("Informações da biblioteca"));
+        assertTrue(html.contains("Horário não informado"));
+        assertFalse(html.contains("obras ativas"));
+        assertTrue(html.contains("portal-footer__version"));
+        assertFalse(html.contains("Unidade restrita da galeria"));
+        assertFalse(html.contains("Unidade inativa da galeria"));
+        assertFalse(html.contains("galeria-restrita"));
+        assertFalse(html.contains("galeria-inativa"));
+        assertFalse(html.contains("theme.css"));
+        mvc.perform(get("/portal"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"/portal/bibliotecas\"")));
+    }
+
+    @Test
+    @Transactional
+    void galeriaDeveEscaparMarcacaoPersistidaNosDadosPublicos() throws Exception {
+        String nome = "<img src=x onerror=alert(1)>";
+        String descricao = "<script>alert('galeria')</script>";
+        jdbc.update("""
+                INSERT INTO bibliotecas (nome, slug, descricao, ativa, visibilidade,
+                        criado_em, atualizado_em)
+                VALUES (?, 'galeria-texto-seguro', ?, TRUE, 'PUBLICA',
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, nome, descricao);
+        String html = mvc.perform(get("/portal/bibliotecas"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertFalse(html.contains(nome));
+        assertFalse(html.contains(descricao));
+        assertTrue(html.contains("&lt;img"));
+        assertTrue(html.contains("&lt;script&gt;"));
+    }
+
+    @Test
+    void selecionarBibliotecaSemCsrfNaoDeveAlterarASessao() throws Exception {
+        MockHttpSession sessao = new MockHttpSession();
+        mvc.perform(post("/bibliotecas/biblioteca-municipal/acessar").session(sessao))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/portal").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Sua próxima biblioteca aparecerá aqui")));
+    }
+
+    @Test
+    @Transactional
+    void cadastroCentralEEntradaPublicaDevemManterPerfilLeitor() throws Exception {
+        MockHttpSession sessao = new MockHttpSession();
+        var paginaCadastro = mvc.perform(get("/cadastro").session(sessao))
+                .andExpect(status().isOk()).andReturn();
+        var csrfCadastro = (CsrfToken) paginaCadastro.getRequest().getAttribute("_csrf");
+        assertNotNull(csrfCadastro);
+        mvc.perform(post("/api/usuarios").session(sessao)
+                        .header(csrfCadastro.getHeaderName(), csrfCadastro.getToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nomeUsuario":"Leitor do Portal",
+                                 "email":"leitor-release@biblioteca.test",
+                                 "senha":"Senha-segura-2026", "perfil":"ADMINISTRADOR"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.perfil").value("LEITOR"));
+        mvc.perform(post("/login").session(sessao)
+                        .header(csrfCadastro.getHeaderName(), csrfCadastro.getToken())
+                        .param("username", "leitor-release@biblioteca.test")
+                        .param("password", "Senha-segura-2026"))
+                .andExpect(status().is3xxRedirection());
+        var portal = mvc.perform(get("/portal").session(sessao))
+                .andExpect(status().isOk()).andReturn();
+        var csrfPortal = (CsrfToken) portal.getRequest().getAttribute("_csrf");
+        assertNotNull(csrfPortal);
+        mvc.perform(post("/bibliotecas/biblioteca-municipal/acessar").session(sessao)
+                        .header(csrfPortal.getHeaderName(), csrfPortal.getToken()))
+                .andExpect(redirectedUrl("/inicio"));
+        var contexto = (org.springframework.security.core.context.SecurityContext)
+                sessao.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        assertNotNull(contexto);
+        assertEquals(List.of("ROLE_LEITOR"), contexto.getAuthentication().getAuthorities()
+                .stream().map(autoridade -> autoridade.getAuthority()).toList());
+        assertEquals("LEITOR", jdbc.queryForObject("""
+                SELECT ub.perfil FROM usuario_biblioteca ub
+                JOIN usuarios u ON u.id = ub.usuario_id
+                JOIN bibliotecas b ON b.id = ub.biblioteca_id
+                WHERE u.email = ? AND b.slug = ?
+                """, String.class, "leitor-release@biblioteca.test", "biblioteca-municipal"));
+    }
+
+    @Test
+    @Transactional
+    void filaMensalDevePreservarHistoricoEIsolarBiblioteca() {
+        Obra obra = new Obra();
+        obra.setTitulo("Acervo da fila mensal");
+        obra = obras.salvarComRelacionamentos(obra, "Autor", "Teste", null);
+        Exemplar exemplar = entityManager.createQuery(
+                "select e from Exemplar e where e.registroAcervo.obraLegada.id = :obraId",
+                Exemplar.class).setParameter("obraId", obra.getId())
+                .getResultList().getFirst();
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario("Leitor da fila mensal");
+        usuario.setEmail("fila-mensal@biblioteca.test");
+        usuario.setSenha("senha-codificada-para-teste");
+        usuario.setPerfil(PerfilUsuario.LEITOR);
+        usuario.setAtivo(true);
+        usuario = usuarios.saveAndFlush(usuario);
+
+        LocalDate janeiro = LocalDate.of(2027, 1, 1);
+        List<Emprestimo> historico = new ArrayList<>();
+        for (LocalDate data : List.of(janeiro.minusDays(1), janeiro,
+                janeiro.plusMonths(1).minusDays(1), janeiro.plusMonths(1))) {
+            Emprestimo registro = new Emprestimo();
+            registro.vincularAoAcervo(obra, exemplar.getRegistroAcervo(), exemplar);
+            registro.setUsuario(usuario);
+            registro.setDataEmprestimo(janeiro.minusMonths(2));
+            registro.setDataDevolucaoPrevista(janeiro);
+            registro.setStatus(StatusEmprestimo.DEVOLVIDO);
+            registro.setDataDevolucaoReal(data);
+            historico.add(emprestimos.save(registro));
+        }
+        Emprestimo ativo = new Emprestimo();
+        ativo.vincularAoAcervo(obra, exemplar.getRegistroAcervo(), exemplar);
+        ativo.setUsuario(usuario);
+        ativo.setDataEmprestimo(janeiro.minusMonths(2));
+        ativo.setDataDevolucaoPrevista(janeiro.minusDays(10));
+        ativo = emprestimos.saveAndFlush(ativo);
+        Long bibliotecaId = obra.getBiblioteca().getId();
+
+        var fila = emprestimos.consultarFilaAdministrativa(
+                bibliotecaId, StatusEmprestimo.ATIVO, janeiro, janeiro.plusMonths(1));
+        assertEquals(Set.of(ativo.getId(), historico.get(1).getId(),
+                        historico.get(2).getId()),
+                fila.stream().map(emprestimo -> emprestimo.getId())
+                        .collect(java.util.stream.Collectors.toSet()));
+        assertTrue(emprestimos.consultarFilaAdministrativa(
+                bibliotecaId + 1000, StatusEmprestimo.ATIVO,
+                janeiro, janeiro.plusMonths(1)).isEmpty());
+        var fevereiro = emprestimos.consultarFilaAdministrativa(
+                bibliotecaId, StatusEmprestimo.ATIVO,
+                janeiro.plusMonths(1), janeiro.plusMonths(2));
+        assertEquals(Set.of(ativo.getId(), historico.get(3).getId()),
+                fevereiro.stream().map(emprestimo -> emprestimo.getId())
+                        .collect(java.util.stream.Collectors.toSet()));
+        assertEquals(5, emprestimos
+                .findDistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                        usuario.getId(), bibliotecaId).size());
+    }
+
+    @Test
     void paginasComIdentidadeVisualDevemRenderizar() throws Exception {
         mvc.perform(get("/inicio"))
                 .andExpect(status().isOk())
@@ -634,13 +812,28 @@ class ApplicationContextTest {
     }
 
     @Test
-    void changelogDaVersaoAtualDeveSerRenderizado() throws Exception {
-        mvc.perform(get("/inicio"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "id=\"releaseChangelog\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "data-release-version=\"" + versaoAplicacao + "\"")));
+    void changelogEVersaoDevemSerRenderizadosSomenteNoPortal() throws Exception {
+        for (String rota : List.of("/", "/portal")) {
+            mvc.perform(get(rota))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "id=\"releaseChangelog\"")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "data-release-version=\"" + versaoAplicacao + "\"")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "class=\"portal-footer__version\"")))
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            "aria-label=\"Versão " + versaoAplicacao + "\"")))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                            .model().attributeDoesNotExist(
+                                    "configuracaoVisual", "identidadeVisual"));
+        }
+        for (String rota : List.of("/inicio", "/acervo", "/login", "/cadastro")) {
+            mvc.perform(get(rota))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.not(
+                            org.hamcrest.Matchers.containsString("releaseChangelog"))));
+        }
     }
 
     @Test

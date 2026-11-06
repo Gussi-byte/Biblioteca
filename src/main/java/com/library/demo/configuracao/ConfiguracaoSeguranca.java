@@ -126,6 +126,7 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(
                                 "/",
                                 "/portal",
+                                "/portal/bibliotecas",
                                 "/bibliotecas/*/login",
                                 "/bibliotecas/*/cadastro",
                                 "/inicio",

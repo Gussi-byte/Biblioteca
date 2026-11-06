@@ -22,6 +22,7 @@
     />
     <link rel="stylesheet" th:href="@{/css/components/page-loader.css}" />
     <link rel="stylesheet" th:href="@{/css/bundles/portal.min.css}" />
+    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <script
       type="module"
       th:src="@{/js/compartilhado/componentes/page-loader.js}"
@@ -30,28 +31,7 @@
 
   <body class="portal-page">
     <div th:replace="~{fragments/loading :: pageLoader}"></div>
-    <header class="portal-header">
-      <a class="portal-brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
-        <span class="portal-brand__icon" aria-hidden="true">
-          <i class="fa-solid fa-book-open"></i>
-        </span>
-        <span class="portal-brand__label" aria-hidden="true">
-          <span class="portal-brand__label-short">PB</span>
-          <span class="portal-brand__label-full">Portal de Bibliotecas</span>
-        </span>
-      </a>
-
-      <div class="portal-header__actions">
-        <nav class="portal-header__nav" aria-label="Navegação do portal">
-          <a href="#bibliotecas">Bibliotecas</a>
-          <a href="#ajuda">Como funciona</a>
-        </nav>
-        <a class="portal-header__access" th:href="@{/cadastro}">
-          <i class="fa-solid fa-user" aria-hidden="true"></i>
-          <span>Entrar / Criar conta</span>
-        </a>
-      </div>
-    </header>
+    <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
 
     <main>
       <section class="portal-banner" aria-label="Portal de Bibliotecas">
@@ -116,7 +96,7 @@
           </p>
 
           <div class="portal-hero__actions">
-            <a class="portal-hero__primary-action" href="#bibliotecas">
+            <a class="portal-hero__primary-action" th:href="@{/portal/bibliotecas}">
               Encontrar bibliotecas
               <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             </a>
@@ -570,29 +550,8 @@
       </section>
     </main>
 
-    <footer class="portal-footer">
-      <div class="portal-footer__inner">
-        <a class="portal-footer__brand" th:href="@{/portal}" aria-label="Portal de Bibliotecas">
-          @Portal da Biblioteca
-        </a>
-
-        <div class="portal-footer__credit">
-          <p>
-            Feito por membros da
-            <strong>Universidade Estadual de Goiás</strong>
-          </p>
-          <a
-            class="portal-footer__institution-mark"
-            href="https://www.ueg.br/piresdorio/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Acessar o site oficial da Universidade Estadual de Goiás, campus Pires do Rio"
-          >
-            <img th:src="@{/img/logo-ueg-branca.png}" alt="" aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </footer>
+    <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
+    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
 
     <script type="module" th:src="@{/js/portal/portal.js}"></script>
   </body>

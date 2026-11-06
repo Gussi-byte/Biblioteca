@@ -14,7 +14,6 @@
 
     <link rel="stylesheet" th:href="@{/css/bundles/header.min.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"></th:block>
-    <th:block th:replace="~{fragments/changelog :: styles}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bundles/acervo.min.css}" />
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
@@ -387,6 +386,5 @@
       </div>
     </main>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
-    <th:block th:replace="~{fragments/changelog :: component}"></th:block>
   </body>
 </html>

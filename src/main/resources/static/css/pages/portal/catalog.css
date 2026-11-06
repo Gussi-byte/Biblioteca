@@ -1,4 +1,6 @@
 .portal-catalog {
+  position: relative;
+  isolation: isolate;
   max-width: calc(var(--portal-container) + 56px);
   margin: 0 auto;
   padding: 64px 28px 88px;

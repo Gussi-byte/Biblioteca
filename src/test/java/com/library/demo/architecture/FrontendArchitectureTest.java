@@ -295,7 +295,7 @@ class FrontendArchitectureTest {
             diretoriosInesperados = caminhos
                     .filter(Files::isDirectory)
                     .map(caminho -> caminho.getFileName().toString())
-                    .filter(nome -> !nome.equals("preferences"))
+                    .filter(nome -> !List.of("preferences", "portal").contains(nome))
                     .sorted()
                     .toList();
         }

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" fill="none">
+  <defs>
+    <radialGradient id="bubble-light" cx=".3" cy=".25" r=".8">
+      <stop stop-color="#ffffff" stop-opacity=".9" />
+      <stop offset=".65" stop-color="#d8d2e0" stop-opacity=".18" />
+      <stop offset="1" stop-color="#7e6c91" stop-opacity=".1" />
+    </radialGradient>
+  </defs>
+  <circle cx="62" cy="120" r="26" fill="url(#bubble-light)" stroke="#8b7a9b" stroke-opacity=".13" />
+  <circle cx="62" cy="120" r="13" fill="#ffffff" fill-opacity=".6" />
+  <circle cx="208" cy="38" r="46" stroke="#8b7a9b" stroke-opacity=".1" />
+  <circle cx="208" cy="38" r="34" stroke="#8b7a9b" stroke-opacity=".05" />
+  <circle cx="122" cy="48" r="7" fill="url(#bubble-light)" stroke="#8b7a9b" stroke-opacity=".14" />
+  <ellipse cx="220" cy="148" rx="24" ry="15" transform="rotate(-28 220 148)" fill="url(#bubble-light)" stroke="#8b7a9b" stroke-opacity=".1" />
+  <circle cx="140" cy="180" r="5" fill="#8b7a9b" fill-opacity=".1" />
+</svg>

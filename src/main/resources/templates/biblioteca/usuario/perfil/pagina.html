@@ -23,7 +23,6 @@
     <link rel="stylesheet" th:href="@{/css/bundles/header.min.css}" />
     <link rel="stylesheet" th:href="@{/css/bundles/perfil.min.css}" />
     <th:block th:replace="~{fragments/toast :: styles}"> </th:block>
-    <th:block th:replace="~{fragments/changelog :: styles}"> </th:block>
     <link rel="stylesheet" th:href="@{/css/components/theme.css}" />
   </head>
   <body>
@@ -58,6 +57,5 @@
     <script type="module" th:src="@{/js/usuario/perfil-avatar.js}"></script>
     <script type="module" th:src="@{/js/usuario/perfil-dados.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"> </th:block>
-    <th:block th:replace="~{fragments/changelog :: component}"> </th:block>
   </body>
 </html>

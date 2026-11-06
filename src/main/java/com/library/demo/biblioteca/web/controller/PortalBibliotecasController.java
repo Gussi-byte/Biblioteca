@@ -45,6 +45,12 @@ public class PortalBibliotecasController {
         return "portal/inicio";
     }
 
+    @GetMapping("/portal/bibliotecas")
+    public String exibirGaleria(Model modelo) {
+        modelo.addAttribute("bibliotecas", portal.listarPublicas());
+        return "portal/bibliotecas/galeria";
+    }
+
     /**
      * Mantém compatibilidade com links antigos sem alterar sessão ou persistência.
      * A entrada efetiva exige POST com CSRF em {@link #acessar}.
