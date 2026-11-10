@@ -1,5 +1,28 @@
 # Workflow, qualidade e Git
 
+## Checkpoint vigente — 10/11/2026
+
+O lote atual segue em `feature/multibiblioteca`, sobre `develop` em `4c30a08`,
+para integração por PR exclusivamente em `develop`. Sem nova versão, tag,
+release ou deploy. O deploy do workflow ocorre somente em `main`.
+
+O lote reúne login central sem vínculo automático, retorno da biblioteca ao
+portal preservando sessão, remoção somente do vínculo institucional, foto
+global editável no portal e responsividade com menu, filtros móveis e cards
+compactos. A revisão visual foi feita incrementalmente pelo usuário; filtros
+reduzidos e modo compacto ainda admitem refinamento visual posterior.
+
+As seções datadas abaixo descrevem evidências históricas, não o estado atual
+de autenticação, branches ou aprovação do Verifly. Cada inspeção deve usar o
+SHA novo, com worktree limpa; não reutilizar aprovação de release anterior.
+
+Gate local deste lote: `clean verify` aprovado (315 testes contabilizados,
+zero falhas/erros e um skip PostgreSQL por ausência de ambiente), 106 testes
+JavaScript aprovados, 13 bundles Lightning CSS compilados/verificados,
+barreira Repository aprovada em 708 arquivos e `git diff --check` sem erros.
+`git fsck --full` terminou com código zero, apenas objetos dangling. CI com
+PostgreSQL e inspeção Verifly do commit final ainda devem ser confirmados.
+
 ## Fluxo por tarefa
 
 1. **Confirmar:** cwd, branch, status, pedido e autorização.

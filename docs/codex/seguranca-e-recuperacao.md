@@ -135,6 +135,40 @@ Conta é global; vínculo é institucional. Suspender vínculo não deve desativ
 identidade central. Produção exige `REMEMBER_ME_KEY` estável com pelo menos 32
 caracteres e cookies Secure sob HTTPS; rotação invalida logins lembrados.
 
+Atualização local de 08/11/2026: autenticação local/OAuth e cadastro não criam
+vínculos automaticamente. `ROLE_PORTAL` identifica a sessão central, sem cargo
+institucional. Cargos vêm do POST explícito de entrada. Voltar ao portal usa
+POST com CSRF e preserva autenticação/Remember-Me; `/logout` continua invalidando
+a sessão, agora com retorno ao portal. Não transformar o botão de retorno em logout.
+
+Administração institucional não pode excluir a identidade global. A remoção do
+vínculo apaga somente histórico local encerrado, após confirmação e checagem de
+pendências; deve revalidar no DELETE, não confiar no resultado prévio do GET.
+Notificações globais e evidências em que o usuário operou sobre outros usuários
+não são removidas. Testar rollback, preservação de outra biblioteca, conta/avatar,
+contas sem vínculo ausentes da listagem e recusas por autorização/CSRF.
+
+Foto central: o retorno das operações de foto deixou de consultar o perfil
+institucional, evitando uma gravação seguida de erro para contas sem vínculo.
+`FotoPerfilResponse` não contém perfil, e-mail, senha ou subject OAuth. A identidade
+alvo vem da sessão, nunca de um `usuarioId` enviado pelo formulário. Foram
+mantidas as validações de tamanho, formato real, dimensão, recodificação PNG
+512 × 512 e caminhos seguros do `FotoPerfilService`. Ao remover o upload,
+a imagem Google volta a ser fallback quando disponível. Não remover a imagem
+Google remota nem criar vínculo como efeito colateral da alteração de foto.
+
+`FotoContaPortalHttpTest` usa H2 e uploads em `@TempDir`: conta sem vínculo,
+normalização do arquivo, tentativa de indicar outra conta, recusa sem CSRF,
+remoção e fallback Google. Testes locais não certificam produção, OAuth externo
+ou a interação visual do cropper no dispositivo do usuário.
+
+Diagnóstico local após a transferência do editor (08/11/2026): `clean verify`
+contabilizou 315 testes Java, zero falhas/erros e um skip condicional PostgreSQL.
+Passaram 104 testes JavaScript, os 13 bundles CSS, `git diff --check`, a barreira
+Repository (705 arquivos) e `git fsck --full`. Não houve alteração de migrations
+nem operação sobre o banco de produção. A evidência não indica regressão do
+backend no escopo exercitado; PostgreSQL real e revisão visual seguem pendentes.
+
 Convite privado futuro:
 
 - token aleatório de uso único; persistir somente hash;
