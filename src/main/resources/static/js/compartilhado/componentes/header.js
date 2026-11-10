@@ -1,4 +1,5 @@
 import { notificar } from "./toast.js";
+import { configurarAvatares } from "./avatar.js";
 
 (() => {
   "use strict";
@@ -25,48 +26,22 @@ import { notificar } from "./toast.js";
     const dropdownButton = header.querySelector(".dropdown-toggle");
 
     function configurarFallbackDosAvatares() {
-      document.querySelectorAll("[data-profile-avatar]").forEach((avatar) => {
-        const imagem = avatar.querySelector("[data-avatar-image]");
-        const iniciais = avatar.querySelector("[data-avatar-initials]");
+      configurarAvatares(document, (imagem) => {
+        const url = imagem.currentSrc || imagem.getAttribute("src");
+        if (!url) return;
 
-        if (!imagem || !iniciais) return;
-
-        const notificarFalha = () => {
-          const url = imagem.currentSrc || imagem.getAttribute("src");
-          if (!url) return;
-
-          try {
-            if (sessionStorage.getItem(CHAVE_FOTO_INDISPONIVEL) === url) return;
-            sessionStorage.setItem(CHAVE_FOTO_INDISPONIVEL, url);
-          } catch {
-            // O fallback visual continua funcionando sem acesso ao armazenamento.
-          }
-
-          notificar(
-            "warning",
-            "Não foi possível carregar sua foto de perfil. Suas iniciais serão exibidas.",
-            { title: "Foto de perfil", duration: 6000 },
-          );
-        };
-        const exibirIniciais = (houveFalha = false) => {
-          imagem.hidden = true;
-          iniciais.hidden = false;
-          if (houveFalha) notificarFalha();
-        };
-        const exibirImagem = () => {
-          imagem.hidden = false;
-          iniciais.hidden = true;
-        };
-
-        imagem.addEventListener("load", exibirImagem);
-        imagem.addEventListener("error", () => exibirIniciais(true));
-
-        if (!imagem.getAttribute("src")) {
-          exibirIniciais();
-        } else if (imagem.complete) {
-          if (imagem.naturalWidth > 0) exibirImagem();
-          else exibirIniciais(true);
+        try {
+          if (sessionStorage.getItem(CHAVE_FOTO_INDISPONIVEL) === url) return;
+          sessionStorage.setItem(CHAVE_FOTO_INDISPONIVEL, url);
+        } catch {
+          // O fallback visual continua funcionando sem acesso ao armazenamento.
         }
+
+        notificar(
+          "warning",
+          "Não foi possível carregar sua foto de perfil. Suas iniciais serão exibidas.",
+          { title: "Foto de perfil", duration: 6000 },
+        );
       });
     }
 

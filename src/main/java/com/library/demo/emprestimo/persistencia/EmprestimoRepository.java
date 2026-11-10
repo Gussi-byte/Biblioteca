@@ -24,6 +24,11 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
         boolean existsByUsuarioId(Long usuarioId);
 
+        boolean existsByUsuarioIdAndBibliotecaIdAndStatus(
+                        Long usuarioId, Long bibliotecaId, StatusEmprestimo status);
+
+        void deleteByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
+
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""
                         select e from Emprestimo e

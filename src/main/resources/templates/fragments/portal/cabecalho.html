@@ -12,15 +12,24 @@
         </span>
       </a>
       <div class="portal-header__actions">
-        <nav class="portal-header__nav" aria-label="Navegação do portal">
-          <a th:href="@{/portal/bibliotecas}">Bibliotecas</a>
-          <a th:href="@{/portal#ajuda}">Como funciona</a>
-        </nav>
-        <a class="portal-header__access" th:href="@{/cadastro}" aria-label="Entrar ou criar conta">
+        <nav class="portal-header__nav" aria-label="Navegação do portal"
+             th:insert="~{fragments/portal/navegacao :: links}"></nav>
+        <div class="portal-header__settings">
+          <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>
+        </div>
+        <a th:if="${usuarioLogado == null}" class="portal-header__access" th:href="@{/cadastro}" aria-label="Entrar ou criar conta">
           <i class="fa-solid fa-user" aria-hidden="true"></i>
           <span>Entrar / Criar conta</span>
         </a>
+        <th:block th:if="${usuarioLogado != null}">
+          <div th:replace="~{fragments/portal/perfil :: perfil(${usuarioLogado})}"></div>
+        </th:block>
+        <button class="portal-menu-toggle" type="button" data-portal-menu-toggle
+                aria-label="Abrir menu do portal" aria-controls="portalMenu" aria-expanded="false">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
       </div>
+      <dialog th:replace="~{fragments/portal/navegacao :: menu}"></dialog>
     </header>
   </body>
 </html>

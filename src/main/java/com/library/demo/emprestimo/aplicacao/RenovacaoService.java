@@ -130,7 +130,7 @@ public class RenovacaoService {
   }
 
   private void validarRenovavel(Emprestimo e) {
-    vinculos.exigirVinculoAtivo(e.getUsuario());
+    vinculos.bloquearVinculoAtivo(e.getUsuario());
     if (e.getStatus() != StatusEmprestimo.ATIVO)
       throw new ExcecaoConflitoNegocio("Somente empréstimos ativos podem ser renovados.");
     if (e.getDataDevolucaoPrevista().isBefore(LocalDate.now(clock)))

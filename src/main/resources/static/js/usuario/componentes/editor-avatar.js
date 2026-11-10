@@ -1,16 +1,18 @@
 /* Editor simples da foto de perfil: seleção local, recorte circular e upload. */
-import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
-import { notificar } from "../compartilhado/componentes/toast.js";
+import { requisicaoComCsrf } from "../../compartilhado/api/csrf.js";
+import { notificar } from "../../compartilhado/componentes/toast.js";
+import { lerRespostaHttp } from "../../compartilhado/api/http.js";
+import { obterIniciais } from "../../compartilhado/utilitarios/textos.js";
 import {
   canvasParaBlob,
   criarCanvasNoFormato,
-} from "../compartilhado/imagem/recorte.js";
+} from "../../compartilhado/imagem/recorte.js";
 import {
   dimensoesImagemPermitidas,
   limitarSelecaoAoRetangulo,
-} from "./regras/regras-avatar.js";
+} from "../regras/regras-avatar.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+export function iniciarEditorAvatar() {
   const avatar = document.getElementById("profileAvatar");
   const input = document.getElementById("profileAvatarInput");
   const openButton = document.getElementById("profileAvatarButton");
@@ -45,15 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let canSave = false;
   let previewRevision = 0;
   let previewFrame = null;
-
-  const initials = (name) => {
-    const parts = String(name || "U")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
-    return `${parts[0]?.[0] || "U"}${parts.length > 1 ? parts.at(-1)[0] : ""}`
-      .toUpperCase();
-  };
+  let editorRevision = 0;
 
   const setStatus = (message = "", error = false) => {
     if (!status) return;
@@ -129,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const render = (user) => {
     currentUser = user;
-    const fallback = initials(user?.nomeUsuario);
+    const fallback = obterIniciais(user?.nomeUsuario, "U");
     document.querySelectorAll("[data-profile-avatar]").forEach((item) =>
       renderImage(item, user?.fotoPerfilUrl, fallback),
     );
@@ -337,15 +331,26 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const openEditor = () => {
+    const revisao = ++editorRevision;
     previousFocus = document.activeElement;
+    const perfil = openButton.closest("details");
+    if (perfil) perfil.open = false;
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
+    modal.showModal();
     document.body.classList.add("avatar-editor-open");
     setEditorImageState(false);
     setInstructions(false);
     setImageActions(false);
     setStatus();
     requestAnimationFrame(() => dialog?.focus());
+    void requestWithTimeout("/api/usuarios/me/foto", {
+      method: "GET", credentials: "same-origin", headers: { Accept: "application/json" },
+    }).then(readResponse).then((usuario) => {
+      if (revisao === editorRevision && !modal.hidden) render(usuario);
+    }).catch((erro) => {
+      if (revisao === editorRevision && !modal.hidden) setStatus(erro.message, true);
+    });
   };
 
   const loadSelectedImage = (file) => {
@@ -395,6 +400,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const closeEditor = (force = false) => {
     if (isBusy && !force) return;
+    editorRevision += 1;
+    operationController?.abort();
     destroyCropper();
     source.onload = null;
     source.onerror = null;
@@ -409,23 +416,15 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("avatar-editor-open");
+    const perfil = openButton.closest("details");
+    if (perfil) perfil.open = true;
+    if (modal.open) modal.close();
     previousFocus?.focus?.();
   };
 
-  const readResponse = async (response) => {
-    const contentType = response.headers.get("content-type") || "";
-    const body = contentType.includes("application/json")
-      ? await response.json()
-      : await response.text();
-    if (!response.ok) {
-      throw new Error(
-        typeof body === "object"
-          ? body?.mensagem || "Não foi possível atualizar a foto."
-          : body || "Não foi possível atualizar a foto.",
-      );
-    }
-    return body;
-  };
+  const readResponse = (response) => lerRespostaHttp(response, {
+    redirecionarParaLogin: true,
+  });
 
   const save = async () => {
     if (isBusy) return;
@@ -532,17 +531,14 @@ document.addEventListener("DOMContentLoaded", () => {
     input.value = "";
     input.click();
   });
-  closeButton?.addEventListener("click", closeEditor);
+  closeButton?.addEventListener("click", () => closeEditor());
   saveButton?.addEventListener("click", () => void save());
   removeButton?.addEventListener("click", () => void remove());
   modal.addEventListener("click", (event) => {
     if (event.target === modal) closeEditor();
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.hidden) closeEditor();
+  modal.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeEditor();
   });
-
-  document.addEventListener("perfil:usuario-carregado", (evento) => {
-    render(evento.detail);
-  });
-});
+}

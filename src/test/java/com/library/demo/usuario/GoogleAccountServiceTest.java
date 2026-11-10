@@ -195,7 +195,7 @@ class GoogleAccountServiceTest {
     }
 
     @Test
-    void deveCriarVinculoAoEntrarComContaGoogleCentral() {
+    void naoDeveCriarVinculoAoEntrarComContaGoogleCentral() {
         Usuario usuario = usuarioExistente(true);
         usuario.setGoogleSubject("google-sem-vinculo");
         when(usuarios.findByGoogleSubject("google-sem-vinculo"))
@@ -207,7 +207,7 @@ class GoogleAccountServiceTest {
                 true);
 
         assertSame(usuario, resultado);
-        verify(servicoVinculo).garantirVinculoAtual(usuario);
+        verify(servicoVinculo, never()).garantirVinculoAtual(usuario);
     }
 
     @Test

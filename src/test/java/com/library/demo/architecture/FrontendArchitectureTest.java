@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 import org.junit.jupiter.api.Test;
 
@@ -155,7 +156,6 @@ class FrontendArchitectureTest {
             "css/pages/perfil/visual-refinements.css",
             "css/pages/perfil/account-summary.css",
             "css/pages/perfil/loan-dialog.css",
-            "css/pages/perfil/avatar-editor.css",
             "css/pages/perfil/loan-empty-state.css",
             "css/pages/perfil/typography.css",
             "css/pages/perfil/renewal-actions.css",
@@ -485,6 +485,8 @@ class FrontendArchitectureTest {
         String pagina = Files.readString(
                 TEMPLATES.resolve(TEMPLATE_PERFIL),
                 StandardCharsets.UTF_8);
+        assertFalse(pagina.contains("editor-avatar"));
+        assertFalse(pagina.contains("cropperjs"));
         Path partes = TEMPLATES.resolve("biblioteca")
                 .resolve("usuario")
                 .resolve("perfil")
@@ -493,7 +495,6 @@ class FrontendArchitectureTest {
                 "cabecalho-e-abas", "cabecalhoEAbas",
                 "paineis", "paineis",
                 "barra-lateral", "barraLateral",
-                "modal-avatar", "modalAvatar",
                 "modal-emprestimo", "modalEmprestimo",
                 "modal-cancelamento-reserva", "modalCancelamentoReserva");
 
@@ -512,12 +513,12 @@ class FrontendArchitectureTest {
                     () -> "Fragmento do perfil sem contrato: " + arquivo);
             conteudoFragmentos.append(conteudo);
         }
+        assertFalse(conteudoFragmentos.toString().contains("profileAvatarButton"));
+        assertFalse(conteudoFragmentos.toString().contains("avatarCropModal"));
 
         for (String id : List.of(
-                "profileAvatarButton",
                 "profileLoansList",
                 "profileDataForm",
-                "avatarCropModal",
                 "loanModal",
                 "reservationCancelModal")) {
             assertTrue(

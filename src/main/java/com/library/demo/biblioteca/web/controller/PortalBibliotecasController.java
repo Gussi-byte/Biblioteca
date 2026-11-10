@@ -54,6 +54,13 @@ public class PortalBibliotecasController {
         return "portal/bibliotecas/galeria";
     }
 
+    /** Encerra somente o contexto institucional, preservando a conta autenticada. */
+    @PostMapping("/bibliotecas/sair")
+    public String voltarAoPortal(Authentication autenticacao) {
+        usuarioAutenticado.atualizarAutorizacaoPortal(autenticacao);
+        return "redirect:/portal";
+    }
+
     /**
      * Mantém compatibilidade com links antigos sem alterar sessão ou persistência.
      * A entrada efetiva exige POST com CSRF em {@link #acessar}.
@@ -70,11 +77,10 @@ public class PortalBibliotecasController {
             Authentication autenticacao,
             HttpSession sessao) {
         BibliotecaPortalResponse biblioteca = portal.obterPublicaAtiva(slug);
-        contextoBiblioteca.selecionar(sessao, biblioteca.slug());
-
         return usuarioAutenticado.localizar(autenticacao)
                 .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
                 .map(usuario -> {
+                    contextoBiblioteca.selecionar(sessao, biblioteca.slug());
                     var vinculo = vinculos.garantirVinculoAtual(usuario);
                     usuarioAutenticado.atualizarPerfilInstitucional(
                             autenticacao,

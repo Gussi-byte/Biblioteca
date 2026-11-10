@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.library.demo.usuario.aplicacao.dto.PerfilAtualizacaoRequest;
 import com.library.demo.usuario.aplicacao.dto.UsuarioCriacaoRequest;
 import com.library.demo.usuario.aplicacao.dto.UsuarioResponse;
+import com.library.demo.usuario.aplicacao.dto.FotoPerfilResponse;
 import com.library.demo.usuario.seguranca.FachadaUsuarioAutenticado;
 import com.library.demo.usuario.aplicacao.FotoPerfilService;
 import com.library.demo.usuario.aplicacao.UsuarioService;
@@ -58,17 +59,22 @@ public class UsuarioRestController {
     }
 
     @PutMapping(value = "/me/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public UsuarioResponse atualizarFoto(
+    public FotoPerfilResponse atualizarFoto(
             @RequestParam("arquivo") MultipartFile arquivo) {
         var usuario = fotoPerfilService.atualizar(
                 autenticado.obter().getId(), arquivo);
-        return usuarioService.buscarPerfil(usuario);
+        return FotoPerfilResponse.de(usuario);
     }
 
     @DeleteMapping("/me/foto")
-    public UsuarioResponse removerFoto() {
+    public FotoPerfilResponse removerFoto() {
         var usuario = fotoPerfilService.remover(autenticado.obter().getId());
-        return usuarioService.buscarPerfil(usuario);
+        return FotoPerfilResponse.de(usuario);
+    }
+
+    @GetMapping("/me/foto")
+    public FotoPerfilResponse consultarFoto() {
+        return FotoPerfilResponse.de(autenticado.obter());
     }
 
     @PostMapping

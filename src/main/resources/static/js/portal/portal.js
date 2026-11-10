@@ -1,4 +1,6 @@
 import { configurarCarrosselHero } from "./carrossel-hero.js";
+import { iniciarPerfilPortal } from "./componentes/perfil-portal.js";
+import { iniciarMenuPortal } from "./componentes/menu-portal.js";
 
 export function rotuloDetalhes(expandido) {
   return expandido ? "Recolher" : "Expandir";
@@ -22,6 +24,8 @@ function configurarDetalhes(cartao) {
 }
 
 function iniciarPortal() {
+  iniciarPerfilPortal(document);
+  iniciarMenuPortal(document);
   configurarCarrosselHero(document.querySelector("[data-hero-carousel]"));
 
   const cartoes = [...document.querySelectorAll("[data-library-card]")];

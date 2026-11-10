@@ -1,8 +1,13 @@
 @import "../pages/portal/foundation.css";
 @import "../pages/portal/header.css";
+@import "../pages/portal/profile.css";
+@import "../pages/portal/avatar-editor.css";
+@import "../components/toast.css";
 @import "../pages/portal/footer.css";
 @import "../pages/portal/responsive.css";
 @import "../pages/galeria/foundation.css";
 @import "../pages/galeria/controls.css";
 @import "../pages/galeria/cards.css";
 @import "../pages/galeria/responsive.css";
+@import "../pages/galeria/presentation.css";
+@import "../pages/portal/navigation.css";

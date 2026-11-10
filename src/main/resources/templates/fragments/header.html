@@ -184,13 +184,13 @@
           </li>
 
           <li class="mobile-logout" sec:authorize="isAuthenticated()">
-            <form th:action="@{/logout}" method="post">
+            <form th:action="@{/bibliotecas/sair}" method="post">
               <button type="submit">
                 <i
                   class="fa-solid fa-arrow-right-from-bracket"
                   aria-hidden="true"
                 ></i>
-                <span>Sair</span>
+                <span>Voltar ao portal</span>
               </button>
             </form>
           </li>
@@ -346,12 +346,12 @@
           </a>
 
           <!-- Logout -->
-          <form th:action="@{/logout}" method="post" class="logout-form">
+          <form th:action="@{/bibliotecas/sair}" method="post" class="logout-form">
             <button
               type="submit"
               class="header-action-button logout-btn"
-              aria-label="Sair"
-              title="Sair"
+              aria-label="Voltar ao portal"
+              title="Voltar ao portal"
             >
               <i
                 class="fa-solid fa-arrow-right-from-bracket"
