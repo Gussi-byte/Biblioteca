@@ -38,21 +38,9 @@
   place-items: center;
   align-self: stretch;
 }
-.profile-avatar-trigger {
-  position: relative;
+.user-profile-avatar {
   width: 192px;
   height: 192px;
-  padding: 0;
-  display: block;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-.user-profile-avatar {
-  width: 100%;
-  height: 100%;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -83,56 +71,7 @@
 .user-profile-avatar > [data-avatar-initials][hidden] {
   display: none !important;
 }
-.profile-avatar-edit-overlay {
-  position: absolute;
-  inset: 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(16, 24, 20, 0.68);
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.profile-avatar-trigger:hover .profile-avatar-edit-overlay,
-.profile-avatar-trigger:focus-visible .profile-avatar-edit-overlay {
-  opacity: 1;
-}
-.profile-avatar-trigger:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, #fff);
-  outline-offset: 4px;
-}
-.profile-avatar-trigger:active .profile-avatar-edit-overlay {
-  background: rgba(16, 24, 20, 0.78);
-}
-.profile-avatar-edit-badge {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  z-index: 3;
-  width: 31px;
-  height: 31px;
-  display: grid;
-  place-items: center;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  color: var(--theme-on-primary, #fff);
-  background: var(--color-primary, #236527);
-  box-shadow: 0 3px 10px rgba(19, 50, 31, 0.28);
-  font-size: 0.7rem;
-  transition: transform 160ms ease, background-color 160ms ease;
-}
-.profile-avatar-trigger:hover .profile-avatar-edit-badge,
-.profile-avatar-trigger:focus-visible .profile-avatar-edit-badge {
-  background: var(--color-primary-dark, #174c20);
-  transform: scale(1.08);
-}
+.profile-avatar-note { margin-top: .75rem; color: var(--color-text-muted, #637169); text-align: center; }
 .identity-column {
   height: 100%;
   padding: 10px 30px;

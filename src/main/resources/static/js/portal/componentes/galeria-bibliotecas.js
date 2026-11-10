@@ -1,7 +1,11 @@
 import { filtrarBibliotecas, paginarBibliotecas } from "../regras/filtros-galeria.js";
+import { iniciarFiltrosResponsivos } from "./filtros-responsivos-galeria.js";
+import { iniciarExibicaoGaleria } from "./exibicao-galeria.js";
 
 function iniciarGaleria(raiz) {
   if (!raiz) return;
+  iniciarFiltrosResponsivos(raiz);
+  iniciarExibicaoGaleria(raiz);
   const obter = (seletor) => raiz.querySelector(seletor);
   const grade = obter("[data-gallery-grid]");
   const busca = obter("[data-gallery-term]");
@@ -40,6 +44,11 @@ function iniciarGaleria(raiz) {
   }
 
   function renderizar() {
+    const indicador = obter("[data-gallery-filter-count]");
+    if (indicador) {
+      indicador.textContent = bairro.value.trim() ? "1" : "0";
+      indicador.hidden = !bairro.value.trim();
+    }
     const filtradas = filtrarBibliotecas(bibliotecas, {
       termo: busca.value, cidade: cidade.value, bairro: bairro.value, ordem: ordem.value,
     });

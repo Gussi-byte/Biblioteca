@@ -159,7 +159,7 @@ class RenovacaoServiceTest {
         Emprestimo emprestimo = emprestimo();
         when(emprestimos.bloquearPorIdEBiblioteca(10L, 1L))
                 .thenReturn(Optional.of(emprestimo));
-        when(vinculos.exigirVinculoAtivo(emprestimo.getUsuario()))
+        when(vinculos.bloquearVinculoAtivo(emprestimo.getUsuario()))
                 .thenThrow(new ExcecaoAcessoBiblioteca(
                         "A conta não possui vínculo ativo com esta biblioteca."));
 

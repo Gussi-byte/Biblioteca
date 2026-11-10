@@ -4,14 +4,6 @@
     <th:block th:fragment="cabecalhoEAbas">
           <section aria-labelledby="profileName" class="user-profile-card">
             <div class="avatar-column">
-              <button
-                aria-label="Editar foto de perfil"
-                aria-controls="avatarCropModal"
-                aria-haspopup="dialog"
-                class="profile-avatar-trigger"
-                id="profileAvatarButton"
-                type="button"
-              >
                 <span
                   aria-hidden="true"
                   class="user-profile-avatar"
@@ -36,19 +28,7 @@
                     >U</span
                   >
                 </span>
-                <span aria-hidden="true" class="profile-avatar-edit-overlay">
-                  Editar
-                </span>
-                <span aria-hidden="true" class="profile-avatar-edit-badge">
-                  <i class="fa-solid fa-camera"></i>
-                </span>
-              </button>
-              <input
-                accept="image/png,image/jpeg,image/webp"
-                id="profileAvatarInput"
-                type="file"
-                hidden
-              />
+              <small class="profile-avatar-note">Foto da sua conta no portal</small>
             </div>
             <div class="identity-column">
               <h2 id="profileName">Carregando perfil...</h2>

@@ -1,6 +1,67 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { filtrarBibliotecas, paginarBibliotecas } from "../../main/resources/static/js/portal/regras/filtros-galeria.js";
+import { iniciarFiltrosResponsivos } from "../../main/resources/static/js/portal/componentes/filtros-responsivos-galeria.js";
+import { iniciarExibicaoGaleria } from "../../main/resources/static/js/portal/componentes/exibicao-galeria.js";
+
+test("filtros mobile movem os mesmos campos e preservam valores ao voltar ao desktop", () => {
+  let mudarViewport;
+  let cliqueAbrir;
+  let cliqueFechar;
+  let focos = 0;
+  const eventos = {};
+  const mobile = { matches: true, addEventListener: (_, acao) => { mudarViewport = acao; } };
+  const origem = { append: (campos) => { campos.parentElement = origem; } };
+  const destino = { append: (campos) => { campos.parentElement = destino; } };
+  const campos = { parentElement: origem, bairro: "Centro" };
+  const abrir = { hidden: true, expanded: "false", focus: () => { focos += 1; },
+    setAttribute: (_, valor) => { abrir.expanded = valor; },
+    addEventListener: (_, acao) => { cliqueAbrir = acao; } };
+  const dialogo = { open: false, querySelector: () => destino,
+    querySelectorAll: () => [{ addEventListener: (_, acao) => { cliqueFechar = acao; } }],
+    addEventListener: (nome, acao) => { eventos[nome] = acao; },
+    showModal: () => { dialogo.open = true; },
+    close: () => { dialogo.open = false; eventos.close(); } };
+  iniciarFiltrosResponsivos({ querySelector: (seletor) => seletor === "[data-gallery-advanced]" ? campos
+    : seletor === "[data-gallery-filter-dialog]" ? dialogo : abrir }, { matchMedia: () => mobile });
+  assert.equal(campos.parentElement, destino);
+  assert.equal(abrir.hidden, false);
+  cliqueAbrir();
+  assert.equal(dialogo.open, true);
+  assert.equal(abrir.expanded, "true");
+  cliqueFechar();
+  assert.equal(abrir.expanded, "false");
+  assert.equal(focos, 1);
+  cliqueAbrir();
+  mobile.matches = false;
+  mudarViewport();
+  assert.equal(campos.parentElement, origem);
+  assert.equal(campos.bairro, "Centro");
+  assert.equal(dialogo.open, false);
+  assert.equal(abrir.hidden, true);
+  assert.equal(focos, 1);
+  mobile.matches = true;
+  mudarViewport();
+  assert.equal(campos.parentElement, destino);
+  assert.equal(campos.bairro, "Centro");
+});
+
+test("exibição compacta alterna somente o layout e os atributos de seleção", () => {
+  const grade = { dataset: {} };
+  const botoes = ["completo", "compacto"].map((modo) => ({
+    dataset: { galleryLayout: modo },
+    setAttribute(_, valor) { this.pressionado = valor; },
+    addEventListener(_, acao) { this.clicar = acao; },
+  }));
+  iniciarExibicaoGaleria({ querySelector: () => grade, querySelectorAll: () => botoes });
+  assert.equal(grade.dataset.layout, "completo");
+  botoes[1].clicar();
+  assert.equal(grade.dataset.layout, "compacto");
+  assert.equal(botoes[0].pressionado, "false");
+  assert.equal(botoes[1].pressionado, "true");
+  botoes[0].clicar();
+  assert.equal(grade.dataset.layout, "completo");
+});
 
 const bibliotecas = [
   { nome: "Municipal", cidade: "Pires do Rio", descricao: "Leitura e cultura", localizacao: "Rua das Flores, Centro" },

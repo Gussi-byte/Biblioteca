@@ -18,6 +18,8 @@ import jakarta.persistence.LockModeType;
 public interface SolicitacaoRenovacaoRepository extends JpaRepository<SolicitacaoRenovacao, Long> {
     boolean existsByEmprestimoId(Long emprestimoId);
 
+    void deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(Long usuarioId, Long bibliotecaId);
+
     @Query("""
             select distinct s.emprestimo.id
             from SolicitacaoRenovacao s

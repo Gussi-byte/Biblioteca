@@ -51,6 +51,21 @@ para preservar o perfil de contas administrativas legadas; nas demais, um novo
 vínculo começa como leitor. Entrar novamente não altera o perfil nem reativa
 um vínculo suspenso.
 
+Cadastro e login local/Google mantêm a conta no portal, sem criar vínculo nem
+conceder cargo institucional. Somente clicar em “Entrar na biblioteca”, já
+autenticado, cria ou recupera o vínculo. “Voltar ao portal” preserva a sessão;
+“Sair da conta” no portal encerra o login.
+
+A foto pertence à conta global: altere-a pelo ícone de câmera no painel da conta
+do portal. O recorte é circular e a mesma imagem aparece nas bibliotecas.
+O perfil da biblioteca apenas exibe a foto. Remover uma foto personalizada
+restaura a imagem do Google, quando disponível, ou as iniciais.
+
+A gestão local lista somente pessoas vinculadas àquela biblioteca, incluindo
+as suspensas. “Remover vínculo” preserva a conta global e outras bibliotecas,
+mas apaga o histórico local encerrado. Empréstimos ativos e reservas em andamento
+impedem a remoção. Notificações ainda são globais e são preservadas.
+
 O papel administrativo do portal ainda é uma evolução futura e não equivale a
 `ADMINISTRADOR` de todas as bibliotecas.
 

@@ -150,33 +150,61 @@
   }
 
   .portal-showcase {
-    grid-template-rows: 68px 310px auto;
+    grid-template-rows: auto auto auto;
     height: auto;
     min-height: 0;
     border-radius: 28px;
   }
 
   .portal-showcase__topbar {
-    padding: 0 24px;
+    gap: .5rem;
+    min-height: 3.5rem;
+    padding: .875rem 1rem;
+    font-size: .65rem;
+    letter-spacing: .06em;
   }
 
   .portal-showcase__stage {
-    margin: 6px 10px 8px;
-    border-radius: 22px;
+    aspect-ratio: 1;
+    margin: .5rem;
+    border-radius: 1.25rem;
+    isolation: isolate;
+  }
+
+  .portal-showcase__slides {
+    position: absolute;
+    inset: 7% 10%;
+    width: auto;
+    height: auto;
   }
 
   .portal-showcase__footer {
     grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 22px;
+    gap: 1rem;
+    padding: 1.125rem;
+  }
+
+  .portal-showcase__copy strong {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .portal-showcase__copy p {
+    font-size: .9rem;
+    line-height: 1.6;
   }
 
   .portal-showcase__orbit {
-    width: min(96%, 310px);
+    width: 94%;
   }
 
   .portal-showcase__controls {
     justify-content: flex-end;
+  }
+
+  .portal-showcase__controls button {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .portal-guidance {
@@ -188,19 +216,47 @@
   }
 
   .portal-faq__item summary {
-    grid-template-columns: 38px minmax(0, 1fr) 32px;
-    gap: 10px;
-    min-height: 68px;
-    padding: 12px;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 2.75rem;
+    gap: .625rem;
+    min-height: 4.5rem;
+    padding: .875rem .75rem;
   }
 
   .portal-faq__number {
-    width: 38px;
-    height: 38px;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: .625rem;
+  }
+
+  .portal-faq__item summary strong {
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .portal-faq__item summary > i {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .portal-faq__answer {
-    padding: 0 16px 18px;
+    padding: .25rem 1rem 1.25rem;
+  }
+
+  .portal-faq__answer p {
+    font-size: 1rem;
+    line-height: 1.75;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .portal-guidance__heading h2 {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .portal-guidance__ornament {
+    opacity: .4;
   }
 
   .portal-feedback {
@@ -233,11 +289,45 @@
   }
 
   .library-card__body {
-    padding: 20px;
+    padding: 1.25rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .library-card__identity {
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .library-card__identity > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .library-card__body > p {
+    margin: 1rem 0 1.25rem;
+    line-height: 1.65;
   }
 
   .library-card__actions {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 24rem;
+    gap: .75rem;
+  }
+
+  .library-card__access-form,
+  .library-card__actions .portal-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .library-card__actions .portal-button {
+    min-height: 2.875rem;
+    padding: .625rem 1rem;
+    white-space: normal;
   }
 
   .library-card__details {
@@ -255,16 +345,54 @@
   .portal-footer__inner {
     flex-direction: column;
     align-items: stretch;
-    gap: 24px;
-    padding: 28px 20px;
+    width: calc(100% - 2.5rem);
+    gap: 1.5rem;
+    padding: 2rem 0;
+  }
+
+  .portal-footer__identity {
+    justify-content: center;
+    gap: .75rem;
+  }
+
+  .portal-footer__brand {
+    flex-shrink: 1;
+    max-width: 100%;
+    font-size: clamp(1rem, 4.6vw, 1.25rem);
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .portal-footer__credit {
-    justify-content: space-between;
+    display: grid;
+    justify-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 12%);
   }
 
   .portal-footer__credit p {
-    text-align: left;
+    min-width: 0;
+    max-width: 24rem;
+    text-align: center;
+    font-size: .875rem;
+  }
+
+  .portal-footer__credit strong {
+    display: block;
+    margin: .375rem 0 0;
+    white-space: normal;
+  }
+
+  .portal-footer__institution-mark {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .portal-footer__institution-mark img {
+    width: 4rem;
+    height: 4.25rem;
   }
 }
 

@@ -369,7 +369,7 @@ public class ReservaService {
             throw new IllegalArgumentException("O usuário está inativo.");
         }
 
-        vinculos.exigirVinculoAtivo(usuario);
+        vinculos.bloquearVinculoAtivo(usuario);
         return usuario;
     }
 

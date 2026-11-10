@@ -17,6 +17,22 @@ import com.library.demo.usuario.seguranca.SessaoOAuthGoogle;
 class ManipuladoresOAuthGoogleTest {
 
     @Test
+    void loginECadastroGoogleDevemRetornarAoPortal() throws Exception {
+        MockHttpServletRequest requisicao = prepararRequisicao();
+        try {
+            var login = new MockHttpServletResponse();
+            new ManipuladorSucessoOAuthGoogle().onAuthenticationSuccess(requisicao, login, null);
+            assertEquals("/portal", login.getRedirectedUrl());
+            SessaoOAuthGoogle.iniciarCadastro(requisicao.getSession());
+            var cadastro = new MockHttpServletResponse();
+            new ManipuladorSucessoOAuthGoogle().onAuthenticationSuccess(requisicao, cadastro, null);
+            assertEquals("/portal", cadastro.getRedirectedUrl());
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
+
+    @Test
     void contextoDevePermanecerAteConclusaoDoVinculo() throws Exception {
         MockHttpServletRequest requisicao = prepararRequisicao();
         MockHttpServletResponse resposta = new MockHttpServletResponse();

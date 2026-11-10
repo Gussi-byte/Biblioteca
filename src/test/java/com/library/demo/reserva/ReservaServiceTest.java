@@ -116,7 +116,7 @@ class ReservaServiceTest {
         assertEquals(StatusObra.RESERVADO, obra.getStatus());
         verify(exemplar).reservar();
         verify(circulacaoAcervo).salvar(exemplar);
-        verify(vinculos).exigirVinculoAtivo(usuario);
+        verify(vinculos).bloquearVinculoAtivo(usuario);
         verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
         verify(obras).save(obra);
         verify(estruturaAcervo).sincronizarStatusCom(obra);

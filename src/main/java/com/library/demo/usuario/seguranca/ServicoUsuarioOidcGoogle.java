@@ -55,10 +55,13 @@ public class ServicoUsuarioOidcGoogle {
                     usuarioGoogle.getPicture());
         };
 
-        var vinculo = servicoVinculo.obterVinculoAtual(usuarioLocal);
-        String papel = Boolean.TRUE.equals(vinculo.getAtivo())
-                ? vinculo.getPerfil().name()
-                : "SUSPENSO";
+        String papel = "PORTAL";
+        // Vincular o Google pelo perfil preserva o contexto institucional já aberto.
+        if (contexto.fluxo() == SessaoOAuthGoogle.Fluxo.VINCULO) {
+            var vinculo = servicoVinculo.obterVinculoAtual(usuarioLocal);
+            papel = Boolean.TRUE.equals(vinculo.getAtivo())
+                    ? vinculo.getPerfil().name() : "SUSPENSO";
+        }
         List<SimpleGrantedAuthority> autoridades = List.of(
                 new SimpleGrantedAuthority("ROLE_" + papel));
 

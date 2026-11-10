@@ -87,6 +87,15 @@ public class ServicoVinculoBiblioteca {
                 .toList();
     }
 
+    /** Serializa novas operações de circulação com a remoção institucional. */
+    @Transactional
+    public VinculoUsuarioBiblioteca bloquearVinculoAtivo(Usuario usuario) {
+        validarUsuarioPersistido(usuario);
+        usuarios.findByIdForUpdate(usuario.getId()).orElseThrow(() ->
+                new ExcecaoAcessoBiblioteca("A conta não existe mais."));
+        return exigirVinculoAtivo(usuario);
+    }
+
     private PerfilUsuario perfilInicial(
             Usuario usuario,
             Biblioteca biblioteca) {
