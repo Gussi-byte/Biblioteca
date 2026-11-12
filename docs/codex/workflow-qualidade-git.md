@@ -1,5 +1,24 @@
 # Workflow, qualidade e Git
 
+## Preparação da release 0.4.3 — 12/11/2026
+
+Checkout isolado `release/0.4.3`, baseado em `develop` no commit `da2579c`.
+Inclui a conta central, navegação responsiva, filtros móveis, cards compactos,
+foto global no portal e remoção somente do vínculo institucional. Schema V15.
+Não inclui abas/relatórios administrativos, `PORTAL_ADMIN_IDS`, agente Java,
+Alloy nem configuração de observabilidade em produção. O trabalho administrativo
+não commitado permanece na worktree de desenvolvimento, sem descarte.
+
+Versão do POM e changelog atualizados. A integração em `main` deve passar por
+PR, CI PostgreSQL e inspeção do SHA final pelo Verifly. O workflow em `main`
+publica e implanta a imagem do SHA; preparar este checkout não comprova deploy.
+
+Validação local da preparação: `clean verify` com 315 testes Java, zero falhas
+e erros, um skip PostgreSQL por ausência de ambiente; 106 testes JavaScript;
+13 bundles CSS compilados/verificados e barreira Repository em 706 arquivos.
+O JAR `target/library-demo-0.4.3.jar` foi gerado. CI PostgreSQL e inspeção do
+commit final continuam como gates antes da publicação.
+
 ## Checkpoint vigente — 10/11/2026
 
 O lote atual segue em `feature/multibiblioteca`, sobre `develop` em `4c30a08`,
