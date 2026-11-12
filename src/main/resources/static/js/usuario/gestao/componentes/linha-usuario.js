@@ -198,11 +198,11 @@ function criarRenderizadorUsuario({
       excluir.className = "action-menu-item action-menu-item--delete";
       excluir.type = "button";
       excluir.setAttribute("role", "menuitem");
-      excluir.textContent = "Excluir conta";
+      excluir.textContent = "Remover vínculo";
       excluir.disabled = !usuario.podeExcluir;
       if (!usuario.podeExcluir) {
         excluir.setAttribute("aria-disabled", "true");
-        excluir.title = "Contas administrativas não podem ser excluídas.";
+        excluir.title = "Vínculos administrativos estão protegidos.";
       }
       excluir.addEventListener("click", () => {
         acoes.open = false;

@@ -242,7 +242,7 @@ public class ConfiguracaoSeguranca {
                 .rememberMe(lembrar -> lembrar
                         .rememberMeServices(servicoRememberMe))
                 .logout(saida -> saida
-                        .logoutSuccessUrl("/inicio")
+                        .logoutSuccessUrl("/portal")
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("JSESSIONID")

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="links">
+      <a th:href="@{/portal/bibliotecas}">
+        <span class="portal-nav-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+        <span>Bibliotecas</span>
+      </a>
+      <a th:href="@{/portal#ajuda}">
+        <span class="portal-nav-icon" aria-hidden="true"><i class="fa-regular fa-circle-question"></i></span>
+        <span>Como funciona</span>
+      </a>
+    </th:block>
+    <dialog class="portal-menu" id="portalMenu" aria-labelledby="portalMenuTitle"
+            data-portal-menu th:fragment="menu">
+      <div class="portal-menu__panel">
+        <div class="portal-menu__heading">
+          <div>
+            <span class="portal-menu__eyebrow">Um acesso, muitas descobertas</span>
+            <h2 id="portalMenuTitle">Explore o portal</h2>
+          </div>
+          <button class="portal-menu__close" type="button" data-portal-menu-close
+                  aria-label="Fechar menu" autofocus>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <button th:if="${usuarioLogado != null}" class="portal-menu__account"
+                type="button" data-portal-account>
+          <span th:replace="~{fragments/portal/perfil :: avatar(${usuarioLogado})}"></span>
+          <span class="portal-menu__account-copy">
+            <small>Sua conta no portal</small>
+            <strong th:text="${usuarioLogado.nomeUsuario}">Usuário</strong>
+            <span th:text="${usuarioLogado.email}">E-mail</span>
+          </span>
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <a th:if="${usuarioLogado == null}" class="portal-menu__guest" th:href="@{/cadastro}">
+          <i class="fa-regular fa-user" aria-hidden="true"></i> Entrar / Criar conta
+        </a>
+        <nav class="portal-menu__links" aria-label="Navegação mobile do portal"
+             th:insert="~{fragments/portal/navegacao :: links}"></nav>
+        <section class="portal-menu__settings" aria-label="Preferências do portal">
+          <h3>Preferências</h3>
+          <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>
+        </section>
+      </div>
+    </dialog>
+  </body>
+</html>

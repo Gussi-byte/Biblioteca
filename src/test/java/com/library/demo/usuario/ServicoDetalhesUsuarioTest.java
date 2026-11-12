@@ -2,6 +2,7 @@ package com.library.demo.usuario;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.util.Optional;
 
@@ -33,54 +34,49 @@ class ServicoDetalhesUsuarioTest {
 
     @BeforeEach
     void configurar() {
-        service = new ServicoDetalhesUsuario(usuarios, servicoVinculo);
+        service = new ServicoDetalhesUsuario(usuarios);
     }
 
     @Test
-    void deveUsarPerfilDaBibliotecaNaAutorizacao() {
+    void loginNaoDeveConcederCargoInstitucional() {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
-        when(vinculo.getPerfil()).thenReturn(PerfilUsuario.ADMINISTRADOR);
-        when(vinculo.getAtivo()).thenReturn(true);
 
         var detalhes = service.loadUserByUsername(usuario.getEmail());
 
         assertEquals(
-                "ROLE_ADMINISTRADOR",
+                "ROLE_PORTAL",
                 detalhes.getAuthorities().iterator().next().getAuthority());
+        verifyNoInteractions(servicoVinculo);
     }
 
     @Test
-    void devePermitirLoginComAutoridadeRestritaQuandoVinculoEstaSuspenso() {
+    void loginCentralNaoDeveConsultarSuspensaoInstitucional() {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
-        when(vinculo.getAtivo()).thenReturn(false);
 
         var detalhes = service.loadUserByUsername(usuario.getEmail());
 
         assertEquals(
-                "ROLE_SUSPENSO",
+                "ROLE_PORTAL",
                 detalhes.getAuthorities().iterator().next().getAuthority());
+        verifyNoInteractions(servicoVinculo);
     }
 
     @Test
-    void deveCriarVinculoInstitucionalAoEntrarComContaCentral() {
+    void loginNaoDeveCriarVinculoInstitucional() {
         Usuario usuario = usuarioAtivo();
         when(usuarios.findByEmailIgnoreCase(usuario.getEmail()))
                 .thenReturn(Optional.of(usuario));
-        when(servicoVinculo.garantirVinculoAtual(usuario)).thenReturn(vinculo);
-        when(vinculo.getPerfil()).thenReturn(PerfilUsuario.LEITOR);
-        when(vinculo.getAtivo()).thenReturn(true);
 
         var detalhes = service.loadUserByUsername(usuario.getEmail());
 
         assertEquals(
-                "ROLE_LEITOR",
+                "ROLE_PORTAL",
                 detalhes.getAuthorities().iterator().next().getAuthority());
+        verifyNoInteractions(servicoVinculo);
     }
 
     private Usuario usuarioAtivo() {

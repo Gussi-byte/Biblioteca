@@ -43,18 +43,12 @@
         <th:block th:replace="~{biblioteca/usuario/perfil/partes/barra-lateral :: barraLateral}"></th:block>
       </div>
     </main>
-    <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-avatar :: modalAvatar}"></th:block>
     <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-emprestimo :: modalEmprestimo}"></th:block>
     <div aria-live="polite" class="toast" id="profileToast" role="status"></div>
     <th:block th:replace="~{biblioteca/usuario/perfil/partes/modal-cancelamento-reserva :: modalCancelamentoReserva}"></th:block>
     <script type="module" th:src="@{/js/compartilhado/componentes/header.js}"></script>
     <script type="module" th:src="@{/js/usuario/componentes/abas-perfil.js}"></script>
     <script type="module" th:src="@{/js/reserva/perfil-reservas.js}"></script>
-    <script
-      defer=""
-      th:src="@{/webjars/cropperjs/2.1.0/dist/cropper.min.js}"
-    ></script>
-    <script type="module" th:src="@{/js/usuario/perfil-avatar.js}"></script>
     <script type="module" th:src="@{/js/usuario/perfil-dados.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"> </th:block>
   </body>

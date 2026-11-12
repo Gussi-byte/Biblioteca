@@ -8,7 +8,6 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.RegrasUsuario;
 import com.library.demo.usuario.dominio.Usuario;
@@ -23,15 +22,12 @@ public class GoogleAccountService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder codificadorSenha;
-    private final ServicoVinculoBiblioteca servicoVinculo;
 
     public GoogleAccountService(
             UsuarioRepository usuarioRepository,
-            PasswordEncoder codificadorSenha,
-            ServicoVinculoBiblioteca servicoVinculo) {
+            PasswordEncoder codificadorSenha) {
         this.usuarioRepository = usuarioRepository;
         this.codificadorSenha = codificadorSenha;
-        this.servicoVinculo = servicoVinculo;
     }
 
     /** Autentica apenas contas já vinculadas; e-mail igual exige vínculo explícito. */
@@ -59,7 +55,6 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
-            garantirAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -106,7 +101,6 @@ public class GoogleAccountService {
 
         if (vinculado != null) {
             validarContaAtiva(vinculado);
-            garantirAcessoInstitucional(vinculado);
             atualizarFotoGoogle(vinculado, fotoGoogleUrl);
             return vinculado;
         }
@@ -132,7 +126,6 @@ public class GoogleAccountService {
         novoUsuario.setAtivo(true);
 
         Usuario usuarioSalvo = usuarioRepository.save(novoUsuario);
-        servicoVinculo.garantirVinculoAtual(usuarioSalvo);
         return usuarioSalvo;
     }
 
@@ -168,7 +161,6 @@ public class GoogleAccountService {
                         "A conta local não foi encontrada."));
 
         validarContaAtiva(usuario);
-        garantirAcessoInstitucional(usuario);
 
         if (!usuario.getEmail().equalsIgnoreCase(identidade.email())) {
             throw falha("google_email_diferente",
@@ -252,10 +244,6 @@ public class GoogleAccountService {
             throw falha("usuario_desativado",
                     "Esta conta está desativada. Procure a biblioteca.");
         }
-    }
-
-    private void garantirAcessoInstitucional(Usuario usuario) {
-        servicoVinculo.garantirVinculoAtual(usuario);
     }
 
     private String gerarNomeUnico(String nome, String email) {

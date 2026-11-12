@@ -135,7 +135,7 @@
             aria-roledescription="carrossel"
             aria-label="Recursos do Portal de Bibliotecas"
           >
-            <svg class="portal-showcase__backdrop" viewBox="0 0 620 680" aria-hidden="true">
+            <svg class="portal-showcase__backdrop" viewBox="0 0 620 680" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="portal-showcase-panel" x1="80" y1="20" x2="560" y2="660">
                   <stop stop-color="#596572" />
@@ -439,8 +439,7 @@
           <span class="portal-eyebrow">Orientação rápida</span>
           <h2 id="guidance-title">Dúvidas antes de começar?</h2>
           <p>
-            Entenda como o portal conecta sua conta às instituições e quais
-            possibilidades serão disponibilizadas nas próximas etapas.
+            Veja como entrar, escolher uma biblioteca e usar sua conta.
           </p>
         </div>
 
@@ -454,9 +453,8 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Ele reúne as bibliotecas participantes em um só lugar. Você usa a
-                  mesma conta para entrar, mas cada biblioteca continua cuidando do
-                  próprio acervo e dos seus serviços.
+                  É o ponto de encontro das bibliotecas participantes. Com uma
+                  conta, você acessa diferentes acervos e serviços.
                 </p>
               </div>
             </details>
@@ -469,9 +467,9 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Escolha uma biblioteca no catálogo e clique em
-                  <strong>Entrar</strong>. Se você ainda não tiver uma conta, o portal
-                  mostrará o caminho para fazer o cadastro primeiro.
+                  Entre na sua conta, escolha uma biblioteca e toque em
+                  <strong>Entrar</strong>. Ainda não tem conta? Faça o cadastro e
+                  volte ao portal para escolher.
                 </p>
               </div>
             </details>
@@ -484,9 +482,8 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Essa opção ainda está sendo preparada. Quando ela chegar, você
-                  poderá enviar um pedido e, depois da aprovação, cuidar da nova
-                  biblioteca como primeiro administrador.
+                  Ainda estamos preparando essa opção. No futuro, você poderá
+                  pedir a criação de uma biblioteca e administrá-la após a aprovação.
                 </p>
               </div>
             </details>
@@ -499,8 +496,8 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Não. Elas ficam fora da lista pública e, futuramente, poderão
-                  liberar o acesso por convite.
+                  Elas ficam fora da lista pública. No futuro, o acesso poderá
+                  ser liberado por convite.
                 </p>
               </div>
             </details>
@@ -513,11 +510,9 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Seus dados de cadastro e de uso servem para manter sua conta,
-                  confirmar o acesso e oferecer os serviços das bibliotecas. Sua
-                  senha é protegida com BCrypt e não fica visível em texto comum;
-                  os registros de segurança também não devem expor senhas, tokens,
-                  cookies, e-mail ou telefone. Veja os detalhes na futura
+                  Usamos seus dados para manter sua conta e oferecer os serviços
+                  das bibliotecas. Sua senha é armazenada de forma protegida.
+                  Saiba mais sobre o uso dos dados na futura
                   <a class="portal-faq__link" href="#transparencia">
                     seção de transparência
                   </a>.
@@ -554,5 +549,6 @@
     <th:block th:replace="~{fragments/changelog :: component}"></th:block>
 
     <script type="module" th:src="@{/js/portal/portal.js}"></script>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
   </body>
 </html>

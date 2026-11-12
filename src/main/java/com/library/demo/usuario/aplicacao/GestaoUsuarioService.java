@@ -18,10 +18,13 @@ import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaReposito
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.emprestimo.dominio.Emprestimo;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
 import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.reserva.dominio.Reserva;
+import com.library.demo.reserva.dominio.StatusReserva;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioExclusaoResponse;
@@ -47,7 +50,7 @@ public class GestaoUsuarioService {
     private final ServicoBibliotecaAtual bibliotecaAtual;
     private final ServicoNotificacao notificacoes;
     private final UsuarioRepository usuarios;
-    private final FotoPerfilService fotos;
+    private final SolicitacaoRenovacaoRepository renovacoes;
 
     public GestaoUsuarioService(
             VinculoUsuarioBibliotecaRepository vinculos,
@@ -57,7 +60,7 @@ public class GestaoUsuarioService {
             ServicoBibliotecaAtual bibliotecaAtual,
             ServicoNotificacao notificacoes,
             UsuarioRepository usuarios,
-            FotoPerfilService fotos) {
+            SolicitacaoRenovacaoRepository renovacoes) {
         this.vinculos = vinculos;
         this.emprestimos = emprestimos;
         this.reservas = reservas;
@@ -65,7 +68,7 @@ public class GestaoUsuarioService {
         this.bibliotecaAtual = bibliotecaAtual;
         this.notificacoes = notificacoes;
         this.usuarios = usuarios;
-        this.fotos = fotos;
+        this.renovacoes = renovacoes;
     }
 
     @Transactional(readOnly = true)
@@ -253,17 +256,24 @@ public class GestaoUsuarioService {
                 unidade.getId());
         protegerAdministrador(alvo);
 
-        String restricao = obterRestricaoExclusao(usuarioId);
+        // Serializa a remoção com a entrada que também bloqueia a conta global.
+        usuarios.findByIdForUpdate(usuarioId).orElseThrow(() ->
+                new ExcecaoRecursoNaoEncontrado("Conta não encontrada."));
+        String restricao = obterRestricaoExclusao(usuarioId, unidade.getId());
         if (restricao != null) {
             throw new ExcecaoConflitoNegocio(restricao);
         }
 
-        Usuario usuario = fotos.remover(usuarioId);
-        notificacoes.excluirTodasDoUsuario(usuarioId);
+        renovacoes.deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(usuarioId, unidade.getId());
+        renovacoes.flush();
+        emprestimos.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
+        emprestimos.flush();
+        reservas.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
+        reservas.flush();
+        historicoGestao.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
+        historicoGestao.flush();
         vinculos.delete(alvo);
         vinculos.flush();
-        usuarios.delete(usuario);
-        usuarios.flush();
     }
 
     @Transactional(readOnly = true)
@@ -281,24 +291,18 @@ public class GestaoUsuarioService {
                 unidade.getId());
         protegerAdministrador(alvo);
 
-        String restricao = obterRestricaoExclusao(usuarioId);
+        String restricao = obterRestricaoExclusao(usuarioId, unidade.getId());
         return new UsuarioExclusaoResponse(
                 restricao == null,
                 restricao);
     }
 
-    private String obterRestricaoExclusao(Long usuarioId) {
-        if (vinculos.countByUsuarioId(usuarioId) != 1L) {
-            return "A conta possui vínculos com outras bibliotecas. Remova os vínculos nas respectivas unidades antes de excluir a conta global.";
-        }
-        boolean possuiHistorico = emprestimos.existsByUsuarioId(usuarioId)
-                || reservas.existsByUsuarioId(usuarioId)
-                || historicoGestao.existsByUsuarioIdOrOperadorIdOrRevertidoPorId(
-                        usuarioId,
-                        usuarioId,
-                        usuarioId);
-        if (possuiHistorico) {
-            return "A conta possui histórico institucional e deve ser preservada para auditoria. Suspenda o acesso em vez de excluir.";
+    private String obterRestricaoExclusao(Long usuarioId, Long bibliotecaId) {
+        if (emprestimos.existsByUsuarioIdAndBibliotecaIdAndStatus(
+                usuarioId, bibliotecaId, StatusEmprestimo.ATIVO)
+                || reservas.existsByUsuarioIdAndBibliotecaIdAndStatusIn(
+                        usuarioId, bibliotecaId, List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA))) {
+            return "Resolva os empréstimos ativos e as reservas em andamento antes de remover o vínculo.";
         }
         return null;
     }

@@ -116,7 +116,7 @@ class EmprestimoServiceTest {
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
         verify(exemplar).emprestar();
         verify(circulacaoAcervo).salvar(exemplar);
-        verify(vinculos).exigirVinculoAtivo(usuario);
+        verify(vinculos).bloquearVinculoAtivo(usuario);
         verify(estruturaAcervo).sincronizarStatusCom(obra);
         verify(notificacoes).notificarEmprestimoRealizado(any(Emprestimo.class));
     }

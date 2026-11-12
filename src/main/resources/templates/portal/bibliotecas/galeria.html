@@ -102,16 +102,39 @@
             </form>
             <div class="gallery-filters__grid">
               <label><span class="gallery-filters__label"><i class="fa-solid fa-city" aria-hidden="true"></i> Cidade</span><select data-gallery-city><option value="">Todas as cidades</option></select></label>
+              <button type="button" class="gallery-button gallery-filters__more" data-gallery-filter-open
+                      aria-controls="galleryFilterDialog" aria-haspopup="dialog" aria-expanded="false" hidden>
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
+                <span data-gallery-filter-count hidden>0</span>
+              </button>
+              <div class="gallery-filters__advanced" data-gallery-advanced>
               <label><span class="gallery-filters__label"><i class="fa-solid fa-map-pin" aria-hidden="true"></i> Bairro ou endereço</span><input type="search" placeholder="Digite parte do endereço" data-gallery-neighborhood /></label>
               <label><span class="gallery-filters__label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Distância <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Qualquer distância</option><option>Até 2 km</option><option>Até 5 km</option><option>Até 10 km</option></select></label>
               <label><span class="gallery-filters__label"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dia de funcionamento <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Todos os dias</option><option>Segunda-feira</option><option>Terça-feira</option><option>Quarta-feira</option><option>Quinta-feira</option><option>Sexta-feira</option><option>Sábado</option><option>Domingo</option></select></label>
               <label><span class="gallery-filters__label"><i class="fa-regular fa-sun" aria-hidden="true"></i> Período <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Todos os períodos</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></label>
               <label><span class="gallery-filters__label"><i class="fa-regular fa-clock" aria-hidden="true"></i> Aberta agora <small>Em breve</small></span><span class="gallery-filters__toggle"><input type="checkbox" disabled aria-describedby="gallery-filters-unavailable" /><span>Somente bibliotecas abertas</span></span></label>
-            </div>
             <p class="gallery-filters__note" id="gallery-filters-unavailable">Horários e distância estarão disponíveis após o cadastro dessas informações pelas bibliotecas. Sua localização só será usada com sua permissão.</p>
+              </div>
+            </div>
+            <dialog id="galleryFilterDialog" class="gallery-filter-dialog" aria-labelledby="galleryFilterDialogTitle" data-gallery-filter-dialog>
+              <header class="gallery-filter-dialog__heading">
+                <div><h3 id="galleryFilterDialogTitle">Filtros de busca</h3><p>Refine a região que você procura.</p></div>
+                <button type="button" class="gallery-button" aria-label="Fechar filtros" data-gallery-filter-close autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </header>
+              <div data-gallery-filter-content></div>
+              <footer class="gallery-filter-dialog__actions">
+                <button type="button" class="gallery-button" data-gallery-clear>Limpar filtros</button>
+                <button type="button" class="gallery-button gallery-button--primary" data-gallery-filter-close>Ver resultados</button>
+              </footer>
+            </dialog>
           </section>
 
-          <div class="gallery-results-bar"><p class="gallery-results" role="status" aria-live="polite" aria-atomic="true" data-gallery-count th:text="|${#lists.size(bibliotecas)} bibliotecas públicas disponíveis|">Carregando bibliotecas</p><label class="gallery-order">Ordenar por <select data-gallery-sort><option value="nome">Nome: A a Z</option><option value="nome-desc">Nome: Z a A</option></select></label></div>
+          <div class="gallery-results-bar"><p class="gallery-results" role="status" aria-live="polite" aria-atomic="true" data-gallery-count th:text="|${#lists.size(bibliotecas)} bibliotecas públicas disponíveis|">Carregando bibliotecas</p>
+            <div class="gallery-display" role="group" aria-label="Exibição das bibliotecas">
+              <button type="button" aria-pressed="true" data-gallery-layout="completo"><i class="fa-regular fa-image" aria-hidden="true"></i> Completo</button>
+              <button type="button" aria-pressed="false" data-gallery-layout="compacto"><i class="fa-solid fa-list" aria-hidden="true"></i> Compacto</button>
+            </div>
+            <label class="gallery-order">Ordenar por <select data-gallery-sort><option value="nome">Nome: A a Z</option><option value="nome-desc">Nome: Z a A</option></select></label></div>
           <div class="gallery-grid" data-gallery-grid>
             <article class="directory-card" th:each="biblioteca : ${bibliotecas}" data-gallery-card
               th:attr="data-name=${biblioteca.nome},data-city=${biblioteca.cidade},data-description=${biblioteca.descricao},data-location=${biblioteca.localizacao}">
@@ -169,5 +192,6 @@
     </main>
     <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
     <script type="module" th:src="@{/js/portal/galeria.js}"></script>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
   </body>
 </html>

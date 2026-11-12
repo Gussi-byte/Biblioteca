@@ -68,6 +68,18 @@ public class FachadaUsuarioAutenticado {
         SecurityContextHolder.getContext().setAuthentication(atualizada);
     }
 
+    /** Retira cargos institucionais ao voltar ao portal sem invalidar a sessão. */
+    public void atualizarAutorizacaoPortal(Authentication autenticacao) {
+        if (localizar(autenticacao).isEmpty()) {
+            throw new IllegalStateException("Não existe conta autenticada válida.");
+        }
+        var atualizada = new UsernamePasswordAuthenticationToken(
+                autenticacao.getPrincipal(), autenticacao.getCredentials(),
+                List.of(new SimpleGrantedAuthority("ROLE_PORTAL")));
+        atualizada.setDetails(autenticacao.getDetails());
+        SecurityContextHolder.getContext().setAuthentication(atualizada);
+    }
+
     /** Mantém a sessão local válida quando o próprio usuário troca o e-mail. */
     public void atualizarIdentidadeLocal(
             String emailAnterior,

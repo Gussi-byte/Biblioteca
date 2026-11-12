@@ -4,7 +4,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.aplicacao.dto.PerfilAtualizacaoRequest;
 import com.library.demo.usuario.aplicacao.dto.UsuarioCriacaoRequest;
@@ -55,9 +54,7 @@ public class UsuarioService {
         usuario.setAtivo(true);
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
-        VinculoUsuarioBiblioteca vinculo =
-                servicoVinculo.garantirVinculoAtual(usuarioSalvo);
-        return converterParaResposta(usuarioSalvo, vinculo.getPerfil());
+        return converterParaResposta(usuarioSalvo, PerfilUsuario.LEITOR);
     }
 
     /** Converte a entidade autenticada para a resposta pública do perfil. */

@@ -1,5 +1,47 @@
 # Workflow, qualidade e Git
 
+## Preparação da release 0.4.3 — 12/11/2026
+
+Checkout isolado `release/0.4.3`, baseado em `develop` no commit `da2579c`.
+Inclui a conta central, navegação responsiva, filtros móveis, cards compactos,
+foto global no portal e remoção somente do vínculo institucional. Schema V15.
+Não inclui abas/relatórios administrativos, `PORTAL_ADMIN_IDS`, agente Java,
+Alloy nem configuração de observabilidade em produção. O trabalho administrativo
+não commitado permanece na worktree de desenvolvimento, sem descarte.
+
+Versão do POM e changelog atualizados. A integração em `main` deve passar por
+PR, CI PostgreSQL e inspeção do SHA final pelo Verifly. O workflow em `main`
+publica e implanta a imagem do SHA; preparar este checkout não comprova deploy.
+
+Validação local da preparação: `clean verify` com 315 testes Java, zero falhas
+e erros, um skip PostgreSQL por ausência de ambiente; 106 testes JavaScript;
+13 bundles CSS compilados/verificados e barreira Repository em 706 arquivos.
+O JAR `target/library-demo-0.4.3.jar` foi gerado. CI PostgreSQL e inspeção do
+commit final continuam como gates antes da publicação.
+
+## Checkpoint vigente — 10/11/2026
+
+O lote atual segue em `feature/multibiblioteca`, sobre `develop` em `4c30a08`,
+para integração por PR exclusivamente em `develop`. Sem nova versão, tag,
+release ou deploy. O deploy do workflow ocorre somente em `main`.
+
+O lote reúne login central sem vínculo automático, retorno da biblioteca ao
+portal preservando sessão, remoção somente do vínculo institucional, foto
+global editável no portal e responsividade com menu, filtros móveis e cards
+compactos. A revisão visual foi feita incrementalmente pelo usuário; filtros
+reduzidos e modo compacto ainda admitem refinamento visual posterior.
+
+As seções datadas abaixo descrevem evidências históricas, não o estado atual
+de autenticação, branches ou aprovação do Verifly. Cada inspeção deve usar o
+SHA novo, com worktree limpa; não reutilizar aprovação de release anterior.
+
+Gate local deste lote: `clean verify` aprovado (315 testes contabilizados,
+zero falhas/erros e um skip PostgreSQL por ausência de ambiente), 106 testes
+JavaScript aprovados, 13 bundles Lightning CSS compilados/verificados,
+barreira Repository aprovada em 708 arquivos e `git diff --check` sem erros.
+`git fsck --full` terminou com código zero, apenas objetos dangling. CI com
+PostgreSQL e inspeção Verifly do commit final ainda devem ser confirmados.
+
 ## Fluxo por tarefa
 
 1. **Confirmar:** cwd, branch, status, pedido e autorização.

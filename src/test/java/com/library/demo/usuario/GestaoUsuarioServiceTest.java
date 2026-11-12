@@ -25,6 +25,9 @@ import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
+import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.reserva.dominio.StatusReserva;
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
@@ -66,6 +69,9 @@ class GestaoUsuarioServiceTest {
     private FotoPerfilService fotos;
 
     @Mock
+    private SolicitacaoRenovacaoRepository renovacoes;
+
+    @Mock
     private HistoricoGestaoUsuario alteracao;
 
     @Mock
@@ -83,9 +89,10 @@ class GestaoUsuarioServiceTest {
                 bibliotecaAtual,
                 notificacoes,
                 usuarios,
-                fotos);
+                renovacoes);
         lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         lenient().when(biblioteca.getId()).thenReturn(BIBLIOTECA_ID);
+        lenient().when(usuarios.findByIdForUpdate(any())).thenReturn(Optional.of(usuario(21L, "Leitor", true)));
         Usuario administrador = usuario(10L, "Administrador", true);
         lenient().when(vinculos.findByUsuarioIdAndBibliotecaIdAndAtivoTrue(
                 10L,
@@ -247,54 +254,56 @@ class GestaoUsuarioServiceTest {
     }
 
     @Test
-    void administradorDeveExcluirContaSemHistoricoEComVinculoUnico() {
+    void administradorDeveRemoverVinculoSemExcluirContaGlobal() {
         Usuario leitor = usuario(21L, "Conta descartavel", true);
         var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
         when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
                 .thenReturn(Optional.of(vinculoLeitor));
-        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
-        when(fotos.remover(21L)).thenReturn(leitor);
 
         service.excluirConta(10L, 21L);
 
-        verify(notificacoes).excluirTodasDoUsuario(21L);
+        verify(renovacoes).deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(21L, BIBLIOTECA_ID);
+        verify(emprestimos).deleteByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID);
+        verify(reservas).deleteByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID);
+        verify(historicoGestao).deleteByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID);
         verify(vinculos).delete(vinculoLeitor);
         verify(vinculos).flush();
-        verify(usuarios).delete(leitor);
-        verify(usuarios).flush();
+        verify(usuarios, never()).delete(any());
+        verify(fotos, never()).remover(any());
+        verify(notificacoes, never()).excluirTodasDoUsuario(any());
     }
 
     @Test
-    void deveInformarAntesDaExclusaoQuandoHistoricoExigePreservacao() {
+    void deveInformarAntesDaRemocaoQuandoHaReservaEmAndamento() {
         Usuario leitor = usuario(21L, "Conta com historico", true);
         var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
         when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
                 .thenReturn(Optional.of(vinculoLeitor));
-        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
-        when(reservas.existsByUsuarioId(21L)).thenReturn(true);
+        when(reservas.existsByUsuarioIdAndBibliotecaIdAndStatusIn(21L, BIBLIOTECA_ID,
+                List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA))).thenReturn(true);
 
         var resposta = service.consultarExclusao(10L, 21L);
 
         assertFalse(resposta.permitida());
-        assertTrue(resposta.motivo().contains("auditoria"));
+        assertTrue(resposta.motivo().contains("reservas em andamento"));
         verify(fotos, never()).remover(21L);
     }
 
     @Test
-    void devePreservarContaQuePossuiHistoricoInstitucional() {
+    void deveBloquearRemocaoComEmprestimoAtivo() {
         Usuario leitor = usuario(21L, "Conta com historico", true);
         var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
         when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
                 .thenReturn(Optional.of(vinculoLeitor));
-        when(vinculos.countByUsuarioId(21L)).thenReturn(1L);
-        when(emprestimos.existsByUsuarioId(21L)).thenReturn(true);
+        when(emprestimos.existsByUsuarioIdAndBibliotecaIdAndStatus(21L, BIBLIOTECA_ID,
+                StatusEmprestimo.ATIVO)).thenReturn(true);
 
         ExcecaoConflitoNegocio erro = assertThrows(
                 ExcecaoConflitoNegocio.class,
                 () -> service.excluirConta(10L, 21L));
 
         assertEquals(
-                "A conta possui histórico institucional e deve ser preservada para auditoria. Suspenda o acesso em vez de excluir.",
+                "Resolva os empréstimos ativos e as reservas em andamento antes de remover o vínculo.",
                 erro.getMessage());
         verify(fotos, never()).remover(21L);
         verify(usuarios, never()).delete(any());

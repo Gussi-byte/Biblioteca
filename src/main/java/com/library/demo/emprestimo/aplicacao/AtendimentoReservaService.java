@@ -115,7 +115,7 @@ public class AtendimentoReservaService {
             throw new ExcecaoConflitoNegocio(
                     "O usuário vinculado à reserva está inativo.");
         }
-        vinculos.exigirVinculoAtivo(usuario);
+        vinculos.bloquearVinculoAtivo(usuario);
 
         Obra obra = obras.findByIdAndBibliotecaIdForUpdate(
                 reserva.getObra().getId(),

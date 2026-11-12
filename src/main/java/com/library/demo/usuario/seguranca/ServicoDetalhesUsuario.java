@@ -1,7 +1,5 @@
 package com.library.demo.usuario.seguranca;
 
-import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
-import com.library.demo.biblioteca.aplicacao.ServicoVinculoBiblioteca;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
 
@@ -18,13 +16,10 @@ import org.springframework.stereotype.Service;
 public class ServicoDetalhesUsuario implements UserDetailsService {
 
     private final UsuarioRepository repositorioUsuario;
-    private final ServicoVinculoBiblioteca servicoVinculo;
 
     public ServicoDetalhesUsuario(
-            UsuarioRepository repositorioUsuario,
-            ServicoVinculoBiblioteca servicoVinculo) {
+            UsuarioRepository repositorioUsuario) {
         this.repositorioUsuario = repositorioUsuario;
-        this.servicoVinculo = servicoVinculo;
     }
 
     @Override
@@ -42,15 +37,10 @@ public class ServicoDetalhesUsuario implements UserDetailsService {
                     "Esta conta utiliza login pelo Google");
         }
 
-        VinculoUsuarioBiblioteca vinculo =
-                servicoVinculo.garantirVinculoAtual(usuario);
-
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(Boolean.TRUE.equals(vinculo.getAtivo())
-                        ? vinculo.getPerfil().name()
-                        : "SUSPENSO")
+                .roles("PORTAL")
                 .disabled(!usuario.getAtivo())
                 .build();
     }

@@ -1,6 +1,75 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { configurarAvatares } from "../../main/resources/static/js/compartilhado/componentes/avatar.js";
+import { iniciarPerfilPortal } from "../../main/resources/static/js/portal/componentes/perfil-portal.js";
+
+function avatarDeTeste({ src = null, complete = false, naturalWidth = 0 } = {}) {
+  const eventos = {};
+  const imagem = { hidden: false, complete, naturalWidth,
+    getAttribute: () => src, addEventListener: (nome, acao) => { eventos[nome] = acao; } };
+  const iniciais = { hidden: true, textContent: "" };
+  const avatar = { dataset: { avatarName: "Ana Silva" },
+    querySelector: (seletor) => seletor === "[data-avatar-image]" ? imagem : iniciais };
+  return { imagem, iniciais, eventos, raiz: { querySelectorAll: () => [avatar] } };
+}
+
+test("avatar sem foto usa duas iniciais sem informar falha", () => {
+  const estado = avatarDeTeste();
+  configurarAvatares(estado.raiz, () => assert.fail("Não houve tentativa de carregar foto"));
+  assert.equal(estado.iniciais.textContent, "AS");
+  assert.equal(estado.iniciais.hidden, false);
+  assert.equal(estado.imagem.hidden, true);
+});
+
+test("avatar com foto carregada e falha posterior alterna o fallback", () => {
+  const estado = avatarDeTeste({ src: "/foto.jpg", complete: true, naturalWidth: 80 });
+  let falhas = 0;
+  configurarAvatares(estado.raiz, () => { falhas += 1; });
+  assert.equal(estado.imagem.hidden, false);
+  assert.equal(estado.iniciais.hidden, true);
+  estado.eventos.error();
+  assert.equal(estado.imagem.hidden, true);
+  assert.equal(estado.iniciais.hidden, false);
+  assert.equal(falhas, 1);
+  estado.eventos.load();
+  assert.equal(estado.iniciais.hidden, true);
+});
+
+test("avatar quebrado em cache também usa iniciais", () => {
+  const estado = avatarDeTeste({ src: "/inexistente.jpg", complete: true });
+  configurarAvatares(estado.raiz);
+  assert.equal(estado.imagem.hidden, true);
+  assert.equal(estado.iniciais.hidden, false);
+});
+
+test("perfil fecha com Escape, clique externo e saída de foco", () => {
+  const eventos = {};
+  const eventosPerfil = {};
+  let focado = false;
+  const interno = {};
+  const perfil = { open: true, querySelectorAll: () => [],
+    querySelector: () => ({ focus: () => { focado = true; } }),
+    contains: (alvo) => alvo === interno,
+    addEventListener: (nome, acao) => { eventosPerfil[nome] = acao; } };
+  iniciarPerfilPortal({ querySelector: () => perfil,
+    addEventListener: (nome, acao) => { eventos[nome] = acao; } });
+  eventos.click({ target: interno });
+  assert.equal(perfil.open, true);
+  eventos.click({ target: { closest: () => ({}) } });
+  assert.equal(perfil.open, true);
+  eventos.keydown({ key: "Escape" });
+  assert.equal(perfil.open, false);
+  assert.equal(focado, true);
+  perfil.open = true;
+  eventos.click({ target: {} });
+  assert.equal(perfil.open, false);
+  perfil.open = true;
+  eventosPerfil.focusout({ relatedTarget: interno });
+  assert.equal(perfil.open, true);
+  eventosPerfil.focusout({ relatedTarget: null });
+  assert.equal(perfil.open, false);
+});
 
 const headerAccountCss = readFileSync(
   new URL(

@@ -122,6 +122,19 @@ os demais grupos mantêm o desenho simples e as cores do banner.
 
 ### Responsividade da galeria
 
+No lote de 09/11/2026, até `40rem`, busca e cidade ficam no painel reduzido.
+O botão “Filtros” abre `galleryFilterDialog`, dialog nativo centralizado, com
+bairro/endereço e opções futuras desativadas. `filtros-responsivos-galeria.js`
+move os mesmos elementos para o dialog e os devolve ao painel no desktop:
+não duplicar campos, IDs, valores ou listeners. Filtros continuam instantâneos;
+Escape, fechar e “Ver resultados” encerram o dialog e restauram o foco.
+Mudança de viewport também fecha o modal e preserva os valores.
+
+`exibicao-galeria.js` oferece “Completo” e “Compacto”, sem persistência de
+preferência por enquanto. Compacto reduz foto, descrição e espaçamento;
+informações completas permanecem no modal e o POST de entrada não muda.
+Apresentação fica em `pages/galeria/presentation.css`, após os ajustes responsivos.
+
 `pages/galeria/responsive.css` concentra os ajustes do protótipo, carregados
 depois dos componentes. Não alterar o breakpoint global do portal para corrigir
 uma necessidade exclusiva da galeria: usar o escopo `.gallery-page`.
@@ -151,6 +164,49 @@ institucionais. Não duplicar uma versão fixa em templates ou JavaScript.
 
 ## Build e testes
 
+### Perfil na navbar do portal
+
+Início e galeria usam `fragments/portal/perfil.html` pelo cabeçalho compartilhado.
+`usuarioLogado` e `fotoPerfilUrlResolvida` vêm da resolução existente da conta
+local/OAuth; não buscar identidade por JavaScript nem reutilizar cargos
+institucionais como permissão global. Visitantes mantêm o CTA de cadastro.
+O painel mostra nome/e-mail e logout POST com CSRF, sem selecionar biblioteca.
+O perfil institucional em `/perfil` não é apresentado como perfil central.
+
+`compartilhado/componentes/avatar.js` concentra o fallback da biblioteca e do
+portal, reutilizando `obterIniciais`. O portal exibe até duas iniciais e trata
+imagem ausente, erro e imagem já carregada. O menu usa `details/summary` nativo,
+fechamento por Escape/clique externo/saída do foco e CSS neutro em `profile.css`.
+No mobile o nome é compacto/oculto, mantendo avatar e identificação acessível.
+Revisar visualmente início e galeria com nomes longos, zoom e teclado.
+
+A edição de foto é exclusiva da identidade central no portal. O painel da conta
+usa foto/câmera à esquerda e dados à direita; o perfil institucional apenas exibe
+a imagem e informa sua origem. Não reintroduzir botão, input, script ou modal de
+edição na biblioteca. O recorte existente foi movido para
+`usuario/componentes/editor-avatar.js`, com regras/imagem compartilhadas;
+template `fragments/portal/editor-avatar.html` e CSS `pages/portal/avatar-editor.css`.
+Início e galeria incluem o editor somente para contas autenticadas. Cropper.js
+continua vindo do WebJar existente, sem CDN ou nova dependência. O editor usa
+dialog nativo, Escape/foco, preview circular, liberação de Object URLs e timeout.
+
+GET/PUT/DELETE `/api/usuarios/me/foto` operam sobre a conta autenticada e retornam
+`FotoPerfilResponse`, sem consultar/criar vínculo institucional. PUT/DELETE
+continuam exigindo CSRF e o serviço normaliza o upload; GET fornece metadados
+mínimos para remoção/fallback Google. O token do cliente vem dos `data-csrf-*`
+do dialog. Não reaproveitar `/api/usuarios/me` institucional para inicializar o editor.
+
+Nos cabeçalhos desktop/mobile e sidebar da biblioteca, “Voltar ao portal” envia
+POST para `/bibliotecas/sair`: preserva o login e retira cargos institucionais.
+No perfil do portal, “Sair da conta” envia POST a `/logout` e encerra a sessão.
+Ambos mantêm CSRF. Não trocar esses destinos entre si. Login local e Google
+normal voltam ao portal; não redirecionar automaticamente à última instituição.
+
+Na gestão institucional o texto da ação é “Remover vínculo”, nunca “Excluir
+conta”. A confirmação explica remoção permanente do histórico local encerrado
+e preservação da identidade global. O contrato HTTP DELETE existente permanece,
+mas sua semântica agora é institucional; não solicitar nem executar remoção global.
+
 ```powershell
 npm ci
 npm run build:css
@@ -171,6 +227,25 @@ transferência. Materializar CSRF antes da renderização quando o primeiro
 formulário aparece após o buffer de resposta; não contornar desativando CSRF.
 
 ## Checklist visual
+
+O cabeçalho mobile do portal compartilha `navegacao.html` entre início e galeria:
+links comuns para desktop/menu, dialog lateral nativo e controlador ES em
+`portal/componentes/menu-portal.js`. Até `42.5rem`, o menu substitui os links
+da navbar. Escape, botão fechar, clique externo e escolha de link encerram o
+dialog; retorno ao desktop também libera a rolagem. Preservar foco, ARIA,
+`safe-area-inset` e movimento reduzido. Não reaproveitar estilos institucionais.
+
+No mobile, o gatilho do perfil mostra somente o avatar. O cartão da conta no
+menu lateral reutiliza o fragmento de avatar e abre o mesmo painel da navbar
+após fechar o dialog, com transferência de foco; não aponta a `/perfil` de uma
+instituição. A engrenagem é uma preparação desativada (“Em breve”): navbar acima
+de `42.5rem`, seção Preferências do menu abaixo disso. Não simular salvamento
+ou abrir modal inexistente.
+
+No mobile o showcase usa área quadrada adaptável em vez de altura fixa de 310px,
+com cabeçalho e legenda no fluxo. FAQ usa alinhamento à esquerda, fonte de 1rem
+e entrelinha ampliada. Card recente usa ações com largura igual. Rodapé fica em
+coluna, com crédito e marca UEG compactos; manter o link da instituição acessível.
 
 - desktop, tablet e mobile;
 - foco visível, teclado e ordem de tabulação;

@@ -151,6 +151,58 @@ class ApplicationContextTest {
     }
 
     @Test
+    @Transactional
+    void portalDeveExibirPerfilDaContaLocalOuGoogleSemCargoInstitucional() throws Exception {
+        Usuario conta = new Usuario();
+        conta.setNomeUsuario("Ana Silva");
+        conta.setEmail("ana-perfil@portal.test");
+        conta.setSenha("senha-codificada-para-teste");
+        conta.setPerfil(PerfilUsuario.LEITOR);
+        conta.setAtivo(true);
+        conta = usuarios.saveAndFlush(conta);
+        var sessao = sessaoComPapel(conta.getEmail(), "ROLE_LEITOR");
+
+        for (String rota : List.of("/portal", "/portal/bibliotecas")) {
+            String publico = mvc.perform(get(rota)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertTrue(publico.contains("Entrar / Criar conta"));
+            assertFalse(publico.contains("data-portal-profile"));
+
+            String html = mvc.perform(get(rota).session(sessao)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertTrue(html.contains("data-portal-profile"));
+            assertTrue(html.contains("id=\"profileAvatarButton\""));
+            assertTrue(html.contains("id=\"avatarCropModal\""));
+            assertTrue(html.contains("data-csrf-token="));
+            assertTrue(html.contains("Ana Silva"));
+            assertTrue(html.contains("ana-perfil@portal.test"));
+            assertTrue(html.contains("action=\"/logout\""));
+            assertTrue(html.contains("name=\"_csrf\""));
+            assertFalse(html.contains("Entrar / Criar conta"));
+            assertFalse(html.contains("href=\"/perfil\""));
+        }
+
+        conta.setGoogleSubject("google-perfil-teste");
+        conta.setFotoGoogleUrl("https://lh3.googleusercontent.com/avatar-teste");
+        usuarios.saveAndFlush(conta);
+        var principal = new org.springframework.security.oauth2.core.user.DefaultOAuth2User(
+                List.of(new SimpleGrantedAuthority("ROLE_LEITOR")),
+                java.util.Map.of("sub", conta.getGoogleSubject(), "email", conta.getEmail()), "sub");
+        var autenticacao = new org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken(
+                principal, principal.getAuthorities(), "google");
+        var contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(autenticacao);
+        var sessaoGoogle = new MockHttpSession();
+        sessaoGoogle.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, contexto);
+        for (String rota : List.of("/portal", "/portal/bibliotecas")) {
+            String html = mvc.perform(get(rota).session(sessaoGoogle)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertTrue(html.contains("data-portal-profile"));
+            assertTrue(html.contains("src=\"https://lh3.googleusercontent.com/avatar-teste\""));
+        }
+    }
+
+    @Test
     void configuracaoBaseDeveRestringirCookieESessao() {
         var sessao = propriedadesServidor.getServlet().getSession();
         var cookie = sessao.getCookie();
@@ -229,7 +281,7 @@ class ApplicationContextTest {
                         .param("username", email)
                         .param("password", senha))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/inicio"))
+                .andExpect(redirectedUrl("/portal"))
                 .andReturn();
 
         assertNotEquals(identificadorSessaoAntesDoLogin, sessao.getId());
@@ -248,7 +300,7 @@ class ApplicationContextTest {
         assertEquals(email, seguranca.getAuthentication().getName());
         assertTrue(seguranca.getAuthentication().getAuthorities().stream()
                 .anyMatch(autoridade ->
-                        autoridade.getAuthority().equals("ROLE_BIBLIOTECARIO")));
+                        autoridade.getAuthority().equals("ROLE_PORTAL")));
     }
 
     @Test
@@ -280,7 +332,7 @@ class ApplicationContextTest {
                         .param("password", senha)
                         .param("remember-me", "true"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/inicio"))
+                .andExpect(redirectedUrl("/portal"))
                 .andReturn();
 
         var cookie = resultado.getResponse().getCookie("BIBLIOTECA_LEMBRAR");
@@ -310,7 +362,7 @@ class ApplicationContextTest {
                         .cookie(cookie)
                         .header(csrfLogout.getHeaderName(), csrfLogout.getToken()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/inicio"))
+                .andExpect(redirectedUrl("/portal"))
                 .andReturn();
 
         var cookieRememberMeRemovido = resultadoLogout.getResponse()
@@ -390,6 +442,12 @@ class ApplicationContextTest {
                         .param("username", email)
                         .param("password", senha))
                 .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/portal"));
+
+        var portalSuspenso = mvc.perform(get("/portal").session(sessao)).andReturn();
+        var tokenEntrada = (CsrfToken) portalSuspenso.getRequest().getAttribute("_csrf");
+        mvc.perform(post("/bibliotecas/biblioteca-municipal/acessar").session(sessao)
+                        .header(tokenEntrada.getHeaderName(), tokenEntrada.getToken()))
                 .andExpect(redirectedUrl("/inicio"));
 
         var contexto = (org.springframework.security.core.context.SecurityContext)
@@ -492,9 +550,7 @@ class ApplicationContextTest {
         mvc.perform(get("/portal").session(sessaoDesconhecida))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Biblioteca Municipal")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Expandir")));
+                        "Sua próxima biblioteca aparecerá aqui")));
 
         Usuario contaCentral = new Usuario();
         contaCentral.setNomeUsuario("Administrador do Portal");
@@ -667,11 +723,19 @@ class ApplicationContextTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.perfil").value("LEITOR"));
+        assertEquals(0, jdbc.queryForObject("""
+                select count(*) from usuario_biblioteca v join usuarios u on u.id = v.usuario_id
+                where u.email = 'leitor-release@biblioteca.test'
+                """, Integer.class));
         mvc.perform(post("/login").session(sessao)
                         .header(csrfCadastro.getHeaderName(), csrfCadastro.getToken())
                         .param("username", "leitor-release@biblioteca.test")
                         .param("password", "Senha-segura-2026"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(redirectedUrl("/portal"));
+        assertEquals(0, jdbc.queryForObject("""
+                select count(*) from usuario_biblioteca v join usuarios u on u.id = v.usuario_id
+                where u.email = 'leitor-release@biblioteca.test'
+                """, Integer.class));
         var portal = mvc.perform(get("/portal").session(sessao))
                 .andExpect(status().isOk()).andReturn();
         var csrfPortal = (CsrfToken) portal.getRequest().getAttribute("_csrf");
@@ -690,6 +754,132 @@ class ApplicationContextTest {
                 JOIN bibliotecas b ON b.id = ub.biblioteca_id
                 WHERE u.email = ? AND b.slug = ?
                 """, String.class, "leitor-release@biblioteca.test", "biblioteca-municipal"));
+
+        mvc.perform(post("/bibliotecas/sair").session(sessao))
+                .andExpect(status().isForbidden());
+        var paginaSaida = mvc.perform(get("/portal").session(sessao)).andReturn();
+        var csrfSaida = (CsrfToken) paginaSaida.getRequest().getAttribute("_csrf");
+        mvc.perform(post("/bibliotecas/sair").session(sessao)
+                        .header(csrfSaida.getHeaderName(), csrfSaida.getToken()))
+                .andExpect(redirectedUrl("/portal"));
+        mvc.perform(get("/portal").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("leitor-release@biblioteca.test")));
+        var depoisDaSaida = (org.springframework.security.core.context.SecurityContext)
+                sessao.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        assertTrue(depoisDaSaida.getAuthentication().isAuthenticated());
+        assertEquals(List.of("ROLE_PORTAL"), depoisDaSaida.getAuthentication().getAuthorities()
+                .stream().map(autoridade -> autoridade.getAuthority()).toList());
+        mvc.perform(get("/usuarios").session(sessao)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    void removerVinculoDeveApagarHistoricoLocalEPreservarIdentidadeEOutraBiblioteca() throws Exception {
+        Usuario administrador = criarContaDoPortal("Gestor da remoção", "gestor-remocao@portal.test",
+                PerfilUsuario.ADMINISTRADOR);
+        vinculos.garantirVinculoAtual(administrador);
+        Usuario leitor = criarContaDoPortal("Leitor da remoção", "leitor-remocao@portal.test", PerfilUsuario.LEITOR);
+        leitor.setFotoPerfilUrl("/uploads/perfis/foto-preservada.png");
+        usuarios.saveAndFlush(leitor);
+        vinculos.garantirVinculoAtual(leitor);
+        Usuario somentePortal = criarContaDoPortal("Somente portal", "somente-portal@portal.test", PerfilUsuario.LEITOR);
+        jdbc.update("""
+                insert into bibliotecas (nome, slug, ativa, visibilidade, criado_em, atualizado_em)
+                values ('Outra unidade', 'outra-unidade-remocao', TRUE, 'PUBLICA', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """);
+        Long outraBiblioteca = jdbc.queryForObject("select id from bibliotecas where slug = 'outra-unidade-remocao'", Long.class);
+        jdbc.update("""
+                insert into usuario_biblioteca (usuario_id, biblioteca_id, perfil, ativo, criado_em, atualizado_em)
+                values (?, ?, 'LEITOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, leitor.getId(), outraBiblioteca);
+
+        Obra obra = new Obra();
+        obra.setTitulo("Histórico removível");
+        obra = obras.salvarComRelacionamentos(obra, "Autor", "Teste", null);
+        Exemplar exemplar = entityManager.createQuery(
+                "select e from Exemplar e where e.registroAcervo.obraLegada.id = :obraId", Exemplar.class)
+                .setParameter("obraId", obra.getId()).getResultList().getFirst();
+        var agora = java.time.LocalDateTime.now();
+        var reserva = com.library.demo.reserva.dominio.Reserva.builder()
+                .usuario(leitor).obra(obra).registroAcervo(exemplar.getRegistroAcervo()).build();
+        reserva.aprovar(agora, agora.plusDays(2));
+        reserva.marcarComoAtendida(agora);
+        entityManager.persist(reserva);
+        Emprestimo emprestimo = new Emprestimo();
+        emprestimo.vincularAoAcervo(obra, exemplar.getRegistroAcervo(), exemplar);
+        emprestimo.setUsuario(leitor);
+        emprestimo.vincularAReserva(reserva);
+        emprestimo.setDataEmprestimo(LocalDate.now().minusDays(10));
+        emprestimo.setDataDevolucaoPrevista(LocalDate.now());
+        emprestimo.setDataDevolucaoReal(LocalDate.now());
+        emprestimo.setStatus(StatusEmprestimo.DEVOLVIDO);
+        emprestimos.saveAndFlush(emprestimo);
+        var renovacao = new com.library.demo.emprestimo.dominio.SolicitacaoRenovacao(emprestimo, agora.minusDays(5));
+        renovacao.rejeitar("Teste encerrado", agora);
+        entityManager.persist(renovacao);
+        var alteracao = new com.library.demo.usuario.dominio.HistoricoGestaoUsuario(obra.getBiblioteca(), leitor,
+                administrador, com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario.STATUS, "true", "false");
+        entityManager.persist(alteracao);
+        entityManager.flush();
+
+        // Pendências e histórico da outra instituição não impedem a remoção local.
+        Obra outraObra = new Obra();
+        outraObra.setTitulo("Acervo da outra unidade");
+        outraObra.associarBiblioteca(entityManager.find(
+                com.library.demo.biblioteca.dominio.Biblioteca.class, outraBiblioteca));
+        entityManager.persist(outraObra);
+        var outroRegistro = com.library.demo.acervo.dominio.RegistroAcervo.vincular(
+                outraObra, exemplar.getRegistroAcervo().getEdicao());
+        entityManager.persist(outroRegistro);
+        var outroExemplar = Exemplar.inicialDe(outroRegistro, "OUTRA-UNIDADE-REMOVER",
+                com.library.demo.acervo.compatibilidade.StatusObra.DISPONIVEL);
+        entityManager.persist(outroExemplar);
+        var reservaExterna = com.library.demo.reserva.dominio.Reserva.builder()
+                .usuario(leitor).obra(outraObra).registroAcervo(outroRegistro).build();
+        entityManager.persist(reservaExterna);
+        Emprestimo emprestimoExterno = new Emprestimo();
+        emprestimoExterno.vincularAoAcervo(outraObra, outroRegistro, outroExemplar);
+        emprestimoExterno.setUsuario(leitor);
+        emprestimoExterno.setDataEmprestimo(LocalDate.now().minusDays(5));
+        emprestimoExterno.setDataDevolucaoPrevista(LocalDate.now());
+        // O empréstimo ativo é de outra biblioteca e deve ser preservado.
+        emprestimos.saveAndFlush(emprestimoExterno);
+
+        var sessao = sessaoComPapel(administrador.getEmail(), "ROLE_ADMINISTRADOR");
+        mvc.perform(get("/api/gestao/usuarios").session(sessao))
+                .andExpect(jsonPath("$[?(@.email == 'somente-portal@portal.test')]").doesNotExist())
+                .andExpect(jsonPath("$[?(@.email == 'leitor-remocao@portal.test')]").exists());
+        var pagina = mvc.perform(get("/usuarios").session(sessao)).andReturn();
+        var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
+        mvc.perform(delete("/api/gestao/usuarios/{id}", leitor.getId()).session(sessao)
+                        .header(csrf.getHeaderName(), csrf.getToken())).andExpect(status().isNoContent());
+        entityManager.clear();
+        assertTrue(usuarios.findById(somentePortal.getId()).isPresent());
+        assertEquals("/uploads/perfis/foto-preservada.png", usuarios.findById(leitor.getId()).orElseThrow().getFotoPerfilUrl());
+        assertEquals(1, jdbc.queryForObject("select count(*) from usuario_biblioteca where usuario_id = ? and biblioteca_id = ?",
+                Integer.class, leitor.getId(), outraBiblioteca));
+        assertTrue(emprestimos.findById(emprestimoExterno.getId()).isPresent());
+        assertEquals(1, jdbc.queryForObject("select count(*) from reservas where id = ? and biblioteca_id = ?",
+                Integer.class, reservaExterna.getId(), outraBiblioteca));
+        for (String tabela : List.of("emprestimos", "reservas", "historico_gestao_usuarios")) {
+            assertEquals(0, jdbc.queryForObject("select count(*) from " + tabela + " where usuario_id = ? and biblioteca_id = ?",
+                    Integer.class, leitor.getId(), obra.getBiblioteca().getId()));
+        }
+        assertEquals(0, jdbc.queryForObject("select count(*) from solicitacoes_renovacao where emprestimo_id = ?",
+                Integer.class, emprestimo.getId()));
+        mvc.perform(get("/api/gestao/usuarios").session(sessao))
+                .andExpect(jsonPath("$[?(@.email == 'leitor-remocao@portal.test')]").doesNotExist());
+    }
+
+    private Usuario criarContaDoPortal(String nome, String email, PerfilUsuario perfil) {
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario(nome);
+        usuario.setEmail(email);
+        usuario.setSenha(codificadorSenha.encode("Senha-segura-2026"));
+        usuario.setPerfil(perfil);
+        usuario.setAtivo(true);
+        return usuarios.saveAndFlush(usuario);
     }
 
     @Test
@@ -788,8 +978,8 @@ class ApplicationContextTest {
                         "/img/logo_generica.png")));
         mvc.perform(get("/perfil").session(sessao))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "id=\"avatarCropModal\"")));
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(
+                        "id=\"avatarCropModal\""))));
     }
 
     @Test
@@ -1531,7 +1721,9 @@ class ApplicationContextTest {
                         .session(sessao)
                         .header(csrf.getHeaderName(), csrf.getToken()))
                 .andExpect(status().isNoContent());
-        assertFalse(usuarios.findById(descartavel.getId()).isPresent());
+        assertTrue(usuarios.findById(descartavel.getId()).isPresent());
+        assertEquals(0, jdbc.queryForObject("select count(*) from usuario_biblioteca where usuario_id = ?",
+                Integer.class, descartavel.getId()));
 
         mvc.perform(post("/api/gestao/usuarios/{id}/notificacoes", leitor.getId())
                         .session(sessao)

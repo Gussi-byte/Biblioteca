@@ -212,7 +212,7 @@ async function excluirConta(usuario, botao) {
 
   if (!verificacao.permitida) {
     notificar("warning", verificacao.motivo, {
-      title: "Conta preservada",
+      title: "Vínculo preservado",
       duration: 7000,
     });
     botao.disabled = false;
@@ -220,9 +220,9 @@ async function excluirConta(usuario, botao) {
   }
 
   const confirmado = await dialogoConfirmacao.abrir({
-    titulo: "Excluir conta permanentemente",
-    mensagem: `A conta de ${usuario.nomeUsuario} não possui histórico impeditivo e será removida de forma permanente. Esta operação não poderá ser desfeita.`,
-    rotulo: "Excluir conta",
+    titulo: "Remover vínculo com esta biblioteca",
+    mensagem: `O vínculo e o histórico encerrado de ${usuario.nomeUsuario} nesta biblioteca serão removidos permanentemente. A conta do portal, a foto e os vínculos com outras bibliotecas serão preservados. Esta operação não poderá ser desfeita.`,
+    rotulo: "Remover vínculo",
     perigo: true,
   });
   if (!confirmado) {
@@ -234,12 +234,12 @@ async function excluirConta(usuario, botao) {
     await excluirUsuario(usuario.id);
     usuarios = usuarios.filter((item) => item.id !== usuario.id);
     renderizar();
-    notificar("success", "A conta e seus dados sem histórico foram removidos.", {
-      title: "Conta excluída",
+    notificar("success", "O vínculo foi removido. A conta do portal foi preservada.", {
+      title: "Vínculo removido",
     });
   } catch (erro) {
     botao.disabled = false;
-    notificar("error", erro.message, { title: "Conta não excluída" });
+    notificar("error", erro.message, { title: "Vínculo não removido" });
   }
 }
 

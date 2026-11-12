@@ -24,6 +24,11 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         boolean existsByUsuarioId(Long usuarioId);
 
+        boolean existsByUsuarioIdAndBibliotecaIdAndStatusIn(
+                        Long usuarioId, Long bibliotecaId, Collection<StatusReserva> status);
+
+        void deleteByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
+
         boolean existsByObraId(Long obraId);
 
         boolean existsByRegistroAcervoIdAndStatusIn(

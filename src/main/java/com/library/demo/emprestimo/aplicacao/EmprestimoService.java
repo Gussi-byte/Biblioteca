@@ -332,7 +332,7 @@ public class EmprestimoService {
         if (!Boolean.TRUE.equals(usuario.getAtivo())) {
             throw new IllegalArgumentException("O usuário selecionado está inativo.");
         }
-        vinculos.exigirVinculoAtivo(usuario);
+        vinculos.bloquearVinculoAtivo(usuario);
         return usuario;
     }
 }

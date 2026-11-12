@@ -9,7 +9,7 @@
   .user-profile-card {
     grid-template-columns: 190px minmax(0, 1fr) 245px;
   }
-  .profile-avatar-trigger {
+  .user-profile-avatar {
     width: 165px;
     height: 165px;
   }
@@ -132,7 +132,7 @@
   .page-title-row h1 {
     font-size: 1.55rem;
   }
-  .profile-avatar-trigger {
+  .user-profile-avatar {
     width: 150px;
     height: 150px;
   }

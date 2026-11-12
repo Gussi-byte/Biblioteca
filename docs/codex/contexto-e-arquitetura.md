@@ -6,7 +6,7 @@
 - versão do projeto: `0.4.2`, hotfix da renderização HTTP da galeria;
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- branch do patch: `hotfix/0.4.2`, baseada em `main` da release 0.4.1;
+- branch do lote atual: `feature/multibiblioteca`, atualizada pela base de `develop`;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;
@@ -21,11 +21,22 @@ Preparação local não significa merge, imagem publicada, tag remota ou deploy.
 Publicação concluída: tag `v0.4.1` e `main` no SHA
 `04aa96fd01d6947027d445b1bc2e6ea5ee1d5c37`; origem de develop
 `26ef380801f2eae583ac30894985affd3f4c4c06`. CI, imagem e deploy foram aprovados.
-Patch posterior em andamento: materializar CSRF antes de renderizar a galeria,
+Patch posterior concluído: materializar CSRF antes de renderizar a galeria,
 pois primeira visita sem sessão truncava a resposta HTTP. A reprodução e a
 regressão HTTP real constam em `seguranca-e-recuperacao.md`. A publicação da
-correção como 0.4.2 foi autorizada; acompanhar Verifly, CI e deploy para
-confirmar o resultado. O patch não altera schema nem a política CSRF.
+correção como 0.4.2 foi concluída em `main`, SHA `42942a2`, e sincronizada com
+`develop`, SHA `4c30a08`. O patch não altera schema nem a política CSRF.
+
+Checkpoint de integração de 10/11/2026: fechar os ajustes de identidade central,
+vínculos locais, foto global e responsividade do portal/galeria. Destino autorizado:
+`feature/multibiblioteca` → PR para `develop`, sem release, tag ou deploy.
+
+Próximo escopo solicitado: planejar observabilidade e administração do portal,
+com rastreabilidade das requisições, eventos de segurança e saúde do servidor.
+Esse painel ainda não está implementado. Antes de expor logs/métricas, definir
+autorização global separada dos administradores de bibliotecas, minimização de
+dados pessoais/segredos, retenção, limites de coleta e acesso restrito. Os logs
+devem permitir investigar anomalias sem prometer detectar todo ataque.
 
 ## Produto e contextos
 
@@ -106,6 +117,15 @@ Invariantes:
 - seleção efetiva usa `POST /bibliotecas/{slug}/acessar` com CSRF;
 - `GET` legado apenas valida e redireciona, sem mutar sessão ou criar vínculo;
 - login e cadastro são centrais em `portal/autenticacao/`;
+- autenticar/cadastrar não cria vínculo institucional; login local e Google
+  retornam a `/portal` com autoridade `ROLE_PORTAL`, sem cargo de biblioteca;
+- entrada explícita autenticada cria/recupera o vínculo e atualiza as autoridades;
+- visitante que tenta entrar vai ao cadastro/login e depois retorna ao portal,
+  onde escolhe novamente a biblioteca, sem entrada automática;
+- `POST /bibliotecas/sair` exige autenticação/CSRF, preserva sessão e Remember-Me
+  e troca os cargos institucionais por `ROLE_PORTAL`. O slug permanece como
+  último acesso; os fallbacks de contexto legados ainda existem;
+- somente “Sair da conta” no perfil do portal usa `/logout` e encerra a sessão;
 - primeiro acesso autenticado pode garantir vínculo idempotente `LEITOR`;
 - a última biblioteca válida pode aparecer como atalho no portal.
 
@@ -141,13 +161,30 @@ compatibilidade sem migração dos perfis legados e testes.
 Conta local usa BCrypt. Google OIDC exige identidade e e-mail verificado; login
 Google não cria conta implicitamente. Remember-Me usa token persistente JDBC,
 revogável, separado da senha. A chave precisa ser estável em produção.
+“Autenticado” não significa e-mail local confirmado. O cadastro local ainda
+não comprova posse do e-mail. Vincular Google pelo perfil institucional conserva
+o retorno ao perfil; login/cadastro Google normal retorna ao portal.
 
 ### Gestão de usuários
 
 Bibliotecário consulta histórico, envia mensagem e suspende/reativa vínculos.
-Administrador também altera perfil, avalia exclusão e reverte alterações
-permitidas. Exclusão global é recusada quando vínculos ou histórico exigem
-preservação.
+Administrador também altera perfil, remove vínculo e reverte alterações
+permitidas. A listagem parte exclusivamente de `usuario_biblioteca`, incluindo
+vínculos suspensos para permitir reativação; contas só do portal ficam de fora.
+
+O DELETE administrativo existente remove apenas o vínculo e o histórico encerrado
+do usuário na biblioteca atual: renovações, empréstimos, reservas e alterações
+em que ele é o alvo. Conta, credenciais, avatar, tokens persistentes e vínculos/
+históricos de outras bibliotecas são preservados. A caixa de notificações ainda
+é global, sem `biblioteca_id`; não apagá-la por esta operação nem inferir a origem
+por texto. Registros em que o usuário foi operador de outra pessoa permanecem.
+
+Bloquear remoção com empréstimo ativo ou reserva pendente/aprovada; manter as
+proteções de administrador e de autoalteração. Toda limpeza é transacional,
+respeita FKs (renovações → empréstimos → reservas → histórico → vínculo) e usa
+sempre usuário + biblioteca. A criação de vínculo e novas operações de circulação
+compartilham bloqueio da conta com a remoção. Retorno posterior à instituição
+pode criar novo vínculo, sem recuperar o histórico removido.
 
 ### Catálogo e acervo
 
