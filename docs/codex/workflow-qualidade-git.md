@@ -27,6 +27,15 @@ Nenhum teste acessa uploads ou banco reais. Essa cobertura depende do runner
 Linux; Docker permanece indisponível localmente. A correção requer CI e revisão
 da nova PR antes de integração; não reutilizar aprovação do SHA anterior.
 
+As execuções `43515843501` e `43516953419` da PR #55 detectaram o reset do
+volume de logs ainda vazio ao montar a aplicação: esperado 10001:10001:700,
+recebido 0:0:755. Usar `volume-nocopy` em todas as montagens desse volume,
+inclusive na preparação e preflight, para impedir a inicialização automática
+pela imagem e preservar os metadados preparados. As recusas de diário
+incompatível e escrita por root nos uploads sintéticos são testes negativos
+esperados; não confundi-las com falha do gate. O gate exige ao final HTML
+completo, metadados preservados e JSONL efetivamente gravado.
+
 ## Preparação da release 0.5.0 — 13/11/2026
 
 Versão escolhida pelo usuário após homologação da equipe. Branch temporária

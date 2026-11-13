@@ -43,7 +43,7 @@ preparar_armazenamento() {
     --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
     --security-opt no-new-privileges=true --pids-limit 32 \
     --mount "type=volume,src=$uploads,dst=/app/uploads,readonly" \
-    -v "$logs:/app/logs" --entrypoint sh "$imagem" \
+    --mount "type=volume,src=$logs,dst=/app/logs,volume-nocopy" --entrypoint sh "$imagem" \
     /usr/local/bin/preparar-armazenamento.sh
 }
 
@@ -55,7 +55,8 @@ preparar_armazenamento() {
 docker run --rm --network none --read-only --user 0:0 \
   --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
   --security-opt no-new-privileges=true \
-  -v "$uploads:/app/uploads" -v "$logs:/app/logs" \
+  -v "$uploads:/app/uploads" \
+  --mount "type=volume,src=$logs,dst=/app/logs,volume-nocopy" \
   --entrypoint sh "$imagem" -ec '
     printf preservado > /app/uploads/.smoke-existente
     chmod 600 /app/uploads/.smoke-existente
@@ -63,16 +64,18 @@ docker run --rm --network none --read-only --user 0:0 \
     chmod 700 /app/uploads
     printf preservado > /app/logs/.smoke-preexistente
   '
+echo 'Teste negativo: o diário não vazio de outro proprietário deve ser recusado.'
 if preparar_armazenamento; then
   echo 'Preparação aceitou diário não vazio de outro proprietário.'
   exit 1
 fi
 docker run --rm --network none --read-only --cap-drop ALL \
-  -v "$logs:/app/logs" --entrypoint sh "$imagem" -ec '
+  --mount "type=volume,src=$logs,dst=/app/logs,volume-nocopy" --entrypoint sh "$imagem" -ec '
     test "$(cat /app/logs/.smoke-preexistente)" = preservado
     test "$(stat -c "%u:%g" /app/logs)" = 0:0
     rm /app/logs/.smoke-preexistente
   '
+echo 'Teste negativo: root sem capabilities não deve escrever nos uploads de UID 10001.'
 if docker run --rm --network none --read-only --cap-drop ALL \
   -v "$uploads:/app/uploads" --entrypoint sh "$imagem" \
   -ec 'prova=$(mktemp /app/uploads/.smoke-root-XXXXXX); rm -f "$prova"'; then
@@ -101,7 +104,7 @@ docker run -d --name "$app" --network "$rede" \
   --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   --log-driver local --log-opt max-size=10m --log-opt max-file=3 \
   -p 127.0.0.1::8080 -v "$uploads:/app/uploads" \
-  -v "$logs:/app/logs" -e LOG_DIR=/app/logs \
+  --mount "type=volume,src=$logs,dst=/app/logs,volume-nocopy" -e LOG_DIR=/app/logs \
   -e SPRING_DATASOURCE_URL="jdbc:postgresql://$banco:5432/biblioteca_smoke" \
   -e SPRING_DATASOURCE_USERNAME=biblioteca_smoke \
   -e SPRING_DATASOURCE_PASSWORD=senha-sintetica-do-runner \

@@ -124,6 +124,8 @@ pessoal em claro. E-mail/telefone só aparecem em fluxo autorizado.
   recebe somente CHOWN/FOWNER para a raiz vazia do volume de logs, com uploads
   somente leitura. Diário não vazio de outro proprietário bloqueia o deploy;
   nenhuma capability adicional é concedida ao Java.
+  Todas as montagens do volume de logs usam `volume-nocopy`, preservando o
+  proprietário e modo 700 mesmo quando o diário ainda não tem arquivos.
 - Logback: rotação em 5 MB, histórico de sete dias e teto de 25 MB para arquivos
   rotacionados. Arquivo ativo e limpeza assíncrona tornam esse teto aproximado,
   não quota rígida. Retenção por data depende da rotação; não prometer sete dias

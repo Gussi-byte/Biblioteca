@@ -440,7 +440,7 @@ jobs:
               --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
               --security-opt no-new-privileges=true --pids-limit 32 \
               --mount "type=bind,src=$INFRA_DIR/uploads,dst=/app/uploads,readonly" \
-              -v biblioteca_logs:/app/logs \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
               --entrypoint sh "$IMAGEM_NOVA" /usr/local/bin/preparar-armazenamento.sh)
 
             # Verificar o volume com a nova imagem e as mesmas restrições,
@@ -450,7 +450,7 @@ jobs:
               --cap-drop ALL --security-opt no-new-privileges=true \
               --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
               -v "$INFRA_DIR/uploads:/app/uploads" \
-              -v biblioteca_logs:/app/logs \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
               --entrypoint sh "$IMAGEM_NOVA" -ec '
                 umask 077
                 # Subpastas antigas também precisam aceitar novas capas/avatares.
@@ -490,7 +490,7 @@ jobs:
                 --log-opt max-file=3 \
                 -p "${APP_PORT}:8080" \
                 -v "$INFRA_DIR/uploads:/app/uploads" \
-                -v biblioteca_logs:/app/logs \
+                --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
                 -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
                 -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
                 -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
