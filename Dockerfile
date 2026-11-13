@@ -28,6 +28,11 @@ RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
 FROM eclipse-temurin:26-jre-alpine
 WORKDIR /app
 
+# Correções de segurança para bibliotecas já herdadas da imagem base.
+RUN apk add --no-cache --upgrade \
+    'brotli-libs>=1.2.1-r0' \
+    'libexpat>=2.10.0-r0'
+
 # Copia o JAR compilado
 COPY --from=build /app/target/*.jar app.jar
 

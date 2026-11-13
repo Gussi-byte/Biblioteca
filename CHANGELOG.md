@@ -24,6 +24,7 @@ Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 ### Corrigido
 
 - Leitura do histórico após reiniciar o sistema e exibição de textos longos.
+- Bibliotecas usadas pelo servidor atualizadas para corrigir problemas de segurança.
 - Avisos no código dos cálculos e testes do painel, mantendo as verificações
   de segurança e os mesmos resultados.
 - Organização dos endereços das páginas, sem mudar os links usados pelas pessoas.

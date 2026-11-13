@@ -21,6 +21,17 @@ não reutilizar esse resultado como aprovação do digest posteriormente publica
 Em `main`, os gates de scan/smoke continuam obrigatórios sobre a imagem enviada
 ao GHCR, antes de promover versão/latest e liberar o deploy.
 
+O primeiro scan real do PR #54, execução `43509620466`, bloqueou o runtime
+Alpine 3.24.3: `brotli-libs` 1.2.0-r1 (CVE-2026-111497, CRITICAL) e `libexpat`
+2.9.0-r0 (CVE-2026-113351, CVE-2026-115506, CVE-2026-117610 e CVE-2026-118370,
+HIGH). O JAR havia passado. O Dockerfile agora exige, nos repositórios da própria
+base, `brotli-libs>=1.2.1-r0` e `libexpat>=2.10.0-r0`, atualizando apenas esses
+pacotes já presentes e dependências necessárias. Build deve falhar se não houver
+versão que satisfaça as restrições. Não misturar Alpine estável com edge/testing,
+suprimir CVEs ou usar ignore-unfixed para contornar o resultado.
+Repetir scan e smoke após a correção; lint não confirma instalação dos pacotes.
+Referência: [gerenciamento de pacotes Alpine](https://docs.alpinelinux.org/user-handbook/0.1a/Working/apk.html).
+
 Rollback identificado nos logs da última implantação aprovada, execução
 `43279222087`, commit `9996d165cc061dc083723b68896c7457b7bb810d` (0.4.3):
 
