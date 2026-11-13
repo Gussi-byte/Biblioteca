@@ -199,8 +199,11 @@ Escopo e limites:
    trivy-action v0.36.0 no commit `ed142fd0673e97e23eac54620cfb913e5ce36c25`;
    upload-artifact v7.0.2 em `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
 
-O CI executa Maven `verify` em push/PR para develop/main. Imagem e smoke Docker
-rodam na preparação de publicação em main. A imagem SHA é enviada ao GHCR para
+O CI executa Maven `verify` em push/PR para develop/main. PRs para `main` também
+constroem uma imagem local, analisam SO/JAR e executam smoke com dados sintéticos,
+sem publicar imagem ou usar secrets de produção. O smoke reutiliza a imagem
+local quando disponível; caso contrário, faz pull da referência recebida.
+Na publicação em `main`, os gates são repetidos: a imagem SHA é enviada ao GHCR para
 análise por digest; falha pode deixar essa imagem candidata no registry, mas
 não promove latest/versão nem libera deploy. O SSH usa o mesmo digest analisado.
 Não afrouxar o gate por indisponibilidade do scanner ou por CVE sem correção.

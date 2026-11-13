@@ -9,11 +9,13 @@
 - schema: Flyway V1–V15;
 - central administrativa e observabilidade integradas em `develop` pelo PR #52,
   merge `f587b75`; CI pós-merge aprovado na segunda tentativa;
-- branch de trabalho `feature/multibiblioteca`: correções de avisos JDT e
-  organização dos prefixos HTTP, em preparação para novo PR para `develop`;
-- restam `main`, `develop` e `feature/multibiblioteca`; worktree temporária da
-  release removida. Aguardar homologação da equipe antes de PR para `main`;
-  sem nova release ou deploy nesta etapa;
+- correções de avisos JDT e prefixos HTTP integradas em `develop` pelo PR #53,
+  merge `c24e241`, com CI aprovado;
+- homologação da equipe confirmada; release `0.5.0` escolhida pelo usuário,
+  preparada na branch temporária `release/0.5.0` para PR em `main`;
+- `main`, `develop` e `feature/multibiblioteca` preservadas; a worktree antiga
+  da release foi removida e não foi criada outra pasta duplicada;
+- produção ainda na 0.4.3; preparar PR não significa release ou deploy concluído;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;

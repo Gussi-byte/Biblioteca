@@ -1,5 +1,54 @@
 # Workflow, qualidade e Git
 
+## Preparação da release 0.5.0 — 13/11/2026
+
+Versão escolhida pelo usuário após homologação da equipe. Branch temporária
+`release/0.5.0`, criada na pasta principal sobre `develop` em `c24e241` (PR #53).
+O CI desse merge, execução `43506498471`, foi aprovado. Não criar outra worktree
+para esta publicação. POM, changelog do portal e histórico da release usam 0.5.0;
+os textos apresentados às pessoas usam linguagem cotidiana, sem prometer abas
+de gestão ainda não implementadas. Schema permanece V15.
+
+Destino: PR de `release/0.5.0` para `main`. A abertura do PR não autoriza merge,
+criação de tag nem deploy. Após publicação autorizada, conciliar `main` de volta
+com `develop` e `feature/multibiblioteca` antes de remover a branch temporária.
+
+O job `validar-imagem-pr` roda somente em PR para `main`, depois dos testes:
+constrói e carrega uma imagem local no runner, sem push/login no GHCR e sem
+secrets de produção; exige scan HIGH/CRITICAL com cobertura de SO/JAR e smoke
+com PostgreSQL, uploads e diário isolados. A imagem candidata usa o SHA do PR;
+não reutilizar esse resultado como aprovação do digest posteriormente publicado.
+Em `main`, os gates de scan/smoke continuam obrigatórios sobre a imagem enviada
+ao GHCR, antes de promover versão/latest e liberar o deploy.
+
+Rollback identificado nos logs da última implantação aprovada, execução
+`43279222087`, commit `9996d165cc061dc083723b68896c7457b7bb810d` (0.4.3):
+
+```text
+ghcr.io/gussi-byte/biblioteca@sha256:e92d8f8a4b0e4e8c31b0f5bc429b88697b538ec47ec96b84684a199a6357d7f3
+```
+
+O acesso anônimo ao registry não confirmou disponibilidade atual desse digest.
+Não tratar o registro histórico como backup verificado. O workflow mantém o
+contêiner anterior parado e renomeado até validar startup/Flyway; o fallback
+restaura sua configuração original. Conferir o estado efetivo antes da troca.
+Não gerar backup local neste lote. Não há migration nova; dump remoto só deve
+ser exigido pelo workflow se houver baseline/migration pendente no servidor.
+
+Os nomes de todos os secrets exigidos, inclusive `PORTAL_ADMIN_IDS`, constam
+no GitHub. Isso não verifica seus valores nem quais IDs existem no banco remoto.
+IDs vazios continuam negando acesso à administração; não ampliar permissão para
+contornar falha de configuração. Não imprimir ou versionar valores.
+
+Docker não está instalado localmente. A aprovação real da imagem deve vir do
+novo job do PR; não inferir sucesso a partir de lint ou mocks do shell.
+
+Preparação local validada: `clean verify` com 353 testes contabilizados, zero
+falhas/erros e um skip PostgreSQL; 122 testes JS; 14 bundles CSS; actionlint,
+ShellCheck e barreira de integridade aprovados. O JAR 0.5.0 contém os recursos
+filtrados com a versão correta, changelog e bundle administrativo. Verifly e CI
+devem aprovar o commit final; aprovação anterior não libera esta preparação.
+
 Checkpoint de 13/11/2026: central administrativa e observabilidade integradas
 em `develop` pelo PR #52, merge `f587b75`. O Verifly aprovou o head `6c1f4da`
 na execução `20261113T201807Z-c868ab08`; o merge tem conteúdo idêntico.

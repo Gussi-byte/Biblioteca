@@ -2,6 +2,36 @@
 
 Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
+## [0.5.0 Experimental] - Em preparação (2026-11-13)
+
+### Adicionado
+
+- Um painel só para quem administra o portal, com acesso separado da gestão
+  de cada biblioteca.
+- Números e gráficos para acompanhar o movimento nas bibliotecas.
+- Um histórico para investigar problemas, com busca, filtros e detalhes que
+  podem ser copiados para pedir ajuda.
+- Mais verificações antes de colocar uma atualização no ar, sem usar dados
+  reais nos testes.
+
+### Alterado
+
+- Botões, menu e informações mais organizados, inclusive no celular.
+- Mensagens de erro mais claras, com um código para ajudar na investigação.
+- Mais cuidados com o acesso às contas, os dados e a recuperação do sistema
+  quando uma atualização não funciona como esperado.
+
+### Corrigido
+
+- Leitura do histórico após reiniciar o sistema e exibição de textos longos.
+- Avisos no código dos cálculos e testes do painel, mantendo as verificações
+  de segurança e os mesmos resultados.
+- Organização dos endereços das páginas, sem mudar os links usados pelas pessoas.
+
+A estrutura do banco continua a mesma. As abas Usuários, Bibliotecas e Feedback
+do painel ainda estão sendo preparadas. Esta versão ainda não foi colocada no ar;
+a configuração do monitoramento externo não faz parte desta entrega.
+
 ## [0.3.1 Experimental] - 2026-11-02
 
 ### Corrigido

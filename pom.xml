@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.mcnz.spring</groupId>
     <artifactId>library-demo</artifactId>
-    <version>0.4.3</version>
+    <version>0.5.0</version>
     <properties>
         <java.version>26</java.version>
         <h2.version>2.3.232</h2.version>

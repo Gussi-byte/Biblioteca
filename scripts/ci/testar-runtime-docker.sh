@@ -27,7 +27,10 @@ limpar() {
 }
 trap limpar EXIT
 
-docker pull "$imagem"
+# PRs usam a imagem recém-construída no runner; publicação usa o digest do GHCR.
+if ! docker image inspect "$imagem" >/dev/null 2>&1; then
+  docker pull "$imagem"
+fi
 docker network create "$rede" >/dev/null
 rede_criada=true
 docker volume create "$uploads" >/dev/null

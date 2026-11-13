@@ -42,10 +42,11 @@ de sete dias e até 25 MB em arquivos rotacionados, além do arquivo ativo.
 3. build e verificação dos bundles CSS;
 4. testes JavaScript;
 5. Maven `verify` com PostgreSQL 16, npm audit e análise Trivy do JAR;
-6. build da imagem SHA no GHCR, scan por digest e smoke Docker restrito em `main`;
-7. backup do banco antes de migration pendente;
-8. deploy via SSH, validação de startup e Flyway;
-9. restauração do contêiner anterior se a aplicação não iniciar.
+6. no PR para `main`, build local da imagem, scan e smoke Docker com dados de teste;
+7. em `main`, publicação da imagem SHA no GHCR e novo scan/smoke por digest;
+8. backup do banco antes de migration pendente;
+9. deploy via SSH, validação de startup e Flyway;
+10. restauração do contêiner anterior se a aplicação não iniciar.
 
 Vulnerabilidades HIGH/CRITICAL ou falha dos scanners impedem o deploy. Os
 relatórios Trivy ficam como artefatos do Actions por sete dias. A imagem
@@ -63,17 +64,18 @@ Essas restrições só atingem produção após CI aprovado e publicação autor
 O rollback da imagem não desfaz migrations. Alteração incompatível de banco
 precisa de estratégia própria de recuperação.
 
-## Release 0.4.1 em preparação
+## Release 0.5.0 em preparação
 
 - Versão definida em `pom.xml`; o build preenche a versão exibida no portal.
-- Inclui galeria pública com filtros e paginação, detalhes da biblioteca,
-  navegação compartilhada e melhorias na fila mensal de devoluções.
+- Inclui a central administrativa do portal, relatórios da rede, diário técnico
+  e melhorias de navegação e segurança.
 - Schema permanece V15, sem migration nova neste lote.
-- Horários, distância, administração do portal e convites privados continuam
-  fora desta entrega; dados indisponíveis aparecem como não informados.
-- Artefato esperado: `target/library-demo-0.4.1.jar`.
-- Em `main`, o workflow existente publica imagem com tags `0.4.1`, `latest`
-  e `sha-<commit>`. O deploy usa a tag do SHA, não `latest`.
+- As abas Usuários, Bibliotecas e Feedback da central ainda estão em preparação.
+  Distância, horários automáticos e convites privados não são entregues neste lote.
+- Artefato esperado: `target/library-demo-0.5.0.jar`.
+- O PR para `main` testa uma imagem local, sem publicar ou acessar produção.
+- Em `main`, a imagem SHA só recebe as tags `0.5.0` e `latest` após passar pelos
+  gates. O deploy usa o digest analisado.
 
 Antes de publicar: commit revisado, Verifly aprovado, CI PostgreSQL verde,
 revisão das dependências Java/imagem e PRs aprovados. Preserve a imagem anterior
