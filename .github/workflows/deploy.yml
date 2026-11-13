@@ -162,7 +162,9 @@ jobs:
       - name: Testar runtime antes do merge
         env:
           IMAGEM_TESTADA: biblioteca-pr:${{ github.sha }}
-        run: bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA"
+        run: |
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" novo
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" legado
 
       - name: Preservar resultado da análise da imagem candidata
         if: always()
@@ -254,7 +256,9 @@ jobs:
       - name: Testar inicialização com restrições Docker
         env:
           IMAGEM_TESTADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
-        run: bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA"
+        run: |
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" novo
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" legado
 
       - name: Promover imagem aprovada para versão e latest
         env:
@@ -469,21 +473,29 @@ jobs:
             # Volume privado separado de uploads; não alterar ownership existente.
             docker volume create biblioteca_logs > /dev/null
 
-            # O dono do bind mount pode não ser root. DAC_OVERRIDE permanece
-            # removida; executar como o proprietário sem chown/chmod dos uploads.
+            # Preservar a identidade efetiva da aplicação existente. O grupo
+            # suplementar atende à raiz legada sem chown/chmod dos uploads.
+            PREFERENCIA_RUNTIME=""
+            if docker container inspect "$CONTAINER_NAME" > /dev/null 2>&1; then
+              UID_ATUAL=$(docker exec "$CONTAINER_NAME" id -u)
+              GID_ATUAL=$(docker exec "$CONTAINER_NAME" id -g)
+              PREFERENCIA_RUNTIME="$UID_ATUAL:$GID_ATUAL"
+            fi
             # A preparação só pode ajustar a raiz vazia do volume privado de logs.
-            IDENTIDADE_RUNTIME=$(docker run --rm --network none --read-only \
+            ARMAZENAMENTO_RUNTIME=$(docker run --rm --network none --read-only \
               --user 0:0 \
-              --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+              --cap-drop ALL --cap-add CHOWN --cap-add FOWNER --cap-add DAC_READ_SEARCH \
               --security-opt no-new-privileges=true --pids-limit 32 \
               --mount "type=bind,src=$INFRA_DIR/uploads,dst=/app/uploads,readonly" \
               --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
-              --entrypoint sh "$IMAGEM_NOVA" /usr/local/bin/preparar-armazenamento.sh)
+              --entrypoint sh "$IMAGEM_NOVA" /usr/local/bin/preparar-armazenamento.sh "$PREFERENCIA_RUNTIME")
+            read -r IDENTIDADE_RUNTIME GRUPO_UPLOADS <<< "$ARMAZENAMENTO_RUNTIME"
 
             # Verificar o volume com a nova imagem e as mesmas restrições,
             # ANTES de interromper a aplicação; não alterar arquivos existentes.
             docker run --rm --network none --read-only \
               --user "$IDENTIDADE_RUNTIME" \
+              --group-add "$GRUPO_UPLOADS" \
               --cap-drop ALL --security-opt no-new-privileges=true \
               --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
               -v "$INFRA_DIR/uploads:/app/uploads" \
@@ -517,6 +529,7 @@ jobs:
                 --name "$CONTAINER_NAME" \
                 --restart unless-stopped \
                 --user "$IDENTIDADE_RUNTIME" \
+                --group-add "$GRUPO_UPLOADS" \
                 --read-only \
                 --cap-drop ALL \
                 --security-opt no-new-privileges=true \

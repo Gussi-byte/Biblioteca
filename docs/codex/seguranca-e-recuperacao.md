@@ -120,8 +120,10 @@ pessoal em claro. E-mail/telefone só aparecem em fluxo autorizado.
   Deploy preparado: volume Docker `biblioteca_logs` em `/app/logs`, separado de
   uploads e testado antes da parada. Não alterar ownership de uploads ou abrir
   permissões do host para viabilizar o diário.
-  Runtime usa o UID/GID do proprietário do mount de uploads. Preparação isolada
-  recebe somente CHOWN/FOWNER para a raiz vazia do volume de logs, com uploads
+  Runtime preserva o UID/GID do contêiner existente e adiciona o grupo da raiz
+  de uploads; sem contêiner anterior, usa o dono do mount. Preparação isolada
+  recebe CHOWN/FOWNER para a raiz vazia do volume de logs e DAC_READ_SEARCH
+  somente para conferir que o diário privado de outro dono está vazio, com uploads
   somente leitura. Diário não vazio de outro proprietário bloqueia o deploy;
   nenhuma capability adicional é concedida ao Java.
   Todas as montagens do volume de logs usam `volume-nocopy`, preservando o

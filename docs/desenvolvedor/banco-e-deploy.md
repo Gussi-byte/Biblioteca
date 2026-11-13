@@ -2,7 +2,8 @@
 
 ### Permissões dos volumes
 
-O deploy executa a aplicação com o UID/GID do proprietário da pasta de uploads,
+O deploy preserva o UID/GID da aplicação existente e inclui o grupo da raiz
+de uploads como grupo suplementar. Em instalação nova, usa o dono dessa pasta,
 sem mudar proprietário, permissões ou conteúdo dos arquivos existentes. Um
 contêiner descartável prepara somente a raiz do volume vazio de logs. Diário
 não vazio de outro proprietário bloqueia a publicação e exige análise no servidor.
