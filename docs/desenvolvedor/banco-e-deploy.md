@@ -1,5 +1,14 @@
 # Banco e deploy
 
+### Permissões dos volumes
+
+O deploy executa a aplicação com o UID/GID do proprietário da pasta de uploads,
+sem mudar proprietário, permissões ou conteúdo dos arquivos existentes. Um
+contêiner descartável prepara somente a raiz do volume vazio de logs. Diário
+não vazio de outro proprietário bloqueia a publicação e exige análise no servidor.
+A escrita nos volumes é conferida antes da parada da versão anterior. O runtime
+mantém raiz somente leitura e todas as capabilities removidas.
+
 ## Flyway
 
 As migrations comuns ficam em `db/migration`; variantes PostgreSQL ficam em

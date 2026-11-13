@@ -432,15 +432,36 @@ jobs:
             # Volume privado separado de uploads; não alterar ownership existente.
             docker volume create biblioteca_logs > /dev/null
 
+            # O dono do bind mount pode não ser root. DAC_OVERRIDE permanece
+            # removida; executar como o proprietário sem chown/chmod dos uploads.
+            # A preparação só pode ajustar a raiz vazia do volume privado de logs.
+            IDENTIDADE_RUNTIME=$(docker run --rm --network none --read-only \
+              --user 0:0 \
+              --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+              --security-opt no-new-privileges=true --pids-limit 32 \
+              --mount "type=bind,src=$INFRA_DIR/uploads,dst=/app/uploads,readonly" \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
+              --entrypoint sh "$IMAGEM_NOVA" /usr/local/bin/preparar-armazenamento.sh)
+
             # Verificar o volume com a nova imagem e as mesmas restrições,
             # ANTES de interromper a aplicação; não alterar arquivos existentes.
             docker run --rm --network none --read-only \
+              --user "$IDENTIDADE_RUNTIME" \
               --cap-drop ALL --security-opt no-new-privileges=true \
               --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
               -v "$INFRA_DIR/uploads:/app/uploads" \
-              -v biblioteca_logs:/app/logs \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
               --entrypoint sh "$IMAGEM_NOVA" -ec '
                 umask 077
+                # Subpastas antigas também precisam aceitar novas capas/avatares.
+                find /app/uploads -type d -print0 | xargs -0 -r sh -ec '\''
+                  for diretorio do
+                    if ! test -r "$diretorio" || ! test -w "$diretorio" || ! test -x "$diretorio"; then
+                      echo "Subpasta de uploads incompatível com o UID/GID; verificar permissões no servidor." >&2
+                      exit 1
+                    fi
+                  done
+                '\'' sh
                 prova=$(mktemp /app/uploads/.verifly-escrita-XXXXXX)
                 prova_log=""
                 trap '\''rm -f "$prova"; if [ -n "$prova_log" ]; then rm -f "$prova_log"; fi'\'' EXIT
@@ -458,6 +479,7 @@ jobs:
               docker run -d \
                 --name "$CONTAINER_NAME" \
                 --restart unless-stopped \
+                --user "$IDENTIDADE_RUNTIME" \
                 --read-only \
                 --cap-drop ALL \
                 --security-opt no-new-privileges=true \
@@ -468,7 +490,7 @@ jobs:
                 --log-opt max-file=3 \
                 -p "${APP_PORT}:8080" \
                 -v "$INFRA_DIR/uploads:/app/uploads" \
-                -v biblioteca_logs:/app/logs \
+                --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
                 -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
                 -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
                 -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
