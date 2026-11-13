@@ -35,7 +35,7 @@ class PainelLogsServiceTest {
             assertEquals(105, painel.mediaMs());
             assertTrue(painel.alerta());
             assertEquals(11, painel.errosUltimosCincoMinutos());
-            assertEquals(20, painel.serie().stream().mapToLong(PainelLogsService.Ponto::requisicoes).sum());
+            assertEquals(20, painel.serie().stream().mapToLong(ponto -> ponto.requisicoes()).sum());
             assertEquals(11, painel.recorrencias().getFirst().quantidade());
         } finally { diario.fechar(); }
     }
@@ -77,7 +77,7 @@ class PainelLogsServiceTest {
             }
             var painel = new PainelLogsService(diario, Clock.fixed(agora, ZoneOffset.UTC)).consultar(consulta(null, 0));
             assertEquals(3, painel.requisicoes());
-            assertEquals(3, painel.serie().stream().mapToLong(PainelLogsService.Ponto::requisicoes).sum());
+            assertEquals(3, painel.serie().stream().mapToLong(ponto -> ponto.requisicoes()).sum());
             assertEquals(1, painel.serie().getFirst().requisicoes());
             assertEquals(1, painel.serie().getLast().requisicoes());
             assertTrue(painel.itens().stream().allMatch(item -> !item.instante().isBefore(inicio) && !item.instante().isAfter(agora)));

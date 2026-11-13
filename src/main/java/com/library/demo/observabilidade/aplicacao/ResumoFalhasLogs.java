@@ -13,7 +13,7 @@ public final class ResumoFalhasLogs {
     private ResumoFalhasLogs() { }
 
     public static List<Grupo> resumir(List<EventoOperacional> eventos) {
-        var ordemEvento = Comparator.comparing(EventoOperacional::instante).thenComparing(EventoOperacional::id);
+        var ordemEvento = Comparator.comparing((EventoOperacional item) -> item.instante()).thenComparing(item -> item.id());
         var grupos = eventos.stream()
                 .filter(item -> item.nivel() == NivelLog.ERROR || item.nivel() == NivelLog.WARN)
                 .collect(Collectors.groupingBy(item -> new Chave(item.nivel(), item.codigo(), item.origem(),
@@ -26,8 +26,8 @@ public final class ResumoFalhasLogs {
             return new Grupo(chave.codigo(), chave.origem(), chave.nivel(), itens.size(), primeira.instante(), ultima);
         }).sorted(Comparator.comparingInt((Grupo grupo) -> grupo.nivel() == NivelLog.ERROR ? 0 : 1)
                 .thenComparing(grupo -> grupo.ultimaOcorrencia().instante(), Comparator.reverseOrder())
-                .thenComparing(Grupo::quantidade, Comparator.reverseOrder())
-                .thenComparing(Grupo::codigo).thenComparing(Grupo::origem)
+                .thenComparing(grupo -> grupo.quantidade(), Comparator.reverseOrder())
+                .thenComparing(grupo -> grupo.codigo()).thenComparing(grupo -> grupo.origem())
                 .thenComparing(grupo -> grupo.ultimaOcorrencia().rota())
                 .thenComparing(grupo -> grupo.ultimaOcorrencia().metodo())
                 .thenComparingInt(grupo -> grupo.ultimaOcorrencia().status()))

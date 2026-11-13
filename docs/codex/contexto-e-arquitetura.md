@@ -7,9 +7,12 @@
   `9996d165cc061dc083723b68896c7457b7bb810d`;
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- lote administrativo/refinamento preservado em `feature/observabilidade-portal`,
-  commit inicial `4fc5c77`; base `origin/develop` 0.4.3 incorporada por merge local;
-- próximo destino: PR para `develop`, condicionado à inspeção do SHA final;
+- central administrativa e observabilidade integradas em `develop` pelo PR #52,
+  merge `f587b75`; CI pós-merge aprovado na segunda tentativa;
+- branch de trabalho `feature/multibiblioteca`: correções de avisos JDT e
+  organização dos prefixos HTTP, em preparação para novo PR para `develop`;
+- restam `main`, `develop` e `feature/multibiblioteca`; worktree temporária da
+  release removida. Aguardar homologação da equipe antes de PR para `main`;
   sem nova release ou deploy nesta etapa;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
@@ -59,7 +62,10 @@ Infraestrutura continua no Grafana; logs internos não incluem automaticamente
 todo stdout, tarefas agendadas ou logs de bibliotecas externas. O painel não
 atesta saúde global do servidor, disponibilidade externa ou segurança absoluta.
 Não há novo endpoint Actuator exposto, serviço cloud nem alerta externo neste
-lote. Estado ainda local, sem commit/push/deploy deste incremento.
+lote. O incremento foi integrado em `develop` pelo PR #52; ainda não foi
+publicado em `main`. O patch posterior de avisos não altera coleta, métricas,
+retenção nem permissões: troca referências de métodos por lambdas explícitas e
+concentra prefixos de rotas nos controllers, sem alterar seus endereços.
 
 Revisão pré-deploy em 13/11/2026: suíte Java com 353 testes contabilizados
 (um skip PostgreSQL), 122 testes JS e 14 bundles CSS aprovados. Autorização

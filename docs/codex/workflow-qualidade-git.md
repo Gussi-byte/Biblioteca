@@ -1,16 +1,49 @@
 # Workflow, qualidade e Git
 
-Checkpoint de revisão pré-deploy — 13/11/2026: diário HTTP interno, Problem
-Details, painel de logs global e animações implementados localmente. Maven
-`clean verify`: 353 testes contabilizados, zero falhas/erros e um skip condicional
-PostgreSQL; 122 testes JS, 14 bundles CSS e actionlint/ShellCheck aprovados.
-Sem novas dependências de produção ou migrations. Lote preservado no commit
-`4fc5c77`, branch `feature/observabilidade-portal`. Base `origin/develop`
-(`da6f467`, release 0.4.3) incorporada por merge local, preservando changelog e
-versão publicada. Destino da integração: PR para `develop`; nenhuma alteração
-em `main`, nova tag ou deploy nesta etapa.
+Checkpoint de 13/11/2026: central administrativa e observabilidade integradas
+em `develop` pelo PR #52, merge `f587b75`. O Verifly aprovou o head `6c1f4da`
+na execução `20261113T201807Z-c868ab08`; o merge tem conteúdo idêntico.
+CI pós-merge `43501876169`, tentativa 2, aprovado. A primeira tentativa falhou
+antes dos testes por indisponibilidade do parent Spring Boot 4.1.2 no Maven
+Central; a consulta posterior retornou HTTP 200 e o rerun passou, sem mudar
+versões. A causa externa específica não foi determinada.
 
-## Revisão pré-deploy vigente
+## Diagnóstico e correção dos avisos — 13/11/2026
+
+Branch de trabalho: `feature/multibiblioteca`, baseada em `f587b75`. Restam
+somente essa branch, `develop` e `main`, locais e remotas. As branches concluídas
+`release/0.4.3`, `hotfix/0.4.2` e `feature/observabilidade-portal` foram removidas
+após confirmar sua integração. A worktree limpa `Biblioteca-release-0.4.3`,
+contendo somente dependências e artefatos gerados ignorados, foi removida pelo
+Git. `main` permanece na produção 0.4.3, em `9996d16`.
+
+Origem dos 13 warnings Java(67109822): análise de nulabilidade do Eclipse/JDT
+nas referências de métodos de `PainelLogsService` (6), `ResumoFalhasLogs` (5)
+e `PainelLogsServiceTest` (2). A conversão do receptor e o desempacotamento de
+`Long::sum` não satisfaziam os contratos inferidos pelo analisador. Isso não
+comprova uma exceção em execução. Maven/javac não executa a mesma análise do IDE.
+
+Reprodução com o compilador batch da extensão Java 1.58.0 e as preferências do
+projeto no VS Code: 13 warnings antes, zero após lambdas explícitas. Não alterar
+as preferências do editor, adicionar suppressions ou desativar a análise para
+obter esse resultado. Os dois informativos Spring Boot eram recomendações
+`EXTRACT_REQUEST_MAPPING_PARENT_PATH`: os controllers agora declaram o prefixo
+em `@RequestMapping`, preservando os endereços e a autorização.
+
+Diagnóstico final do patch: `clean verify` com 353 testes contabilizados,
+zero falhas/erros e um skip PostgreSQL; 122 testes JavaScript; 14 bundles CSS
+compilados/verificados; `git fsck --full` sem erros, somente objetos dangling.
+Os 63 testes direcionados anteriores também passaram, incluindo endpoints,
+autorização, ordenação, contagens e arquitetura. Sem dependência, migration,
+alteração visual ou nova versão de release neste patch. O PostgreSQL real e
+o SHA final devem ser conferidos novamente no CI/Verifly do novo PR.
+
+Aguardar a homologação da equipe antes de preparar PR para `main` e deploy.
+Docker não está disponível localmente; scan e smoke da imagem continuam sendo
+gates do fluxo de publicação. Não substituir a inspeção do novo SHA por uma
+aprovação anterior nem gerar backup para contornar gate.
+
+## Revisão pré-deploy inicial — histórico de 13/11/2026
 
 Base da revisão inicial: `develop`, HEAD `da2579ca73afe299dad834b1b9d4a3555e61a1b2`,
 com alterações locais preservadas e dois commits atrás de `origin/develop`.
