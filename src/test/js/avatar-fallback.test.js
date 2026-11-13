@@ -1,18 +1,42 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { configurarAvatares } from "../../main/resources/static/js/compartilhado/componentes/avatar.js";
+import { atualizarAvatar, configurarAvatares } from "../../main/resources/static/js/compartilhado/componentes/avatar.js";
 import { iniciarPerfilPortal } from "../../main/resources/static/js/portal/componentes/perfil-portal.js";
 
 function avatarDeTeste({ src = null, complete = false, naturalWidth = 0 } = {}) {
   const eventos = {};
+  const registros = {};
   const imagem = { hidden: false, complete, naturalWidth,
-    getAttribute: () => src, addEventListener: (nome, acao) => { eventos[nome] = acao; } };
+    getAttribute: () => src,
+    setAttribute: (nome, valor) => { if (nome === "src") src = valor; },
+    removeAttribute: (nome) => { if (nome === "src") src = null; },
+    addEventListener: (nome, acao) => { eventos[nome] = acao; registros[nome] = (registros[nome] || 0) + 1; } };
   const iniciais = { hidden: true, textContent: "" };
   const avatar = { dataset: { avatarName: "Ana Silva" },
     querySelector: (seletor) => seletor === "[data-avatar-image]" ? imagem : iniciais };
-  return { imagem, iniciais, eventos, raiz: { querySelectorAll: () => [avatar] } };
+  return { avatar, imagem, iniciais, eventos, registros, raiz: { querySelectorAll: () => [avatar] } };
 }
+
+test("edição e remoção da foto reutilizam listeners e atualizam as iniciais", () => {
+  const estado = avatarDeTeste();
+  let falhas = 0;
+  configurarAvatares(estado.raiz, () => { falhas += 1; });
+  atualizarAvatar(estado.avatar, "/nova-foto.jpg", "Maria Costa");
+  assert.equal(estado.imagem.getAttribute("src"), "/nova-foto.jpg");
+  assert.equal(estado.iniciais.textContent, "MC");
+  estado.eventos.load();
+  assert.equal(estado.imagem.hidden, false);
+  estado.eventos.error();
+  assert.equal(falhas, 1);
+  assert.equal(estado.iniciais.hidden, false);
+  atualizarAvatar(estado.avatar, null, "Maria Costa");
+  configurarAvatares(estado.raiz);
+  assert.equal(estado.imagem.getAttribute("src"), null);
+  assert.equal(estado.imagem.hidden, true);
+  assert.equal(estado.iniciais.textContent, "MC");
+  assert.deepEqual(estado.registros, { load: 1, error: 1 });
+});
 
 test("avatar sem foto usa duas iniciais sem informar falha", () => {
   const estado = avatarDeTeste();

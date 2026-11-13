@@ -11,6 +11,116 @@
 
 ## HTML
 
+O painel técnico de logs reutiliza `portal/administracao/partes/logs.html` na
+central e na página própria. ES Modules exclusivos ficam em
+`js/portal/administracao/logs/`; CSS BEM `ops-logs` fica em
+`css/pages/portal/administracao/logs.css`, incluído no entrypoint existente.
+Renderizar registros somente por `textContent`/DOM, nunca `innerHTML` ou HTML de
+mensagens. JSON detalhado usa `<pre>` seguro em `<dialog>` nativo centralizado.
+O modal tem descrição breve, um único botão Fechar e Copiar log. O módulo
+`logs/detalhes.js` copia o texto já exibido pela Clipboard API; se indisponível
+ou negada, seleciona o conteúdo para cópia manual e informa o usuário. Nunca
+afirmar sucesso antes da escrita, usar HTML do registro ou fazer nova consulta
+para copiar. Ignorar conclusões de cópia de uma abertura anterior do modal.
+
+O banner reúne sincronização, impressão pelo navegador e alternância das métricas.
+O botão de sincronizar pertence ao formulário por `form=`, mesmo fora dele;
+preservar validação nativa e envio por Enter, sem disparar duas requisições.
+Sincronizar renova todos os blocos de logs e aguarda também a consulta do gráfico
+antes de liberar o botão. Na consulta padrão, avançar Fim até agora, preservando
+milissegundos na requisição mesmo com exibição em segundos no campo. Se Fim foi
+editado manualmente, preservar o recorte histórico; Limpar restaura o modo atual.
+Sincronizar retorna o gráfico à última hora do período. Filtrar/paginar o diário
+preserva a posição temporal quando as datas não mudaram.
+Impressão inclui somente a página exibida e as métricas visíveis, com filtros,
+data e paginação identificados; não prometer exportação do histórico completo.
+O estado normal da fila não aparece como faixa; degradação e falhas continuam
+visíveis. No topo ficam volume, 5xx, respostas sem erro HTTP e p95. O filtro tem
+cinco campos visíveis: início, fim, nível, método HTTP e pesquisa textual maior.
+Datas e seleções atualizam o diário ao mudar; texto aguarda 300 ms e cancela a
+consulta anterior. Enter e sincronização continuam disponíveis; não há atualização
+periódica automática. Limpar restaura o período inicial e a primeira página.
+Os seletores de nível e método usam `components/seletor-portal.css`, com classe
+`portal-select`. A melhoria é nativa e progressiva: `appearance: base-select`,
+`::picker(select)` e `@starting-style` sob `@supports`, sem trocar o `<select>`
+por widget JavaScript. Preservar nomes, valores, teclado, evento `change` e reset.
+Abertura com deslize/fade de 180 ms e seta animada; desativar movimento por
+`prefers-reduced-motion`. Navegadores sem suporte mantêm o seletor convencional.
+Referência: [seletores personalizáveis na MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select).
+O diário vem imediatamente após o filtro; gráficos e códigos recorrentes vêm
+depois, separados por “Resumo dos logs”. O servidor pagina o diário em vinte
+registros; a mudança de página não altera os totais do período.
+O detalhamento agregado de média/4xx e o rodapé extenso foram removidos
+da interface; a API mantém esses dados e os filtros avançados por compatibilidade.
+Não misturar WARN de login 302 com contagem 4xx. O filtro de método é exato e
+validado; a pesquisa abrange rota, código, ID, origem, descrição, método e status.
+O p95 acompanha número de medições, sem aviso de amostra pequena ou botão de
+ampliar período. A consulta inicial começa à meia-noite local. Tags centralizadas
+mostram “Do dia” somente nesse recorte do dia atual; outros filtros mostram
+“Período selecionado”. Não chamar um intervalo arbitrário de “hoje”. Cada card
+tem SVG decorativo próprio e números ampliados, com adaptação no mobile.
+
+O gráfico temporal mostra até uma hora e abre no fim das datas consultadas.
+Setas deslocam essa janela até os limites do filtro; não mudam o diário ou os
+indicadores. `intervalo-grafico.js` limita a navegação e calcula a escala inteira;
+`grafico.js` desenha grade, eixos, marcadores e consulta o mesmo endpoint protegido
+quando precisa de agregação para uma janela menor. Não recortar os 24 pontos do
+dia para fingir precisão de uma hora. Consultas anteriores são canceladas e
+respostas atrasadas ignoradas; não há polling. O horário é local, e cada ponto
+soma os eventos do intervalo agregado pelo servidor. Não há legenda textual
+adicional abaixo do gráfico sobre a duração dos pontos. A linha 5xx é parte
+do total, diferenciada também por tracejado. `ResizeObserver` adapta a largura
+e reduz a quantidade de horários no mobile, sem novas consultas. O eixo vertical
+usa teto mínimo de vinte requisições (marcas 0, 5, 10, 15 e 20), ampliando se os
+dados excederem esse valor, sem truncar picos. A impressão inclui o intervalo
+efetivamente exibido no gráfico.
+
+Durante consultas, manter o SVG anterior visível dentro de uma área de altura
+estável (15 rem). Carregamento, erro e ausência de eventos usam aviso sobreposto
+nessa área, sem inserir/remover altura no fluxo da página. O período exibido
+acompanha o último desenho concluído, inclusive durante redimensionamento;
+não redesenhar dados antigos com as datas de uma consulta ainda pendente.
+O marcador do período usa fundo escuro, texto claro e altura mínima reservada.
+
+Nas páginas administrativas, `componentes/voltar-ao-topo.js` cria um único botão
+circular fixo, fora dos painéis animados. Aparece somente após iniciar a rolagem
+e quando faltam até 240 px para o fim da página. Recalcular no scroll passivo,
+redimensionamento e mudanças de altura do conteúdo, com `ResizeObserver`.
+Manter nome acessível e foco devolvido ao título principal ao ativar.
+Usa rolagem suave, imediata sob movimento reduzido; CSS compartilhado reserva
+as áreas seguras do mobile e oculta o controle na impressão.
+
+A classificação mostra quantidade, participação e exemplos por nível: DEBUG
+para GET/HEAD concluídos; INFO para outros métodos concluídos; WARN para 4xx e
+falhas de autenticação, inclusive com redirecionamento; ERROR para 5xx. HTTP 200
+não é falha. O resumo final usa até cinco grupos WARN/ERROR por nível, código,
+classe de origem, método, rota e status. Priorizar ERROR; em cada nível, ordenar
+pela última ocorrência e usar quantidade como desempate. Incluir WARN de login
+com 302; não chamar isso de HTTP 5xx. `ResumoFalhasLogs` fornece contagem, primeira
+data e evento completo mais recente por grupo; `logs/recorrencias.js` exibe esses
+dados em cards de largura completa e abre o mesmo modal para a última ocorrência.
+Os agrupamentos usam o período, independentemente dos filtros da lista e da
+paginação do diário. O estado vazio descreve ausência de registros nesse período, sem
+afirmar ausência de falhas em todo o sistema ou disponibilidade externa.
+Exibir Traceid em campo próprio, na coluna acima do tempo da última resposta
+no desktop; manter os quatro campos inferiores alinhados na mesma linha.
+Usar o `traceId` válido da última
+ocorrência; se ausente ou inválido, mostrar o texto “Null”, sem inventar identificador.
+
+Tooltips da navegação têm altura mínima e alinhamento central, sem alterar o
+alvo do mouse. A seta do perfil aponta à direita fechado e para baixo aberto,
+com transição CSS; manter oculta no mobile e respeitar movimento reduzido.
+
+`componentes/animacao-abas.js` anima blocos das abas administrativas via Web
+Animations: 380 ms, deslocamento vertical de 16 px e atraso progressivo limitado.
+Cancelar animações de abas ocultadas, respeitar `prefers-reduced-motion` e não
+reiniciar a entrada ao filtrar/atualizar logs. Usar preenchimento `backwards`
+para não manter estilos artificiais depois da animação. Não animar cada ícone
+isoladamente nem alterar a altura do layout durante a transição.
+
+Erros do backend podem usar `application/problem+json`. O cliente compartilhado
+reconhece `+json`, lê `detail` e preserva a prioridade de `mensagem` legada.
+
 Raiz permitida:
 
 ```text
@@ -82,6 +192,12 @@ white label e não recebe estrutura.
 
 Não mover `url()` sem confirmar resolução após bundling. Componentes compostos
 podem usar diretório; singleton permanece arquivo.
+
+Login e cadastro compartilham `components/autenticacao/foundation.css` e
+`institutional-panel.css`. As duas entradas importam essa base nas mesmas
+posições originais; os estilos específicos continuam em `pages/login` e
+`pages/cadastro`. Não recriar cópias por página. A extração preservou os dois
+bundles byte a byte, verificada por SHA-256.
 
 ## Portal versus biblioteca
 
@@ -178,6 +294,11 @@ portal, reutilizando `obterIniciais`. O portal exibe até duas iniciais e trata
 imagem ausente, erro e imagem já carregada. O menu usa `details/summary` nativo,
 fechamento por Escape/clique externo/saída do foco e CSS neutro em `profile.css`.
 No mobile o nome é compacto/oculto, mantendo avatar e identificação acessível.
+
+O editor usa `atualizarAvatar` do mesmo componente para trocar/remover fotos.
+Listeners são registrados uma vez por contêiner, com estado em `WeakMap`;
+não repetir handlers de load/error dentro do editor. Ao trocar o nome, atualizar
+também o fallback para que uma reinicialização não restaure iniciais antigas.
 Revisar visualmente início e galeria com nomes longos, zoom e teclado.
 
 A edição de foto é exclusiva da identidade central no portal. O painel da conta
@@ -257,6 +378,46 @@ coluna, com crédito e marca UEG compactos; manter o link da instituição acess
 - nenhum conteúdo escapando do container.
 
 ## Assets e conteúdo gerado
+
+O relatório administrativo usa `entries/relatorios-portal.css` (14º bundle),
+compartilhado com a central em `portal/administracao/inicio.html`. A central
+tem identidade própria, navegação por abas locais e resumo. O componente
+`abas-administracao.js` alterna painéis com `hidden`, `aria-selected` e foco
+roving (setas, Home/End); não busca HTML nem muda a URL. Usuários, Bibliotecas
+e Feedback mostram somente conteúdo em preparação. O resumo de Relatórios
+abre na mesma página; a URL antiga do relatório completo permanece disponível.
+Logo fornecida pelo usuário em `img/portal-administracao.png`, preservada sem
+recompressão e com transparência original. Não aplicar `mix-blend-mode: screen`
+à imagem atual: ele apaga sombras que definem o relevo. O fundo usa gradientes
+e SVG decorativo. O banner foi simplificado para “Painel administrativo”, com
+retorno na base esquerda e última consulta em texto simples. A ilustração
+flutua em ciclo CSS de oito segundos, respeitando `prefers-reduced-motion`.
+O botão de pausa e seus listeners foram removidos a pedido do usuário.
+Ornamentos tecnológicos ficam somente no SVG de fundo, atrás do conteúdo,
+com máscara nas bordas para não competir com título e imagem. Não colocar
+cards de ícones sobre a ilustração. Não há polling nem animação por JS.
+Os gráficos ficam em `portal/administracao/partes/graficos.html`, reutilizados
+nas duas páginas sem duplicar IDs dentro do mesmo documento. Os estilos da
+central ficam em `pages/portal/administracao/central.css`, após os do relatório,
+restritos a `.admin-hub`/`.admin-page`. Ambos respeitam a mesma autorização.
+O bundle continua
+com shell compartilhado do portal e estilos específicos em
+`pages/portal/administracao`. O orquestrador ES reutiliza menu/perfil; não
+introduz dependência de gráficos. SVGs são gerados a partir de números agregados,
+com título/descrição e valores textuais. A série de cadastros cobre seis meses,
+preenche lacunas com zero e usa escala positiva mínima de 1. A distribuição
+representa somente bibliotecas ativas públicas/privadas. Sem base, omitir o
+gráfico de distribuição e explicar o estado vazio.
+
+Taxas: `parte / total × 100`, uma casa decimal, arredondamento HALF_UP;
+denominador zero mostra 0,0% com aviso. Não criar taxas de devolução usando
+empréstimos de outro período nem boxplots sem distribuição adequada.
+`ConsultaRelatorioPortal` faz seis consultas agregadas por atualização, sem
+listas de entidades, polling ou histórico ilimitado no navegador. Grandes
+volumes ainda exigirão análise de planos de execução e índices; esta estrutura
+não demonstra desempenho de produção. Período usa datas locais do servidor,
+intervalo fechado no início e aberto no mês seguinte. Situações atuais
+independem do mês selecionado e são identificadas como tal na interface.
 
 Preservar URLs públicas de `img`, `images`, `assets` e `uploads`. Imagem nova
 deve ter origem conhecida, tamanho apropriado e alternativa acessível. Bundles,

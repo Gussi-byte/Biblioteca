@@ -1,5 +1,86 @@
 # Workflow, qualidade e Git
 
+Checkpoint de revisão pré-deploy — 13/11/2026: diário HTTP interno, Problem
+Details, painel de logs global e animações implementados localmente. Maven
+`clean verify`: 353 testes contabilizados, zero falhas/erros e um skip condicional
+PostgreSQL; 122 testes JS, 14 bundles CSS e actionlint/ShellCheck aprovados.
+Sem novas dependências de produção ou migrations. Lote preservado no commit
+`4fc5c77`, branch `feature/observabilidade-portal`. Base `origin/develop`
+(`da6f467`, release 0.4.3) incorporada por merge local, preservando changelog e
+versão publicada. Destino da integração: PR para `develop`; nenhuma alteração
+em `main`, nova tag ou deploy nesta etapa.
+
+## Revisão pré-deploy vigente
+
+Base da revisão inicial: `develop`, HEAD `da2579ca73afe299dad834b1b9d4a3555e61a1b2`,
+com alterações locais preservadas e dois commits atrás de `origin/develop`.
+As referências remotas são as disponíveis localmente; não foi executado fetch.
+O POM local ainda declara `0.4.2`, enquanto `origin/main` declara `0.4.3`.
+Na integração autorizada posterior, `git fetch origin` confirmou a base e o
+merge restaurou o POM `0.4.3`. A próxima versão de release ainda deve ser definida
+antes da publicação; não recriar nem substituir tags existentes.
+
+| Verificação | Resultado local |
+| --- | --- |
+| Java, integrações H2 e arquitetura | `clean verify`: 353 contabilizados, 352 executados sem falhas; um teste PostgreSQL não executado |
+| JavaScript | 122 aprovados |
+| Lightning CSS | 14 bundles compilados e verificados |
+| Navegador com registros sintéticos | Chrome em 1440, 768, 390 e 320 px; sincronização, gráfico de uma hora, Traceid/Null e ausência de transbordamento confirmados |
+| XSS no painel de logs | Payloads de imagem/SVG permaneceram texto; nenhum elemento injetado ou execução observada |
+| Dependências npm | `npm audit`: nenhuma vulnerabilidade informada |
+| Dependências do JAR | Trivy com base atualizada: 121 pacotes Java, nenhuma ocorrência HIGH/CRITICAL; não inclui o sistema operacional da imagem |
+| Workflow e shell de CI | actionlint e ShellCheck aprovados |
+| Integridade dos arquivos | barreira Repository aprovada em 763 arquivos; `git diff --check` sem erros |
+| Objetos Git | `git fsck --full`: código zero; somente objetos dangling, sem evidência de corrupção de objetos |
+
+Correções desta revisão: recuperação JSONL rejeita eventos incompletos, status
+inválido, duração negativa/não finita e Traceid malformado; linhas rejeitadas
+incrementam o contador de falhas sem impedir a recuperação das válidas.
+Teste de regressão usa `@TempDir`. `logs` foi excluído do contexto Docker;
+descrições longas receberam quebra de linha e uma regra CSS sem consumidor foi
+removida. Nenhum dado real, schema, permissão de conta ou segredo foi alterado.
+
+Primeira tentativa Verifly sem backup: run `20261113T200653Z-4140bf18`, bloqueado porque a
+worktree da Biblioteca está suja. Isso não é aprovação do código nem falha dos
+testes: repetir `Inspect` após commit autorizado e worktree limpa, sobre o SHA
+final. Não descartar alterações para liberar o gate.
+
+Pendências antes de produção: PostgreSQL real no CI; build, scan do sistema
+operacional e smoke da imagem Docker com as restrições de runtime; inspeção
+Verifly do commit final; revisão de integração e configuração de produção.
+Docker não está disponível neste ambiente. O teste de cookies usa HTTP local
+com flags de produção e não comprova a configuração do proxy remoto.
+As verificações de navegador usam dados sintéticos e não substituem homologação
+manual dos fluxos OAuth e dos dispositivos reais. Não foi executado teste de
+carga nem ataque contra produção.
+
+## Refinamento local após a publicação da 0.4.3 — 12/11/2026
+
+Produção em `main` no SHA `9996d165cc061dc083723b68896c7457b7bb810d`,
+pipeline `43279222087` aprovado. Portal, galeria, login e cadastro retornaram
+HTTP 200 com HTML completo. Administração e `PORTAL_ADMIN_IDS` não entraram
+nessa publicação; continuam no lote local, junto ao refinamento abaixo.
+
+Base CSS idêntica de login/cadastro centralizada em `components/autenticacao`,
+preservando os hashes SHA-256 dos bundles. Avatar usa uma rotina compartilhada
+para carregamento, iniciais e edição, sem registrar listeners repetidos.
+Atributos globais resolvem a conta uma vez; filtro/controller preservam suas
+barreiras. Validação de mês no serviço de relatório usa `IllegalArgumentException`,
+traduzida para HTTP 400 pelo tratamento web existente.
+
+Validação deste refinamento: `clean verify` com 329 testes Java, zero falhas e
+erros, um skip PostgreSQL; 108 testes JavaScript; 14 bundles CSS verificados;
+barreira Repository em 728 arquivos. Testes novos cobrem consulta única,
+visitante/conta inativa/cargo institucional, rejeição de mês antes da persistência
+e atualização/remoção de avatar sem duplicar listeners. Sem migration nova.
+
+O código administrativo/refinamento ainda não foi commitado, publicado ou
+aprovado por nova inspeção Verifly. A worktree principal permanece baseada no
+`develop` anterior à release; conferir e conciliar a base antes da integração,
+preservando as mudanças locais e a exclusão documental feita pelo usuário.
+Ciclos entre módulos Java e divisão de componentes maiores exigem lote próprio;
+não remover relações de domínio nem alterar schema apenas para silenciar o grafo.
+
 ## Preparação da release 0.4.3 — 12/11/2026
 
 Checkout isolado `release/0.4.3`, baseado em `develop` no commit `da2579c`.
@@ -43,6 +124,19 @@ barreira Repository aprovada em 708 arquivos e `git diff --check` sem erros.
 PostgreSQL e inspeção Verifly do commit final ainda devem ser confirmados.
 
 ## Fluxo por tarefa
+
+Checkpoint local de 11/11/2026: relatório global do portal, sem commit, push,
+release ou nova migration. `clean verify` aprovado: 323 testes contabilizados,
+zero falhas/erros e um skip PostgreSQL por ausência de ambiente local; 106
+testes JavaScript e 14 bundles CSS aprovados. Testes do relatório verificam
+autorização global independente de cargo local, conta desativada, datas,
+agregações, distribuição e taxas. Revisão visual e PostgreSQL real continuam
+pendentes. Grafana não foi instalado/configurado por este lote.
+
+Os avisos JDT de nulabilidade nas referências de métodos dos gráficos e da
+autorização foram tratados com lambdas explícitas. Propriedades lidas por
+`@Value`/`@Scheduled` têm metadados adicionais para o editor; não remover o
+agendamento nem desativar validações apenas para silenciar avisos.
 
 1. **Confirmar:** cwd, branch, status, pedido e autorização.
 2. **Investigar:** consumidores, dados, testes e riscos.
@@ -160,7 +254,7 @@ Verifly aprova SHA, não worktree:
 Falha de configuração do Verifly não reprova automaticamente o código. Não
 gerar backup no mesmo volume apenas para obter status verde.
 
-No diagnóstico deste checkpoint, `Doctor` identificou alteração preexistente
+No diagnóstico histórico de 06/11/2026, `Doctor` identificou alteração preexistente
 em `C:\Pasta_programador\Verifly\AGENTS.md`; ela foi preservada. O destino de
 backup configurado também fica em C:, o mesmo volume do projeto. Não criar
 backup nem alterar essas regras para obter aprovação. A worktree do projeto

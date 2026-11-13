@@ -3,10 +3,14 @@
 ## Estado atual
 
 - produto: Biblioteca Digital whitelabel e multibiblioteca;
-- versão do projeto: `0.4.2`, hotfix da renderização HTTP da galeria;
+- versão publicada: `0.4.3`, portal responsivo e conta central, `main` em
+  `9996d165cc061dc083723b68896c7457b7bb810d`;
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- branch do lote atual: `feature/multibiblioteca`, atualizada pela base de `develop`;
+- lote administrativo/refinamento preservado em `feature/observabilidade-portal`,
+  commit inicial `4fc5c77`; base `origin/develop` 0.4.3 incorporada por merge local;
+- próximo destino: PR para `develop`, condicionado à inspeção do SHA final;
+  sem nova release ou deploy nesta etapa;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;
@@ -31,12 +35,39 @@ Checkpoint de integração de 10/11/2026: fechar os ajustes de identidade centra
 vínculos locais, foto global e responsividade do portal/galeria. Destino autorizado:
 `feature/multibiblioteca` → PR para `develop`, sem release, tag ou deploy.
 
-Próximo escopo solicitado: planejar observabilidade e administração do portal,
-com rastreabilidade das requisições, eventos de segurança e saúde do servidor.
-Esse painel ainda não está implementado. Antes de expor logs/métricas, definir
-autorização global separada dos administradores de bibliotecas, minimização de
-dados pessoais/segredos, retenção, limites de coleta e acesso restrito. Os logs
-devem permitir investigar anomalias sem prometer detectar todo ataque.
+Incremento de 11/11/2026: central administrativa em `/portal/administracao`,
+com visão geral e navegação para Usuários, Bibliotecas, Relatórios e Feedback.
+As abas agora alternam painéis locais sem redirecionar. Nesta primeira etapa,
+Usuários, Bibliotecas e Feedback apresentam conteúdo em preparação; não simular
+listagens ou ações de gestão não implementadas. Relatórios mostra o resumo
+mensal dentro da central, preservando a rota completa por compatibilidade.
+Relatório administrativo global preservado em
+`/portal/administracao/relatorios`, com agregados de contas, bibliotecas,
+vínculos e circulação. Autorização explícita por IDs de contas ativas em
+`PORTAL_ADMIN_IDS`; padrão vazio nega a todos. Configuração operacional de
+primeira versão, não um cadastro de cargos globais persistido. Cargos locais
+não concedem acesso; não reutilizar `Usuario.perfil` como administrador do portal.
+
+Checkpoint de 13/11/2026: aba técnica Logs na central e rota independente
+`/portal/administracao/logs`, exclusiva de administradores globais. O módulo
+`observabilidade` captura metadados HTTP e falhas tratadas, persiste JSONL por
+Logback e consulta uma janela limitada em memória. Não usa tabelas novas nem
+depende do banco para escrever o diário. A autorização do painel ainda exige
+consultar a conta global no banco; indisponibilidade dele pode impedir o acesso.
+
+Infraestrutura continua no Grafana; logs internos não incluem automaticamente
+todo stdout, tarefas agendadas ou logs de bibliotecas externas. O painel não
+atesta saúde global do servidor, disponibilidade externa ou segurança absoluta.
+Não há novo endpoint Actuator exposto, serviço cloud nem alerta externo neste
+lote. Estado ainda local, sem commit/push/deploy deste incremento.
+
+Revisão pré-deploy em 13/11/2026: suíte Java com 353 testes contabilizados
+(um skip PostgreSQL), 122 testes JS e 14 bundles CSS aprovados. Autorização
+global, cookies, tratamento de erros e recuperação JSONL têm cobertura local.
+Sincronização, intervalo de uma hora do gráfico e layout dos detalhes foram
+verificados em navegador com dados sintéticos. Evidências, correções e gates
+pendentes estão em `workflow-qualidade-git.md`; não confundir revisão local com
+aprovação Verifly ou liberação de produção.
 
 ## Produto e contextos
 
@@ -68,6 +99,7 @@ O sistema é um monólito modular organizado por feature:
 | `notificacao` | mensagens, eventos e lembretes |
 | `preferencia` | tema e identidade visual institucional |
 | `integracao` | registro de referências externas |
+| `observabilidade` | metadados HTTP, diário privado, consulta e resumo técnico |
 | `compartilhado` | exceções e contratos transversais |
 | `configuracao` | segurança e infraestrutura global |
 
@@ -89,6 +121,13 @@ Não remover esses acoplamentos em massa. Introduzir portas, eventos ou serviço
 de consulta somente com caso concreto, teste e migração incremental.
 
 `compartilhado` está protegido por teste e não pode importar módulos de negócio.
+
+O incremento de observabilidade preserva domínio, aplicação, persistência e web.
+O controller autoriza e valida entrada; a aplicação calcula consultas e métricas;
+a persistência limita memória, fila e arquivos. A camada web depende da segurança
+de `usuario` e dos contratos de erro compartilhados. O diário não importa módulos
+de circulação. Os acoplamentos legados listados acima não foram eliminados por
+esta separação; testes de camadas não provam ausência de todos os ciclos.
 
 ## Identidade central e autoridade
 

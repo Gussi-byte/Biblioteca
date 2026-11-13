@@ -4,6 +4,50 @@ import test from "node:test";
 
 import { rotuloDetalhes } from "../../main/resources/static/js/portal/portal.js";
 import { iniciarMenuPortal } from "../../main/resources/static/js/portal/componentes/menu-portal.js";
+import { iniciarAbasAdministracao } from "../../main/resources/static/js/portal/componentes/abas-administracao.js";
+
+
+test("abas administrativas alternam painéis locais com ARIA, foco e teclado", () => {
+  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'feedback'];
+  const abas = nomes.map(nome => {
+    const atributos = { 'aria-selected': nome === nomes[0] ? 'true' : 'false' };
+    return { dataset: { adminTab: nome }, eventos: {}, focos: 0,
+      setAttribute: (chave, valor) => { atributos[chave] = valor; },
+      getAttribute: chave => atributos[chave],
+      addEventListener(tipo, acao) { this.eventos[tipo] = acao; },
+      focus() { this.focos++; } };
+  });
+  const paineis = nomes.map(nome => ({ dataset: { adminPanel: nome }, hidden: nome !== nomes[0],
+    valorDoFiltro: '2020-02' }));
+  const atalho = { dataset: { adminOpen: 'relatorios' },
+    addEventListener(_, acao) { this.abrir = acao; } };
+  const raiz = { querySelectorAll: seletor => seletor === '[data-admin-tab]' ? abas
+    : seletor === '[data-admin-panel]' ? paineis : [atalho] };
+  iniciarAbasAdministracao(raiz);
+  abas[1].eventos.click();
+  assert.deepEqual(paineis.map(p => p.hidden), [true, false, true, true, true]);
+  assert.equal(abas[1].getAttribute('aria-selected'), 'true');
+  assert.equal(abas[1].tabIndex, 0);
+  assert.equal(abas[0].tabIndex, -1);
+  let prevenidos = 0;
+  const tecla = key => ({ key, preventDefault() { prevenidos++; } });
+  abas[1].eventos.keydown(tecla('ArrowLeft'));
+  assert.equal(abas[0].getAttribute('aria-selected'), 'true');
+  assert.equal(abas[0].focos, 1);
+  abas[0].eventos.keydown(tecla('ArrowLeft'));
+  assert.equal(abas[4].getAttribute('aria-selected'), 'true');
+  abas[4].eventos.keydown(tecla('Home'));
+  assert.equal(abas[0].getAttribute('aria-selected'), 'true');
+  abas[0].eventos.keydown(tecla('End'));
+  assert.equal(abas[4].getAttribute('aria-selected'), 'true');
+  atalho.abrir();
+  assert.equal(abas[3].getAttribute('aria-selected'), 'true');
+  assert.equal(abas[3].focos, 1);
+  assert.equal(prevenidos, 4);
+  assert.equal(paineis[0].valorDoFiltro, '2020-02');
+  assert.equal(paineis.filter(p => !p.hidden).length, 1);
+  assert.doesNotThrow(() => iniciarAbasAdministracao(null));
+});
 
 test("menu mobile mantém foco, ARIA e rolagem consistentes ao fechar ou mudar para desktop", () => {
   const eventos = {};

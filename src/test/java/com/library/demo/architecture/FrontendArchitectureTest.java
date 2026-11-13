@@ -121,15 +121,15 @@ class FrontendArchitectureTest {
             "css/pages/estante/responsive.css");
 
     private static final List<String> MODULOS_CSS_LOGIN = List.of(
-            "css/pages/login/foundation.css",
-            "css/pages/login/institutional-panel.css",
+            "css/components/autenticacao/foundation.css",
+            "css/components/autenticacao/institutional-panel.css",
             "css/pages/login/form-shell.css",
             "css/pages/login/form-controls.css",
             "css/pages/login/responsive.css");
 
     private static final List<String> MODULOS_CSS_CADASTRO = List.of(
-            "css/pages/cadastro/foundation.css",
-            "css/pages/cadastro/institutional-panel.css",
+            "css/components/autenticacao/foundation.css",
+            "css/components/autenticacao/institutional-panel.css",
             "css/pages/cadastro/form-shell.css",
             "css/pages/cadastro/form-controls.css",
             "css/pages/cadastro/registration.css",

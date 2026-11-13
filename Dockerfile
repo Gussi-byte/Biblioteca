@@ -32,8 +32,9 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
 # Cria diretório padrão para persistência de uploads
-RUN mkdir -p /app/uploads
+RUN mkdir -p /app/uploads /app/logs
 ENV UPLOAD_DIR=/app/uploads
+ENV LOG_DIR=/app/logs
 
 # Porta interna padrão da aplicação
 ENV SERVER_PORT=8080

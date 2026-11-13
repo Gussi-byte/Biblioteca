@@ -1,0 +1,14 @@
+@import "../pages/portal/foundation.css";
+@import "../pages/portal/header.css";
+@import "../pages/portal/profile.css";
+@import "../pages/portal/avatar-editor.css";
+@import "../components/toast.css";
+@import "../components/voltar-ao-topo.css";
+@import "../components/seletor-portal.css";
+@import "../pages/portal/footer.css";
+@import "../pages/portal/responsive.css";
+@import "../pages/portal/navigation.css";
+@import "../pages/portal/administracao/relatorios.css";
+@import "../pages/portal/administracao/central.css";
+@import "../pages/portal/administracao/hero-effects.css";
+@import "../pages/portal/administracao/logs.css";

@@ -215,7 +215,7 @@ class ApplicationContextTest {
     }
 
     @Test
-    void respostasDevemExporHeadersDeSegurancaSemBloquearCsp() throws Exception {
+    void respostasDevemBloquearCspBasicaEManterPoliticaCompletaEmRelatorio() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
@@ -235,7 +235,8 @@ class ApplicationContextTest {
                                         "object-src 'none'"),
                                 org.hamcrest.Matchers.containsString(
                                         "frame-ancestors 'none'"))))
-                .andExpect(header().doesNotExist("Content-Security-Policy"))
+                .andExpect(header().string("Content-Security-Policy",
+                        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"))
                 .andExpect(header().doesNotExist("Strict-Transport-Security"));
 
         mvc.perform(get("/").secure(true))

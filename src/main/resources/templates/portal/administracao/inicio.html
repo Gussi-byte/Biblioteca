@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administração | Portal de Bibliotecas</title>
+    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/bundles/relatorios-portal.min.css}" />
+  </head>
+  <body class="portal-page admin-page">
+    <a class="report-skip" href="#central">Ir para a administração</a>
+    <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
+    <main class="portal-report admin-hub" id="central" data-admin-hub>
+      <section class="admin-hub__welcome" aria-labelledby="admin-title">
+        <svg class="admin-hub__art" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="admin-welcome-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width=".5" /></pattern>
+            <linearGradient id="admin-welcome-edge-fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity=".9" /><stop offset=".28" stop-color="black" /><stop offset=".72" stop-color="black" /><stop offset="1" stop-color="white" stop-opacity=".85" /></linearGradient>
+            <mask id="admin-welcome-edges"><rect width="1440" height="500" fill="url(#admin-welcome-edge-fade)" /></mask>
+          </defs>
+          <g mask="url(#admin-welcome-edges)">
+            <rect width="1440" height="500" fill="url(#admin-welcome-grid)" opacity=".35" />
+            <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 35H180L215 70H420M0 55H130L165 90H300M640 0V35L680 75H840M1440 50H1290L1255 85H1120M1440 75H1360L1320 115H1210" />
+              <path d="M25 435H230L270 395H420M0 462H280L315 427H510M1440 445H1230L1195 410H1080M850 500V460L890 420H990" />
+              <path d="M70 10L110 32V78L70 100L30 78V32ZM1340 385L1380 408V454L1340 477L1300 454V408Z" />
+              <rect x="520" y="-22" width="78" height="78" rx="12" transform="rotate(14 559 17)" /><rect x="580" y="450" width="52" height="52" rx="8" transform="rotate(-12 606 476)" />
+              <path d="M180 500C420 370 760 540 1040 420S1340 390 1440 410M180 518C420 388 760 558 1040 438S1340 408 1440 428" />
+            </g>
+            <g fill="currentColor"><circle cx="420" cy="70" r="3" /><circle cx="300" cy="90" r="3" /><circle cx="840" cy="75" r="3" /><circle cx="1120" cy="85" r="3" /><circle cx="420" cy="395" r="3" /><circle cx="1080" cy="410" r="3" /><rect x="960" y="30" width="24" height="24" rx="4" opacity=".4" /><rect x="740" y="452" width="32" height="32" rx="5" opacity=".3" /></g>
+          </g>
+        </svg>
+        <div class="admin-hub__welcome-copy">
+          <h1 id="admin-title">Painel administrativo</h1>
+          <p>Acompanhe as bibliotecas e os dados do portal em um só lugar.</p>
+        </div>
+        <div class="admin-hub__visual" aria-hidden="true">
+          <img th:src="@{/img/portal-administracao.png}" width="1536" height="1024" alt="" decoding="async" />
+
+        </div>
+        <div class="admin-hub__welcome-meta">
+          <a class="admin-hub__back" th:href="@{/portal}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao portal</a>
+          <div class="admin-hub__welcome-status">
+            <p class="admin-hub__stamp">Última consulta: <time th:datetime="${relatorio.geradoEm}" th:text="${#temporals.format(relatorio.geradoEm, 'dd/MM/yyyy · HH:mm')}"></time></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-hub__menu" aria-labelledby="admin-menu-title">
+      <h2 class="admin-hub__menu-title" id="admin-menu-title">Menu</h2>
+      <nav class="admin-hub__navigation" aria-label="Áreas da administração" role="tablist" data-admin-tabs>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-visao-geral" aria-selected="true" aria-controls="admin-panel-visao-geral" data-admin-tab="visao-geral"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>Visão geral</span></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-usuarios" aria-selected="false" aria-controls="admin-panel-usuarios" tabindex="-1" data-admin-tab="usuarios"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Usuários</span><small>Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-bibliotecas" aria-selected="false" aria-controls="admin-panel-bibliotecas" tabindex="-1" data-admin-tab="bibliotecas"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Bibliotecas</span><small>Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-relatorios" aria-selected="false" aria-controls="admin-panel-relatorios" tabindex="-1" data-admin-tab="relatorios"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Relatórios</span></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-logs" aria-selected="false" aria-controls="admin-panel-logs" tabindex="-1" data-admin-tab="logs"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span>Logs</span></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-feedback" aria-selected="false" aria-controls="admin-panel-feedback" tabindex="-1" data-admin-tab="feedback"><i class="fa-regular fa-comments" aria-hidden="true"></i><span>Feedback</span><small>Em breve</small></button>
+      </nav>
+      </section>
+
+      <div id="admin-panel-visao-geral" role="tabpanel" aria-labelledby="admin-tab-visao-geral" tabindex="0" data-admin-panel="visao-geral">
+      <section aria-labelledby="admin-overview">
+        <div class="admin-hub__section-heading"><div><span class="portal-eyebrow">Visão geral</span><h2 id="admin-overview">O essencial sobre a rede</h2></div><span class="admin-hub__badge">Situação atual</span></div>
+        <div class="portal-report__metrics admin-hub__metrics">
+          <article class="report-metric"><span class="admin-hub__metric-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span>Contas no portal</span><strong th:text="${relatorio.contas}">0</strong><small><b th:text="${relatorio.contasAtivas}">0</b> ativas globalmente</small></article>
+          <article class="report-metric"><span class="admin-hub__metric-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><span>Bibliotecas cadastradas</span><strong th:text="${relatorio.bibliotecas}">0</strong><small><b th:text="${relatorio.bibliotecasAtivas}">0</b> ativas na rede</small></article>
+          <article class="report-metric"><span class="admin-hub__metric-icon"><i class="fa-solid fa-link" aria-hidden="true"></i></span><span>Vínculos institucionais</span><strong th:text="${relatorio.vinculos}">0</strong><small><b th:text="${relatorio.vinculosAtivos}">0</b> não suspensos</small></article>
+          <article class="report-metric"><span class="admin-hub__metric-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span>Empréstimos ativos</span><strong th:text="${relatorio.emprestimosAtivos}">0</strong><small><b th:text="${relatorio.emprestimosAtrasados}">0</b> com prazo vencido</small></article>
+        </div>
+      </section>
+
+      <section class="admin-hub__workspace" aria-labelledby="admin-monitoring">
+        <div class="admin-hub__section-heading"><div><span class="portal-eyebrow">Acompanhamento</span><h2 id="admin-monitoring">Os números, com contexto</h2></div>
+          <form class="portal-report__filter" method="get" th:action="@{/portal/administracao}"><label for="hub-month">Mês de referência</label><div><input id="hub-month" name="mes" type="month" min="2000-01" th:max="${mesAtual}" th:value="${relatorio.mes}" required /><button type="submit">Atualizar</button></div></form>
+        </div>
+        <div th:replace="~{portal/administracao/partes/graficos :: graficos}"></div>
+        <div class="admin-hub__month-summary"><div><span>Movimento em <b th:text="${relatorio.mes}"></b></span><p>Totais do período escolhido. Os indicadores de situação atual não mudam com o mês.</p></div>
+          <dl><div><dt>Novas contas</dt><dd th:text="${relatorio.novasContas}">0</dd></div><div><dt>Empréstimos</dt><dd th:text="${relatorio.emprestimosNoMes}">0</dd></div><div><dt>Devoluções</dt><dd th:text="${relatorio.devolucoesNoMes}">0</dd></div></dl>
+          <button class="admin-hub__report-link" type="button" data-admin-open="relatorios">Ver resumo do período <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </section>
+      <section class="admin-hub__attention" aria-labelledby="admin-attention">
+        <div><span class="portal-eyebrow">Para acompanhar</span><h2 id="admin-attention">Pontos de atenção</h2><p>Um resumo das situações registradas nas bibliotecas.</p></div>
+        <dl><div><dt>Empréstimos atrasados</dt><dd th:text="${relatorio.emprestimosAtrasados}">0</dd></div><div><dt>Reservas pendentes</dt><dd th:text="${relatorio.reservasPendentes}">0</dd></div><div><dt>Reservas aprovadas</dt><dd th:text="${relatorio.reservasAprovadas}">0</dd></div></dl>
+      </section>
+      </div>
+      <section class="admin-hub__placeholder" id="admin-panel-usuarios" role="tabpanel" aria-labelledby="admin-tab-usuarios" tabindex="0" data-admin-panel="usuarios" hidden>
+        <span class="admin-hub__placeholder-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="portal-eyebrow">Usuários</span><h2>As pessoas que fazem parte do portal</h2><p>Aqui ficará a gestão das contas e de seus vínculos com as bibliotecas.</p><span class="admin-hub__badge">Em preparação</span>
+      </section>
+      <section class="admin-hub__placeholder" id="admin-panel-bibliotecas" role="tabpanel" aria-labelledby="admin-tab-bibliotecas" tabindex="0" data-admin-panel="bibliotecas" hidden>
+        <span class="admin-hub__placeholder-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><span class="portal-eyebrow">Bibliotecas</span><h2>Cada biblioteca, seu espaço de gestão</h2><p>Esta área reunirá os cards das bibliotecas e as informações de cada instituição.</p><span class="admin-hub__badge">Em preparação</span>
+      </section>
+      <section class="report-panel" id="admin-panel-relatorios" role="tabpanel" aria-labelledby="admin-tab-relatorios" tabindex="0" data-admin-panel="relatorios" hidden>
+        <span class="portal-eyebrow">Relatórios</span><h2>Resumo de <span th:text="${relatorio.mes}"></span></h2><p>Contagens do mês selecionado na visão geral. As taxas abaixo mostram a situação atual da rede.</p>
+        <dl class="portal-report__monthly"><div><dt>Novas contas</dt><dd th:text="${relatorio.novasContas}">0</dd></div><div><dt>Empréstimos realizados</dt><dd th:text="${relatorio.emprestimosNoMes}">0</dd></div><div><dt>Devoluções realizadas</dt><dd th:text="${relatorio.devolucoesNoMes}">0</dd></div><div><dt>Reservas solicitadas</dt><dd th:text="${relatorio.reservasNoMes}">0</dd></div></dl>
+        <div class="portal-report__rates"><div><h3>Contas ativas globalmente</h3><strong th:text="${graficos.contasAtivasPercentual + '%'}">0%</strong><p>Contas ativas ÷ total de contas × 100.</p><small th:if="${relatorio.contas == 0}">Sem contas: percentual apresentado como zero.</small></div><div><h3>Empréstimos em atraso</h3><strong th:text="${graficos.atrasosPercentual + '%'}">0%</strong><p>Empréstimos ativos com prazo vencido ÷ empréstimos ativos × 100.</p><small th:if="${relatorio.emprestimosAtivos == 0}">Sem empréstimos ativos: percentual apresentado como zero.</small></div></div>
+      </section>
+      <section id="admin-panel-logs" role="tabpanel" aria-labelledby="admin-tab-logs" tabindex="0" data-admin-panel="logs" hidden><div th:replace="~{portal/administracao/partes/logs :: logs}"></div></section>
+      <section class="admin-hub__placeholder" id="admin-panel-feedback" role="tabpanel" aria-labelledby="admin-tab-feedback" tabindex="0" data-admin-panel="feedback" hidden>
+        <span class="admin-hub__placeholder-icon"><i class="fa-regular fa-comments" aria-hidden="true"></i></span><span class="portal-eyebrow">Feedback</span><h2>Um espaço para ouvir e melhorar</h2><p>As mensagens e sugestões recebidas pelo portal serão organizadas aqui.</p><span class="admin-hub__badge">Em preparação</span>
+      </section>
+      <noscript><p>Ative o JavaScript para alternar as áreas da central. O <a th:href="@{/portal/administracao/relatorios}">relatório completo</a> também está disponível em uma página própria.</p></noscript>
+    </main>
+    <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
+    <script type="module" th:src="@{/js/portal/administracao/relatorios.js}"></script>
+  </body>
+</html>

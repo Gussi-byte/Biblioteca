@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body>
+<section class="portal-report__charts" aria-label="Gráficos da rede" th:fragment="graficos">
+        <article class="report-panel">
+          <span class="portal-eyebrow">Evolução mensal</span><h2>Novas contas no portal</h2>
+          <p>Seis meses até o período escolhido. Meses sem cadastros aparecem com zero.</p>
+          <svg class="report-line" viewBox="0 0 540 230" role="img" aria-labelledby="report-line-title report-line-desc">
+            <title id="report-line-title">Evolução dos cadastros</title>
+            <desc id="report-line-desc">Os valores de cada mês também estão na tabela abaixo.</desc>
+            <path class="report-line__axis" d="M40 30V190H510 M40 115H510 M40 40H510" />
+            <text x="8" y="194">0</text><text x="8" y="30" th:text="${graficos.maximo}">1</text>
+            <polyline class="report-line__series" th:attr="points=${graficos.pontos}" />
+            <g th:each="ponto : ${graficos.marcadores}">
+              <circle r="5" th:attr="cx=${ponto.x},cy=${ponto.y}"><title th:text="${ponto.mes + ': ' + ponto.quantidade}"></title></circle>
+              <text text-anchor="middle" y="220" th:attr="x=${ponto.x}" th:text="${#strings.substring(ponto.mes, 5) + '/' + #strings.substring(ponto.mes, 2, 4)}"></text>
+            </g>
+          </svg>
+          <details class="report-data"><summary>Ver valores por mês</summary>
+            <table><caption>Cadastros por mês</caption><thead><tr><th scope="col">Mês</th><th scope="col">Novas contas</th></tr></thead>
+              <tbody><tr th:each="item : ${relatorio.evolucaoCadastros}"><th scope="row" th:text="${item.mes}"></th><td th:text="${item.quantidade}"></td></tr></tbody></table>
+          </details>
+        </article>
+        <article class="report-panel">
+          <span class="portal-eyebrow">Distribuição atual</span><h2>Bibliotecas ativas</h2>
+          <div class="report-pie" th:if="${relatorio.bibliotecasAtivas > 0}">
+            <svg viewBox="0 0 120 120" role="img" aria-label="Distribuição de bibliotecas públicas e privadas. Valores na legenda abaixo.">
+              <circle class="report-pie__private" cx="60" cy="60" r="40" />
+              <circle class="report-pie__public" cx="60" cy="60" r="40" pathLength="100" th:attr="stroke-dasharray=${graficos.publicasPercentual + ' 100'}" />
+            </svg>
+          </div>
+          <p th:if="${relatorio.bibliotecasAtivas == 0}">Ainda não há bibliotecas ativas para representar.</p>
+          <ul class="report-legend"><li>Públicas: <strong th:text="${relatorio.publicasAtivas}">0</strong></li><li>Privadas: <strong th:text="${relatorio.privadasAtivas}">0</strong></li></ul>
+          <p>As bibliotecas inativas ficam fora deste gráfico.</p>
+        </article>
+      </section>
+</body></html>

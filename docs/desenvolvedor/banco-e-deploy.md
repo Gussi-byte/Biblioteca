@@ -27,7 +27,13 @@ O Dockerfile possui estágios separados para Lightning CSS, build Java e
 runtime. Uploads são montados em `/app/uploads`. O banco usa volume nomeado
 `biblioteca_pgdata` e rede externa `biblioteca-network`.
 
-## Pipeline atual
+O diário técnico usa o volume privado `biblioteca_logs`, montado em `/app/logs`.
+Esse volume é separado de uploads e não deve ser publicado pelo proxy web.
+Os eventos persistem entre recriações do contêiner; não executar volume prune
+ou remover esse volume como limpeza comum. Retenção: rotação de 5 MB, histórico
+de sete dias e até 25 MB em arquivos rotacionados, além do arquivo ativo.
+
+## Pipeline preparado no código local
 
 `.github/workflows/deploy.yml` executa:
 
@@ -35,11 +41,24 @@ runtime. Uploads são montados em `/app/uploads`. O banco usa volume nomeado
 2. Java 26 e Node 24;
 3. build e verificação dos bundles CSS;
 4. testes JavaScript;
-5. testes Java com PostgreSQL 16;
-6. build da imagem e publicação no GHCR quando `main` é atualizado;
+5. Maven `verify` com PostgreSQL 16, npm audit e análise Trivy do JAR;
+6. build da imagem SHA no GHCR, scan por digest e smoke Docker restrito em `main`;
 7. backup do banco antes de migration pendente;
 8. deploy via SSH, validação de startup e Flyway;
-9. restauração da imagem anterior se a aplicação não iniciar.
+9. restauração do contêiner anterior se a aplicação não iniciar.
+
+Vulnerabilidades HIGH/CRITICAL ou falha dos scanners impedem o deploy. Os
+relatórios Trivy ficam como artefatos do Actions por sete dias. A imagem
+candidata SHA pode existir no GHCR mesmo se reprovada; tags de versão/latest
+só são promovidas após aprovação técnica. O deploy usa o digest analisado.
+
+O runtime usa raiz somente para leitura, capabilities removidas,
+`no-new-privileges`, limite de 512 processos/threads e `/tmp` de 256 MiB.
+Uploads continuam no volume persistente; um teste de escrita precede a parada
+da aplicação. Logs Docker usam rotação em três arquivos de 10 MiB. Isso limita
+acúmulo local, mas não substitui monitoramento ou arquivo externo de logs.
+O contêiner anterior mantém sua configuração original para recuperação.
+Essas restrições só atingem produção após CI aprovado e publicação autorizada.
 
 O rollback da imagem não desfaz migrations. Alteração incompatível de banco
 precisa de estratégia própria de recuperação.
@@ -66,9 +85,18 @@ localmente não executa publicação nem cria backup de produção.
 - `SERVER_HOST`, `SERVER_PORT`, `SERVER_USER`, `SSH_PRIVATE_KEY`;
 - `DB_PASSWORD`;
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`;
-- `REMEMBER_ME_KEY` com pelo menos 32 caracteres.
+- `REMEMBER_ME_KEY` com pelo menos 32 caracteres;
+- `PORTAL_ADMIN_IDS` opcional, com IDs positivos de contas globais separados
+  por vírgula, conferidos no banco de produção.
 
 Secrets ficam no GitHub Actions ou no ambiente do servidor, nunca no Git.
+
+Para liberar a administração do portal, crie o secret `PORTAL_ADMIN_IDS` em
+**Settings → Secrets and variables → Actions**. O workflow encaminha o valor
+por SSH e o define no contêiner da aplicação. Não use automaticamente o ID do
+banco local. Sem o secret, a aplicação inicia e o painel permanece bloqueado.
+Alterar o secret só afeta o próximo deploy; não atualiza o contêiner em execução.
+Essa lista não altera cargos nem vínculos das bibliotecas no banco.
 
 ## Persistência e backup
 

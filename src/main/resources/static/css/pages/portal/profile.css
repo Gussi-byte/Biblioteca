@@ -47,8 +47,8 @@
 .portal-profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .portal-profile__avatar > [hidden] { display: none !important; }
 .portal-profile__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 650; }
-.portal-profile__chevron { font-size: .65rem; color: var(--portal-muted); }
-.portal-profile[open] .portal-profile__chevron { transform: rotate(180deg); }
+.portal-profile__chevron { display: inline-block; font-size: .65rem; line-height: 1; color: var(--portal-muted); transform: rotate(-90deg); transform-origin: center; transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+.portal-profile[open] .portal-profile__chevron { transform: rotate(0deg); }
 
 .portal-profile__panel {
   position: absolute;
@@ -108,5 +108,5 @@
   .portal-profile__name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .portal-profile__trigger { transition: none; }
+  .portal-profile__trigger, .portal-profile__chevron { transition: none; }
 }

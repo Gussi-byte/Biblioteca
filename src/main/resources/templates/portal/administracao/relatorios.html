@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Relatório geral | Portal de Bibliotecas</title>
+    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/bundles/relatorios-portal.min.css}" />
+  </head>
+  <body class="portal-page">
+    <a class="report-skip" href="#relatorio">Ir para o relatório</a>
+    <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
+    <main class="portal-report" id="relatorio">
+      <a class="admin-hub__return" th:href="@{/portal/administracao}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar à central</a>
+      <div class="portal-report__heading">
+        <div><span class="portal-eyebrow">Administração do portal</span>
+          <h1>Relatórios da rede</h1>
+          <p>Veja os números gerais e acompanhe o movimento nas bibliotecas.</p>
+        </div>
+        <form method="get" th:action="@{/portal/administracao/relatorios}" class="portal-report__filter">
+          <label for="report-month">Mês de referência</label>
+          <div><input id="report-month" name="mes" type="month" min="2000-01" th:max="${mesAtual}" th:value="${relatorio.mes}" required />
+            <button type="submit">Atualizar</button></div>
+        </form>
+      </div>
+      <p class="portal-report__note">O mês altera os cadastros e a circulação do período. Totais e situações atuais mostram o estado da rede no momento da consulta.</p>
+      <section aria-labelledby="report-totals">
+        <h2 id="report-totals">A rede hoje</h2>
+        <div class="portal-report__metrics">
+          <article class="report-metric"><span>Contas no portal</span><strong th:text="${relatorio.contas}">0</strong><small><b th:text="${relatorio.contasAtivas}">0</b> ativas globalmente</small></article>
+          <article class="report-metric"><span>Bibliotecas cadastradas</span><strong th:text="${relatorio.bibliotecas}">0</strong><small><b th:text="${relatorio.bibliotecasAtivas}">0</b> ativas</small></article>
+          <article class="report-metric"><span>Vínculos com bibliotecas</span><strong th:text="${relatorio.vinculos}">0</strong><small><b th:text="${relatorio.vinculosAtivos}">0</b> não suspensos</small></article>
+          <article class="report-metric"><span>Empréstimos ativos</span><strong th:text="${relatorio.emprestimosAtivos}">0</strong><small><b th:text="${relatorio.emprestimosAtrasados}">0</b> com prazo vencido</small></article>
+        </div>
+      </section>
+      <section th:replace="~{portal/administracao/partes/graficos :: graficos}"></section>
+      <section class="report-panel" aria-labelledby="report-monthly">
+        <h2 id="report-monthly">Movimento no mês <span th:text="${relatorio.mes}"></span></h2>
+        <dl class="portal-report__monthly">
+          <div><dt>Novas contas</dt><dd th:text="${relatorio.novasContas}">0</dd></div>
+          <div><dt>Empréstimos realizados</dt><dd th:text="${relatorio.emprestimosNoMes}">0</dd></div>
+          <div><dt>Devoluções realizadas</dt><dd th:text="${relatorio.devolucoesNoMes}">0</dd></div>
+          <div><dt>Reservas solicitadas</dt><dd th:text="${relatorio.reservasNoMes}">0</dd></div>
+        </dl>
+        <p>Reservas na situação atual: <strong th:text="${relatorio.reservasPendentes}">0</strong> pendentes e <strong th:text="${relatorio.reservasAprovadas}">0</strong> aprovadas.</p>
+      </section>
+      <section class="report-panel" aria-labelledby="report-rates">
+        <h2 id="report-rates">Taxas com uma base clara</h2>
+        <div class="portal-report__rates">
+          <div><h3>Contas ativas globalmente</h3><strong th:text="${graficos.contasAtivasPercentual + '%'}">0%</strong><p>Contas ativas ÷ total de contas × 100.</p><small th:if="${relatorio.contas == 0}">Sem contas: percentual apresentado como zero.</small></div>
+          <div><h3>Empréstimos em atraso</h3><strong th:text="${graficos.atrasosPercentual + '%'}">0%</strong><p>Empréstimos ativos com prazo vencido ÷ empréstimos ativos × 100.</p><small th:if="${relatorio.emprestimosAtivos == 0}">Sem empréstimos ativos: percentual apresentado como zero.</small></div>
+        </div>
+      </section>
+      <aside class="portal-report__note"><strong>Monitoramento técnico separado</strong><p>Logs detalhados, falhas, disponibilidade e recursos do servidor serão acompanhados no Grafana, após a configuração do serviço externo. Este relatório não indica o estado de saúde do servidor.</p></aside>
+      <p class="portal-report__updated">Consultado em <time th:text="${#temporals.format(relatorio.geradoEm, 'dd/MM/yyyy HH:mm')}"></time>. Histórico removido por operações autorizadas deixa de compor as contagens; este relatório não é um registro de auditoria imutável.</p>
+    </main>
+    <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
+    <script type="module" th:src="@{/js/portal/administracao/relatorios.js}"></script>
+  </body>
+</html>

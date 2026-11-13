@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main", "develop" ]
   pull_request:
-    branches: [ "develop" ]
+    branches: [ "develop", "main" ]
   workflow_dispatch:
     inputs:
       baseline_remoto:
@@ -18,9 +18,13 @@ env:
   CONTAINER_NAME: biblioteca-app
   EXPECTED_FLYWAY_VERSION: "15"
 
+permissions:
+  contents: read
+
 jobs:
   testes:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     services:
       postgres:
@@ -66,6 +70,9 @@ jobs:
       - name: Instalar dependências do frontend
         run: npm ci
 
+      - name: Auditar dependências npm
+        run: npm audit --audit-level=high
+
       - name: Compilar e verificar estilos
         run: npm run build:css && npm run check:css
 
@@ -73,7 +80,37 @@ jobs:
         run: npm run test:js
 
       - name: Executar testes com PostgreSQL
-        run: ./mvnw --batch-mode test
+        run: ./mvnw --batch-mode verify
+
+      - name: Analisar dependências Java do JAR empacotado
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          # fs ignora arquivos JAR; rootfs habilita a análise do artefato Java.
+          scan-type: rootfs
+          scan-ref: target
+          scanners: vuln
+          vuln-type: library
+          list-all-pkgs: true
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: trivy-java.json
+          timeout: 10m
+
+      - name: Confirmar cobertura do scanner Java
+        run: |
+          jq -e '[.Results[]? | select(.Type == "jar") | .Packages[]?] | length > 0' trivy-java.json
+
+      - name: Preservar resultado da análise Java
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seguranca-java
+          path: trivy-java.json
+          retention-days: 7
+          if-no-files-found: warn
 
   build-and-push:
     if: >-
@@ -81,9 +118,12 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: testes
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
 
     steps:
       - name: Checkout do código
@@ -122,17 +162,64 @@ jobs:
             type=sha,format=long
 
       - name: Build e Push da imagem Docker
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           file: ./Dockerfile
           context: .
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          # Publicar primeiro apenas o SHA; latest/versão só após os gates abaixo.
+          tags: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}:sha-${{ github.sha }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Analisar imagem exata que será implantada
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
+          scanners: vuln
+          list-all-pkgs: true
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: trivy-imagem.json
+          timeout: 10m
+
+      - name: Confirmar cobertura do scanner da imagem
+        run: |
+          jq -e 'any(.Results[]?; .Class == "os-pkgs") and ([.Results[]? | select(.Type == "jar") | .Packages[]?] | length > 0)' trivy-imagem.json
+
+      - name: Testar inicialização com restrições Docker
+        env:
+          IMAGEM_TESTADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
+        run: bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA"
+
+      - name: Promover imagem aprovada para versão e latest
+        env:
+          IMAGEM_APROVADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
+          NOME_IMAGEM: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
+          VERSAO: ${{ steps.versao-projeto.outputs.valor }}
+        run: |
+          docker buildx imagetools create --prefer-index=false \
+            --tag "$NOME_IMAGEM:$VERSAO" --tag "$NOME_IMAGEM:latest" "$IMAGEM_APROVADA"
+
+      - name: Preservar resultado da análise da imagem
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seguranca-imagem
+          path: trivy-imagem.json
+          retention-days: 7
+          if-no-files-found: warn
 
   deploy:
     needs: build-and-push
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
 
     steps:
       - name: Checkout do código
@@ -166,9 +253,10 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           REMEMBER_ME_KEY: ${{ secrets.REMEMBER_ME_KEY }}
+          PORTAL_ADMIN_IDS: ${{ secrets.PORTAL_ADMIN_IDS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_NAME: ${{ steps.nome-imagem.outputs.valor }}
-          IMAGE_TAG: sha-${{ github.sha }}
+          IMAGE_DIGEST: ${{ needs.build-and-push.outputs.digest }}
           CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
           EXPECTED_FLYWAY_VERSION: ${{ env.EXPECTED_FLYWAY_VERSION }}
           GITHUB_ACTOR: ${{ github.actor }}
@@ -178,9 +266,16 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,GITHUB_TOKEN,IMAGE_NAME,IMAGE_TAG,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,PORTAL_ADMIN_IDS,GITHUB_TOKEN,IMAGE_NAME,IMAGE_DIGEST,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
-            set -e
+            # Propagar ERR para funções, inclusive falhas de docker run.
+            set -Ee
+
+            if ! printf '%s' "${IMAGE_DIGEST:-}" | grep -Eq '^sha256:[a-f0-9]{64}$'; then
+              echo "Digest da imagem ausente ou inválido; deploy cancelado."
+              exit 1
+            fi
+            IMAGEM_NOVA="ghcr.io/$IMAGE_NAME@$IMAGE_DIGEST"
 
             if [ -z "${REMEMBER_ME_KEY:-}" ]; then
               echo "O secret REMEMBER_ME_KEY e obrigatorio para o deploy."
@@ -278,9 +373,28 @@ jobs:
 
             # 3. Pull da nova imagem da Biblioteca
             echo "=== Atualizando imagem da aplicação ==="
-            docker pull "ghcr.io/$IMAGE_NAME:$IMAGE_TAG"
+            docker pull "$IMAGEM_NOVA"
+            # Volume privado separado de uploads; não alterar ownership existente.
+            docker volume create biblioteca_logs > /dev/null
 
-            IMAGEM_ANTERIOR=$(docker inspect -f '{{.Image}}' "$CONTAINER_NAME" 2>/dev/null || true)
+            # Verificar o volume com a nova imagem e as mesmas restrições,
+            # ANTES de interromper a aplicação; não alterar arquivos existentes.
+            docker run --rm --network none --read-only \
+              --cap-drop ALL --security-opt no-new-privileges=true \
+              --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+              -v "$INFRA_DIR/uploads:/app/uploads" \
+              -v biblioteca_logs:/app/logs \
+              --entrypoint sh "$IMAGEM_NOVA" -ec '
+                umask 077
+                prova=$(mktemp /app/uploads/.verifly-escrita-XXXXXX)
+                prova_log=""
+                trap '\''rm -f "$prova"; if [ -n "$prova_log" ]; then rm -f "$prova_log"; fi'\'' EXIT
+                prova_log=$(mktemp /app/logs/.escrita-XXXXXX)
+                test -w "$prova"
+                test -w "$prova_log"
+              '
+
+            CONTAINER_ANTERIOR="${CONTAINER_NAME}-anterior-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 
             iniciar_aplicacao() {
               IMAGEM_APLICACAO="$1"
@@ -289,8 +403,17 @@ jobs:
               docker run -d \
                 --name "$CONTAINER_NAME" \
                 --restart unless-stopped \
+                --read-only \
+                --cap-drop ALL \
+                --security-opt no-new-privileges=true \
+                --pids-limit 512 \
+                --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+                --log-driver local \
+                --log-opt max-size=10m \
+                --log-opt max-file=3 \
                 -p "${APP_PORT}:8080" \
                 -v "$INFRA_DIR/uploads:/app/uploads" \
+                -v biblioteca_logs:/app/logs \
                 -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
                 -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
                 -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
@@ -300,9 +423,11 @@ jobs:
                 -e GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-google-segredo-desativado}" \
                 -e DEBUG=false \
                 -e REMEMBER_ME_KEY="$REMEMBER_ME_KEY" \
+                -e PORTAL_ADMIN_IDS="${PORTAL_ADMIN_IDS:-}" \
                 -e REMEMBER_ME_SECURE_COOKIE=true \
                 -e SESSION_COOKIE_SECURE=true \
                 -e UPLOAD_DIR="/app/uploads" \
+                -e LOG_DIR="/app/logs" \
                 -e SERVER_PORT="8080" \
                 --network biblioteca-network \
                 "$IMAGEM_APLICACAO"
@@ -316,26 +441,34 @@ jobs:
               docker logs --tail 200 "$CONTAINER_NAME" || true
               docker rm -f "$CONTAINER_NAME" > /dev/null 2>&1 || true
 
-              if [ -n "$IMAGEM_ANTERIOR" ] && docker image inspect "$IMAGEM_ANTERIOR" > /dev/null 2>&1; then
-                iniciar_aplicacao "$IMAGEM_ANTERIOR" false
-                echo "Aplicação anterior restaurada."
+              if docker container inspect "$CONTAINER_ANTERIOR" > /dev/null 2>&1; then
+                # Preserva configuração e permissões anteriores: as novas
+                # restrições não podem impedir a própria recuperação.
+                docker rename "$CONTAINER_ANTERIOR" "$CONTAINER_NAME"
+                docker start "$CONTAINER_NAME"
+                echo "Contêiner anterior reiniciado com sua configuração original."
               else
-                echo "Não havia uma imagem anterior disponível para restauração."
+                echo "Não havia um contêiner anterior disponível para restauração."
               fi
 
               exit "$CODIGO_ERRO"
             }
 
-            trap restaurar_aplicacao_anterior ERR
-
-            # 4. Parar e remover container antigo
+            # 4. Preservar o contêiner antigo parado até validar o novo.
             echo "=== Reiniciando container da aplicação Biblioteca ==="
-            docker stop "$CONTAINER_NAME" || true
-            docker rm "$CONTAINER_NAME" || true
+            if docker container inspect "$CONTAINER_NAME" > /dev/null 2>&1; then
+              docker stop "$CONTAINER_NAME"
+              if ! docker rename "$CONTAINER_NAME" "$CONTAINER_ANTERIOR"; then
+                docker start "$CONTAINER_NAME"
+                exit 1
+              fi
+            fi
+
+            trap restaurar_aplicacao_anterior ERR
 
             # Subir nova versão da aplicação
             # Utiliza porta 8080 no host (ou configurada via APP_PORT)
-            iniciar_aplicacao "ghcr.io/$IMAGE_NAME:$IMAGE_TAG" "$FLYWAY_BASELINE_ON_MIGRATE"
+            iniciar_aplicacao "$IMAGEM_NOVA" "$FLYWAY_BASELINE_ON_MIGRATE"
 
             echo "=== Validando aplicação e Flyway ==="
             for i in {1..30}; do
@@ -380,6 +513,10 @@ jobs:
             echo "Flyway validado no banco remoto."
 
             trap - ERR
+
+            if docker container inspect "$CONTAINER_ANTERIOR" > /dev/null 2>&1; then
+              docker rm "$CONTAINER_ANTERIOR"
+            fi
 
             # 6. Limpeza de imagens órfãs
             docker image prune -f
