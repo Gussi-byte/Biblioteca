@@ -141,6 +141,11 @@ class PackageArchitectureTest {
                     "com.library.demo.integracao.aplicacao",
                     "com.library.demo.integracao.dominio",
                     "com.library.demo.integracao.persistencia")),
+            Map.entry("observabilidade", Set.of(
+                    "com.library.demo.observabilidade.dominio",
+                    "com.library.demo.observabilidade.aplicacao",
+                    "com.library.demo.observabilidade.persistencia",
+                    "com.library.demo.observabilidade.web")),
             Map.entry("notificacao", Set.of(
                     "com.library.demo.notificacao",
                     "com.library.demo.notificacao.agendamento",
@@ -262,6 +267,7 @@ class PackageArchitectureTest {
     void compartilhadoNaoDeveDependerDeModulosDeNegocio()
             throws IOException {
         Set<String> modulosDeNegocio = Set.of(
+                "observabilidade",
                 "acervo",
                 "biblioteca",
                 "catalogo",

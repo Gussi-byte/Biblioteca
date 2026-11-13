@@ -1,6 +1,30 @@
 {
   "properties": [
     {
+      "name": "biblioteca.logs.diretorio",
+      "type": "java.lang.String",
+      "defaultValue": "logs",
+      "description": "Diretório privado dos eventos JSONL, fora de uploads e dos recursos públicos."
+    },
+    {
+      "name": "biblioteca.logs.persistir",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Habilita persistência em disco do diário operacional; a janela em memória permanece disponível."
+    },
+    {
+      "name": "biblioteca.portal.administradores",
+      "type": "java.lang.String",
+      "defaultValue": "",
+      "description": "IDs positivos de contas globais autorizadas a administrar o portal, separados por vírgula. Vazio nega acesso a todas as contas."
+    },
+    {
+      "name": "biblioteca.seguranca.remember-me.limpeza-ms",
+      "type": "java.lang.Long",
+      "defaultValue": 86400000,
+      "description": "Intervalo em milissegundos entre execuções da limpeza de tokens Remember-Me expirados."
+    },
+    {
       "name": "biblioteca.versao",
       "type": "java.lang.String",
       "description": "Versão da aplicação preenchida pelo Maven durante o build."

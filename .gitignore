@@ -38,6 +38,7 @@ node_modules/
 
 # Arquivos enviados em tempo de execução
 /uploads/
+/logs/
 
 # Cópias de recuperação devem permanecer fora da árvore versionada
 /backups/

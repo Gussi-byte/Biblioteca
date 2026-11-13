@@ -18,7 +18,7 @@ class ManipuladorExcecoesApiTest {
                 new ExcecaoRecursoNaoEncontrado("Obra não encontrada."));
 
         assertEquals(HttpStatus.NOT_FOUND, resposta.getStatusCode());
-        assertEquals("Obra não encontrada.", resposta.getBody().get("mensagem"));
+        assertEquals("Obra não encontrada.", resposta.getBody().getDetail());
     }
 
     @Test
@@ -26,6 +26,6 @@ class ManipuladorExcecoesApiTest {
         var resposta = manipulador.tratarErroDeValidacao(new IllegalArgumentException());
 
         assertEquals(HttpStatus.BAD_REQUEST, resposta.getStatusCode());
-        assertEquals("Requisição inválida.", resposta.getBody().get("mensagem"));
+        assertEquals("Requisição inválida.", resposta.getBody().getDetail());
     }
 }

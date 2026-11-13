@@ -14,6 +14,7 @@
       <div class="portal-header__actions">
         <nav class="portal-header__nav" aria-label="Navegação do portal"
              th:insert="~{fragments/portal/navegacao :: links}"></nav>
+        <a th:replace="~{fragments/portal/navegacao :: administracao}"></a>
         <div class="portal-header__settings">
           <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>
         </div>

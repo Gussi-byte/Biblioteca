@@ -1,5 +1,5 @@
-@import "../pages/cadastro/foundation.css";
-@import "../pages/cadastro/institutional-panel.css";
+@import "../components/autenticacao/foundation.css";
+@import "../components/autenticacao/institutional-panel.css";
 @import "../pages/cadastro/form-shell.css";
 @import "../pages/cadastro/form-controls.css";
 @import "../pages/cadastro/registration.css";

@@ -2,15 +2,21 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <body>
     <th:block th:fragment="links">
-      <a th:href="@{/portal/bibliotecas}">
+      <a th:href="@{/portal/bibliotecas}" aria-label="Bibliotecas">
         <span class="portal-nav-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
-        <span>Bibliotecas</span>
+        <span class="portal-nav-action__label">Bibliotecas</span>
       </a>
-      <a th:href="@{/portal#ajuda}">
+      <a th:href="@{/portal#ajuda}" aria-label="Como funciona">
         <span class="portal-nav-icon" aria-hidden="true"><i class="fa-regular fa-circle-question"></i></span>
-        <span>Como funciona</span>
+        <span class="portal-nav-action__label">Como funciona</span>
       </a>
     </th:block>
+    <a th:fragment="administracao" th:if="${administradorPortal == true}"
+       class="portal-admin-access" th:href="@{/portal/administracao}"
+       aria-label="Abrir administração do portal" data-portal-admin-access>
+      <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+      <span class="portal-nav-action__label">Administração</span>
+    </a>
     <dialog class="portal-menu" id="portalMenu" aria-labelledby="portalMenuTitle"
             data-portal-menu th:fragment="menu">
       <div class="portal-menu__panel">
@@ -39,6 +45,11 @@
         </a>
         <nav class="portal-menu__links" aria-label="Navegação mobile do portal"
              th:insert="~{fragments/portal/navegacao :: links}"></nav>
+        <section th:if="${administradorPortal == true}" class="portal-menu__administration"
+                 aria-label="Administração do portal">
+          <h3>Gestão do portal</h3>
+          <a th:replace="~{fragments/portal/navegacao :: administracao}"></a>
+        </section>
         <section class="portal-menu__settings" aria-label="Preferências do portal">
           <h3>Preferências</h3>
           <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>

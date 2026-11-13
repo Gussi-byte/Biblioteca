@@ -1,0 +1,33 @@
+/* Flutuação decorativa por transformação CSS, respeitando movimento reduzido. */
+.admin-hub__visual { position: relative; }
+.admin-hub__visual::before {
+  content: '';
+  position: absolute;
+  inset: 5% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(216 222 249 / 20%), rgb(180 171 220 / 10%) 45%, transparent 72%);
+  opacity: .9;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.admin-hub__visual img {
+  position: relative;
+  filter: brightness(1.02) contrast(1.035) drop-shadow(0 0 1.25rem rgb(216 220 250 / 13%)) drop-shadow(0 1rem 1.5rem rgb(0 0 0 / 24%));
+  transition: filter .45s ease;
+  animation: admin-visual-float 8s ease-in-out infinite;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-hub__visual:hover::before { opacity: 1; }
+  .admin-hub__visual:hover img {
+    filter: brightness(1.05) contrast(1.035) drop-shadow(0 0 1.5rem rgb(216 220 250 / 18%)) drop-shadow(0 1.5rem 2rem rgb(0 0 0 / 28%));
+  }
+}
+@keyframes admin-visual-float {
+  0%, 100% { transform: translateY(.2rem); }
+  50% { transform: translateY(-.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-hub__visual img { animation: none; }
+  .admin-hub__visual img, .admin-hub__visual::before { transition: none; }
+  .admin-hub__visual:hover img { transform: none; }
+}

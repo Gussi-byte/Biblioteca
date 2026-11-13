@@ -16,6 +16,11 @@ const staticRoot = path.dirname(cssRoot);
 
 const entries = [
   {
+    name: "relatorios-portal",
+    input: path.join(cssRoot, "entries", "relatorios-portal.css"),
+    output: path.join(cssRoot, "bundles", "relatorios-portal.min.css"),
+  },
+  {
     name: "header",
     input: path.join(cssRoot, "entries", "header.css"),
     output: path.join(cssRoot, "bundles", "header.min.css"),

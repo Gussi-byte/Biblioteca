@@ -3,7 +3,6 @@ package com.library.demo.usuario.seguranca;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.HexFormat;
-import java.util.UUID;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Component;
 import com.library.demo.configuracao.PropriedadesRememberMe;
 
 import jakarta.servlet.http.HttpServletRequest;
+import com.library.demo.compartilhado.web.ContextoErroHttp;
 
 /** Eventos de autenticação sem senha, token, cookie, e-mail ou IP em texto. */
 @Component
@@ -52,7 +52,8 @@ public class RegistroEventosSeguranca {
             HttpServletRequest requisicao,
             String conta,
             Long segundos) {
-        String correlacao = UUID.randomUUID().toString();
+        ContextoErroHttp.classificar(requisicao, evento, null);
+        String correlacao = ContextoErroHttp.identificar(requisicao);
         String identidade = pseudonimo(
                 "conta",
                 IdentificadorSeguranca.conta(conta));

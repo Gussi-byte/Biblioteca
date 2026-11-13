@@ -1,0 +1,57 @@
+/* Melhoria progressiva: mantém select, teclado, formulário e reset nativos. */
+select.portal-select { cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease; }
+select.portal-select:hover { border-color: #ad9bbb; }
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select.portal-select, select.portal-select::picker(select) { appearance: base-select; }
+  select.portal-select { display: flex; align-items: center; gap: .6rem; }
+  select.portal-select:open { border-color: #9b85ad; box-shadow: 0 0 0 2px #9b85ad14; }
+  select.portal-select::picker-icon { color: #786388; margin-inline-start: auto; transition: rotate .18s ease; }
+  select.portal-select:open::picker-icon { rotate: 180deg; }
+  select.portal-select::picker(select) {
+    box-sizing: border-box;
+    min-inline-size: anchor-size(width);
+    max-block-size: min(18rem, 50dvh);
+    margin-block: .35rem;
+    padding: .35rem;
+    border: 1px solid #d8cde2;
+    border-radius: .75rem;
+    color: #34303c;
+    background: linear-gradient(145deg, #fff, #f7f4fa);
+    box-shadow: 0 .6rem 1.8rem #30283e24, 0 .1rem .3rem #30283e0c;
+    font-family: inherit;
+    font-size: .82rem;
+    opacity: 0;
+    translate: 0 -.4rem;
+    transition: opacity .18s ease, translate .18s ease, display .18s allow-discrete, overlay .18s allow-discrete;
+  }
+  select.portal-select:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style {
+    select.portal-select:open::picker(select) { opacity: 0; translate: 0 -.4rem; }
+  }
+  select.portal-select option {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-block-size: 2.5rem;
+    padding: .6rem .75rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    color: #494051;
+    background: transparent;
+    font-size: .82rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  select.portal-select option + option { margin-block-start: .15rem; }
+  select.portal-select option:checked { color: #f8f5fc; background: linear-gradient(135deg, #5c4e69, #39333f); font-weight: 650; }
+  select.portal-select option:is(:hover, :focus-visible) { color: #453550; background: #e9e1f0; border-color: #d4c5e0; outline: none; }
+  select.portal-select option:checked:is(:hover, :focus-visible) { color: #fff; background: #6b557d; }
+  select.portal-select option::checkmark { order: 1; margin-inline-start: auto; color: currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  select.portal-select, select.portal-select::picker-icon, select.portal-select::picker(select), select.portal-select option { transition: none; }
+  select.portal-select::picker(select) { translate: none; }
+  @starting-style { select.portal-select:open::picker(select) { opacity: 1; translate: none; } }
+}
