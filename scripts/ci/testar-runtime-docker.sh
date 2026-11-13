@@ -37,6 +37,50 @@ docker volume create "$uploads" >/dev/null
 volume_criado=true
 docker volume create "$logs" >/dev/null
 logs_criados=true
+
+preparar_armazenamento() {
+  docker run --rm --network none --read-only --user 0:0 \
+    --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+    --security-opt no-new-privileges=true --pids-limit 32 \
+    --mount "type=volume,src=$uploads,dst=/app/uploads,readonly" \
+    -v "$logs:/app/logs" --entrypoint sh "$imagem" \
+    /usr/local/bin/preparar-armazenamento.sh
+}
+
+# Volumes novos pertencentes a root continuam compatíveis.
+[ "$(preparar_armazenamento)" = '0:0' ]
+
+# Reproduz o bind mount legado de outro UID e um diário incompatível não vazio.
+# Apenas volumes sintéticos desta execução recebem ajustes de proprietário.
+docker run --rm --network none --read-only --user 0:0 \
+  --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+  --security-opt no-new-privileges=true \
+  -v "$uploads:/app/uploads" -v "$logs:/app/logs" \
+  --entrypoint sh "$imagem" -ec '
+    printf preservado > /app/uploads/.smoke-existente
+    chmod 600 /app/uploads/.smoke-existente
+    chown 10001:10001 /app/uploads/.smoke-existente /app/uploads
+    chmod 700 /app/uploads
+    printf preservado > /app/logs/.smoke-preexistente
+  '
+if preparar_armazenamento; then
+  echo 'Preparação aceitou diário não vazio de outro proprietário.'
+  exit 1
+fi
+docker run --rm --network none --read-only --cap-drop ALL \
+  -v "$logs:/app/logs" --entrypoint sh "$imagem" -ec '
+    test "$(cat /app/logs/.smoke-preexistente)" = preservado
+    test "$(stat -c "%u:%g" /app/logs)" = 0:0
+    rm /app/logs/.smoke-preexistente
+  '
+if docker run --rm --network none --read-only --cap-drop ALL \
+  -v "$uploads:/app/uploads" --entrypoint sh "$imagem" \
+  -ec 'prova=$(mktemp /app/uploads/.smoke-root-XXXXXX); rm -f "$prova"'; then
+  echo 'O cenário sintético não reproduziu a recusa de escrita para root sem capabilities.'
+  exit 1
+fi
+identidade_runtime=$(preparar_armazenamento)
+[ "$identidade_runtime" = '10001:10001' ]
 docker run -d --name "$banco" --network "$rede" \
   -e POSTGRES_DB=biblioteca_smoke -e POSTGRES_USER=biblioteca_smoke \
   -e POSTGRES_PASSWORD=senha-sintetica-do-runner postgres:16-alpine >/dev/null
@@ -52,6 +96,7 @@ done
 [ "$pronto" = true ] || { echo "Banco isolado não inicializou."; exit 1; }
 
 docker run -d --name "$app" --network "$rede" \
+  --user "$identidade_runtime" \
   --read-only --cap-drop ALL --security-opt no-new-privileges=true \
   --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   --log-driver local --log-opt max-size=10m --log-opt max-file=3 \
@@ -88,6 +133,11 @@ done
 
 # Confirma escrita somente nos mounts previstos e bloqueio na raiz.
 docker exec "$app" sh -ec '
+  test "$(id -u):$(id -g)" = 10001:10001
+  test "$(cat /app/uploads/.smoke-existente)" = preservado
+  test "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" = 10001:10001:600
+  test "$(stat -c "%u:%g:%a" /app/uploads)" = 10001:10001:700
+  test "$(stat -c "%u:%g:%a" /app/logs)" = 10001:10001:700
   umask 077
   prova=$(mktemp /app/uploads/.smoke-XXXXXX)
   trap '\''rm -f "$prova" /tmp/.biblioteca-smoke'\'' EXIT

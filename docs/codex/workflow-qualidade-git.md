@@ -1,5 +1,31 @@
 # Workflow, qualidade e Git
 
+## Bloqueio do deploy 0.5.0 e compatibilidade dos volumes
+
+PR #54 integrada em `main`, merge `bf55717`. Execução `43512700940` aprovou
+testes, publicação, scan e smoke da imagem, mas o preflight remoto recebeu
+`Permission denied` ao criar arquivo em `/app/uploads`. O contêiner anterior não
+foi interrompido; portal, galeria, login e cadastro continuaram HTTP 200 com HTML
+completo. Produção permaneceu 0.4.3, embora as tags da imagem tenham sido promovidas.
+
+Não repetir o deploy sem tratar o bloqueio. A preparação agora obtém o UID/GID
+do mount de uploads dentro da imagem candidata e aplica `--user` no preflight e
+no runtime. Não altera uploads nem adiciona DAC_OVERRIDE. Um contêiner sem rede,
+com raiz somente leitura e apenas CHOWN/FOWNER, monta uploads somente leitura e
+prepara a raiz vazia de `biblioteca_logs` para esse UID/GID, modo 700. Diário
+existente de outro proprietário bloqueia a execução; não fazer chown recursivo.
+As capabilities adicionais existem somente nessa preparação descartável, nunca
+no processo Java. A versão anterior continua preservada para rollback sem alterar
+sua configuração. Se diretórios internos de uploads tiverem permissões distintas,
+investigar no servidor; não abrir permissões globalmente para contornar a recusa.
+
+Smoke Docker usa volumes sintéticos: verifica root, reproduz a recusa para root
+sem capabilities em uploads de UID 10001, rejeita diário incompatível não vazio,
+confere preservação de conteúdo/modo/proprietário e sobe a aplicação como 10001.
+Nenhum teste acessa uploads ou banco reais. Essa cobertura depende do runner
+Linux; Docker permanece indisponível localmente. A correção requer CI e revisão
+da nova PR antes de integração; não reutilizar aprovação do SHA anterior.
+
 ## Preparação da release 0.5.0 — 13/11/2026
 
 Versão escolhida pelo usuário após homologação da equipe. Branch temporária
