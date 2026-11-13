@@ -2,6 +2,16 @@
 
 Este é o único guia de preparação do ambiente local.
 
+O painel técnico fica em **Administração → Logs**, ou `/portal/administracao/logs`.
+Exige a conta global autorizada em `PORTAL_ADMIN_IDS`, não um cargo de biblioteca.
+Ele consulta requisições e falhas HTTP; infraestrutura continua no Grafana.
+
+Logs privados são gravados em `logs/`, ignorados pelo Git. `LOG_DIR` permite
+outro diretório privado; `LOG_PERSIST=false` mantém apenas memória. Não use uploads
+ou recursos públicos. Consulta: últimos 10 mil eventos disponíveis, com filtros.
+Alerta visual: mais de dez falhas 5xx em cinco minutos, sem envio de mensagens.
+P95 mede tempo no servidor, não a demora total percebida no navegador.
+
 ## Requisitos
 
 - Git;
@@ -65,6 +75,7 @@ REMEMBER_ME_KEY=troque-por-uma-chave-aleatoria
 REMEMBER_ME_DAYS=14
 REMEMBER_ME_SECURE_COOKIE=false
 SESSION_COOKIE_SECURE=false
+PORTAL_ADMIN_IDS=
 ```
 
 Gere uma chave local estável:
@@ -77,6 +88,24 @@ $bytes = New-Object byte[] 48
 
 Cole o resultado em `REMEMBER_ME_KEY`. `Auth.env` é ignorado pelo Git; nunca o
 commite. Google OAuth é opcional em desenvolvimento.
+
+### Relatório administrativo do portal
+
+Após cadastrar a conta, um responsável pelo ambiente pode consultar seu ID
+na tabela `usuarios` e definir `PORTAL_ADMIN_IDS` no `Auth.env` (IDs separados
+por vírgula). Reinicie a aplicação. Não use IDs de exemplo sem conferir o banco.
+Vazio significa que ninguém tem acesso. Ser administrador de uma biblioteca
+não concede esse acesso global.
+
+O link **Administração** aparece na navegação do portal e abre a central em
+`/portal/administracao`. As abas alternam o conteúdo na própria página, sem
+redirecionamento, com navegação por teclado. Usuários, Bibliotecas e Feedback
+mostram áreas em preparação; sua gestão ainda não está disponível. Relatórios
+mostra o resumo do período na central. Também é mantido o acesso ao relatório
+completo em `/portal/administracao/relatorios`, com mês de referência, totais
+atuais, evolução de cadastros, distribuição das bibliotecas e taxas.
+Os gráficos têm valores em texto e não dependem de bibliotecas externas.
+Logs técnicos e monitoramento ficam reservados à futura instalação do Grafana.
 
 ## 3. Iniciar o PostgreSQL
 

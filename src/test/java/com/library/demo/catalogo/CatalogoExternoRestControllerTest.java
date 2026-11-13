@@ -135,12 +135,14 @@ class CatalogoExternoRestControllerTest {
     void deveResponderServicoIndisponivelSemExporAExcecaoTecnica() throws Exception {
         when(gateway.pesquisarObras("Dom Casmurro", 0, 8))
                 .thenThrow(new ExcecaoServicoExternoIndisponivel(
-                        "Falha controlada do provedor."));
+                        "token=segredo-sintetico-do-provedor"));
 
         mvc.perform(get("/api/admin/acervo/catalogo-externo/open-library/obras")
                         .param("termo", "Dom Casmurro"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.mensagem")
-                        .value("Falha controlada do provedor."));
+                        .value("O catálogo externo está temporariamente indisponível."))
+                .andExpect(jsonPath("$.codigo").value("CATALOGO_INDISPONIVEL"))
+                .andExpect(jsonPath("$.detail").value("O catálogo externo está temporariamente indisponível."));
     }
 }

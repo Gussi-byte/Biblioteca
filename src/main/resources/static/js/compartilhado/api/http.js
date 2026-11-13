@@ -1,7 +1,7 @@
 function extrairMensagemErro(corpo) {
   if (!corpo || typeof corpo !== "object") return corpo;
 
-  return corpo.mensagem || corpo.message || corpo.error;
+  return corpo.mensagem || corpo.detail || corpo.message || corpo.error;
 }
 
 function resolverMensagemErro(
@@ -33,7 +33,7 @@ async function lerRespostaHttp(resposta, opcoes = {}) {
   const texto = resposta.status === 204 ? "" : await resposta.text();
   let corpo = texto;
 
-  if (texto && tipoConteudo.includes("application/json")) {
+  if (texto && (tipoConteudo.includes("application/json") || tipoConteudo.includes("+json"))) {
     try {
       corpo = JSON.parse(texto);
     } catch {

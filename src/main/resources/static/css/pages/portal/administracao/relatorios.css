@@ -1,0 +1,56 @@
+.report-skip { position: absolute; left: 1rem; top: -6rem; z-index: 100; background: #fff; padding: 1rem; }
+.report-skip:focus { top: 1rem; }
+.portal-report { width: min(100% - 2rem, 77.5rem); margin: 3rem auto; display: grid; gap: 1.5rem; }
+.portal-report__heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+.portal-report h1 { margin: .75rem 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
+.portal-report h2 { margin: 0 0 1rem; font-size: 1.4rem; letter-spacing: -.025em; }
+.portal-report h3 { font-size: 1rem; }
+.portal-report p { color: var(--portal-text); line-height: 1.65; margin: .5rem 0; }
+.portal-report__filter { display: grid; gap: .5rem; }
+.portal-report__filter > div { display: flex; gap: .5rem; flex-wrap: wrap; }
+.portal-report__filter label { font-size: .9rem; font-weight: 600; }
+.portal-report__filter input { min-width: 0; padding: .65rem; border: 1px solid var(--portal-border); border-radius: .75rem; background: #fff; color: var(--portal-ink); }
+.portal-report__filter button { padding: .65rem 1rem; min-height: 2.75rem; border: 0; border-radius: .75rem; background: var(--portal-primary-strong); color: #fff; cursor: pointer; }
+.portal-report__filter button:hover { background: var(--portal-accent-strong); }
+.portal-report :is(button, input, summary):focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+.portal-report__metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.report-metric, .report-panel { background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 .5rem 2rem rgb(var(--portal-shadow) / .04); min-width: 0; }
+.report-metric { display: grid; gap: .5rem; }
+.report-metric > strong { font-size: 2rem; }
+.report-metric small { color: var(--portal-text); }
+.portal-report__charts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; }
+.report-line { width: 100%; height: auto; margin-top: 1rem; overflow: visible; }
+.report-line text { font-size: 12px; fill: var(--portal-text); }
+.report-line__axis { fill: none; stroke: var(--portal-border); stroke-width: 1; }
+.report-line__series { fill: none; stroke: var(--portal-accent-color); stroke-width: 3; stroke-linejoin: round; }
+.report-line circle { fill: var(--portal-accent-strong); stroke: #fff; stroke-width: 2; }
+.report-data summary { padding: .75rem 0; cursor: pointer; font-weight: 600; }
+.report-data table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.report-data :is(th, td) { padding: .6rem; border-bottom: 1px solid var(--portal-border); text-align: left; }
+.report-data caption { text-align: left; padding: .5rem; }
+.report-pie { width: min(100%, 13rem); margin: 1rem auto; }
+.report-pie svg { width: 100%; display: block; transform: rotate(-90deg); }
+.report-pie circle { fill: none; stroke-width: 40; }
+.report-pie__private { stroke: #d8d1e3; }
+.report-pie__public { stroke: #524360; }
+.report-legend { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; padding: 0; list-style: none; }
+.report-legend li::before { content: ''; display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; background: #524360; border: 1px solid #807588; }
+.report-legend li + li::before { background: #d8d1e3; }
+.portal-report__monthly { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.portal-report__monthly dd { margin: .5rem 0; font-size: 1.8rem; font-weight: 700; }
+.portal-report__rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.portal-report__rates strong { font-size: 2rem; color: var(--portal-accent-strong); }
+.portal-report__note { background: linear-gradient(120deg, #e9e6ef, #f6f7f8); border: 1px solid var(--portal-border); border-radius: 1rem; padding: 1rem 1.25rem; line-height: 1.6; }
+.portal-report__updated { font-size: .85rem; }
+@media (max-width: 60rem) {
+  .portal-report__metrics, .portal-report__monthly { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-report__charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .portal-report { margin-block: 1.5rem; }
+  .report-metric, .report-panel { padding: 1rem; }
+  .portal-report__rates, .portal-report__monthly { grid-template-columns: minmax(0, 1fr); }
+  .report-metric > span { font-size: .85rem; }
+  .portal-report__filter { width: 100%; }
+  .portal-report__filter input { flex: 1; }
+}

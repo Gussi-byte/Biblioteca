@@ -1,5 +1,5 @@
-@import "../pages/login/foundation.css";
-@import "../pages/login/institutional-panel.css";
+@import "../components/autenticacao/foundation.css";
+@import "../components/autenticacao/institutional-panel.css";
 @import "../pages/login/form-shell.css";
 @import "../pages/login/form-controls.css";
 @import "../pages/login/responsive.css";

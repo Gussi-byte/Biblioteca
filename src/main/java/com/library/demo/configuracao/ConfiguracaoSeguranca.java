@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +24,8 @@ import org.springframework.security.web.authentication.RememberMeServices;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.library.demo.usuario.seguranca.FiltroLimiteTentativasLogin;
+import com.library.demo.usuario.seguranca.AcessoAdministrativoPortal;
+import org.springframework.security.authorization.AuthorizationDecision;
 import com.library.demo.usuario.seguranca.ManipuladorFalhaLoginLocal;
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoLoginLocal;
@@ -37,6 +40,12 @@ import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
  */
 @Configuration
 public class ConfiguracaoSeguranca {
+
+    // Diretivas sem alterar scripts, estilos, fontes ou os formularios existentes.
+    private static final String POLITICA_CSP_BASICA = String.join("; ",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'");
 
     private static final String POLITICA_CSP_RELATORIO = String.join("; ",
             "default-src 'self'",
@@ -102,10 +111,13 @@ public class ConfiguracaoSeguranca {
             RememberMeServices servicoRememberMe,
             ProtecaoTentativasLogin protecaoTentativasLogin,
             ManipuladorFalhaLoginLocal manipuladorFalhaLoginLocal,
-            ManipuladorSucessoLoginLocal manipuladorSucessoLoginLocal)
+            ManipuladorSucessoLoginLocal manipuladorSucessoLoginLocal,
+            AcessoAdministrativoPortal acessoPortal)
             throws Exception {
         segurancaHttp
                 .headers(cabecalhos -> cabecalhos
+                        .addHeaderWriter(new StaticHeadersWriter(
+                                "Content-Security-Policy", POLITICA_CSP_BASICA))
                         .contentTypeOptions(opcoes -> { })
                         .frameOptions(frame -> frame.deny())
                         .referrerPolicy(referencia -> referencia.policy(
@@ -123,6 +135,9 @@ public class ConfiguracaoSeguranca {
                         .sessionFixation(fixacao -> fixacao.changeSessionId())
                         .enableSessionUrlRewriting(false))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers("/portal/administracao", "/portal/administracao/**")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoPortal.permitido(autenticacao.get())))
                         .requestMatchers(
                                 "/",
                                 "/portal",

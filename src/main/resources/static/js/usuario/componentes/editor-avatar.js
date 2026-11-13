@@ -2,7 +2,7 @@
 import { requisicaoComCsrf } from "../../compartilhado/api/csrf.js";
 import { notificar } from "../../compartilhado/componentes/toast.js";
 import { lerRespostaHttp } from "../../compartilhado/api/http.js";
-import { obterIniciais } from "../../compartilhado/utilitarios/textos.js";
+import { atualizarAvatar } from "../../compartilhado/componentes/avatar.js";
 import {
   canvasParaBlob,
   criarCanvasNoFormato,
@@ -99,33 +99,10 @@ export function iniciarEditorAvatar() {
     source.hidden = !hasImage;
   };
 
-  const renderImage = (container, url, fallback) => {
-    const img = container.querySelector("[data-avatar-image]");
-    const text = container.querySelector("[data-avatar-initials]");
-    if (!img || !text) return;
-    text.textContent = fallback;
-    if (!url) {
-      img.hidden = true;
-      img.removeAttribute("src");
-      text.hidden = false;
-      return;
-    }
-    img.onload = () => {
-      img.hidden = false;
-      text.hidden = true;
-    };
-    img.onerror = () => {
-      img.hidden = true;
-      text.hidden = false;
-    };
-    img.src = url;
-  };
-
   const render = (user) => {
     currentUser = user;
-    const fallback = obterIniciais(user?.nomeUsuario, "U");
     document.querySelectorAll("[data-profile-avatar]").forEach((item) =>
-      renderImage(item, user?.fotoPerfilUrl, fallback),
+      atualizarAvatar(item, user?.fotoPerfilUrl, user?.nomeUsuario),
     );
     const hasCustomPhoto = Boolean(user?.fotoPersonalizada);
     const hasGoogleFallback = Boolean(user?.fotoPerfilUrl && !hasCustomPhoto);
