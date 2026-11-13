@@ -31,13 +31,13 @@ public class PainelLogsService {
         var janela = diario.consultarJanela();
         var periodo = janela.stream().filter(consulta::noPeriodo).toList();
         var filtrados = periodo.stream().filter(consulta::corresponde)
-                .sorted(Comparator.comparing(EventoOperacional::instante).reversed()).toList();
+                .sorted(Comparator.comparing((EventoOperacional item) -> item.instante()).reversed()).toList();
         var niveis = new EnumMap<NivelLog, Long>(NivelLog.class);
         for (NivelLog nivel : NivelLog.values()) niveis.put(nivel, 0L);
-        periodo.forEach(item -> niveis.merge(item.nivel(), 1L, Long::sum));
+        periodo.forEach(item -> niveis.merge(item.nivel(), 1L, (atual, adicional) -> atual + adicional));
         long erros = niveis.get(NivelLog.ERROR);
         long sucesso = periodo.stream().filter(item -> item.status() >= 200 && item.status() < 400).count();
-        double[] duracoes = periodo.stream().mapToDouble(EventoOperacional::duracaoMs).sorted().toArray();
+        double[] duracoes = periodo.stream().mapToDouble(item -> item.duracaoMs()).sorted().toArray();
         double media = java.util.Arrays.stream(duracoes).average().orElse(0);
         double p95 = duracoes.length == 0 ? 0 : duracoes[(int) Math.ceil(duracoes.length * .95) - 1];
         long errosRecentes = janela.stream().filter(item -> item.nivel() == NivelLog.ERROR
@@ -63,7 +63,7 @@ public class PainelLogsService {
                 periodo.isEmpty() ? 0 : erros * 100.0 / periodo.size(),
                 periodo.isEmpty() ? 0 : sucesso * 100.0 / periodo.size(), media, p95, niveis,
                 serie(consulta, periodo), codigos, detalhes4xx, grupos4xx.size(), errosRecentes, errosRecentes > 10,
-                janela.stream().map(EventoOperacional::instante).min(Instant::compareTo).orElse(null),
+                janela.stream().map(item -> item.instante()).min((primeiro, segundo) -> primeiro.compareTo(segundo)).orElse(null),
                 diario.estado());
     }
 

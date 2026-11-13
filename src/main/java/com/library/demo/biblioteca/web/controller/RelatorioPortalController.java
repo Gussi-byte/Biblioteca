@@ -7,6 +7,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.library.demo.biblioteca.aplicacao.RelatorioPortalService;
@@ -16,6 +17,7 @@ import com.library.demo.usuario.seguranca.AcessoAdministrativoPortal;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
+@RequestMapping("/portal/administracao")
 public class RelatorioPortalController {
     private final RelatorioPortalService relatorios;
     private final AcessoAdministrativoPortal acesso;
@@ -25,7 +27,7 @@ public class RelatorioPortalController {
         this.acesso = acesso;
     }
 
-    @GetMapping("/portal/administracao/relatorios")
+    @GetMapping("/relatorios")
     public String exibir(@RequestParam(required = false) String mes,
             Authentication autenticacao, Model modelo, CsrfToken csrf,
             HttpServletResponse resposta) {
@@ -33,7 +35,7 @@ public class RelatorioPortalController {
         return "portal/administracao/relatorios";
     }
 
-    @GetMapping("/portal/administracao")
+    @GetMapping
     public String exibirCentral(@RequestParam(required = false) String mes,
             Authentication autenticacao, Model modelo, CsrfToken csrf,
             HttpServletResponse resposta) {

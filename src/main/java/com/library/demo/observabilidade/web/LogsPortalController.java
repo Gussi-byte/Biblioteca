@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -18,6 +19,7 @@ import com.library.demo.usuario.seguranca.AcessoAdministrativoPortal;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
+@RequestMapping("/portal/administracao/logs")
 public class LogsPortalController {
     private final AcessoAdministrativoPortal acesso;
     private final PainelLogsService painel;
@@ -29,7 +31,7 @@ public class LogsPortalController {
         this.relogio = relogio;
     }
 
-    @GetMapping("/portal/administracao/logs")
+    @GetMapping
     public String pagina(Authentication autenticacao, CsrfToken csrf, HttpServletResponse resposta) {
         acesso.exigir(autenticacao);
         csrf.getToken();
@@ -37,7 +39,7 @@ public class LogsPortalController {
         return "portal/administracao/logs";
     }
 
-    @GetMapping("/portal/administracao/logs/dados")
+    @GetMapping("/dados")
     @ResponseBody
     public PainelLogsService.Painel dados(Authentication autenticacao, HttpServletResponse resposta,
             @RequestParam(required = false) Instant de, @RequestParam(required = false) Instant ate,
