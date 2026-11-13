@@ -130,14 +130,21 @@ for rota in /portal /portal/bibliotecas /login /cadastro; do
   pagina=$(curl --fail --silent --show-error --max-time 15 "http://127.0.0.1:$porta$rota")
   grep -qi '</html>' <<< "$pagina" || { echo "HTML incompleto: $rota"; exit 1; }
 done
+echo 'HTML completo nas quatro rotas públicas.'
 
 # Confirma escrita somente nos mounts previstos e bloqueio na raiz.
 docker exec "$app" sh -ec '
-  test "$(id -u):$(id -g)" = 10001:10001
-  test "$(cat /app/uploads/.smoke-existente)" = preservado
-  test "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" = 10001:10001:600
-  test "$(stat -c "%u:%g:%a" /app/uploads)" = 10001:10001:700
-  test "$(stat -c "%u:%g:%a" /app/logs)" = 10001:10001:700
+  conferir() {
+    if [ "$1" != "$2" ]; then
+      printf "%s: esperado %s; recebido %s\n" "$3" "$2" "$1" >&2
+      exit 1
+    fi
+  }
+  conferir "$(id -u):$(id -g)" 10001:10001 "UID/GID do runtime sintético"
+  conferir "$(cat /app/uploads/.smoke-existente)" preservado "Conteúdo do upload sintético"
+  conferir "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" 10001:10001:600 "Proprietário/modo do upload sintético"
+  conferir "$(stat -c "%u:%g:%a" /app/uploads)" 10001:10001:700 "Proprietário/modo do diretório de uploads"
+  conferir "$(stat -c "%u:%g:%a" /app/logs)" 10001:10001:700 "Proprietário/modo do diário"
   umask 077
   prova=$(mktemp /app/uploads/.smoke-XXXXXX)
   trap '\''rm -f "$prova" /tmp/.biblioteca-smoke'\'' EXIT
@@ -147,7 +154,10 @@ docker exec "$app" sh -ec '
     if [ -s /app/logs/eventos.jsonl ]; then break; fi
     sleep 1
   done
-  test -s /app/logs/eventos.jsonl
+  if ! test -s /app/logs/eventos.jsonl; then
+    echo "Diário não persistiu eventos após as requisições sintéticas." >&2
+    exit 1
+  fi
   if touch /app/.smoke-nao-permitido 2>/dev/null; then
     rm -f /app/.smoke-nao-permitido
     echo "Raiz do contêiner está gravável."
