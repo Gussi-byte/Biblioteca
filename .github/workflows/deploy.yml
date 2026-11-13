@@ -453,6 +453,15 @@ jobs:
               -v biblioteca_logs:/app/logs \
               --entrypoint sh "$IMAGEM_NOVA" -ec '
                 umask 077
+                # Subpastas antigas também precisam aceitar novas capas/avatares.
+                find /app/uploads -type d -print0 | xargs -0 -r sh -ec '\''
+                  for diretorio do
+                    if ! test -r "$diretorio" || ! test -w "$diretorio" || ! test -x "$diretorio"; then
+                      echo "Subpasta de uploads incompatível com o UID/GID; verificar permissões no servidor." >&2
+                      exit 1
+                    fi
+                  done
+                '\'' sh
                 prova=$(mktemp /app/uploads/.verifly-escrita-XXXXXX)
                 prova_log=""
                 trap '\''rm -f "$prova"; if [ -n "$prova_log" ]; then rm -f "$prova_log"; fi'\'' EXIT

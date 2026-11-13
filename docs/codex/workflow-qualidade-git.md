@@ -16,8 +16,9 @@ prepara a raiz vazia de `biblioteca_logs` para esse UID/GID, modo 700. Diário
 existente de outro proprietário bloqueia a execução; não fazer chown recursivo.
 As capabilities adicionais existem somente nessa preparação descartável, nunca
 no processo Java. A versão anterior continua preservada para rollback sem alterar
-sua configuração. Se diretórios internos de uploads tiverem permissões distintas,
-investigar no servidor; não abrir permissões globalmente para contornar a recusa.
+sua configuração. O preflight também verifica leitura/escrita/travessia das
+subpastas de uploads. Se houver permissões incompatíveis, bloqueia antes da troca;
+investigar no servidor, sem abrir permissões globalmente para contornar a recusa.
 
 Smoke Docker usa volumes sintéticos: verifica root, reproduz a recusa para root
 sem capabilities em uploads de UID 10001, rejeita diário incompatível não vazio,
