@@ -4,17 +4,21 @@ Checkpoint de revisão pré-deploy — 13/11/2026: diário HTTP interno, Problem
 Details, painel de logs global e animações implementados localmente. Maven
 `clean verify`: 353 testes contabilizados, zero falhas/erros e um skip condicional
 PostgreSQL; 122 testes JS, 14 bundles CSS e actionlint/ShellCheck aprovados.
-Sem novas dependências de produção ou migrations. Não houve commit, push,
-PR ou deploy deste lote.
+Sem novas dependências de produção ou migrations. Lote preservado no commit
+`4fc5c77`, branch `feature/observabilidade-portal`. Base `origin/develop`
+(`da6f467`, release 0.4.3) incorporada por merge local, preservando changelog e
+versão publicada. Destino da integração: PR para `develop`; nenhuma alteração
+em `main`, nova tag ou deploy nesta etapa.
 
 ## Revisão pré-deploy vigente
 
-Base inspecionada: `develop`, HEAD `da2579ca73afe299dad834b1b9d4a3555e61a1b2`,
+Base da revisão inicial: `develop`, HEAD `da2579ca73afe299dad834b1b9d4a3555e61a1b2`,
 com alterações locais preservadas e dois commits atrás de `origin/develop`.
 As referências remotas são as disponíveis localmente; não foi executado fetch.
 O POM local ainda declara `0.4.2`, enquanto `origin/main` declara `0.4.3`.
-Não publicar uma imagem com essa versão antiga: conciliar a base e definir a
-versão no lote de integração autorizado, sem pull sobre esta worktree suja.
+Na integração autorizada posterior, `git fetch origin` confirmou a base e o
+merge restaurou o POM `0.4.3`. A próxima versão de release ainda deve ser definida
+antes da publicação; não recriar nem substituir tags existentes.
 
 | Verificação | Resultado local |
 | --- | --- |
@@ -36,7 +40,7 @@ Teste de regressão usa `@TempDir`. `logs` foi excluído do contexto Docker;
 descrições longas receberam quebra de linha e uma regra CSS sem consumidor foi
 removida. Nenhum dado real, schema, permissão de conta ou segredo foi alterado.
 
-Verifly executado sem backup: run `20261113T200653Z-4140bf18`, bloqueado porque a
+Primeira tentativa Verifly sem backup: run `20261113T200653Z-4140bf18`, bloqueado porque a
 worktree da Biblioteca está suja. Isso não é aprovação do código nem falha dos
 testes: repetir `Inspect` após commit autorizado e worktree limpa, sobre o SHA
 final. Não descartar alterações para liberar o gate.
@@ -76,6 +80,25 @@ aprovado por nova inspeção Verifly. A worktree principal permanece baseada no
 preservando as mudanças locais e a exclusão documental feita pelo usuário.
 Ciclos entre módulos Java e divisão de componentes maiores exigem lote próprio;
 não remover relações de domínio nem alterar schema apenas para silenciar o grafo.
+
+## Preparação da release 0.4.3 — 12/11/2026
+
+Checkout isolado `release/0.4.3`, baseado em `develop` no commit `da2579c`.
+Inclui a conta central, navegação responsiva, filtros móveis, cards compactos,
+foto global no portal e remoção somente do vínculo institucional. Schema V15.
+Não inclui abas/relatórios administrativos, `PORTAL_ADMIN_IDS`, agente Java,
+Alloy nem configuração de observabilidade em produção. O trabalho administrativo
+não commitado permanece na worktree de desenvolvimento, sem descarte.
+
+Versão do POM e changelog atualizados. A integração em `main` deve passar por
+PR, CI PostgreSQL e inspeção do SHA final pelo Verifly. O workflow em `main`
+publica e implanta a imagem do SHA; preparar este checkout não comprova deploy.
+
+Validação local da preparação: `clean verify` com 315 testes Java, zero falhas
+e erros, um skip PostgreSQL por ausência de ambiente; 106 testes JavaScript;
+13 bundles CSS compilados/verificados e barreira Repository em 706 arquivos.
+O JAR `target/library-demo-0.4.3.jar` foi gerado. CI PostgreSQL e inspeção do
+commit final continuam como gates antes da publicação.
 
 ## Checkpoint vigente — 10/11/2026
 

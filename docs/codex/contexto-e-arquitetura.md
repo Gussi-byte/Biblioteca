@@ -7,8 +7,10 @@
   `9996d165cc061dc083723b68896c7457b7bb810d`;
 - Java 26, Spring Boot 4.1.2, Node 24 e PostgreSQL 16;
 - schema: Flyway V1–V15;
-- lote administrativo/refinamento ainda local em `develop`; a worktree contém
-  alterações não commitadas e não foi sincronizada automaticamente após o deploy;
+- lote administrativo/refinamento preservado em `feature/observabilidade-portal`,
+  commit inicial `4fc5c77`; base `origin/develop` 0.4.3 incorporada por merge local;
+- próximo destino: PR para `develop`, condicionado à inspeção do SHA final;
+  sem nova release ou deploy nesta etapa;
 - base funcional consolidada: `a6fb60e`;
 - refactors concluídos na branch:
   - `263582b`: módulos de dados e empréstimos do perfil;
