@@ -1,11 +1,16 @@
 #!/bin/sh
 # Executado em contêiner descartável: uploads somente leitura, diário gravável.
-# Somente a saída UID:GID vai para stdout, para uso em docker run --user.
+# Saída: UID:GID do runtime e GID suplementar de uploads, separados por espaço.
 set -eu
 
 test -d /app/uploads
 test -d /app/logs
-identidade=$(stat -c '%u:%g' /app/uploads)
+identidade=${1:-$(stat -c '%u:%g' /app/uploads)}
+if ! printf '%s' "$identidade" | grep -Eq '^[0-9]+:[0-9]+$'; then
+  echo 'Identidade numérica do runtime inválida.' >&2
+  exit 1
+fi
+grupo_uploads=$(stat -c '%g' /app/uploads)
 identidade_logs=$(stat -c '%u:%g' /app/logs)
 
 if [ "$identidade_logs" != "$identidade" ]; then
@@ -19,4 +24,4 @@ if [ "$identidade_logs" != "$identidade" ]; then
   chown "$identidade" /app/logs
 fi
 chmod 700 /app/logs
-printf '%s\n' "$identidade"
+printf '%s %s\n' "$identidade" "$grupo_uploads"

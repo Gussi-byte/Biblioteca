@@ -8,14 +8,16 @@ testes, publicação, scan e smoke da imagem, mas o preflight remoto recebeu
 foi interrompido; portal, galeria, login e cadastro continuaram HTTP 200 com HTML
 completo. Produção permaneceu 0.4.3, embora as tags da imagem tenham sido promovidas.
 
-Não repetir o deploy sem tratar o bloqueio. A preparação agora obtém o UID/GID
-do mount de uploads dentro da imagem candidata e aplica `--user` no preflight e
-no runtime. Não altera uploads nem adiciona DAC_OVERRIDE. Um contêiner sem rede,
-com raiz somente leitura e apenas CHOWN/FOWNER, monta uploads somente leitura e
+Não repetir o deploy sem tratar o bloqueio. A preparação preserva o UID/GID da
+aplicação existente e adiciona o grupo da raiz de uploads no preflight e runtime.
+Sem contêiner anterior, usa o proprietário do mount. Não altera uploads nem
+adiciona DAC_OVERRIDE. Um contêiner sem rede, com raiz somente leitura e
+CHOWN/FOWNER/DAC_READ_SEARCH, monta uploads somente leitura e
 prepara a raiz vazia de `biblioteca_logs` para esse UID/GID, modo 700. Diário
 existente de outro proprietário bloqueia a execução; não fazer chown recursivo.
 As capabilities adicionais existem somente nessa preparação descartável, nunca
-no processo Java. A versão anterior continua preservada para rollback sem alterar
+no processo Java. DAC_READ_SEARCH permite somente conferir o volume privado
+de outro dono antes de ajustar sua raiz vazia. A versão anterior é preservada sem alterar
 sua configuração. O preflight também verifica leitura/escrita/travessia das
 subpastas de uploads. Se houver permissões incompatíveis, bloqueia antes da troca;
 investigar no servidor, sem abrir permissões globalmente para contornar a recusa.
@@ -35,6 +37,22 @@ pela imagem e preservar os metadados preparados. As recusas de diário
 incompatível e escrita por root nos uploads sintéticos são testes negativos
 esperados; não confundi-las com falha do gate. O gate exige ao final HTML
 completo, metadados preservados e JSONL efetivamente gravado.
+
+Após merge da PR #55 (`7a1991a`), a execução `43519217310` aprovou imagem e
+smoke, mas o preflight remoto recusou subpastas incompatíveis antes da parada.
+Diagnóstico somente leitura `43520877625`: raiz 1001:1001:775, cinco diretórios
+0:0:755, 21 arquivos 0:0:644 e processo atual 0:0. Escolher apenas o dono da raiz
+não representa essa árvore legada. Preservar a identidade existente e adicionar
+somente o grupo da raiz permite atender às duas permissões, sem chown/chmod de
+uploads nem DAC_OVERRIDE no Java. O diário vazio preparado para outro UID recebe
+o novo dono somente após comprovação de vazio; diário não vazio continua bloqueado.
+
+O CI testa duas inicializações completas: instalação nova sem root e árvore
+legada com identidade root sem capabilities e grupo suplementar. Ambas exigem
+HTML completo, JSONL gravado e conteúdo/modo/dono dos uploads preservados; a
+legada também escreve em subpasta de root. `workflow_dispatch` com
+`diagnostico_uploads=true` executa apenas metadados agregados e UID/GID; testes,
+build e deploy são pulados. Não imprime nomes/conteúdo de uploads nem secrets.
 
 ## Preparação da release 0.5.0 — 13/11/2026
 

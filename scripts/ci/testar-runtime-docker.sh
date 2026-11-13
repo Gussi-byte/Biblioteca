@@ -3,6 +3,8 @@
 set -Eeuo pipefail
 
 imagem=${1:?Informe a imagem Docker a testar}
+modo=${2:-novo}
+case "$modo" in novo|legado) ;; *) echo 'Modo de armazenamento inválido.'; exit 1 ;; esac
 prefixo="biblioteca-smoke-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-$$"
 rede="$prefixo-rede"
 banco="$prefixo-db"
@@ -40,15 +42,15 @@ logs_criados=true
 
 preparar_armazenamento() {
   docker run --rm --network none --read-only --user 0:0 \
-    --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+    --cap-drop ALL --cap-add CHOWN --cap-add FOWNER --cap-add DAC_READ_SEARCH \
     --security-opt no-new-privileges=true --pids-limit 32 \
     --mount "type=volume,src=$uploads,dst=/app/uploads,readonly" \
     --mount "type=volume,src=$logs,dst=/app/logs,volume-nocopy" --entrypoint sh "$imagem" \
-    /usr/local/bin/preparar-armazenamento.sh
+    /usr/local/bin/preparar-armazenamento.sh "${1:-}"
 }
 
 # Volumes novos pertencentes a root continuam compatíveis.
-[ "$(preparar_armazenamento)" = '0:0' ]
+[ "$(preparar_armazenamento)" = '0:0 0' ]
 
 # Reproduz o bind mount legado de outro UID e um diário incompatível não vazio.
 # Apenas volumes sintéticos desta execução recebem ajustes de proprietário.
@@ -82,8 +84,25 @@ if docker run --rm --network none --read-only --cap-drop ALL \
   echo 'O cenário sintético não reproduziu a recusa de escrita para root sem capabilities.'
   exit 1
 fi
-identidade_runtime=$(preparar_armazenamento)
-[ "$identidade_runtime" = '10001:10001' ]
+[ "$(preparar_armazenamento)" = '10001:10001 10001' ]
+preferencia_runtime=""
+if [ "$modo" = legado ]; then
+  # Reproduz o servidor: raiz 775 de outro UID, subpastas/arquivos de root.
+  docker run --rm --network none --read-only --user 0:0 --group-add 10001 \
+    --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+    --security-opt no-new-privileges=true -v "$uploads:/app/uploads" \
+    --entrypoint sh "$imagem" -ec '
+      chmod 775 /app/uploads
+      chown 0:0 /app/uploads/.smoke-existente
+      chmod 644 /app/uploads/.smoke-existente
+      mkdir /app/uploads/.smoke-legado
+      chmod 755 /app/uploads/.smoke-legado
+    '
+  preferencia_runtime=0:0
+fi
+armazenamento_runtime=$(preparar_armazenamento "$preferencia_runtime")
+read -r identidade_runtime grupo_uploads <<< "$armazenamento_runtime"
+[ "$grupo_uploads" = 10001 ]
 docker run -d --name "$banco" --network "$rede" \
   -e POSTGRES_DB=biblioteca_smoke -e POSTGRES_USER=biblioteca_smoke \
   -e POSTGRES_PASSWORD=senha-sintetica-do-runner postgres:16-alpine >/dev/null
@@ -100,6 +119,7 @@ done
 
 docker run -d --name "$app" --network "$rede" \
   --user "$identidade_runtime" \
+  --group-add "$grupo_uploads" \
   --read-only --cap-drop ALL --security-opt no-new-privileges=true \
   --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   --log-driver local --log-opt max-size=10m --log-opt max-file=3 \
@@ -143,11 +163,21 @@ docker exec "$app" sh -ec '
       exit 1
     fi
   }
-  conferir "$(id -u):$(id -g)" 10001:10001 "UID/GID do runtime sintético"
   conferir "$(cat /app/uploads/.smoke-existente)" preservado "Conteúdo do upload sintético"
-  conferir "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" 10001:10001:600 "Proprietário/modo do upload sintético"
-  conferir "$(stat -c "%u:%g:%a" /app/uploads)" 10001:10001:700 "Proprietário/modo do diretório de uploads"
-  conferir "$(stat -c "%u:%g:%a" /app/logs)" 10001:10001:700 "Proprietário/modo do diário"
+  if [ "$1" = legado ]; then
+    conferir "$(id -u):$(id -g)" 0:0 "UID/GID legado preservado"
+    conferir "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" 0:0:644 "Upload legado preservado"
+    conferir "$(stat -c "%u:%g:%a" /app/uploads)" 10001:10001:775 "Raiz legada preservada"
+    conferir "$(stat -c "%u:%g:%a" /app/uploads/.smoke-legado)" 0:0:755 "Subpasta legada preservada"
+    conferir "$(stat -c "%u:%g:%a" /app/logs)" 0:0:700 "Diário para identidade legada"
+    prova_legada=$(mktemp /app/uploads/.smoke-legado/.prova-XXXXXX)
+    rm -f "$prova_legada"
+  else
+    conferir "$(id -u):$(id -g)" 10001:10001 "UID/GID do runtime sintético"
+    conferir "$(stat -c "%u:%g:%a" /app/uploads/.smoke-existente)" 10001:10001:600 "Proprietário/modo do upload sintético"
+    conferir "$(stat -c "%u:%g:%a" /app/uploads)" 10001:10001:700 "Proprietário/modo do diretório de uploads"
+    conferir "$(stat -c "%u:%g:%a" /app/logs)" 10001:10001:700 "Proprietário/modo do diário"
+  fi
   umask 077
   prova=$(mktemp /app/uploads/.smoke-XXXXXX)
   trap '\''rm -f "$prova" /tmp/.biblioteca-smoke'\'' EXIT
@@ -166,5 +196,5 @@ docker exec "$app" sh -ec '
     echo "Raiz do contêiner está gravável."
     exit 1
   fi
-'
-echo "Runtime restrito aprovado: PostgreSQL isolado, HTML completo e mounts graváveis."
+' sh "$modo"
+echo "Runtime restrito aprovado ($modo): PostgreSQL isolado, HTML completo e mounts graváveis."
