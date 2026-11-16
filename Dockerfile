@@ -36,6 +36,7 @@ RUN apk add --no-cache --upgrade \
 # Copia o JAR compilado
 COPY --from=build /app/target/*.jar app.jar
 COPY scripts/docker/preparar-armazenamento.sh /usr/local/bin/preparar-armazenamento.sh
+COPY scripts/docker/verificar-prontidao.sh /usr/local/bin/verificar-prontidao.sh
 
 # Cria diretório padrão para persistência de uploads
 RUN mkdir -p /app/uploads /app/logs

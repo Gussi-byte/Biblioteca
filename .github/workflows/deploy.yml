@@ -26,6 +26,12 @@ env:
 permissions:
   contents: read
 
+# Publicação e diagnóstico compartilham o mesmo destino remoto. Não interromper
+# uma troca de contêiner; somente validações de PR substituídas são canceladas.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'biblioteca-producao' || format('biblioteca-validacao-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   testes:
     if: ${{ !inputs.diagnostico_uploads }}
@@ -72,6 +78,9 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+
+      - name: Testar proteções dos workflows com dados sintéticos
+        run: node --test scripts/ci/protecoes-workflows.test.mjs
 
       - name: Instalar dependências do frontend
         run: npm ci
@@ -187,10 +196,20 @@ jobs:
       packages: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
+      imagem: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
+      versao: ${{ steps.versao-projeto.outputs.valor }}
 
     steps:
       - name: Checkout do código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Recusar publicação de uma revisão substituída
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
 
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
@@ -220,9 +239,9 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
           tags: |
-            type=raw,value=latest
-            type=raw,value=${{ steps.versao-projeto.outputs.valor }}
             type=sha,format=long
+          labels: |
+            org.opencontainers.image.version=${{ steps.versao-projeto.outputs.valor }}
 
       - name: Build e Push da imagem Docker
         id: build
@@ -231,7 +250,7 @@ jobs:
           file: ./Dockerfile
           context: .
           push: true
-          # Publicar primeiro apenas o SHA; latest/versão só após os gates abaixo.
+          # Publicar somente SHA; latest/versão exigem também o deploy remoto saudável.
           tags: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}:sha-${{ github.sha }}
           labels: ${{ steps.meta.outputs.labels }}
 
@@ -260,15 +279,6 @@ jobs:
           bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" novo
           bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" legado
 
-      - name: Promover imagem aprovada para versão e latest
-        env:
-          IMAGEM_APROVADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
-          NOME_IMAGEM: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
-          VERSAO: ${{ steps.versao-projeto.outputs.valor }}
-        run: |
-          docker buildx imagetools create --prefer-index=false \
-            --tag "$NOME_IMAGEM:$VERSAO" --tag "$NOME_IMAGEM:latest" "$IMAGEM_APROVADA"
-
       - name: Preservar resultado da análise da imagem
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -279,12 +289,23 @@ jobs:
           if-no-files-found: warn
 
   diagnostico-uploads:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostico_uploads }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostico_uploads && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
       contents: read
     steps:
+      - name: Checkout do código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Validar revisão e identidade do servidor antes da conexão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
+
       - name: Consultar proprietários e modos sem modificar dados
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
@@ -292,6 +313,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
           command_timeout: 1m
           script: |
             set -eu
@@ -321,6 +343,14 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Validar revisão e identidade do servidor antes da conexão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
+
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
         run: |
@@ -333,6 +363,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
           source: "docker-compose-db.yml"
           target: "/home/${{ secrets.SERVER_USER }}/biblioteca-infra"
 
@@ -362,6 +393,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
           envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,PORTAL_ADMIN_IDS,GITHUB_TOKEN,IMAGE_NAME,IMAGE_DIGEST,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             # Propagar ERR para funções, inclusive falhas de docker run.
@@ -639,6 +671,9 @@ jobs:
             fi
             echo "Flyway validado no banco remoto."
 
+            # Falha HTTP/HTML ainda aciona o rollback com o contêiner anterior preservado.
+            docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-prontidao.sh
+
             trap - ERR
 
             if docker container inspect "$CONTAINER_ANTERIOR" > /dev/null 2>&1; then
@@ -648,3 +683,38 @@ jobs:
             # 6. Limpeza de imagens órfãs
             docker image prune -f
             echo "=== Deploy da Biblioteca finalizado com sucesso! ==="
+
+  promover-imagem:
+    needs: [build-and-push, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Recusar promoção de uma revisão substituída
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci/validar-ref-producao.sh
+
+      - name: Login no GitHub Container Registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Promover digest implantado para versão e latest
+        env:
+          NOME_IMAGEM: ${{ needs.build-and-push.outputs.imagem }}
+          DIGEST: ${{ needs.build-and-push.outputs.digest }}
+          VERSAO: ${{ needs.build-and-push.outputs.versao }}
+        run: |
+          docker buildx imagetools create --prefer-index=false \
+            --tag "$NOME_IMAGEM:$VERSAO" --tag "$NOME_IMAGEM:latest" "$NOME_IMAGEM@$DIGEST"

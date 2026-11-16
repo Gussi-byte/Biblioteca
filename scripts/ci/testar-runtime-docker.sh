@@ -155,6 +155,9 @@ for rota in /portal /portal/bibliotecas /login /cadastro; do
 done
 echo 'HTML completo nas quatro rotas públicas.'
 
+# Exercita também o mesmo gate utilizado antes de finalizar o deploy remoto.
+docker exec "$app" sh /usr/local/bin/verificar-prontidao.sh
+
 # Confirma escrita somente nos mounts previstos e bloqueio na raiz.
 docker exec "$app" sh -ec '
   conferir() {
