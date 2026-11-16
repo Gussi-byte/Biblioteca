@@ -9,10 +9,15 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.library.demo.biblioteca.dominio.VinculoUsuarioBiblioteca;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
+
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Ponto único para resolver a identidade do Spring Security em uma entidade
@@ -20,6 +25,7 @@ import com.library.demo.usuario.persistencia.UsuarioRepository;
  */
 @Component
 public class FachadaUsuarioAutenticado {
+    private static final String IDENTIDADE_REQUISICAO = FachadaUsuarioAutenticado.class.getName() + ".identidade";
 
     private final UsuarioRepository repositorioUsuario;
 
@@ -39,6 +45,37 @@ public class FachadaUsuarioAutenticado {
     }
 
     public Optional<Usuario> localizar(Authentication autenticacao) {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes contexto) {
+            return localizar(autenticacao, contexto.getRequest());
+        }
+        return consultarIdentidade(autenticacao);
+    }
+
+    /** Reutiliza apenas a identidade de uma leitura administrativa síncrona. */
+    public Optional<Usuario> localizar(Authentication autenticacao, HttpServletRequest requisicao) {
+        if (autenticacao == null || !autenticacao.isAuthenticated()
+                || autenticacao instanceof AnonymousAuthenticationToken || !leituraAdministrativa(requisicao)) {
+            return consultarIdentidade(autenticacao);
+        }
+        String nome = autenticacao.getName();
+        Object anterior = requisicao.getAttribute(IDENTIDADE_REQUISICAO);
+        if (anterior instanceof IdentidadeResolvida identidade
+                && identidade.autenticacao() == autenticacao && identidade.nome().equals(nome)) {
+            return identidade.conta();
+        }
+        var conta = consultarIdentidade(autenticacao);
+        requisicao.setAttribute(IDENTIDADE_REQUISICAO, new IdentidadeResolvida(autenticacao, nome, conta));
+        return conta;
+    }
+
+    private boolean leituraAdministrativa(HttpServletRequest requisicao) {
+        String rota = requisicao.getRequestURI().substring(requisicao.getContextPath().length());
+        return requisicao.getDispatcherType() == DispatcherType.REQUEST && !requisicao.isAsyncStarted()
+                && (requisicao.getMethod().equals("GET") || requisicao.getMethod().equals("HEAD"))
+                && (rota.equals("/portal/administracao") || rota.startsWith("/portal/administracao/"));
+    }
+
+    private Optional<Usuario> consultarIdentidade(Authentication autenticacao) {
         if (autenticacao == null
                 || !autenticacao.isAuthenticated()
                 || autenticacao instanceof AnonymousAuthenticationToken) {
@@ -47,6 +84,8 @@ public class FachadaUsuarioAutenticado {
 
         return repositorioUsuario.findByIdentidade(autenticacao.getName());
     }
+
+    private record IdentidadeResolvida(Authentication autenticacao, String nome, Optional<Usuario> conta) { }
 
     /** Atualiza a autorização da sessão após a troca de biblioteca no portal. */
     public void atualizarPerfilInstitucional(

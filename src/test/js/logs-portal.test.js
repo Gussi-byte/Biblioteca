@@ -8,6 +8,101 @@ import { iniciarDetalhesLogs } from '../../main/resources/static/js/portal/admin
 import { iniciarVoltarAoTopo } from '../../main/resources/static/js/portal/componentes/voltar-ao-topo.js';
 import { animarEntradaPainel, cancelarEntradaPainel } from '../../main/resources/static/js/portal/componentes/animacao-abas.js';
 import { alternarMetricas, imprimirLogs, resumoImpressao } from '../../main/resources/static/js/portal/administracao/logs/acoes.js';
+import { resumirArmazenamento } from '../../main/resources/static/js/portal/administracao/logs/armazenamento.js';
+import { iniciarLogs } from '../../main/resources/static/js/portal/administracao/logs/painel.js';
+
+test('painel carrega ao abrir a aba e sincroniza diário/gráfico sem aceitar resposta obsoleta', async t => {
+  const originais = Object.fromEntries(['document', 'window', 'fetch', 'FormData', 'MutationObserver'].map(chave => [chave, globalThis[chave]]));
+  const documento = { hidden: false, defaultView: { navigator: {} }, createElement: () => no(), createElementNS: () => no() };
+  function no() {
+    const filhos = new Map();
+    return { ownerDocument: documento, dataset: {}, attrs: {}, children: [], textContent: '', hidden: false,
+      listeners: {}, classList: { toggle() {}, add() {} }, style: { setProperty() {} }, disabled: false,
+      querySelector(seletor) { if (!filhos.has(seletor)) filhos.set(seletor, no()); return filhos.get(seletor); },
+      setAttribute(chave, valor) { this.attrs[chave] = valor; },
+      append(...itens) { this.children.push(...itens); }, replaceChildren() { this.children = []; },
+      addEventListener(nome, callback) { this.listeners[nome] = callback; } };
+  }
+  const raiz = no();
+  raiz.dataset = { endpoint: '/portal/administracao/logs/dados', serieEndpoint: '/portal/administracao/logs/serie' };
+  raiz.querySelectorAll = () => [];
+  const aba = { hidden: true };
+  raiz.closest = () => aba;
+  const formulario = raiz.querySelector('[data-ops-filters]');
+  formulario.elements = Object.fromEntries(['de', 'ate', 'nivel', 'metodo', 'busca'].map(nome => [nome, { value: '' }]));
+  formulario.checkValidity = () => true;
+  const eventosJanela = {};
+  let observar;
+  const chamadas = [];
+  globalThis.document = documento;
+  globalThis.window = { addEventListener(nome, callback) { eventosJanela[nome] = callback; } };
+  globalThis.MutationObserver = class { constructor(callback) { observar = callback; } observe() {} };
+  globalThis.FormData = class extends Map {
+    constructor(form) { super(Object.entries(form.elements).map(([nome, campo]) => [nome, campo.value])); }
+  };
+  globalThis.fetch = (url, opcoes) => new Promise(resolve => chamadas.push({ url: new URL(url, 'http://localhost'), opcoes, resolve }));
+  t.after(() => {
+    eventosJanela.pagehide?.();
+    for (const [chave, valor] of Object.entries(originais)) {
+      if (valor === undefined) delete globalThis[chave]; else globalThis[chave] = valor;
+    }
+  });
+  const resposta = (total, pagina = 0) => ({ consultadoEm: new Date().toISOString(), pagina, paginas: 2,
+    requisicoes: total, total, itens: [], niveis: { DEBUG: total, INFO: 0, WARN: 0, ERROR: 0 },
+    erros: 0, sucessoHttp: 100, taxaErros: 0, p95Ms: 10, errosUltimosCincoMinutos: 0, alerta: false,
+    recorrencias: [], serie: [], armazenamento: { persistenciaDisponivel: true } });
+  const responder = async (chamada, dados) => {
+    chamada.resolve(new Response(JSON.stringify(dados), { headers: { 'Content-Type': 'application/json' } }));
+    await new Promise(resolve => setImmediate(resolve));
+  };
+  iniciarLogs(raiz);
+  assert.equal(chamadas.length, 0, 'Aba oculta não consulta os logs');
+  formulario.elements.de.value = dataLocal(Date.now() - 86_400_000);
+  aba.hidden = false;
+  observar();
+  assert.equal(chamadas[0].url.pathname, '/portal/administracao/logs/dados');
+  await responder(chamadas[0], resposta(21));
+  assert.equal(chamadas.length, 2, raiz.querySelector('[data-ops-state]').textContent);
+  assert.equal(chamadas[1].url.pathname, '/portal/administracao/logs/serie');
+  await responder(chamadas[1], { requisicoes: 21, serie: [] });
+  assert.equal(raiz.querySelector('[data-ops-refresh]').disabled, false);
+  iniciarLogs(raiz);
+  assert.equal(chamadas.length, 2, 'Inicialização repetida não duplica listeners/consultas');
+
+  raiz.querySelector('[data-ops-next]').listeners.click();
+  assert.equal(chamadas[2].url.searchParams.get('pagina'), '1');
+  formulario.elements.nivel.value = 'ERROR';
+  formulario.elements.metodo.value = 'POST';
+  formulario.elements.busca.value = '<script>como dado</script>';
+  formulario.listeners.submit({ preventDefault() {} });
+  assert.equal(chamadas[2].opcoes.signal.aborted, true);
+  assert.equal(chamadas[3].url.searchParams.get('pagina'), '0');
+  assert.equal(chamadas[3].url.searchParams.get('nivel'), 'ERROR');
+  assert.equal(chamadas[3].url.searchParams.get('metodo'), 'POST');
+  assert.equal(chamadas[3].url.searchParams.get('busca'), '<script>como dado</script>');
+  await responder(chamadas[2], resposta(999, 1));
+  assert.equal(chamadas.length, 4, 'Resposta abortada não dispara nova consulta do gráfico');
+  assert.equal(raiz.querySelector('[data-ops-count]').textContent, '21 registros encontrados');
+  await responder(chamadas[3], resposta(1));
+  assert.equal(chamadas[4].url.pathname, '/portal/administracao/logs/serie');
+  assert.equal(chamadas[4].url.searchParams.has('nivel'), false);
+  assert.equal(chamadas[4].url.searchParams.has('metodo'), false);
+  const intervalo = chamadas[4].url.searchParams;
+  assert.equal(Date.parse(intervalo.get('ate')) - Date.parse(intervalo.get('de')), 3_600_000);
+  await responder(chamadas[4], { requisicoes: 1, serie: [] });
+  assert.equal(raiz.querySelector('[data-ops-count]').textContent, '1 registros encontrados');
+  assert.equal(raiz.querySelector('[data-ops-refresh]').attrs['aria-busy'], 'false');
+  assert.equal(raiz.querySelector('[data-ops-print]').disabled, false);
+});
+
+test('saúde normal do diário não exibe aviso, mas perdas e histórico parcial permanecem visíveis', () => {
+  const saudavel = { persistenciaDisponivel: true, descartadosPersistencia: 0, falhasEscrita: 0, foraDaJanela: 0 };
+  assert.equal(resumirArmazenamento(saudavel), '');
+  assert.match(resumirArmazenamento({ ...saudavel, descartadosPersistencia: 2 }), /2 registros não foram encaminhados/);
+  assert.match(resumirArmazenamento({ ...saudavel, foraDaJanela: 25 }), /Histórico parcial: 25 registros/);
+  assert.match(resumirArmazenamento({ ...saudavel, falhasEscrita: 1 }), /gravação ou recuperação/);
+  assert.match(resumirArmazenamento({ ...saudavel, persistenciaDisponivel: false }), /persistência está desativada, indisponível ou apresentou falha/);
+});
 
 test('Problem Details preserva a mensagem humana para os clientes existentes', async () => {
   const resposta = new Response(JSON.stringify({ status: 503, detail: 'Serviço indisponível.', codigo: 'BANCO_INDISPONIVEL' }),
@@ -71,7 +166,7 @@ test('gráfico cancela respostas antigas e navega sem alterar o filtro do diári
       addEventListener(nome, callback) { this[nome] = callback; } };
   }
   const seletores = new Map();
-  const raiz = { dataset: { endpoint: '/portal/administracao/logs/dados' },
+  const raiz = { dataset: { serieEndpoint: '/portal/administracao/logs/serie' },
     querySelector(seletor) { if (!seletores.has(seletor)) seletores.set(seletor, no()); return seletores.get(seletor); } };
   const original = globalThis.fetch;
   const chamadas = [];
@@ -90,6 +185,7 @@ test('gráfico cancela respostas antigas e navega sem alterar o filtro do diári
     grafico.atualizar(dados, parametros);
     assert.ok(chamadas[0].opcoes.signal.aborted);
     const url = new URL(chamadas[1].url, 'http://localhost');
+    assert.equal(url.pathname, '/portal/administracao/logs/serie');
     assert.equal(url.searchParams.get('de'), '2026-11-13T13:20:00.000Z');
     assert.equal(url.searchParams.get('busca'), null);
     await finalizar(chamadas[1]);

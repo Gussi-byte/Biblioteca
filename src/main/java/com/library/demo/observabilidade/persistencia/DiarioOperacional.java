@@ -23,6 +23,7 @@ import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.core.encoder.EncoderBase;
 import ch.qos.logback.core.rolling.RollingFileAppender;
 import ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy;
+import ch.qos.logback.core.status.Status;
 import ch.qos.logback.core.util.FileSize;
 import jakarta.annotation.PreDestroy;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,6 +42,7 @@ public class DiarioOperacional {
     private ch.qos.logback.core.status.StatusListener observador;
     private volatile boolean ativo = true;
     private volatile boolean persistenciaDisponivel;
+    private volatile boolean falhaDoAppender;
     private long foraDaJanela;
 
     public DiarioOperacional(String diretorio, boolean persistir) {
@@ -91,7 +93,8 @@ public class DiarioOperacional {
             arquivo.setContext(contexto);
             arquivo.setName("DIARIO_OPERACIONAL");
             observador = status -> {
-                if (status.getEffectiveLevel() >= ch.qos.logback.core.status.Status.ERROR) {
+                if (falhaPertenceAoDiario(status)) {
+                    falhaDoAppender = true;
                     persistenciaDisponivel = false;
                     falhasEscrita.incrementAndGet();
                 }
@@ -120,11 +123,21 @@ public class DiarioOperacional {
             arquivo.setRollingPolicy(politica);
             arquivo.setTriggeringPolicy(politica);
             arquivo.start();
-            persistenciaDisponivel = arquivo.isStarted();
+            persistenciaDisponivel = arquivo.isStarted() && !falhaDoAppender;
         } catch (Exception erro) {
             falhasEscrita.incrementAndGet();
             LoggerFactory.getLogger(DiarioOperacional.class).warn("DIARIO_INDISPONIVEL: somente janela em memória.");
         }
+    }
+
+    private boolean falhaPertenceAoDiario(Status status) {
+        Object origem = status.getOrigin();
+        if (status.getLevel() >= Status.ERROR && origem != null && (origem == arquivo || origem == arquivo.getOutputStream()
+                || origem == arquivo.getRollingPolicy() || origem == arquivo.getEncoder())) return true;
+        for (var filhos = status.iterator(); filhos.hasNext();) {
+            if (falhaPertenceAoDiario(filhos.next())) return true;
+        }
+        return false;
     }
 
     private void validarDiretorioPrivado(Path diretorio, Path uploads) throws java.io.IOException {

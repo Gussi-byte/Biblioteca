@@ -137,7 +137,7 @@ public class ConfiguracaoSeguranca {
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers("/portal/administracao", "/portal/administracao/**")
                         .access((autenticacao, contexto) -> new AuthorizationDecision(
-                                acessoPortal.permitido(autenticacao.get())))
+                                acessoPortal.permitido(autenticacao.get(), contexto.getRequest())))
                         .requestMatchers(
                                 "/",
                                 "/portal",

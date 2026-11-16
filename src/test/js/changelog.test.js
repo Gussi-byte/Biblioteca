@@ -32,12 +32,12 @@ test("não abre o changelog sem uma versão definida", () => {
   assert.equal(deveExibirChangelog(criarArmazenamento(), ""), false);
 });
 
-test("mostra a release 0.4.1 uma vez mesmo após registrar a versão anterior", () => {
+test("mostra a release 0.5.0 uma vez mesmo após registrar a versão anterior", () => {
   const armazenamento = criarArmazenamento();
-  registrarVisualizacao(armazenamento, "0.3.1");
-  assert.equal(deveExibirChangelog(armazenamento, "0.4.1"), true);
-  registrarVisualizacao(armazenamento, "0.4.1");
-  assert.equal(deveExibirChangelog(armazenamento, "0.4.1"), false);
+  registrarVisualizacao(armazenamento, "0.4.3");
+  assert.equal(deveExibirChangelog(armazenamento, "0.5.0"), true);
+  registrarVisualizacao(armazenamento, "0.5.0");
+  assert.equal(deveExibirChangelog(armazenamento, "0.5.0"), false);
 });
 
 test("primeiro acesso ao portal mostra novidades mesmo após visualização na biblioteca", () => {

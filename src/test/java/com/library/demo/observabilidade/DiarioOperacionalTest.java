@@ -10,6 +10,12 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.LoggerFactory;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.core.status.ErrorStatus;
+import ch.qos.logback.core.status.InfoStatus;
 
 import com.library.demo.observabilidade.dominio.EventoOperacional;
 import com.library.demo.observabilidade.dominio.NivelLog;
@@ -85,6 +91,66 @@ class DiarioOperacionalTest {
         try {
             assertFalse(diario.estado().persistenciaDisponivel());
             assertFalse(Files.exists(uploads.resolve("logs/eventos.jsonl")));
+        } finally { diario.fechar(); }
+    }
+
+    @Test void erroDeOutroComponenteLogbackNaoAlteraASaudeDoDiario() throws Exception {
+        var diario = new DiarioOperacional(diretorio.toString(), true);
+        var evento = evento();
+        try {
+            var contexto = (LoggerContext) LoggerFactory.getILoggerFactory();
+            contexto.getStatusManager().add(new ErrorStatus("Falha sintética externa", new Object()));
+            // Até status sem origem podem pertencer a outro componente.
+            contexto.getStatusManager().add(new ErrorStatus("Falha sintética sem origem", null));
+            diario.registrar(evento);
+            assertTrue(diario.estado().persistenciaDisponivel());
+            assertEquals(0, diario.estado().falhasEscrita());
+        } finally { diario.fechar(); }
+        assertTrue(Files.readString(diretorio.resolve("eventos.jsonl")).contains(evento.id()));
+    }
+
+    @Test void erroDoProprioAppenderExigeReinicioParaRevalidarASaude() {
+        var diario = new DiarioOperacional(diretorio.toString(), true);
+        try {
+            var contexto = (LoggerContext) LoggerFactory.getILoggerFactory();
+            Object appender = ReflectionTestUtils.getField(diario, "arquivo");
+            assertNotNull(appender);
+            contexto.getStatusManager().add(new ErrorStatus("Falha sintética do diário", appender));
+            assertFalse(diario.estado().persistenciaDisponivel());
+            assertEquals(1, diario.estado().falhasEscrita());
+            diario.registrar(evento());
+        } finally { diario.fechar(); }
+        var reiniciado = new DiarioOperacional(diretorio.toString(), true);
+        try { assertTrue(reiniciado.estado().persistenciaDisponivel()); }
+        finally { reiniciado.fechar(); }
+    }
+
+    @Test void reconheceErroAninhadoDoFluxoDeSaidaDoDiario() {
+        var diario = new DiarioOperacional(diretorio.toString(), true);
+        try {
+            var contexto = (LoggerContext) LoggerFactory.getILoggerFactory();
+            var appender = (ch.qos.logback.core.rolling.RollingFileAppender<?>)
+                    ReflectionTestUtils.getField(diario, "arquivo");
+            assertNotNull(appender);
+            var status = new ErrorStatus("Falha sintética agrupada", new Object());
+            status.add(new ErrorStatus("Falha sintética de saída", appender.getOutputStream()));
+            contexto.getStatusManager().add(status);
+            assertFalse(diario.estado().persistenciaDisponivel());
+            assertEquals(1, diario.estado().falhasEscrita());
+        } finally { diario.fechar(); }
+    }
+
+    @Test void informacaoDoDiarioEmErroDeOutroComponenteNaoIndicaFalhaDeEscrita() {
+        var diario = new DiarioOperacional(diretorio.toString(), true);
+        try {
+            var contexto = (LoggerContext) LoggerFactory.getILoggerFactory();
+            Object appender = ReflectionTestUtils.getField(diario, "arquivo");
+            assertNotNull(appender);
+            var status = new ErrorStatus("Falha sintética externa", new Object());
+            status.add(new InfoStatus("Informação normal do diário", appender));
+            contexto.getStatusManager().add(status);
+            assertTrue(diario.estado().persistenciaDisponivel());
+            assertEquals(0, diario.estado().falhasEscrita());
         } finally { diario.fechar(); }
     }
 

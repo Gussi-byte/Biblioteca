@@ -1,32 +1,34 @@
-# Documentação
+# Documentação do projeto
 
-Esta pasta possui duas leituras oficiais do projeto. Código, testes, migrations
-e configuração executável prevalecem quando houver divergência.
+São **cinco guias por público**. Comece pelo assunto da sua atividade;
+não é necessário ler toda a pasta para executar a aplicação.
 
-## Desenvolvedor
+## Desenvolvedores — instruções diretas
 
-- [Instalar e executar](desenvolvedor/Guia_Dev.md): único guia de preparação
-  local, variáveis e inicialização.
-- [Arquitetura](desenvolvedor/arquitetura.md): visão curta do produto e dos
-  módulos.
-- [Frontend](desenvolvedor/frontend.md): organização de HTML, JavaScript e CSS.
-- [Banco e deploy](desenvolvedor/banco-e-deploy.md): Flyway, containers e CI/CD.
-- [Testes e contribuição](desenvolvedor/testes-e-contribuicao.md): comandos,
-  branches, commits e PRs.
+| Guia | Quando consultar |
+| --- | --- |
+| [Instalar e executar](desenvolvedor/Guia_Dev.md) | Download, requisitos, configuração de exemplo e primeira execução |
+| [Arquitetura](desenvolvedor/arquitetura.md) | Fluxos, camadas e classes principais |
+| [Frontend](desenvolvedor/frontend.md) | HTML, ES Modules, CSS e revisão visual |
+| [Banco e deploy](desenvolvedor/banco-e-deploy.md) | Migrations, portas, secrets e persistência |
+| [Testes e contribuição](desenvolvedor/testes-e-contribuicao.md) | Validar e preparar uma mudança |
 
-## Codex e automações
+## Codex — contratos e coordenação técnica
 
-- [Guia Codex](codex/Guia_Codex.md): pilares e limites obrigatórios.
-- [Contexto e arquitetura](codex/contexto-e-arquitetura.md): estado técnico,
-  decisões e lacunas.
-- [Frontend e pipeline](codex/frontend-e-pipeline.md): contratos estruturais.
-- [Segurança e recuperação](codex/seguranca-e-recuperacao.md): controles,
-  riscos e resposta a incidentes.
-- [Workflow, qualidade e Git](codex/workflow-qualidade-git.md): validação,
-  checkpoints, Verifly e integração.
+| Guia | Responsabilidade |
+| --- | --- |
+| [Guia Codex](codex/Guia_Codex.md) | Pilares, autorização e protocolo de trabalho |
+| [Contexto e arquitetura](codex/contexto-e-arquitetura.md) | Checkpoint único, implementação, limites e próximos passos |
+| [Frontend e pipeline de assets](codex/frontend-e-pipeline.md) | Contratos de interface, acessibilidade e compilação |
+| [Segurança e recuperação](codex/seguranca-e-recuperacao.md) | Controles, riscos, incidentes e recuperação |
+| [Workflow, qualidade e Git](codex/workflow-qualidade-git.md) | CI/CD, evidências da auditoria, integração e liberação |
 
-## Manutenção
+## Como manter
 
-Atualize o documento do público correto no mesmo commit da mudança. Evite
-relatórios temporários, cópias do README e números de teste como promessa
-permanente. Checkpoints voláteis devem informar data, branch e SHA.
+- Instalação tem uma única fonte: `desenvolvedor/Guia_Dev.md`.
+- Estado e resultados mais recentes ficam somente no checkpoint técnico.
+- Atualize o guia responsável; evite novos relatórios para repetir o mesmo assunto.
+- Evidências históricas devem ter data e revisão. Não apresentá-las como testes novos.
+- Separe publicado, validado localmente e planejado.
+- Nunca documente credenciais reais, dados pessoais, dumps ou logs privados.
+- Código, configuração e testes determinam o comportamento; divergências exigem revisão.

@@ -12,6 +12,11 @@ on:
         required: true
         default: false
         type: boolean
+      diagnostico_uploads:
+        description: "Consultar somente metadados de uploads e UID/GID, sem deploy"
+        required: true
+        default: false
+        type: boolean
 
 env:
   REGISTRY: ghcr.io
@@ -21,8 +26,15 @@ env:
 permissions:
   contents: read
 
+# Publicação e diagnóstico compartilham o mesmo destino remoto. Não interromper
+# uma troca de contêiner; somente validações de PR substituídas são canceladas.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'biblioteca-producao' || format('biblioteca-validacao-{0}', github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   testes:
+    if: ${{ !inputs.diagnostico_uploads }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
 
@@ -66,6 +78,9 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+
+      - name: Testar proteções dos workflows com dados sintéticos
+        run: node --test scripts/ci/protecoes-workflows.test.mjs
 
       - name: Instalar dependências do frontend
         run: npm ci
@@ -112,6 +127,63 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  validar-imagem-pr:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Construir imagem local sem publicar
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          file: ./Dockerfile
+          context: .
+          push: false
+          load: true
+          tags: biblioteca-pr:${{ github.sha }}
+
+      - name: Analisar imagem candidata
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: biblioteca-pr:${{ github.sha }}
+          scanners: vuln
+          list-all-pkgs: true
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: trivy-imagem-pr.json
+          timeout: 10m
+
+      - name: Confirmar cobertura do scanner da imagem
+        run: |
+          jq -e 'any(.Results[]?; .Class == "os-pkgs") and ([.Results[]? | select(.Type == "jar") | .Packages[]?] | length > 0)' trivy-imagem-pr.json
+
+      - name: Testar runtime antes do merge
+        env:
+          IMAGEM_TESTADA: biblioteca-pr:${{ github.sha }}
+        run: |
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" novo
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" legado
+
+      - name: Preservar resultado da análise da imagem candidata
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seguranca-imagem-pr
+          path: trivy-imagem-pr.json
+          retention-days: 7
+          if-no-files-found: warn
+
   build-and-push:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
@@ -124,10 +196,20 @@ jobs:
       packages: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
+      imagem: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
+      versao: ${{ steps.versao-projeto.outputs.valor }}
 
     steps:
       - name: Checkout do código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Recusar publicação de uma revisão substituída
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
 
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
@@ -157,9 +239,9 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
           tags: |
-            type=raw,value=latest
-            type=raw,value=${{ steps.versao-projeto.outputs.valor }}
             type=sha,format=long
+          labels: |
+            org.opencontainers.image.version=${{ steps.versao-projeto.outputs.valor }}
 
       - name: Build e Push da imagem Docker
         id: build
@@ -168,7 +250,7 @@ jobs:
           file: ./Dockerfile
           context: .
           push: true
-          # Publicar primeiro apenas o SHA; latest/versão só após os gates abaixo.
+          # Publicar somente SHA; latest/versão exigem também o deploy remoto saudável.
           tags: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}:sha-${{ github.sha }}
           labels: ${{ steps.meta.outputs.labels }}
 
@@ -193,16 +275,9 @@ jobs:
       - name: Testar inicialização com restrições Docker
         env:
           IMAGEM_TESTADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
-        run: bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA"
-
-      - name: Promover imagem aprovada para versão e latest
-        env:
-          IMAGEM_APROVADA: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}@${{ steps.build.outputs.digest }}
-          NOME_IMAGEM: ${{ env.REGISTRY }}/${{ steps.nome-imagem.outputs.valor }}
-          VERSAO: ${{ steps.versao-projeto.outputs.valor }}
         run: |
-          docker buildx imagetools create --prefer-index=false \
-            --tag "$NOME_IMAGEM:$VERSAO" --tag "$NOME_IMAGEM:latest" "$IMAGEM_APROVADA"
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" novo
+          bash scripts/ci/testar-runtime-docker.sh "$IMAGEM_TESTADA" legado
 
       - name: Preservar resultado da análise da imagem
         if: always()
@@ -212,6 +287,49 @@ jobs:
           path: trivy-imagem.json
           retention-days: 7
           if-no-files-found: warn
+
+  diagnostico-uploads:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostico_uploads && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Validar revisão e identidade do servidor antes da conexão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
+
+      - name: Consultar proprietários e modos sem modificar dados
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
+          command_timeout: 1m
+          script: |
+            set -eu
+            raiz="/home/${{ secrets.SERVER_USER }}/biblioteca-infra/uploads"
+            test -d "$raiz"
+            test ! -L "$raiz"
+            echo "Raiz de uploads (UID:GID:modo):"
+            stat -c '%u:%g:%a' "$raiz"
+            echo "Diretórios por UID:GID:modo (até quatro níveis, sem caminhos):"
+            find "$raiz" -xdev -maxdepth 4 -type d -exec stat -c '%u:%g:%a' '{}' + | sort | uniq -c
+            echo "Arquivos por UID:GID:modo (até quatro níveis, sem nomes/conteúdo):"
+            find "$raiz" -xdev -maxdepth 4 -type f -exec stat -c '%u:%g:%a' '{}' + | sort | uniq -c
+            echo "UID do contêiner atual:"
+            docker exec biblioteca-app id -u
+            echo "GID do contêiner atual:"
+            docker exec biblioteca-app id -g
 
   deploy:
     needs: build-and-push
@@ -225,6 +343,14 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Validar revisão e identidade do servidor antes da conexão
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER_FINGERPRINT: ${{ secrets.SERVER_FINGERPRINT }}
+        run: |
+          bash scripts/ci/validar-ref-producao.sh
+          bash scripts/ci/validar-fingerprint-ssh.sh
+
       - name: Definir nome da imagem em minúsculo
         id: nome-imagem
         run: |
@@ -237,6 +363,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
           source: "docker-compose-db.yml"
           target: "/home/${{ secrets.SERVER_USER }}/biblioteca-infra"
 
@@ -266,6 +393,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_FINGERPRINT }}
           envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,PORTAL_ADMIN_IDS,GITHUB_TOKEN,IMAGE_NAME,IMAGE_DIGEST,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE
           script: |
             # Propagar ERR para funções, inclusive falhas de docker run.
@@ -377,15 +505,44 @@ jobs:
             # Volume privado separado de uploads; não alterar ownership existente.
             docker volume create biblioteca_logs > /dev/null
 
+            # Preservar a identidade efetiva da aplicação existente. O grupo
+            # suplementar atende à raiz legada sem chown/chmod dos uploads.
+            PREFERENCIA_RUNTIME=""
+            if docker container inspect "$CONTAINER_NAME" > /dev/null 2>&1; then
+              UID_ATUAL=$(docker exec "$CONTAINER_NAME" id -u)
+              GID_ATUAL=$(docker exec "$CONTAINER_NAME" id -g)
+              PREFERENCIA_RUNTIME="$UID_ATUAL:$GID_ATUAL"
+            fi
+            # A preparação só pode ajustar a raiz vazia do volume privado de logs.
+            ARMAZENAMENTO_RUNTIME=$(docker run --rm --network none --read-only \
+              --user 0:0 \
+              --cap-drop ALL --cap-add CHOWN --cap-add FOWNER --cap-add DAC_READ_SEARCH \
+              --security-opt no-new-privileges=true --pids-limit 32 \
+              --mount "type=bind,src=$INFRA_DIR/uploads,dst=/app/uploads,readonly" \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
+              --entrypoint sh "$IMAGEM_NOVA" /usr/local/bin/preparar-armazenamento.sh "$PREFERENCIA_RUNTIME")
+            read -r IDENTIDADE_RUNTIME GRUPO_UPLOADS <<< "$ARMAZENAMENTO_RUNTIME"
+
             # Verificar o volume com a nova imagem e as mesmas restrições,
             # ANTES de interromper a aplicação; não alterar arquivos existentes.
             docker run --rm --network none --read-only \
+              --user "$IDENTIDADE_RUNTIME" \
+              --group-add "$GRUPO_UPLOADS" \
               --cap-drop ALL --security-opt no-new-privileges=true \
               --pids-limit 512 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
               -v "$INFRA_DIR/uploads:/app/uploads" \
-              -v biblioteca_logs:/app/logs \
+              --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
               --entrypoint sh "$IMAGEM_NOVA" -ec '
                 umask 077
+                # Subpastas antigas também precisam aceitar novas capas/avatares.
+                find /app/uploads -type d -print0 | xargs -0 -r sh -ec '\''
+                  for diretorio do
+                    if ! test -r "$diretorio" || ! test -w "$diretorio" || ! test -x "$diretorio"; then
+                      echo "Subpasta de uploads incompatível com o UID/GID; verificar permissões no servidor." >&2
+                      exit 1
+                    fi
+                  done
+                '\'' sh
                 prova=$(mktemp /app/uploads/.verifly-escrita-XXXXXX)
                 prova_log=""
                 trap '\''rm -f "$prova"; if [ -n "$prova_log" ]; then rm -f "$prova_log"; fi'\'' EXIT
@@ -403,6 +560,8 @@ jobs:
               docker run -d \
                 --name "$CONTAINER_NAME" \
                 --restart unless-stopped \
+                --user "$IDENTIDADE_RUNTIME" \
+                --group-add "$GRUPO_UPLOADS" \
                 --read-only \
                 --cap-drop ALL \
                 --security-opt no-new-privileges=true \
@@ -413,7 +572,7 @@ jobs:
                 --log-opt max-file=3 \
                 -p "${APP_PORT}:8080" \
                 -v "$INFRA_DIR/uploads:/app/uploads" \
-                -v biblioteca_logs:/app/logs \
+                --mount type=volume,src=biblioteca_logs,dst=/app/logs,volume-nocopy \
                 -e SPRING_DATASOURCE_URL="jdbc:postgresql://biblioteca-db:5432/${DB_NAME}" \
                 -e SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
                 -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
@@ -512,6 +671,9 @@ jobs:
             fi
             echo "Flyway validado no banco remoto."
 
+            # Falha HTTP/HTML ainda aciona o rollback com o contêiner anterior preservado.
+            docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-prontidao.sh
+
             trap - ERR
 
             if docker container inspect "$CONTAINER_ANTERIOR" > /dev/null 2>&1; then
@@ -521,3 +683,38 @@ jobs:
             # 6. Limpeza de imagens órfãs
             docker image prune -f
             echo "=== Deploy da Biblioteca finalizado com sucesso! ==="
+
+  promover-imagem:
+    needs: [build-and-push, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Recusar promoção de uma revisão substituída
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/ci/validar-ref-producao.sh
+
+      - name: Login no GitHub Container Registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Promover digest implantado para versão e latest
+        env:
+          NOME_IMAGEM: ${{ needs.build-and-push.outputs.imagem }}
+          DIGEST: ${{ needs.build-and-push.outputs.digest }}
+          VERSAO: ${{ needs.build-and-push.outputs.versao }}
+        run: |
+          docker buildx imagetools create --prefer-index=false \
+            --tag "$NOME_IMAGEM:$VERSAO" --tag "$NOME_IMAGEM:latest" "$NOME_IMAGEM@$DIGEST"

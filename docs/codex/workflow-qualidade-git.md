@@ -1,385 +1,294 @@
 # Workflow, qualidade e Git
 
-Checkpoint de 13/11/2026: central administrativa e observabilidade integradas
-em `develop` pelo PR #52, merge `f587b75`. O Verifly aprovou o head `6c1f4da`
-na execução `20261113T201807Z-c868ab08`; o merge tem conteúdo idêntico.
-CI pós-merge `43501876169`, tentativa 2, aprovado. A primeira tentativa falhou
-antes dos testes por indisponibilidade do parent Spring Boot 4.1.2 no Maven
-Central; a consulta posterior retornou HTTP 200 e o rerun passou, sem mudar
-versões. A causa externa específica não foi determinada.
+## Validação
 
-## Diagnóstico e correção dos avisos — 13/11/2026
-
-Branch de trabalho: `feature/multibiblioteca`, baseada em `f587b75`. Restam
-somente essa branch, `develop` e `main`, locais e remotas. As branches concluídas
-`release/0.4.3`, `hotfix/0.4.2` e `feature/observabilidade-portal` foram removidas
-após confirmar sua integração. A worktree limpa `Biblioteca-release-0.4.3`,
-contendo somente dependências e artefatos gerados ignorados, foi removida pelo
-Git. `main` permanece na produção 0.4.3, em `9996d16`.
-
-Origem dos 13 warnings Java(67109822): análise de nulabilidade do Eclipse/JDT
-nas referências de métodos de `PainelLogsService` (6), `ResumoFalhasLogs` (5)
-e `PainelLogsServiceTest` (2). A conversão do receptor e o desempacotamento de
-`Long::sum` não satisfaziam os contratos inferidos pelo analisador. Isso não
-comprova uma exceção em execução. Maven/javac não executa a mesma análise do IDE.
-
-Reprodução com o compilador batch da extensão Java 1.58.0 e as preferências do
-projeto no VS Code: 13 warnings antes, zero após lambdas explícitas. Não alterar
-as preferências do editor, adicionar suppressions ou desativar a análise para
-obter esse resultado. Os dois informativos Spring Boot eram recomendações
-`EXTRACT_REQUEST_MAPPING_PARENT_PATH`: os controllers agora declaram o prefixo
-em `@RequestMapping`, preservando os endereços e a autorização.
-
-Diagnóstico final do patch: `clean verify` com 353 testes contabilizados,
-zero falhas/erros e um skip PostgreSQL; 122 testes JavaScript; 14 bundles CSS
-compilados/verificados; `git fsck --full` sem erros, somente objetos dangling.
-Os 63 testes direcionados anteriores também passaram, incluindo endpoints,
-autorização, ordenação, contagens e arquitetura. Sem dependência, migration,
-alteração visual ou nova versão de release neste patch. O PostgreSQL real e
-o SHA final devem ser conferidos novamente no CI/Verifly do novo PR.
-
-Aguardar a homologação da equipe antes de preparar PR para `main` e deploy.
-Docker não está disponível localmente; scan e smoke da imagem continuam sendo
-gates do fluxo de publicação. Não substituir a inspeção do novo SHA por uma
-aprovação anterior nem gerar backup para contornar gate.
-
-## Revisão pré-deploy inicial — histórico de 13/11/2026
-
-Base da revisão inicial: `develop`, HEAD `da2579ca73afe299dad834b1b9d4a3555e61a1b2`,
-com alterações locais preservadas e dois commits atrás de `origin/develop`.
-As referências remotas são as disponíveis localmente; não foi executado fetch.
-O POM local ainda declara `0.4.2`, enquanto `origin/main` declara `0.4.3`.
-Na integração autorizada posterior, `git fetch origin` confirmou a base e o
-merge restaurou o POM `0.4.3`. A próxima versão de release ainda deve ser definida
-antes da publicação; não recriar nem substituir tags existentes.
-
-| Verificação | Resultado local |
-| --- | --- |
-| Java, integrações H2 e arquitetura | `clean verify`: 353 contabilizados, 352 executados sem falhas; um teste PostgreSQL não executado |
-| JavaScript | 122 aprovados |
-| Lightning CSS | 14 bundles compilados e verificados |
-| Navegador com registros sintéticos | Chrome em 1440, 768, 390 e 320 px; sincronização, gráfico de uma hora, Traceid/Null e ausência de transbordamento confirmados |
-| XSS no painel de logs | Payloads de imagem/SVG permaneceram texto; nenhum elemento injetado ou execução observada |
-| Dependências npm | `npm audit`: nenhuma vulnerabilidade informada |
-| Dependências do JAR | Trivy com base atualizada: 121 pacotes Java, nenhuma ocorrência HIGH/CRITICAL; não inclui o sistema operacional da imagem |
-| Workflow e shell de CI | actionlint e ShellCheck aprovados |
-| Integridade dos arquivos | barreira Repository aprovada em 763 arquivos; `git diff --check` sem erros |
-| Objetos Git | `git fsck --full`: código zero; somente objetos dangling, sem evidência de corrupção de objetos |
-
-Correções desta revisão: recuperação JSONL rejeita eventos incompletos, status
-inválido, duração negativa/não finita e Traceid malformado; linhas rejeitadas
-incrementam o contador de falhas sem impedir a recuperação das válidas.
-Teste de regressão usa `@TempDir`. `logs` foi excluído do contexto Docker;
-descrições longas receberam quebra de linha e uma regra CSS sem consumidor foi
-removida. Nenhum dado real, schema, permissão de conta ou segredo foi alterado.
-
-Primeira tentativa Verifly sem backup: run `20261113T200653Z-4140bf18`, bloqueado porque a
-worktree da Biblioteca está suja. Isso não é aprovação do código nem falha dos
-testes: repetir `Inspect` após commit autorizado e worktree limpa, sobre o SHA
-final. Não descartar alterações para liberar o gate.
-
-Pendências antes de produção: PostgreSQL real no CI; build, scan do sistema
-operacional e smoke da imagem Docker com as restrições de runtime; inspeção
-Verifly do commit final; revisão de integração e configuração de produção.
-Docker não está disponível neste ambiente. O teste de cookies usa HTTP local
-com flags de produção e não comprova a configuração do proxy remoto.
-As verificações de navegador usam dados sintéticos e não substituem homologação
-manual dos fluxos OAuth e dos dispositivos reais. Não foi executado teste de
-carga nem ataque contra produção.
-
-## Refinamento local após a publicação da 0.4.3 — 12/11/2026
-
-Produção em `main` no SHA `9996d165cc061dc083723b68896c7457b7bb810d`,
-pipeline `43279222087` aprovado. Portal, galeria, login e cadastro retornaram
-HTTP 200 com HTML completo. Administração e `PORTAL_ADMIN_IDS` não entraram
-nessa publicação; continuam no lote local, junto ao refinamento abaixo.
-
-Base CSS idêntica de login/cadastro centralizada em `components/autenticacao`,
-preservando os hashes SHA-256 dos bundles. Avatar usa uma rotina compartilhada
-para carregamento, iniciais e edição, sem registrar listeners repetidos.
-Atributos globais resolvem a conta uma vez; filtro/controller preservam suas
-barreiras. Validação de mês no serviço de relatório usa `IllegalArgumentException`,
-traduzida para HTTP 400 pelo tratamento web existente.
-
-Validação deste refinamento: `clean verify` com 329 testes Java, zero falhas e
-erros, um skip PostgreSQL; 108 testes JavaScript; 14 bundles CSS verificados;
-barreira Repository em 728 arquivos. Testes novos cobrem consulta única,
-visitante/conta inativa/cargo institucional, rejeição de mês antes da persistência
-e atualização/remoção de avatar sem duplicar listeners. Sem migration nova.
-
-O código administrativo/refinamento ainda não foi commitado, publicado ou
-aprovado por nova inspeção Verifly. A worktree principal permanece baseada no
-`develop` anterior à release; conferir e conciliar a base antes da integração,
-preservando as mudanças locais e a exclusão documental feita pelo usuário.
-Ciclos entre módulos Java e divisão de componentes maiores exigem lote próprio;
-não remover relações de domínio nem alterar schema apenas para silenciar o grafo.
-
-## Preparação da release 0.4.3 — 12/11/2026
-
-Checkout isolado `release/0.4.3`, baseado em `develop` no commit `da2579c`.
-Inclui a conta central, navegação responsiva, filtros móveis, cards compactos,
-foto global no portal e remoção somente do vínculo institucional. Schema V15.
-Não inclui abas/relatórios administrativos, `PORTAL_ADMIN_IDS`, agente Java,
-Alloy nem configuração de observabilidade em produção. O trabalho administrativo
-não commitado permanece na worktree de desenvolvimento, sem descarte.
-
-Versão do POM e changelog atualizados. A integração em `main` deve passar por
-PR, CI PostgreSQL e inspeção do SHA final pelo Verifly. O workflow em `main`
-publica e implanta a imagem do SHA; preparar este checkout não comprova deploy.
-
-Validação local da preparação: `clean verify` com 315 testes Java, zero falhas
-e erros, um skip PostgreSQL por ausência de ambiente; 106 testes JavaScript;
-13 bundles CSS compilados/verificados e barreira Repository em 706 arquivos.
-O JAR `target/library-demo-0.4.3.jar` foi gerado. CI PostgreSQL e inspeção do
-commit final continuam como gates antes da publicação.
-
-## Checkpoint vigente — 10/11/2026
-
-O lote atual segue em `feature/multibiblioteca`, sobre `develop` em `4c30a08`,
-para integração por PR exclusivamente em `develop`. Sem nova versão, tag,
-release ou deploy. O deploy do workflow ocorre somente em `main`.
-
-O lote reúne login central sem vínculo automático, retorno da biblioteca ao
-portal preservando sessão, remoção somente do vínculo institucional, foto
-global editável no portal e responsividade com menu, filtros móveis e cards
-compactos. A revisão visual foi feita incrementalmente pelo usuário; filtros
-reduzidos e modo compacto ainda admitem refinamento visual posterior.
-
-As seções datadas abaixo descrevem evidências históricas, não o estado atual
-de autenticação, branches ou aprovação do Verifly. Cada inspeção deve usar o
-SHA novo, com worktree limpa; não reutilizar aprovação de release anterior.
-
-Gate local deste lote: `clean verify` aprovado (315 testes contabilizados,
-zero falhas/erros e um skip PostgreSQL por ausência de ambiente), 106 testes
-JavaScript aprovados, 13 bundles Lightning CSS compilados/verificados,
-barreira Repository aprovada em 708 arquivos e `git diff --check` sem erros.
-`git fsck --full` terminou com código zero, apenas objetos dangling. CI com
-PostgreSQL e inspeção Verifly do commit final ainda devem ser confirmados.
-
-## Fluxo por tarefa
-
-Checkpoint local de 11/11/2026: relatório global do portal, sem commit, push,
-release ou nova migration. `clean verify` aprovado: 323 testes contabilizados,
-zero falhas/erros e um skip PostgreSQL por ausência de ambiente local; 106
-testes JavaScript e 14 bundles CSS aprovados. Testes do relatório verificam
-autorização global independente de cargo local, conta desativada, datas,
-agregações, distribuição e taxas. Revisão visual e PostgreSQL real continuam
-pendentes. Grafana não foi instalado/configurado por este lote.
-
-Os avisos JDT de nulabilidade nas referências de métodos dos gráficos e da
-autorização foram tratados com lambdas explícitas. Propriedades lidas por
-`@Value`/`@Scheduled` têm metadados adicionais para o editor; não remover o
-agendamento nem desativar validações apenas para silenciar avisos.
-
-1. **Confirmar:** cwd, branch, status, pedido e autorização.
-2. **Investigar:** consumidores, dados, testes e riscos.
-3. **Delimitar:** menor lote verificável.
-4. **Implementar:** preservar contratos e mudanças do usuário.
-5. **Validar:** teste próximo, diff, suíte, visual e barreira.
-6. **Registrar:** resultado, limitações e recuperação.
-7. **Integrar:** commit, push, PR, merge e deploy somente quando autorizados.
-
-Não misturar migration, refactor mecânico e feature sem necessidade comprovada.
-
-## Matriz de validação
-
-| Mudança | Evidência mínima |
-| --- | --- |
-| domínio/aplicação | comportamento, erro e transação |
-| endpoint/autorização | permitido, negado e isolamento |
-| autenticação | sucesso, falha, limite e privacidade |
-| upload | bytes, formato falso, dimensão e recodificação |
-| JavaScript | teste em `src/test/js` e imports válidos |
-| CSS/HTML | build, arquitetura, rotas e visual |
-| migration | banco vazio, upgrade, backfill e recovery |
-| configuração | default seguro e produção |
-| segurança | controle e caminho legítimo equivalente |
-
-Comandos de gate:
+Começar pelo teste do componente, depois executar a barreira do lote:
 
 ```powershell
-npm run build:css
-npm run check:css
-npm run test:js
-mvn.cmd clean verify
+npm.cmd run build:css
+npm.cmd run check:css
+npm.cmd run test:js
+.\mvnw.cmd clean verify
 git diff --check
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-## Branches
+Para os scripts de CI: `node --test scripts/ci/protecoes-workflows.test.mjs`.
+No Windows há caso de symlink condicionado a permissão; Linux deve exercê-lo.
+ShellCheck/actionlint/Bash validam scripts/workflow quando disponíveis;
+não substituem smoke real. JavaScript usa Node, não browser.
+Não repetir suíte completa por mudança exclusivamente textual sem motivo;
+conferir links, referências, encoding e integridade da documentação.
 
-```text
-feature/*, fix/* ou refactor/* → develop → main
-hotfix/* → main → develop
-```
-
-Não criar branch sem autorização. Antes de sincronizar:
-
-- `git fetch`;
-- comparar histórico local/remoto;
-- confirmar worktree;
-- evitar `pull` sobre mudanças locais não avaliadas;
-- não excluir branch antes de confirmar que o SHA foi absorvido.
-
-Checkpoint de 06/11/2026: branch `feature/multibiblioteca`, com upstream de mesmo
-nome. A base anterior ao lote é `2e854a2`; confirmar o HEAD e a divergência antes
-de qualquer integração. Não reaplicar instruções de branches já encerradas.
-
-## Commits
-
-Conventional Commits e uma mudança lógica:
-
-```text
-feat(biblioteca): adiciona seleção institucional
-fix(reserva): bloqueia ação de vínculo suspenso
-refactor(frontend): organiza templates por contexto
-test(flyway): cobre backfill
-docs: consolida documentação
-ci(deploy): valida schema remoto
-```
-
-Antes do commit:
-
-1. revisar status e diff;
-2. executar testes proporcionais;
-3. preparar somente o lote;
-4. excluir secrets, dumps, backups e gerados;
-5. executar barreira staged;
-6. registrar validação visual quando necessária.
-
-Hook:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\git\instalar-hooks.ps1
-```
-
-A barreira bloqueia; não repara. `--no-verify` exige inspeção e justificativa.
-
-## Checkpoints
-
-Criar antes de migration, dependência, refactor amplo, manutenção de disco ou
-operação destrutiva, e ao concluir unidade lógica.
-
-Checkpoint confiável contém:
-
-- commit pequeno, quando autorizado;
-- testes e integridade aprovados;
-- branch, SHA e pendências registrados;
-- remoto atualizado, quando autorizado;
-- cópia externa com hash para estado crítico;
-- dump restaurável antes de transformação de dados.
-
-Não copiar `.git` para fabricar checkpoint.
-
-## Verifly
-
-Verifly aprova SHA, não worktree:
-
-1. testes e barreira local;
-2. commit autorizado;
-3. worktree limpa;
-4. inspeção do SHA;
-5. correção rastreável em caso de falha;
-6. push autorizado.
-
-Falha de configuração do Verifly não reprova automaticamente o código. Não
-gerar backup no mesmo volume apenas para obter status verde.
-
-No diagnóstico histórico de 06/11/2026, `Doctor` identificou alteração preexistente
-em `C:\Pasta_programador\Verifly\AGENTS.md`; ela foi preservada. O destino de
-backup configurado também fica em C:, o mesmo volume do projeto. Não criar
-backup nem alterar essas regras para obter aprovação. A worktree do projeto
-precisa estar limpa após o commit; repetir inspeção depois de resolver a
-pendência do próprio Verifly. Um `Doctor` executado não equivale a um `Inspect`
-aprovado. O adaptador ainda chama `mvnw.cmd`, sujeito à limitação Windows
-documentada em contexto-e-arquitetura; não substituir essa etapa por texto de
-sucesso ou reaproveitar uma aprovação de outro SHA.
-
-## Evidências do checkpoint de 06/11/2026
-
-| Verificação | Resultado local |
+| Mudança | Evidência exigida |
 | --- | --- |
-| `mvn.cmd clean verify` | 309 testes contabilizados; zero falhas/erros; um teste PostgreSQL ignorado por ausência de ambiente |
-| `npm run test:js` | 98 testes aprovados |
-| Lightning CSS | 13 bundles compilados/verificados |
-| barreira Repository | aprovada, 692 arquivos antes da consolidação documental |
-| `git fsck --full` | exit 0; apenas objetos dangling, sem erro de integridade |
-| `npm audit --json` | zero vulnerabilidades informadas |
-| Verifly Doctor | configuração e Git legíveis; pendências de worktrees e destino de backup no mesmo volume |
+| Domínio/aplicação | Sucesso, erro, transação e concorrência relevante |
+| Endpoint | Acesso permitido/negado, CSRF e isolamento institucional |
+| Sessão/identidade | Revogação, nova request, troca de auth, cookies e caminhos legítimos |
+| Arquivos/uploads | Conteúdo real, limite, dimensão, contenção e recodificação |
+| HTML/CSS | Bundles, testes de arquitetura, HTTP real onde necessário e visual |
+| JS assíncrono | Inicialização única, abort/stale, erro e sincronização |
+| Migration | PostgreSQL vazio, upgrade/backfill e restauração |
+| CI/runtime | Guards, cobertura dos scanners e smokes novo/legado |
 
-Artefato Java gerado: `target/library-demo-0.3.1.jar`; não versionar. Os testes
-usaram dados sintéticos e bancos isolados. Avisos de chave Remember-Me temporária
-pertencem ao perfil de testes; produção continua exigindo chave externa estável.
-Detalhes de cobertura e lacunas estão em `seguranca-e-recuperacao.md`.
+Resultados atuais ficam no [checkpoint](contexto-e-arquitetura.md#checkpoint).
+Aprovação antiga não cobre diff posterior.
 
-Release não liberada por esse resultado: ainda requer inspeção válida do SHA,
-CI PostgreSQL, revisão das dependências Java/imagem e aprovação da integração.
+## Git, revisão e Verifly
 
-## Pull request
+Fluxo normal: feature/fix/refactor → develop → main.
+Hotfix: main → reintegração em develop/feature.
+Não executar pull sobre worktree não avaliada nem excluir branches por nome.
+Comparar ancestralidade/SHA local e remoto; manter main, develop e
+feature/multibiblioteca conforme orientação atual do usuário.
 
-PR pequena informa:
+Commit pequeno com Conventional Commits; separar refactor mecânico, mudança
+funcional e infraestrutura quando puderem ser validados independentemente.
+PR explica problema/resultante, testes, riscos, pendências e recuperação.
+Changelog usa linguagem cotidiana, sem prometer funcionalidades incompletas.
 
-- objetivo e problema;
-- solução e arquivos relevantes;
-- testes e validação visual;
-- riscos, limitações e pendências;
-- migration, backfill, backup e recuperação quando houver banco.
+Instalar hook por clone com scripts/git/instalar-hooks.ps1; antes de commit
+rodar verificar-integridade.ps1 -Mode Staged. Barreira não repara corrupção;
+não usar --no-verify para esconder achado.
+Secrets, dumps, backups, gerados e logs não entram no índice.
 
-Fluxo normal: feature para `develop`; release de `develop` para `main`. CI deve
-estar verde antes do merge.
+Verifly externo em C:\Pasta_programador\Verifly aprova **SHA**, não worktree:
+testes/barreira → commit autorizado → árvore limpa → Inspect → evidência →
+push/integração autorizados. Consultar os comandos do próprio projeto Verifly.
+Doctor não equivale a Inspect; falha de configuração não é reprovação de código.
+Inspeção sem backup não exige volume externo só por gerar evidência.
+Backup continua sujeito à política de destino/armazenamento; não relaxar gates
+ou produzir backup no mesmo volume para obter aprovação artificial.
 
-## Release e deploy
+Última aprovação histórica registrada: head 6c1f4da, execução
+20261113T201807Z-c868ab08. Não cobre as mitigações atuais ainda não commitadas.
+Revalidar estado/configuração do Verifly; checkpoints antigos sobre AGENTS.md
+sujo ou wrapper defeituoso não são diagnóstico atual.
 
-### Preparação de 0.4.1
+## Pipeline presente no código local
 
-Versão solicitada em 06/11/2026. Escopo: galeria pública, filtros locais,
-paginação de 12 cards, modal, shell compartilhado do portal, changelog/rodapé
-com versão global e devoluções mensais sem apagar histórico. Não anunciar
-criação/aprovação de bibliotecas, convites privados, distância ou aberto/fechado
-como recursos entregues.
+Fontes:
+[deploy.yml](../../.github/workflows/deploy.yml),
+[retencao-backups.yml](../../.github/workflows/retencao-backups.yml),
+[Dockerfile](../../Dockerfile).
+O quadro descreve o lote preparado; conferir o checkpoint para publicação.
 
-`pom.xml` é a fonte da versão. `application.properties` é filtrado pelo Maven
-para o runtime e o User-Agent padrão da Open Library; templates exibem
-`versaoAplicacao`, sem fallback de versão fixa. A chave de visualização do
-changelog permanece `portal.changelog.ultima-versao`; a mudança de versão deve
-exibir as novidades uma vez, sem apagar o armazenamento do usuário.
+| Fluxo | Disparo | Cobertura e acesso |
+| --- | --- | --- |
+| Testes do principal | Push/PR para develop/main; manual normal | Integridade, Java 26/Node 24, CSS, JS, npm audit, Maven verify + PostgreSQL 16, Trivy JAR |
+| Imagem candidata | PR para main | Build local, Trivy SO/JAR e dois smokes; sem publicar imagem ou acessar produção |
+| Build/publicação | Main após testes, fora do diagnóstico | Publica SHA no GHCR, analisa e testa digest |
+| Deploy | Main após imagem aprovada | SSH/SCP com fingerprint; preflight, backup condicional, troca e rollback |
+| Promoção | Após build e deploy aprovados | Confere revisão e promove o mesmo digest para versão/latest |
+| Diagnóstico | Manual, opção diagnostico_uploads, somente main | Metadados de permissões/UID/GID; não deploy |
+| Retenção | Cron diário 03:17 UTC ou manual em main | Remove candidatos expirados com mínimo preservado; não cria backup |
 
-Artefato esperado: `target/library-demo-0.4.1.jar`. Não versionar JAR, bundles,
-logs, credenciais ou estado do Verifly. Schema permanece V15. CI e Docker leem o
-POM; não é necessário fixar a versão no YAML. A imagem recebe tags de versão e
-SHA; a implantação usa SHA. Antes do merge para `main`, registrar SHA/digest da
-imagem anterior como rollback da aplicação e validar recuperação de dados.
+Sem fingerprint confirmada, testes locais e revisão/CI de PR podem avançar.
+Somente os jobs com publicação ou acesso ao servidor exigem esse dado.
+Push/PR/merge continuam sujeitos à autorização: não fazer merge em main para
+experimentar o pipeline, pois essa branch dispara publicação. Não gerar
+fingerprint fictícia nem remover o guard para liberar um job remoto.
 
-Pendências do diagnóstico anterior continuam válidas: Verifly sem aprovação,
-PostgreSQL local não executado e SCA Java/imagem a completar. Nenhuma tag,
-release remota, PR ou implantação é comprovada apenas por preparar este lote.
+Não criar workflows duplicados para cada verificação. Considerar custos,
+checks/revisão e cancelamento antes de consolidar jobs.
+A validação completa em push e PR pode duplicar trabalho, mas protege caminhos
+diferentes; medir antes de retirar cobertura.
 
-Validação da preparação: `clean verify` concluído com 309 testes Java, zero
-falhas/erros e um skip PostgreSQL; 99 testes JavaScript aprovados após incluir
-a regressão de exibição única do changelog 0.4.1. CSS e barreira Repository
-aprovados. O JAR foi aberto e conferido: versão `0.4.1`, User-Agent atualizado,
-template da galeria e bundle CSS presentes. SHA-256 deste artefato local:
-`41732e1354c93b9651920015e65fa746d8e0faab81d3d3099c95427ade77b04d`.
-Esse hash não identifica uma imagem publicada nem substitui a aprovação do SHA
-Git pelo Verifly. GitHub CLI autenticado na verificação local; confirmar de novo
-antes de mutações remotas.
+### Ref, SSH e permissões
 
-1. sincronizar e revisar `develop`;
-2. PR para `main`;
-3. repetir gates;
-4. publicar imagem imutável;
-5. gerar backup se houver migration pendente;
-6. implantar;
-7. validar startup, Flyway e saúde;
-8. preservar logs e restaurar aplicação anterior em falha.
+Permissions globais contents:read; packages:write só nos jobs que publicam
+ou promovem. Deploy continua packages:read. Actions de terceiros fixadas em SHA.
+PRs constroem/testam dados sintéticos; nunca fornecer secrets SSH em
+pull_request_target nem fazer checkout de código não confiável com credenciais.
 
-Rollback da imagem não é rollback do banco. Nunca improvisar correção destrutiva
-no servidor.
+[validar-ref-producao.sh](../../scripts/ci/validar-ref-producao.sh) exige main,
+SHA válido e igualdade com a ponta de main consultada pela API.
+Falha de API bloqueia conexão/promoção.
+[validar-fingerprint-ssh.sh](../../scripts/ci/validar-fingerprint-ssh.sh)
+exige SHA256 de host confirmado; SSH e SCP recebem fingerprint.
+Formato válido não prova procedência: confirmar por canal confiável.
 
-## Documentação
+Produção, diagnóstico e retenção compartilham concurrency biblioteca-producao,
+sem cancelar execução em andamento. PRs substituídos podem ser cancelados.
+A fila padrão do GitHub pode substituir execução pendente; não prometer
+fila FIFO ilimitada. Guards YAML não impedem colaborador com escrita de
+editar o próprio workflow: proteção/environment e chave mínima são pendências.
 
-Atualize o guia definitivo no mesmo lote. Evite checkpoint datado após a decisão
-ser incorporada. Não registre segredo, dado pessoal ou caminho externo efêmero
-como requisito permanente.
+### Build, scan e promoção
+
+Docker tem estágios Node/Lightning CSS, Maven e runtime Temurin.
+Bases ainda são tags mutáveis; deploy seleciona **digest**, sem reconstruir no host.
+Ajustes mínimos apk de brotli/expat corrigiram CVEs; não removê-los sem provar
+que a base nova já contém as versões corrigidas.
+
+Trivy 0.76.2: JAR usa rootfs, não fs que o ignora; relatório deve conter
+pacotes Java. Imagem deve conter cobertura de SO e JAR.
+HIGH/CRITICAL, scanner falho ou relatório vazio bloqueiam; não ignorar
+vulnerabilidades sem correção. Artefatos JSON de segurança: sete dias.
+
+Imagem SHA pode existir no registry mesmo reprovada. Tags estáveis só são
+promovidas depois de deploy saudável em job separado; token SSH não ganha
+packages:write. Falha da promoção posterior não desfaz automaticamente
+contêiner saudável: investigar tags/SHA e retomar com revisão.
+
+### Runtime e dados
+
+[testar-runtime-docker.sh](../../scripts/ci/testar-runtime-docker.sh) usa dados
+descartáveis com PostgreSQL e cobre instalação nova e permissões legadas.
+Em produção, preflight de escrita ocorre **antes** de parar versão anterior.
+
+Preservar UID/GID existente e acrescentar grupo da raiz de uploads; em
+instalação nova usar dono do mount. Preparação isolada: network none, uploads
+read-only, volume-nocopy e capabilities estritamente CHOWN/FOWNER/DAC_READ_SEARCH
+para preparar raiz vazia dos logs/verificar ausência de dados de outro dono.
+Sem chown/chmod recursivo. Diário não vazio de outro dono bloqueia operação.
+
+Java: raiz read-only, cap-drop ALL, no-new-privileges, pids-limit 512,
+tmpfs /tmp 256 MiB, volumes próprios e rotação Docker 3×10 MiB.
+Não estão definidos limites CPU/RAM; não declarar processo não-root no legado.
+
+Backup pré-Flyway é condicional a migration; validar schema V15, sem baseline
+automático. Baseline remoto exige entrada manual explícita e banco inspecionado.
+Preservar contêiner anterior durante troca. Usar set -Ee para herdar trap ERR.
+Após startup/Flyway, executar
+[verificar-prontidao.sh](../../scripts/docker/verificar-prontidao.sh):
+HTTP local em /portal, /portal/bibliotecas, /login e /cadastro, resposta íntegra
+até </html>, sem instalar ferramenta adicional. Só então liberar recuperação
+e remover o anterior. Não é teste de TLS/proxy ou todo fluxo autenticado.
+
+Rollback da imagem preserva configuração anterior e **não reverte migration**.
+
+### Retenção segura
+
+Default 30 dias; manual dry_run=true; cron executa limpeza real.
+Só primeiro nível, arquivo regular não vazio com nome estrito
+biblioteca_pre_flyway_*.dump; ignorar links e nomes fora do padrão.
+Preservar três mais recentes mesmo antigos; bloquear entrada inválida,
+diretório raiz simbólico e falha de inventário.
+Teste sintético extrai o script real do YAML, sem depender de cópia paralela.
+Isso não cria backup periódico, cópia externa nem valida restauração.
+
+## Auditoria consolidada
+
+Preserva os resultados relevantes do relatório técnico de 15/11/2026,
+agora distribuídos entre este guia, contexto e segurança.
+Não é uma nova auditoria de produção realizada durante a edição dos MDs.
+
+### Escopo e procedência
+
+Base 0.4.3:
+[9996d165cc061dc083723b68896c7457b7bb810d](https://github.com/Gussi-byte/Biblioteca/commit/9996d165cc061dc083723b68896c7457b7bb810d),
+PR #51. Estado auditado 0.5.0:
+[a5dee65311639b41fd544fda5f56f86131dfba9d](https://github.com/Gussi-byte/Biblioteca/commit/a5dee65311639b41fd544fda5f56f86131dfba9d).
+
+[PR #52](https://github.com/Gussi-byte/Biblioteca/pull/52): administração/logs;
+[#53](https://github.com/Gussi-byte/Biblioteca/pull/53): warnings/rotas;
+[#54](https://github.com/Gussi-byte/Biblioteca/pull/54), bf55717: release/gates;
+[#55](https://github.com/Gussi-byte/Biblioteca/pull/55), 7a1991a: volumes;
+[#56](https://github.com/Gussi-byte/Biblioteca/pull/56), a5dee65: permissões legadas.
+
+Diff: 100 arquivos, 5.385 inserções/518 exclusões; nenhuma migration.
+Não houve nova declaração/upgrade de dependência Java de produção nem alteração
+do package-lock no intervalo. Logback/Jackson já existentes sustentam diário;
+scanners são ferramentas CI, não dependências da aplicação.
+Cropper WebJar/libphonenumber já existiam. Grafana Java Agent/Alloy é externo.
+
+Método: diff/histórico, CLI/API GitHub, timestamps de jobs/steps, artefatos,
+hashes de arquivos, imports Java, busca de consumidores, testes isolados,
+npm audit e Trivy. Sem carga/pentest, manipulação de produção ou valores de secrets.
+759 arquivos rastreados no levantamento original; git fsck sem erro,
+com dangling objects. Isso não certifica banco/uploads/servidor.
+
+### Tempos medidos, não estimativas de fila
+
+| Actions run | Cenário | Total | Jobs principais |
+| --- | --- | --- | --- |
+| [43278077491](https://github.com/Gussi-byte/Biblioteca/actions/runs/43278077491) | PR 0.4.3 | 134 s | Testes 130 s |
+| [43279222087](https://github.com/Gussi-byte/Biblioteca/actions/runs/43279222087) | Main anterior | 329 s | Testes 139; build 112; deploy 69 |
+| [43522106212](https://github.com/Gussi-byte/Biblioteca/actions/runs/43522106212) | PR #56 | 372 s | Testes 155; imagem 211 |
+| [43523022587](https://github.com/Gussi-byte/Biblioteca/actions/runs/43523022587) | Main 0.5.0 | 447 s | Testes 137; build 219; deploy 83 |
+| [43705855590](https://github.com/Gussi-byte/Biblioteca/actions/runs/43705855590) | Retenção 15/11 | 18 s | Job 14 |
+
+Espera inicial típica observada: ~3 s, não dois minutos.
+No último job de testes: Maven 58 s, scan JAR 41 s, serviço PostgreSQL 14 s,
+demais etapas ~24 s. PR imagem: build 74 s, scan 57 s, smokes 54 s.
+Main build: 64 s, scan 49 s, smokes 47 s; restante é preparação/publicação.
+
+Main passou 329→447 s (+118 s, ~36%); PR 134→372 s (~178%).
+Runners/cache/cobertura diferem, portanto não é benchmark causal.
+O job novo de promoção ainda não foi medido remotamente.
+A repetição pós-publicação valida digest real; não removê-la só por duração.
+
+### Custos, tamanho e segurança das dependências
+
+Em 15/11: 25 caches, 5.362.341.588 B (~4,99 GiB);
+quatro bases Trivy usam ~79,2%; 15 caches Maven ~916 MB, dois npm ~7,9 MB.
+Sem cache remoto BuildKit configurado. Avaliar cache e refs obsoletas com
+inventário antes de excluir; cancelamento de PR já preparado reduz desperdício.
+
+JAR 79.344.640 B (~75,67 MiB); imagem reportada 312.485.888 B (~298,01 MiB);
+PNG admin 1.891.564 B (~1,80 MiB). Não há artefatos equivalentes anteriores
+para atribuir crescimento. Tamanho da imagem não mede RAM ou transferência.
+Artefato dockerbuild ~141 KB/90 dias já existia; relatórios Trivy novos usam
+sete dias. Não há fatura/quota consultada para estimar custo em dinheiro.
+
+Reavaliação em 15/11: npm sem vulnerabilidades; JAR com 121 componentes Java
+e zero HIGH/CRITICAL. Inventário publicado: 44 pacotes Alpine 3.24.3 + 121 Java,
+zero HIGH/CRITICAL na base Trivy atualizada em 15/11 às 12:50:30Z.
+Reavaliar SBOM não é puxar nova imagem, escanear host ou atestar zero risco.
+Bases mutáveis e ausência de scan periódico continuam pendências.
+
+### Achados e situação das mitigações
+
+P1: antes de aumentar exposição/publicações. P2: manutenção próxima.
+P3: refatoração planejada. “Local” significa implementado/testado, sem CI/deploy.
+
+| ID | Prioridade / evidência | Situação e verificação necessária |
+| --- | --- | --- |
+| A01 | P1 · API protected:false; regras/proteção 403 pelo plano | Externo: plano/política de PR e checks obrigatórios; não interpretar 403 como inventário completo de regras |
+| A02 | P1 · Deploys competiam por contêiner/volume | Local: concurrency + SHA; validar concorrência/execução substituída no CI |
+| A03 | P1 · Diagnóstico manual com chave de produção | Local: somente main/SHA; pendem environment e chave mínima externos |
+| A04 | P1 · SSH/SCP sem host pinning | Local: fingerprint obrigatória; falta confirmar secret confiável/integrar |
+| A05 | P1 · Retenção podia envelhecer todos os dumps | Local: mínimo três/testes; backup periódico/externo/restore pendentes |
+| A06 | P2 · Erro Logback externo marcava diário inválido | Local: só árvore do próprio appender; regressões de erro externo/real/aninhado |
+| A07 | P2 · Perda/cobertura parcial pouco visível | Local: avisos de descarte/janela; totais históricos completos não implementados |
+| A08 | P2 · Gráfico recalculava painel completo | Local: endpoint leve com contrato equivalente; manter API completa compatível |
+| A09 | P2 · Identidade repetida em filtro/controller/model | Medido/corrigido local: 3→1 e 6→2 SELECTs; autorização por request preservada |
+| A10 | P2 · Tags estáveis antes do deploy, prontidão sem HTTP | Local: promoção posterior + quatro rotas completas; CI remoto pendente |
+| A11 | P2 · UID legado/ausência de limites CPU/RAM | Planejar migração de ownership e medir recursos; não retirar compatibilidade |
+| A12 | P2 · Compose publica 5433 sem IP específico | Infra: usuário informa firewall fechado; confirmar consumidores antes de restringir bind |
+| A13 | P2 · Cache/preparação pesada | Cancelamento PR local; BuildKit/pruning seletivo ainda em avaliação |
+| A14 | P2 · Teste JS não cobria orquestrador | Local: fixture de ciclo/abort/sync; navegador E2E ainda pendente |
+| A15 | P2 · Docs divergentes e cronologia repetida | Consolidação desta etapa; conferir links, configuração e limites |
+| A16 | P2 · Develop/feature sem fechamento de main | Pendência Git: comparar/integrar com autorização antes de limpar branches |
+| A17 | P3 · Sete módulos no mesmo ciclo de imports | Portas/consultas por caso; testes de arquitetura não provam DDD puro |
+| A18 | P3 · Quatro grupos de imagens idênticas | Até 1.026.882 B removíveis só após mapa DB/URLs/fallback; não remover agora |
+| A19 | P3 · PNG admin e overrides CSS | Otimização com validação visual e mapa de consumidores |
+| A20 | P2 · Sem reavaliação periódica de CVEs publicadas | Planejar scan do inventário/digest com alerta, sem deploy implícito |
+
+Dependências dinâmicas devem ser verificadas antes de remoção:
+package-info tem nulabilidade, metadados Spring sustentam editor/agendamentos,
+relatório standalone tem rota/fallback, uploads classpath têm fallback no
+ConfiguracaoWeb e possíveis referências no banco. Duplicação de bytes não
+prova que uma URL pode desaparecer.
+
+### Sequência e critério de conclusão
+
+1. Confirmar identidade SSH e decisões externas P1 (1–3 h de configuração,
+   mais disponibilidade da infraestrutura/plano).
+2. Revisar/integrar mitigações já locais em lotes coerentes:
+   CI/armazenamento; diário; série; identidade; documentação.
+   Preservar comportamento e testes; não fazer squash de causas diferentes
+   sem justificativa. Validar/reverter cada lote independentemente.
+3. Executar CI/PostgreSQL/scan/smokes e Verifly no SHA autorizado; depois PR/deploy.
+4. Sincronizar branches antes de exclusões (estimativa 2–4 h com revisão).
+5. Backup externo/restauração, UID/recursos, coleta de produção e CVEs periódicas:
+   ações próprias com infraestrutura, sem bloqueios de acesso improvisados.
+6. Só depois, cache (4–8 h de ensaio), consultas/arquitetura por módulo e assets
+   (2–5 h com inspeção visual). Estimativas não são prazos garantidos.
+
+Medições futuras precisam usar mesma revisão/carga/JVM/limites e registrar:
+build frio/quente, startup, CPU, RSS/heap, disco, latência p95 e SQL.
+Economia comprovada hoje é redução de consultas por request e cancelamento
+possível de PR obsoleto; não há base para prometer percentual de CPU, RAM,
+latência ou economia financeira.

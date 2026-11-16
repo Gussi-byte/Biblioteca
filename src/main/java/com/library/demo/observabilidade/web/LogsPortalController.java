@@ -53,4 +53,13 @@ public class LogsPortalController {
         return painel.consultar(new ConsultaLogs(de == null ? fim.minusSeconds(86400) : de,
                 fim, nivel, codigo, evento, origem, busca, pagina, metodo));
     }
+
+    @GetMapping("/serie")
+    @ResponseBody
+    public PainelLogsService.Serie serie(Authentication autenticacao, HttpServletResponse resposta,
+            @RequestParam Instant de, @RequestParam Instant ate) {
+        acesso.exigir(autenticacao);
+        resposta.setHeader("Cache-Control", "no-store");
+        return painel.consultarSerie(de, ate);
+    }
 }

@@ -40,6 +40,7 @@ import jakarta.persistence.EntityManager;
         "spring.datasource.password=", "spring.jpa.hibernate.ddl-auto=validate",
         "debug=false", "logging.level.root=WARN", "spring.main.banner-mode=off",
         "PORTAL_ADMIN_IDS=900001",
+        "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.library.demo.smoke.ContadorConsultasIdentidade",
         "spring.security.oauth2.client.registration.google.client-id=test-client-id",
         "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
 })
@@ -206,7 +207,7 @@ class RelatorioPortalHttpTest {
 
     @Test
     void diarioTecnicoDeveExigirAdministradorGlobalEEntregarHtmlCompleto() throws Exception {
-        for (String rota : List.of("/portal/administracao/logs", "/portal/administracao/logs/dados")) {
+        for (String rota : List.of("/portal/administracao/logs", "/portal/administracao/logs/dados", "/portal/administracao/logs/serie")) {
             mvc.perform(get(rota)).andExpect(status().is3xxRedirection());
             mvc.perform(get(rota).session(sessao("local@teste.local", "ADMINISTRADOR")))
                     .andExpect(status().isForbidden());
@@ -216,6 +217,7 @@ class RelatorioPortalHttpTest {
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andReturn().getResponse().getContentAsString();
         assertTrue(html.contains("data-ops-logs"));
+        assertTrue(html.contains("data-serie-endpoint=\"/portal/administracao/logs/serie\""));
         assertTrue(html.contains("</html>"));
         mvc.perform(get("/portal/administracao/logs/dados").session(contaGlobal))
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
@@ -224,6 +226,49 @@ class RelatorioPortalHttpTest {
         mvc.perform(get("/portal/administracao/logs/dados").session(contaGlobal)
                 .param("de", "2026-01-01T00:00:00Z").param("ate", "2026-02-01T00:00:00Z"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void serieDoGraficoExigeContaGlobalAtivaEEntregaSomenteAgregados() throws Exception {
+        String rota = "/portal/administracao/logs/serie";
+        var global = sessao("global@teste.local", "PORTAL");
+        mvc.perform(get(rota).session(global).param("de", "2026-11-13T11:00:00Z")
+                        .param("ate", "2026-11-13T12:00:00Z"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.consultadoEm").isString())
+                .andExpect(jsonPath("$.serie.length()").value(24))
+                .andExpect(jsonPath("$.requisicoes").isNumber())
+                .andExpect(jsonPath("$.itens").doesNotExist())
+                .andExpect(jsonPath("$.recorrencias").doesNotExist())
+                .andExpect(jsonPath("$.p95Ms").doesNotExist());
+        mvc.perform(get(rota).session(global)).andExpect(status().isBadRequest());
+        mvc.perform(get(rota).session(global).param("de", "invalido").param("ate", "2026-11-13T12:00:00Z"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(rota).session(global).param("de", "2026-01-01T00:00:00Z")
+                        .param("ate", "2026-02-01T00:00:00Z"))
+                .andExpect(status().isBadRequest());
+        jdbc.update("update usuarios set ativo = false where id = 900001");
+        entidades.clear();
+        mvc.perform(get(rota).session(global).param("de", "2026-11-13T11:00:00Z")
+                        .param("ate", "2026-11-13T12:00:00Z"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void medeConsultasDeIdentidadeNaLeituraAdministrativa() throws Exception {
+        jdbc.update("update usuarios set google_subject = 'subject-global-sintetico' where id = 900001");
+        entidades.clear();
+        for (String identidade : List.of("global@teste.local", "subject-global-sintetico")) {
+            try (var captura = ContadorConsultasIdentidade.iniciar()) {
+                mvc.perform(get("/portal/administracao/logs/serie").session(sessao(identidade, "PORTAL"))
+                                .param("de", "2026-11-13T11:00:00Z").param("ate", "2026-11-13T12:00:00Z"))
+                        .andExpect(status().isOk());
+                int esperado = identidade.contains("@") ? 1 : 2;
+                assertEquals(esperado, captura.consultas().size());
+                System.out.printf("IDENTIDADE_SQL modo=%s consultas=%d%n",
+                        identidade.contains("@") ? "local" : "google_subject", captura.consultas().size());
+            }
+        }
     }
 
     @Test

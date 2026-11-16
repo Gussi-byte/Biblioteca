@@ -28,6 +28,7 @@ public class PainelLogsService {
     }
 
     public Painel consultar(ConsultaLogs consulta) {
+        Instant agora = relogio.instant();
         var janela = diario.consultarJanela();
         var periodo = janela.stream().filter(consulta::noPeriodo).toList();
         var filtrados = periodo.stream().filter(consulta::corresponde)
@@ -41,8 +42,8 @@ public class PainelLogsService {
         double media = java.util.Arrays.stream(duracoes).average().orElse(0);
         double p95 = duracoes.length == 0 ? 0 : duracoes[(int) Math.ceil(duracoes.length * .95) - 1];
         long errosRecentes = janela.stream().filter(item -> item.nivel() == NivelLog.ERROR
-                && !item.instante().isBefore(relogio.instant().minusSeconds(300))
-                && !item.instante().isAfter(relogio.instant())).count();
+                && !item.instante().isBefore(agora.minusSeconds(300))
+                && !item.instante().isAfter(agora)).count();
         var codigos = ResumoFalhasLogs.resumir(periodo);
         var grupos4xx = periodo.stream().filter(item -> item.status() >= 400 && item.status() < 500)
                 .collect(Collectors.groupingBy(item -> new ChaveRecusa(item.status(), item.codigo(),
@@ -58,13 +59,20 @@ public class PainelLogsService {
         int totalPaginas = Math.max(1, (filtrados.size() + TAMANHO_PAGINA - 1) / TAMANHO_PAGINA);
         int pagina = Math.min(consulta.pagina(), totalPaginas - 1);
         var itens = filtrados.stream().skip((long) pagina * TAMANHO_PAGINA).limit(TAMANHO_PAGINA).toList();
-        return new Painel(relogio.instant(), itens, filtrados.size(), pagina, totalPaginas, periodo.size(),
+        return new Painel(agora, itens, filtrados.size(), pagina, totalPaginas, periodo.size(),
                 erros, periodo.stream().filter(item -> item.status() >= 400 && item.status() < 500).count(),
                 periodo.isEmpty() ? 0 : erros * 100.0 / periodo.size(),
                 periodo.isEmpty() ? 0 : sucesso * 100.0 / periodo.size(), media, p95, niveis,
                 serie(consulta, periodo), codigos, detalhes4xx, grupos4xx.size(), errosRecentes, errosRecentes > 10,
                 janela.stream().map(item -> item.instante()).min((primeiro, segundo) -> primeiro.compareTo(segundo)).orElse(null),
                 diario.estado());
+    }
+
+    /** Leitura linear para o gráfico, sem ordenar eventos/durações nem montar o diário. */
+    public Serie consultarSerie(Instant de, Instant ate) {
+        var consulta = new ConsultaLogs(de, ate, null, "", "", "", "", 0);
+        var periodo = diario.consultarJanela().stream().filter(consulta::noPeriodo).toList();
+        return new Serie(relogio.instant(), periodo.size(), serie(consulta, periodo));
     }
 
     private List<Ponto> serie(ConsultaLogs consulta, List<EventoOperacional> periodo) {
@@ -85,6 +93,7 @@ public class PainelLogsService {
     }
 
     public record Ponto(Instant instante, long requisicoes, long erros) { }
+    public record Serie(Instant consultadoEm, long requisicoes, List<Ponto> serie) { }
     private record ChaveRecusa(int status, String codigo, String metodo, String rota) { }
     public record RecusaHttp(int status, String codigo, String metodo, String rota, long quantidade) { }
     public record Painel(Instant consultadoEm, List<EventoOperacional> itens, long total,

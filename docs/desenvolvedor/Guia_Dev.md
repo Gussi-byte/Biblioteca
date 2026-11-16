@@ -1,193 +1,150 @@
-# Instalar e executar localmente
+# Instalar e executar
 
-Este é o único guia de preparação do ambiente local.
+Este é o único passo a passo de preparação local. Execute os comandos na raiz
+do clone. Não é necessário instalar Maven ou TypeScript globalmente.
 
-O painel técnico fica em **Administração → Logs**, ou `/portal/administracao/logs`.
-Exige a conta global autorizada em `PORTAL_ADMIN_IDS`, não um cargo de biblioteca.
-Ele consulta requisições e falhas HTTP; infraestrutura continua no Grafana.
+## 1. Requisitos e download
 
-Logs privados são gravados em `logs/`, ignorados pelo Git. `LOG_DIR` permite
-outro diretório privado; `LOG_PERSIST=false` mantém apenas memória. Não use uploads
-ou recursos públicos. Consulta: últimos 10 mil eventos disponíveis, com filtros.
-Alerta visual: mais de dez falhas 5xx em cinco minutos, sem envio de mensagens.
-P95 mede tempo no servidor, não a demora total percebida no navegador.
-
-## Requisitos
-
-- Git;
-- Java 26;
-- Maven 3.9+ disponível como `mvn.cmd`;
-- Node.js 24 e npm;
-- PostgreSQL 16, local ou por Docker/Container Tools.
-
-Confirme:
-
-```powershell
-java --version
-node --version
-npm --version
-mvn.cmd --version
-docker --version
-```
-
-Se `mvn.cmd` não estiver no `PATH`, mas o wrapper já tiver baixado uma
-distribuição Maven, habilite-a na sessão atual:
-
-```powershell
-$maven = Get-ChildItem "$env:USERPROFILE\.m2\wrapper\dists" `
-  -Recurse -Filter mvn.cmd | Sort-Object LastWriteTime -Descending `
-  | Select-Object -First 1
-if (-not $maven) { throw "Instale o Maven 3.9+ antes de continuar." }
-$env:Path = "$(Split-Path $maven.FullName);$env:Path"
-mvn.cmd --version
-```
-
-Para uso permanente, instale o Maven e adicione sua pasta `bin` ao `Path` do
-usuário.
-
-## 1. Obter o projeto
+Instale Git, **JDK 26**, **Node.js 24 com npm** e **PostgreSQL 16**.
+Docker é uma alternativa para o banco. Container Tools é uma extensão;
+o mecanismo Docker precisa estar instalado e em execução.
 
 ```powershell
 git clone https://github.com/Gussi-byte/Biblioteca.git
 Set-Location Biblioteca
-```
-
-Não copie `.git`, `target`, `node_modules`, uploads ou arquivos de ambiente de
-outra instalação.
-
-## 2. Configurar o ambiente
-
-```powershell
+java --version
+node --version
+npm.cmd --version
+.\mvnw.cmd --version
 Copy-Item Auth.env.example Auth.env
 ```
 
-Edite `Auth.env`. Exemplo mínimo para PostgreSQL local na porta 5432:
+O repositório é privado e exige acesso autorizado. O Maven Wrapper baixa o
+Maven necessário. A primeira preparação precisa de internet.
+
+## 2. Configurar o ambiente
+
+Edite `Auth.env` na raiz. O Spring o carrega automaticamente na inicialização;
+não execute seu conteúdo nem exporte cada linha no PowerShell.
+Use formato `CHAVE=valor`, sem `export` e sem aspas de shell.
+
+Exemplo das opções de autenticação do modelo, com valores fictícios:
 
 ```properties
-DB_URL=jdbc:postgresql://localhost:5432/biblioteca
+DB_PASSWORD=troque-esta-senha-local
 DB_USERNAME=biblioteca_user
-DB_PASSWORD=troque-esta-senha
 DB_NAME=biblioteca
+DB_URL=jdbc:postgresql://localhost:5433/biblioteca
 FLYWAY_BASELINE_ON_MIGRATE=false
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-REMEMBER_ME_KEY=troque-por-uma-chave-aleatoria
+REMEMBER_ME_KEY=
 REMEMBER_ME_DAYS=14
 REMEMBER_ME_SECURE_COOKIE=false
+REMEMBER_ME_CLEANUP_MS=86400000
 SESSION_COOKIE_SECURE=false
+SESSION_TIMEOUT=30m
+AUTH_LOGIN_MAX_FAILURES=5
+AUTH_LOGIN_MAX_FAILURES_PER_ORIGIN=20
+AUTH_LOGIN_WINDOW=15m
+AUTH_LOGIN_BLOCK_DURATION=1m
+AUTH_LOGIN_MAX_ENTRIES=10000
 PORTAL_ADMIN_IDS=
 ```
 
-Gere uma chave local estável:
+Gere uma chave estável e cole o resultado em `REMEMBER_ME_KEY`:
 
 ```powershell
-$bytes = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-[Convert]::ToBase64String($bytes)
+$chaveLocal = New-Object byte[] 48
+$geradorLocal = [Security.Cryptography.RandomNumberGenerator]::Create()
+try { $geradorLocal.GetBytes($chaveLocal) } finally { $geradorLocal.Dispose() }
+[Convert]::ToBase64String($chaveLocal)
 ```
 
-Cole o resultado em `REMEMBER_ME_KEY`. `Auth.env` é ignorado pelo Git; nunca o
-commite. Google OAuth é opcional em desenvolvimento.
+Não versione `Auth.env`. `Secure=false` é para HTTP local; produção HTTPS
+exige `true`. Google é opcional localmente: use cadastro/login por senha
+sem essas credenciais. Para OAuth, registre o callback
+`http://localhost:8080/login/oauth2/code/google` no cliente Google apropriado.
 
-### Relatório administrativo do portal
+## 3. Iniciar um banco
 
-Após cadastrar a conta, um responsável pelo ambiente pode consultar seu ID
-na tabela `usuarios` e definir `PORTAL_ADMIN_IDS` no `Auth.env` (IDs separados
-por vírgula). Reinicie a aplicação. Não use IDs de exemplo sem conferir o banco.
-Vazio significa que ninguém tem acesso. Ser administrador de uma biblioteca
-não concede esse acesso global.
-
-O link **Administração** aparece na navegação do portal e abre a central em
-`/portal/administracao`. As abas alternam o conteúdo na própria página, sem
-redirecionamento, com navegação por teclado. Usuários, Bibliotecas e Feedback
-mostram áreas em preparação; sua gestão ainda não está disponível. Relatórios
-mostra o resumo do período na central. Também é mantido o acesso ao relatório
-completo em `/portal/administracao/relatorios`, com mês de referência, totais
-atuais, evolução de cadastros, distribuição das bibliotecas e taxas.
-Os gráficos têm valores em texto e não dependem de bibliotecas externas.
-Logs técnicos e monitoramento ficam reservados à futura instalação do Grafana.
-
-## 3. Iniciar o PostgreSQL
-
-### Opção A — Docker
-
-O compose publica o banco na porta 5433 do host:
+**Com Docker**, confirme `docker info`. Crie a rede abaixo somente se
+`docker network inspect biblioteca-network` informar que ela não existe:
 
 ```powershell
 docker network create biblioteca-network
-docker compose -f docker-compose-db.yml up -d
-docker compose -f docker-compose-db.yml ps
+docker compose --env-file Auth.env -f docker-compose-db.yml up -d
+docker compose --env-file Auth.env -f docker-compose-db.yml ps
 ```
 
-Nesse caso, altere:
+`--env-file Auth.env` é necessário: Compose não carrega esse arquivo
+automaticamente como o Spring. O banco atende no host em **5433**.
 
-```properties
-DB_URL=jdbc:postgresql://localhost:5433/biblioteca
-```
-
-### Opção B — PostgreSQL já instalado
-
-Crie usuário e banco com uma conta administrativa:
+**Com PostgreSQL instalado**, crie usuário e banco usando uma conta
+administrativa; utilize a mesma senha do arquivo:
 
 ```sql
-CREATE ROLE biblioteca_user LOGIN PASSWORD 'troque-esta-senha';
+CREATE ROLE biblioteca_user LOGIN PASSWORD 'troque-esta-senha-local';
 CREATE DATABASE biblioteca OWNER biblioteca_user;
 ```
 
-O Flyway cria e valida o schema ao iniciar. Não use
-`FLYWAY_BASELINE_ON_MIGRATE=true` em banco novo.
+Ajuste `DB_URL` para a porta instalada, normalmente
+`jdbc:postgresql://localhost:5432/biblioteca`. Use banco vazio na primeira
+instalação. Flyway cria o schema; não habilite baseline para contornar erros.
 
-## 4. Preparar o frontend
-
-```powershell
-npm ci
-npm run build:css
-npm run check:css
-```
-
-Os bundles CSS são gerados localmente e não são versionados.
-
-## 5. Executar a aplicação
+## 4. Compilar e executar
 
 ```powershell
-mvn.cmd spring-boot:run
+npm.cmd ci
+npm.cmd run build:css
+npm.cmd run check:css
+.\mvnw.cmd spring-boot:run
 ```
 
-O wrapper atual funciona no runner Linux do CI, mas o bootstrap de
-`mvnw.cmd` falha no Windows deste projeto. Use o Maven instalado localmente até
-que o wrapper seja corrigido em lote próprio.
+Acesse `http://localhost:8080/`. Cadastro e login ficam em `/cadastro` e
+`/login`; a galeria fica em `/portal/bibliotecas`.
+Cadastre a conta, entre no portal e selecione uma biblioteca. Login sozinho
+não cria vínculo institucional.
 
-Acesse:
+Para testar a administração do portal, um responsável confere o ID da conta
+global na tabela `usuarios`, preenche `PORTAL_ADMIN_IDS` com IDs separados por
+vírgula e reinicia. Lista vazia nega acesso. Cargo administrativo de uma
+biblioteca não concede administração do portal.
 
-- portal: `http://localhost:8080/`;
-- login central: `http://localhost:8080/login`;
-- cadastro central: `http://localhost:8080/cadastro`.
+## 5. Validar e parar
 
-## 6. Verificação rápida
+Em outro terminal, na mesma raiz:
 
 ```powershell
-npm run test:js
-mvn.cmd test
+npm.cmd run test:js
+.\mvnw.cmd test
 ```
 
-Confirme no terminal que o Flyway concluiu sem erro e que a aplicação iniciou
-na porta 8080.
-
-## Parar e limpar somente o ambiente local
-
+A suíte geral usa banco de teste isolado. A integração PostgreSQL exige
+configuração própria; veja [testes](testes-e-contribuicao.md).
 Interrompa o Spring com `Ctrl+C`. Para parar o banco Docker:
 
 ```powershell
-docker compose -f docker-compose-db.yml down
+docker compose --env-file Auth.env -f docker-compose-db.yml down
 ```
 
-Não acrescente `-v` se quiser preservar o banco local.
+Não use `down -v`: ele remove o volume com os dados.
 
-## Problemas comuns
+## Outros ambientes e problemas comuns
 
-- **Porta 8080 ocupada:** defina `SERVER_PORT` em `Auth.env`.
-- **Banco recusou conexão:** confirme porta, usuário, senha e container saudável.
-- **CSS ausente:** execute `npm ci` e `npm run build:css`.
-- **OAuth indisponível:** configure as credenciais ou use login local.
-- **PowerShell bloqueou `.ps1`:** use `-ExecutionPolicy Bypass` somente no
-  processo indicado pelo guia de testes; não altere a política global.
+Linux/macOS usam `npm` e `./mvnw`; se necessário, execute `chmod +x mvnw`.
+Mantenha `Auth.env` na raiz e prefira JDK 26 para reproduzir o CI.
+
+| Sintoma | Conferir |
+| --- | --- |
+| Banco recusou conexão | Porta 5432/5433, senha, banco e saúde do serviço |
+| Senha mudou, mas banco não | Variáveis de criação não alteram volume PostgreSQL já inicializado |
+| Estilos ausentes | Executar `build:css`; Maven sozinho não compila CSS |
+| PowerShell bloqueou npm.ps1 | Usar `npm.cmd`; não mudar política global |
+| Porta 8080 ocupada | Definir `SERVER_PORT` em `Auth.env` e reiniciar |
+| Administração retornou 403 | ID no banco correto, conta ativa e processo reiniciado |
+| Variável parece ignorada | Ambiente do processo pode prevalecer sobre o arquivo |
+| Wrapper não iniciou | Conferir JDK, rede e `.\mvnw.cmd --version` |
+
+Logs privados ficam em `logs/`; uploads em `uploads/`. `LOG_DIR` e
+`UPLOAD_DIR` alteram esses destinos. Não envie essas pastas ao Git.
