@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 
 import com.library.demo.usuario.dominio.Usuario;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 /** Autorização global explícita, independente de cargos institucionais. */
 @Component
 public class AcessoAdministrativoPortal {
@@ -36,6 +38,11 @@ public class AcessoAdministrativoPortal {
     public boolean permitido(Authentication autenticacao) {
         return !administradores.isEmpty()
                 && contas.localizar(autenticacao).map(conta -> permitido(conta)).orElse(false);
+    }
+
+    public boolean permitido(Authentication autenticacao, HttpServletRequest requisicao) {
+        return !administradores.isEmpty()
+                && contas.localizar(autenticacao, requisicao).map(conta -> permitido(conta)).orElse(false);
     }
 
     public boolean permitido(Usuario conta) {
