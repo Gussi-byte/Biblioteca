@@ -1,100 +1,72 @@
 # Testes e contribuição
 
-## Ciclo de trabalho
+## Fluxo
 
-1. confira branch e worktree;
-2. localize consumidores e testes;
-3. implemente uma responsabilidade;
-4. rode o teste mais próximo;
-5. revise o diff;
-6. rode suítes completas e barreira;
-7. registre validação visual quando aplicável.
+1. Confira pasta, branch e mudanças locais.
+2. Identifique consumidores e testes.
+3. Faça uma mudança pequena e rode o teste mais próximo.
+4. Revise o diff e execute as verificações adequadas.
+5. Prepare commit/PR com revisão e autorização.
 
-## Comandos principais
+Fluxo: `feature/*`, `fix/*` ou `refactor/*` → `develop` → `main`.
+Hotfix de main precisa retornar às branches de desenvolvimento.
+Use Conventional Commits: `fix(reserva): bloqueia vínculo suspenso`.
+
+## Comandos
 
 ```powershell
-npm run build:css
-npm run check:css
-npm run test:js
-mvn.cmd test
-mvn.cmd clean verify
+npm.cmd run build:css
+npm.cmd run check:css
+npm.cmd run test:js
+.\mvnw.cmd clean verify
 git diff --check
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-Relatório JaCoCo: `target/site/jacoco/index.html` após `verify`.
+Teste Java pontual:
 
-## Evidência mínima
+```powershell
+.\mvnw.cmd "-Dtest=UsuarioServiceTest" test
+```
 
-| Mudança | Evidência |
+JaCoCo: `target/site/jacoco/index.html` após `verify`.
+Resultados recentes ficam somente no [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+
+## O que validar
+
+| Mudança | Verificação |
 | --- | --- |
-| domínio ou service | comportamento, erro e transação |
-| endpoint | acesso permitido, negado e isolamento |
-| autenticação | sucesso, falha, limite e privacidade |
-| upload | bytes, formato falso, dimensão e recodificação |
-| JavaScript | teste em `src/test/js` |
-| CSS ou HTML | build, arquitetura e validação visual |
-| migration | banco vazio, versão anterior e recuperação |
-| multibiblioteca | duas instituições e acesso cruzado negado |
+| Regra de negócio | Sucesso, recusa, transação e concorrência quando relevante |
+| Endpoint | Acesso permitido/negado, CSRF e isolamento institucional |
+| Autenticação/upload | Entrada inválida, limites e uso legítimo |
+| JavaScript | Suíte Node e comportamento no navegador |
+| HTML/CSS | Build, arquitetura e revisão visual |
+| Migration | PostgreSQL vazio, upgrade e recuperação |
+| Docker/CI | Scripts de proteção e smokes novo/legado no Linux |
 
-## Git
+O CI fornece PostgreSQL descartável ao `FlywayPostgresIntegrationTest`.
+Localmente ele é ignorado sem `TEST_POSTGRES_URL`, `TEST_POSTGRES_USERNAME`
+e `TEST_POSTGRES_PASSWORD`. Use exclusivamente banco descartável:
+testes podem recriar o schema. H2 não comprova compatibilidade PostgreSQL.
 
-Fluxo normal:
+`PortalRenderingHttpTest` usa HTTP real para detectar HTML truncado.
+MockMvc e DOM simulado em Node não substituem navegador, OAuth externo ou
+validação visual.
 
-```text
-feature/*, fix/* ou refactor/* → develop → main
-```
+## Integridade e Git
 
-Use Conventional Commits:
-
-```text
-feat(biblioteca): adiciona seleção institucional
-fix(reserva): bloqueia operação de vínculo suspenso
-refactor(frontend): organiza templates por contexto
-test(flyway): cobre backfill
-docs: consolida guias
-```
-
-Uma PR informa objetivo, solução, testes, riscos e pendências. Migration também
-informa versão, backfill, backup e recuperação.
-
-## Hook de integridade
-
-Instale uma vez por clone:
+Instale o hook uma vez por clone:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\git\instalar-hooks.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\instalar-hooks.ps1
 ```
 
-Antes do commit:
+Antes do commit, rode a barreira com `-Mode Staged`.
+Não versione secrets, dumps, backups, uploads novos, logs, `target`,
+`node_modules` ou bundles. Uploads legados autorizados têm manifesto;
+não apague arquivos somente por parecerem duplicados.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\git\verificar-integridade.ps1 -Mode Staged
-```
-
-Não versione `Auth.env`, `.env`, dumps, backups, uploads, `target`,
-`node_modules`, bundles ou logs. `--no-verify` exige inspeção e justificativa.
-
-Commit, push, PR, merge e deploy dependem de autorização explícita. Mudança
-visual também depende de revisão manual.
-
-## Checkpoint atual
-
-Em 06/11/2026, o gate local contabilizou 309 testes Java, sem falhas ou erros,
-com um teste PostgreSQL ignorado, e 98 testes JavaScript aprovados. Os testes
-incluem cadastro/login com perfil leitor, circulação/reserva, isolamento,
-CSRF e escape de conteúdo na galeria. O diagnóstico completo está nos guias
-Codex. Antes de publicar, ainda são necessários CI PostgreSQL, inspeção do
-commit pelo Verifly e revisão de segurança das dependências Java/imagem.
-
-Na preparação de `0.4.1`, a suíte Java repetiu o resultado acima e a suíte
-JavaScript passou a 99 testes, incluindo a reabertura única do changelog ao
-mudar de versão. O JAR `target/library-demo-0.4.1.jar` foi gerado e conferido.
-
-Para a falha de HTML truncado da galeria, execute
-`mvn.cmd "-Dtest=PortalRenderingHttpTest" test`. Esse teste inicia servidor
-HTTP real em loopback, usa H2 isolado e confirma uma primeira visita sem
-cookies e a proteção CSRF. MockMvc não cobre sozinho o envio parcial do HTML.
+A PR informa problema, solução, testes, limites e recuperação. Verifly aprova
+o **SHA commitado**, com worktree limpa. `Doctor` não equivale a inspeção;
+outro SHA exige nova aprovação.
+Detalhes: [workflow técnico](../codex/workflow-qualidade-git.md).

@@ -1,104 +1,78 @@
-# Arquitetura
+# Arquitetura e funcionamento
 
-## Visão geral
+## Dois ambientes, uma aplicação
 
-A Biblioteca Digital é um monólito modular Spring Boot com dois contextos de
-interface:
+O **portal** reúne a conta central, login, galeria e administração global.
+Cada **biblioteca** tem acervo, circulação, vínculos e tema institucional.
 
-- **Portal de Bibliotecas:** identidade central, autenticação e descoberta de
-  instituições;
-- **Biblioteca:** catálogo, acervo, circulação, usuários e identidade white
-  label de cada instituição.
+O backend é um monólito organizado por funcionalidades, com referências de DDD.
+Existem dependências cruzadas e entidades JPA; não é DDD puro nem microserviços.
+Versões e dependências estão em [pom.xml](../../pom.xml) e
+[package.json](../../package.json).
 
-Tecnologias principais: Java 26, Spring Boot 4.1, Spring Security, Thymeleaf,
-Data JPA, Flyway, PostgreSQL, JavaScript ES Modules e Lightning CSS.
+## Onde encontrar as responsabilidades
 
-## Organização do backend
+Pacotes em [com.library.demo](../../src/main/java/com/library/demo):
 
-O código usa package-by-feature. Cada módulo pode conter `dominio`,
-`aplicacao`, `persistencia`, `web` e `configuracao` conforme necessário.
-
-| Módulo | Responsabilidade |
+| Pacote | Responsabilidade |
 | --- | --- |
-| `biblioteca` | instituição, visibilidade, portal e vínculo institucional |
-| `usuario` | identidade global, autenticação, perfil e gestão |
-| `catalogo` | obra bibliográfica, edição e integração catalográfica |
-| `acervo` | registro e exemplar pertencentes a uma biblioteca |
-| `emprestimo` | empréstimo, devolução e renovação |
-| `reserva` | solicitação e decisão administrativa |
-| `notificacao` | mensagens e lembretes ao usuário |
-| `preferencia` | tema e identidade visual white label |
-| `integracao` | referências de serviços externos |
-| `compartilhado` | contratos transversais sem regra de negócio |
-| `configuracao` | segurança, tempo, web e propriedades globais |
+| `biblioteca` | Instituições, portal, contexto, vínculo e relatório da rede |
+| `usuario` | Conta global, autenticação, foto e gestão de usuários |
+| `catalogo` / `acervo` | Obras/edições; registros e exemplares por instituição |
+| `emprestimo` / `reserva` | Empréstimos, devoluções, renovações e reservas |
+| `notificacao` | Mensagens e lembretes |
+| `preferencia` / `integracao` | White label e referências externas |
+| `observabilidade` | Registro HTTP, diário privado e painel técnico |
+| `compartilhado` / `configuracao` | Contratos transversais e configuração |
 
-A separação é pragmática, não microserviços. Entidades ainda usam JPA e alguns
-módulos possuem dependências cruzadas que devem ser reduzidas incrementalmente.
+Dentro da funcionalidade, `web` recebe HTTP, `aplicacao` coordena o caso de
+uso, `dominio` representa regras/entidades e `persistencia` consulta ou grava.
+Não crie uma camada apenas para preencher essa estrutura.
 
-## Identidade e multibiblioteca
+## Classes para começar a leitura
 
-`Usuario` representa a conta global do portal.
-`VinculoUsuarioBiblioteca` contém perfil e estado dentro de uma instituição.
-Assim, a mesma pessoa pode ser leitora em uma biblioteca e administradora em
-outra.
+| Classe | O que faz |
+| --- | --- |
+| [UsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/UsuarioService.java) | Cadastro e operações da conta |
+| [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Gestão do vínculo e histórico institucional |
+| [ServicoVinculoBiblioteca](../../src/main/java/com/library/demo/biblioteca/aplicacao/ServicoVinculoBiblioteca.java) | Recupera/cria o vínculo na entrada |
+| [EmprestimoService](../../src/main/java/com/library/demo/emprestimo/aplicacao/EmprestimoService.java) | Empréstimo, renovação e devolução |
+| [CirculacaoAcervoService](../../src/main/java/com/library/demo/acervo/aplicacao/CirculacaoAcervoService.java) | Disponibilidade dos exemplares |
+| [ReservaService](../../src/main/java/com/library/demo/reserva/aplicacao/ReservaService.java) | Solicitação e regras de reserva |
+| [AtendimentoReservaService](../../src/main/java/com/library/demo/emprestimo/aplicacao/AtendimentoReservaService.java) | Atendimento de reserva como empréstimo |
+| [PainelLogsService](../../src/main/java/com/library/demo/observabilidade/aplicacao/PainelLogsService.java) | Filtros e indicadores técnicos |
+| [DiarioOperacional](../../src/main/java/com/library/demo/observabilidade/persistencia/DiarioOperacional.java) | Janela em memória e gravação JSONL |
 
-O servidor resolve a biblioteca ativa e o vínculo; um `bibliotecaId` enviado
-pelo navegador nunca é autorização. Bibliotecas públicas podem criar vínculo
-`LEITOR` no primeiro acesso. Bibliotecas privadas exigirão convite ou aprovação.
+## Fluxos e permissões
 
-O cadastro comum cria sempre um leitor. Na biblioteca padrão há compatibilidade
-para preservar o perfil de contas administrativas legadas; nas demais, um novo
-vínculo começa como leitor. Entrar novamente não altera o perfil nem reativa
-um vínculo suspenso.
+1. **Cadastro/login:** cria ou autentica a conta global e retorna ao portal.
+   Estar autenticado não comprova a posse de um e-mail local.
+2. **Entrar na biblioteca:** POST com CSRF cria/recupera vínculo de leitor.
+   Uma conta pode ser leitora em uma e administradora em outra. A biblioteca
+   padrão preserva cargos administrativos legados.
+3. **Reservar/emprestar:** valida conta, vínculo, instituição e disponibilidade.
+   Reserva aprovada pode originar empréstimo. Operações críticas usam transação
+   e bloqueios onde necessários.
+4. **Suspender:** mantém login global, mas bloqueia empréstimos, reservas e
+   renovações na instituição. Remover vínculo preserva conta e outras
+   bibliotecas; pendências de circulação impedem a remoção.
+5. **Voltar ao portal:** preserva a sessão. **Sair da conta:** encerra o login.
+6. **Administração global:** exige conta ativa autorizada em `PORTAL_ADMIN_IDS`;
+   cargo institucional não basta.
 
-Cadastro e login local/Google mantêm a conta no portal, sem criar vínculo nem
-conceder cargo institucional. Somente clicar em “Entrar na biblioteca”, já
-autenticado, cria ou recupera o vínculo. “Voltar ao portal” preserva a sessão;
-“Sair da conta” no portal encerra o login.
+Devoluções do mês são filtradas pela data real de devolução; não há exclusão
+mensal de histórico. A foto é editada no portal e reutilizada nas bibliotecas.
+Notificações ainda pertencem à conta global.
 
-A foto pertence à conta global: altere-a pelo ícone de câmera no painel da conta
-do portal. O recorte é circular e a mesma imagem aparece nas bibliotecas.
-O perfil da biblioteca apenas exibe a foto. Remover uma foto personalizada
-restaura a imagem do Google, quando disponível, ou as iniciais.
+## Entregue e planejado
 
-A gestão local lista somente pessoas vinculadas àquela biblioteca, incluindo
-as suspensas. “Remover vínculo” preserva a conta global e outras bibliotecas,
-mas apaga o histórico local encerrado. Empréstimos ativos e reservas em andamento
-impedem a remoção. Notificações ainda são globais e são preservadas.
+| Disponível | Ainda não entregue |
+| --- | --- |
+| Portal, galeria pública, login central, perfil e foto | Convites privados e confirmação do e-mail local |
+| Acervo, circulação e gestão local de vínculos | Solicitação/aprovação de novas bibliotecas no portal |
+| Central global, relatórios e logs internos | Gestão global nas abas Usuários, Bibliotecas e Feedback |
+| Filtros locais e detalhes da galeria | Distância, horários e status aberto/fechado calculados |
 
-O papel administrativo do portal ainda é uma evolução futura e não equivale a
-`ADMINISTRADOR` de todas as bibliotecas.
-
-## Catálogo, acervo e circulação
-
-- catálogo descreve obras e edições compartilháveis;
-- acervo vincula edição, biblioteca, registro e exemplares físicos;
-- reserva solicita uma obra disponível no contexto institucional;
-- empréstimo atende circulação direta ou uma reserva aprovada;
-- devolução e renovação preservam histórico e regras de acesso.
-
-Operações críticas usam transação, filtros por biblioteca e, quando necessário,
-locks de persistência.
-
-## Segurança resumida
-
-- senhas com BCrypt;
-- autenticação local e Google OIDC;
-- CSRF ativo;
-- autorização por rota, método e perfil;
-- sessão protegida contra fixation;
-- Remember-Me persistente e revogável;
-- queries parametrizadas;
-- uploads decodificados e reencodados;
-- limitação local de tentativas de login;
-- logs de autenticação pseudonimizados.
-
-Consulte a documentação Codex para riscos residuais e recuperação.
-
-## Dados e integrações
-
-PostgreSQL é o banco operacional. Flyway é a única fonte do schema; Hibernate
-usa `ddl-auto=validate`. Uploads ficam fora do classpath. Integrações externas:
-
-- Google OIDC, opcional no desenvolvimento;
-- Open Library e Covers Open Library, com URLs fixas e timeouts.
+Google OIDC e Open Library são integrações externas. Libphonenumber verifica
+estrutura do telefone, não sua existência ou posse. Segurança e mudanças ainda
+não publicadas constam do [checkpoint técnico](../codex/contexto-e-arquitetura.md#checkpoint).

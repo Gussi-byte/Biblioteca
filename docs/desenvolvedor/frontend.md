@@ -1,98 +1,61 @@
 # Frontend
 
-## HTML por contexto e módulo
+## Organização
 
-```text
-templates/
-├── portal/
-│   ├── inicio.html
-│   └── autenticacao/
-├── biblioteca/
-│   ├── inicio.html
-│   ├── acervo/
-│   ├── circulacao/
-│   └── usuario/
-└── fragments/
-```
+| Tipo | Compartilhado | Específico |
+| --- | --- | --- |
+| HTML | `templates/fragments/` | `templates/portal/` e `templates/biblioteca/` |
+| JavaScript | `static/js/compartilhado/` | `static/js/<funcionalidade>/` |
+| CSS | `static/css/components/` | `static/css/pages/<pagina>/` |
 
-Shells de rota ficam no contexto funcional. Partes exclusivas ficam em
-`partes/` ao lado do shell. `fragments/` contém apenas componentes reutilizados
-entre páginas. Não crie HTML na raiz de `templates/`.
-
-Mover um template exige atualizar a view name do controller, referências
-Thymeleaf e testes de arquitetura.
-
-Cabeçalho e rodapé do portal são reutilizados por
-`fragments/portal/cabecalho` e `fragments/portal/rodape`.
+A raiz é [src/main/resources](../../src/main/resources). Partes HTML exclusivas
+ficam em `partes/`, próximas à página; `fragments/` exige reutilização real.
+Mover arquivos exige atualizar controllers, referências Thymeleaf e testes,
+mas não exige mudar URLs públicas.
 
 ## JavaScript
 
-```text
-static/js/<feature>/
-├── <orquestrador>.js
-├── api/
-├── regras/
-└── componentes/
-```
+ES Modules por funcionalidade: `api/` para HTTP, `regras/` para funções sem
+DOM/rede, `componentes/` para interação e orquestrador para inicialização.
+Evite duplicação, handlers inline e globais em `window`. Imports usam `.js`.
 
-- `api`: transporte HTTP;
-- `regras`: funções sem DOM ou rede;
-- `componentes`: interação de uma região da tela;
-- raiz: composição e inicialização;
-- `compartilhado`: código usado por mais de uma feature.
-
-Use ES Modules. Evite globais em `window`, handlers inline e lógica extensa no
-orquestrador.
+Dados do servidor são exibidos como texto, sem inserir nomes, mensagens ou
+logs em `innerHTML`. Reutilize o cliente HTTP para CSRF e mensagens de erro.
 
 ## CSS
 
-```text
-static/css/
-├── entries/             ordem oficial da cascata
-├── pages/<pagina>/      estilos exclusivos
-├── components/          estilos compartilhados
-└── bundles/             saída gerada
-```
+| Referência | Uso |
+| --- | --- |
+| Lightning CSS | Compilar, agrupar, minificar e transformar compatibilidade |
+| BEM | Nomear componentes novos: `bloco__elemento--modificador` |
+| SMACSS | Separar base, layout, componentes, estados e tema |
+| ITCSS | Organizar cascata/especificidade, sem impor sete pastas |
 
-- Lightning CSS faz bundling, minificação e compatibilidade;
-- BEM é a convenção preferencial para componentes novos;
-- SMACSS orienta responsabilidades;
-- ITCSS orienta a ordem da cascata;
-- CSS Modules permanece desabilitado;
-- `theme.css` aplica white label depois do bundle e não recebe layout.
+`static/css/entries/` define a ordem dos imports; `bundles/` é saída gerada.
+Não edite bundles nem habilite CSS Modules. Classes legadas não precisam ser
+renomeadas em massa.
 
-Não edite `bundles/*.min.css` diretamente.
+Na biblioteca, `theme.css` vem depois do bundle para aplicar white label.
+Portal, login e cadastro têm identidade neutra. Tema não recebe layout estrutural.
 
-## Nomenclatura
-
-```text
-bloco
-bloco__elemento
-bloco--modificador
-is-estado / has-estado
-```
-
-Prefira nomes de responsabilidade. Evite nomes por cor, data, `novo`, `v2` ou
-`final`.
-
-## Comandos
+## Compilar e revisar
 
 ```powershell
-npm run build:css
-npm run check:css
-npm run test:js
+npm.cmd run build:css
+npm.cmd run check:css
+npm.cmd run test:js
 ```
 
-Mudança visual também exige inspeção em desktop, tablet e mobile, com teclado e
-estado de foco visível.
+Maven sozinho não produz bundles. Docker e CI executam o build CSS.
+Ao mover CSS, confira `url()`, cascata e aparência.
 
-A galeria concentra os pontos de quebra em `pages/galeria/responsive.css`:
-três, duas e uma coluna conforme o espaço disponível. Usa `rem` para fontes,
-ajustes e breakpoints; medidas fluidas para layout; `px` para detalhes finos.
-Para revisar, experimente larguras de 320, 375, 640, 768, 1024 e 1440px e zoom
-de 200%. Confira busca, filtros, navegação, paginação e modal sem rolagem lateral.
+Revise 320, 375, 640, 768, 1024 e 1440 px, zoom de 200%, teclado, foco, modais,
+nomes longos, imagens ausentes e rolagem lateral. Animações respeitam
+`prefers-reduced-motion`.
 
-No portal, “Bibliotecas” abre `/portal/bibliotecas`. Busca por texto, cidade e
-endereço, ordenação e paginação de 12 cards usam os dados públicos carregados.
-O modal reúne endereço, cidade, país e status de funcionamento. Horários e
-distância ainda não são calculados. Bibliotecas privadas não são publicadas.
+Portal compartilha cabeçalho, perfil, menu mobile e rodapé. Galeria tem 12
+cards por página e filtros locais; filtros secundários abrem em modal mobile.
+Recursos futuros ficam indisponíveis, sem simular operações ou status.
+
+Evite nova dependência quando HTML, SVG ou componentes existentes resolverem.
+Contratos detalhados: [frontend do Codex](../codex/frontend-e-pipeline.md).
