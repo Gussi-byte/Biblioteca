@@ -4,6 +4,7 @@ import { alternarMetricas, imprimirLogs, resumoImpressao } from './acoes.js';
 import { iniciarGrafico } from './grafico.js';
 import { iniciarDetalhesLogs } from './detalhes.js';
 import { renderizarRecorrencias } from './recorrencias.js';
+import { resumirArmazenamento } from './armazenamento.js';
 
 const NIVEIS = ['DEBUG', 'INFO', 'WARN', 'ERROR'];
 const CLASSIFICACAO = {
@@ -58,10 +59,10 @@ export function iniciarLogs(raiz) {
     const periodo = rotuloPeriodo(parametros.get('de'), parametros.get('ate'));
     raiz.querySelectorAll('[data-ops-period]').forEach(tag => { tag.textContent = periodo; });
     const armazenamento = dados.armazenamento;
-    estado.hidden = armazenamento.persistenciaDisponivel;
-    estado.textContent = armazenamento.persistenciaDisponivel ? ''
-      : 'Persistência indisponível ou desativada. Os registros desta instância estão apenas na memória.';
-    estado.classList.toggle('ops-logs__notice--warning', !armazenamento.persistenciaDisponivel);
+    const avisoArmazenamento = resumirArmazenamento(armazenamento);
+    estado.hidden = !avisoArmazenamento;
+    estado.textContent = avisoArmazenamento;
+    estado.classList.toggle('ops-logs__notice--warning', Boolean(avisoArmazenamento));
     buscar('[data-ops-alert]').hidden = !dados.alerta;
     buscar('[data-ops-alert]').textContent = `Atenção: ${dados.errosUltimosCincoMinutos} falhas 5xx nos últimos cinco minutos. Verifique os códigos recorrentes e os detalhes.`;
     const niveis = buscar('[data-ops-levels]');

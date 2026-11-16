@@ -87,7 +87,7 @@ export function iniciarGrafico(raiz) {
       let dados = dadosExistentes;
       if (!dados) {
         const parametros = new URLSearchParams({ de: new Date(intervaloConsultado.de).toISOString(), ate: new Date(intervaloConsultado.ate).toISOString() });
-        const resposta = await fetch(`${raiz.dataset.endpoint}?${parametros}`, {
+        const resposta = await fetch(`${raiz.dataset.serieEndpoint}?${parametros}`, {
           signal: atual.signal, credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' },
         });
         dados = await lerRespostaHttp(resposta, { mensagemPadrao: 'Não foi possível consultar o gráfico.', redirecionarParaLogin: true });

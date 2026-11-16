@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body>
-<section th:fragment="logs" class="ops-logs" data-ops-logs th:data-endpoint="@{/portal/administracao/logs/dados}" aria-label="Logs e estado da aplicação">
+<section th:fragment="logs" class="ops-logs" data-ops-logs th:data-endpoint="@{/portal/administracao/logs/dados}" th:data-serie-endpoint="@{/portal/administracao/logs/serie}" aria-label="Logs e estado da aplicação">
   <header class="ops-logs__hero">
     <svg class="ops-logs__hero-art" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">

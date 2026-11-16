@@ -81,6 +81,33 @@ class PainelLogsServiceTest {
             assertEquals(1, painel.serie().getFirst().requisicoes());
             assertEquals(1, painel.serie().getLast().requisicoes());
             assertTrue(painel.itens().stream().allMatch(item -> !item.instante().isBefore(inicio) && !item.instante().isAfter(agora)));
+            var serie = new PainelLogsService(diario, Clock.fixed(agora, ZoneOffset.UTC)).consultarSerie(inicio, agora);
+            assertEquals(painel.requisicoes(), serie.requisicoes());
+            assertEquals(painel.serie(), serie.serie());
+        } finally { diario.fechar(); }
+    }
+
+    @Test void serieLevePreservaContagensFalhasEIntervalosSemDados() {
+        var diario = new DiarioOperacional("ignorado", false);
+        try {
+            var service = new PainelLogsService(diario, Clock.fixed(agora, ZoneOffset.UTC));
+            var consulta = consulta(NivelLog.ERROR, 0);
+            var vazia = service.consultarSerie(consulta.de(), consulta.ate());
+            assertEquals(0, vazia.requisicoes());
+            assertEquals(24, vazia.serie().size());
+            assertTrue(vazia.serie().stream().allMatch(ponto -> ponto.requisicoes() == 0 && ponto.erros() == 0));
+            diario.registrar(evento(true, 10));
+            diario.registrar(evento(false, 50));
+            var completa = service.consultar(consulta);
+            var leve = service.consultarSerie(consulta.de(), consulta.ate());
+            assertEquals(agora, leve.consultadoEm());
+            assertEquals(completa.requisicoes(), leve.requisicoes());
+            assertEquals(completa.serie(), leve.serie());
+            assertEquals(1, leve.serie().stream().mapToLong(ponto -> ponto.erros()).sum());
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.consultarSerie(agora.minusSeconds(604801), agora));
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.consultarSerie(agora, agora.minusSeconds(1)));
         } finally { diario.fechar(); }
     }
 
