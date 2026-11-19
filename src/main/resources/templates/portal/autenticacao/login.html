@@ -1,10 +1,11 @@
 <!doctype html>
-<html
+<html data-portal
   lang="pt-BR"
   xmlns:th="http://www.thymeleaf.org"
 >
   <head>
     <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login | Portal de Bibliotecas</title>
     <link rel="icon" th:href="@{/img/logo_generica.png}" />
@@ -38,7 +39,7 @@
     />
   </head>
 
-  <body>
+  <body class="portal-auth-page">
     <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <main class="login-page">
       <section class="brand-panel">
@@ -78,6 +79,7 @@
 
       <section class="form-panel">
         <div class="login-card">
+          <button th:replace="~{fragments/portal/aparencia :: alternar}"></button>
           <a
             th:href="@{/portal}"
             class="back-home"
@@ -101,6 +103,11 @@
             th:if="${param.erro != null}"
           >
             E-mail ou senha inválidos, ou a conta está desativada.
+          </div>
+
+          <div class="auth-message auth-message--error" role="alert"
+               th:if="${param.sessao != null and param.sessao[0] == 'limite'}">
+            Sua sessão foi encerrada após outro acesso à conta. Entre novamente para continuar.
           </div>
 
           <div

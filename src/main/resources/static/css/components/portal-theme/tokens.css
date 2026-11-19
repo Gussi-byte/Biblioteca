@@ -1,0 +1,53 @@
+:root[data-portal] {
+  color-scheme: light;
+  --portal-control: #ffffff;
+  --portal-control-hover: #eeeaf3;
+  --portal-control-text: #49385f;
+  --portal-control-border: #d7dce1;
+  --portal-focus-ring: #80649b;
+}
+
+/* Exclusivo de tela: impressão mantém o tema claro original. */
+@media screen {
+  :root[data-portal][data-portal-theme="dark"] {
+    color-scheme: dark;
+    --portal-page-color: #111720;
+    --portal-button-color: #52617a;
+    --portal-text-color: #f0f3f8;
+    --portal-accent-color: #bca9d5;
+    --portal-accent-strong: #d0bfe5;
+    --portal-accent-soft: #302b40;
+    --portal-primary: #c7d1e0;
+    --portal-primary-strong: #303d52;
+    --portal-primary-soft: #293344;
+    --portal-text: #c3cbd7;
+    --portal-muted: #a6b0c0;
+    --portal-border: #465063;
+    --portal-surface: #1c2532;
+    --portal-shadow: 0 0 0;
+    --portal-control: #222c3b;
+    --portal-control-hover: #343349;
+    --portal-control-text: #e0d5f0;
+    --portal-control-border: #4b5669;
+    --portal-focus-ring: #cbb6ed;
+    --theme-primary: #647797;
+    --theme-primary-strong: #36465f;
+    --theme-primary-dark: #1b2637;
+    --theme-primary-bright: #7e8fac;
+    --theme-primary-soft: #29364a;
+    --theme-primary-pale: #222d3c;
+    --theme-on-primary: #ffffff;
+    --theme-accent: #b7c3d3;
+    --theme-accent-strong: #c6b6e1;
+    --theme-on-accent: #111720;
+    --theme-canvas: #111720;
+    --theme-surface: #1c2532;
+    --theme-surface-alt: #273344;
+    --theme-text: #f0f3f8;
+    --theme-text-soft: #c3cbd7;
+    --theme-text-muted: #a6b0c0;
+    --theme-border: #465063;
+    --theme-focus: #cbb6ed;
+    --theme-shadow-color: 0 0 0;
+  }
+}

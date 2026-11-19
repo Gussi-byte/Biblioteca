@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html data-portal lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Administração | Portal de Bibliotecas</title>
@@ -42,7 +43,7 @@
 
         </div>
         <div class="admin-hub__welcome-meta">
-          <a class="admin-hub__back" th:href="@{/portal}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar ao portal</a>
+          <a class="admin-hub__back" th:href="@{/portal}" aria-label="Voltar ao portal"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="admin-hub__back-full">Voltar ao portal</span><span class="admin-hub__back-short">Voltar</span></a>
           <div class="admin-hub__welcome-status">
             <p class="admin-hub__stamp">Última consulta: <time th:datetime="${relatorio.geradoEm}" th:text="${#temporals.format(relatorio.geradoEm, 'dd/MM/yyyy · HH:mm')}"></time></p>
           </div>
@@ -53,11 +54,11 @@
       <h2 class="admin-hub__menu-title" id="admin-menu-title">Menu</h2>
       <nav class="admin-hub__navigation" aria-label="Áreas da administração" role="tablist" data-admin-tabs>
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-visao-geral" aria-selected="true" aria-controls="admin-panel-visao-geral" data-admin-tab="visao-geral"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>Visão geral</span></button>
-        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-usuarios" aria-selected="false" aria-controls="admin-panel-usuarios" tabindex="-1" data-admin-tab="usuarios"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Usuários</span><small>Em breve</small></button>
-        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-bibliotecas" aria-selected="false" aria-controls="admin-panel-bibliotecas" tabindex="-1" data-admin-tab="bibliotecas"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Bibliotecas</span><small>Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-usuarios" aria-selected="false" aria-controls="admin-panel-usuarios" tabindex="-1" aria-disabled="true" aria-describedby="admin-status-usuarios" data-admin-tab="usuarios"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Usuários</span><small id="admin-status-usuarios">Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-bibliotecas" aria-selected="false" aria-controls="admin-panel-bibliotecas" tabindex="-1" aria-disabled="true" aria-describedby="admin-status-bibliotecas" data-admin-tab="bibliotecas"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Bibliotecas</span><small id="admin-status-bibliotecas">Em breve</small></button>
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-relatorios" aria-selected="false" aria-controls="admin-panel-relatorios" tabindex="-1" data-admin-tab="relatorios"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Relatórios</span></button>
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-logs" aria-selected="false" aria-controls="admin-panel-logs" tabindex="-1" data-admin-tab="logs"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span>Logs</span></button>
-        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-feedback" aria-selected="false" aria-controls="admin-panel-feedback" tabindex="-1" data-admin-tab="feedback"><i class="fa-regular fa-comments" aria-hidden="true"></i><span>Feedback</span><small>Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-feedback" aria-selected="false" aria-controls="admin-panel-feedback" tabindex="-1" aria-disabled="true" aria-describedby="admin-status-feedback" data-admin-tab="feedback"><i class="fa-regular fa-comments" aria-hidden="true"></i><span>Feedback</span><small id="admin-status-feedback">Em breve</small></button>
       </nav>
       </section>
 

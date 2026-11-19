@@ -49,9 +49,9 @@
       <p class="ops-logs__chart-intro">Quantidade de requisições e falhas do servidor em cada intervalo.</p>
       <p class="ops-logs__chart-period" data-ops-chart-period>Aguardando consulta</p>
       <div class="ops-logs__timeline-row">
-        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-prev aria-label="Ver intervalo anterior, até uma hora" title="Intervalo anterior" disabled>‹</button>
+        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-prev aria-label="Ver intervalo anterior, até uma hora" title="Intervalo anterior" disabled><span aria-hidden="true">‹</span><span class="ops-logs__chart-arrow-label">Anterior</span></button>
         <div class="ops-logs__plot"><svg class="ops-logs__timeline" viewBox="0 0 640 240" role="img" aria-label="Requisições e falhas por horário" data-ops-chart></svg><p class="ops-logs__chart-state" data-ops-chart-state role="status" aria-live="polite" hidden></p></div>
-        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-next aria-label="Ver intervalo seguinte, até uma hora" title="Intervalo seguinte" disabled>›</button>
+        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-next aria-label="Ver intervalo seguinte, até uma hora" title="Intervalo seguinte" disabled><span class="ops-logs__chart-arrow-label">Próximo</span><span aria-hidden="true">›</span></button>
       </div>
       <div class="ops-logs__legend"><span><i aria-hidden="true"></i> Todas as requisições</span><span><i aria-hidden="true"></i> Falhas HTTP 5xx</span></div>
     </article>

@@ -18,9 +18,11 @@
         <div class="portal-header__settings">
           <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>
         </div>
+        <button th:replace="~{fragments/portal/aparencia :: alternar}"></button>
         <a th:if="${usuarioLogado == null}" class="portal-header__access" th:href="@{/cadastro}" aria-label="Entrar ou criar conta">
           <i class="fa-solid fa-user" aria-hidden="true"></i>
-          <span>Entrar / Criar conta</span>
+          <span class="portal-header__access-label">Entrar / Criar conta</span>
+          <span class="portal-header__access-compact" aria-hidden="true">Entrar</span>
         </a>
         <th:block th:if="${usuarioLogado != null}">
           <div th:replace="~{fragments/portal/perfil :: perfil(${usuarioLogado})}"></div>

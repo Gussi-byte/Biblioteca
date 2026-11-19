@@ -1,5 +1,9 @@
 @import "../components/autenticacao/foundation.css";
 @import "../components/autenticacao/institutional-panel.css";
+@import "../components/toast.css";
 @import "../pages/login/form-shell.css";
 @import "../pages/login/form-controls.css";
 @import "../pages/login/responsive.css";
+
+@import "../components/portal-theme.css";
+@import "../components/portal-theme/auth.css";

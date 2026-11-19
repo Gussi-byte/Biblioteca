@@ -33,6 +33,8 @@ async function requisicaoComCsrf(url, opcoes = {}) {
   const headers = new Headers(opcoes.headers || {});
 
   headers.set(headerName, token);
+  const contexto = document.querySelector('meta[name="_contexto_navegacao"]')?.getAttribute("content");
+  if (contexto) headers.set("X-Contexto-Navegacao", contexto);
 
   return fetch(url, {
     ...opcoes,

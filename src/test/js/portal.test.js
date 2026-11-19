@@ -49,6 +49,50 @@ test("abas administrativas alternam painéis locais com ARIA, foco e teclado", (
   assert.doesNotThrow(() => iniciarAbasAdministracao(null));
 });
 
+test("abas em preparação recebem foco explicativo sem abrir painéis por clique, teclado ou atalho", () => {
+  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'logs', 'feedback'];
+  const indisponiveis = new Set(['usuarios', 'bibliotecas', 'feedback']);
+  const abas = nomes.map(nome => {
+    const atributos = { 'aria-selected': nome === 'usuarios' ? 'true' : 'false',
+      'aria-disabled': String(indisponiveis.has(nome)) };
+    return { dataset: { adminTab: nome }, eventos: {}, focos: 0,
+      setAttribute: (chave, valor) => { atributos[chave] = valor; },
+      getAttribute: chave => atributos[chave],
+      addEventListener(tipo, acao) { this.eventos[tipo] = acao; },
+      focus() { this.focos++; } };
+  });
+  const paineis = nomes.map(nome => ({ dataset: { adminPanel: nome }, hidden: true }));
+  const atalho = { dataset: { adminOpen: 'usuarios' },
+    addEventListener(_, acao) { this.abrir = acao; } };
+  iniciarAbasAdministracao({ querySelectorAll: seletor => seletor === '[data-admin-tab]' ? abas
+    : seletor === '[data-admin-panel]' ? paineis : [atalho] });
+  const painelAtivo = () => paineis.filter(p => !p.hidden).map(p => p.dataset.adminPanel);
+  assert.deepEqual(painelAtivo(), ['visao-geral'], 'seleção indisponível usa uma aba funcional');
+  for (const nome of indisponiveis) {
+    const aba = abas.find(a => a.dataset.adminTab === nome);
+    aba.eventos.click();
+    assert.equal(aba.getAttribute('aria-selected'), 'false');
+    assert.deepEqual(painelAtivo(), ['visao-geral']);
+  }
+  atalho.abrir();
+  assert.deepEqual(painelAtivo(), ['visao-geral']);
+  const direita = { key: 'ArrowRight', preventDefault() {} };
+  abas[0].eventos.keydown(direita);
+  assert.equal(abas[1].focos, 1);
+  assert.equal(abas[1].tabIndex, 0);
+  assert.equal(abas.filter(a => a.tabIndex === 0).length, 1);
+  assert.deepEqual(painelAtivo(), ['visao-geral']);
+  abas[1].eventos.click(); // Enter/Espaço também acionam o clique nativo do botão.
+  assert.deepEqual(painelAtivo(), ['visao-geral']);
+  abas[1].eventos.keydown(direita);
+  assert.equal(abas[2].focos, 1);
+  abas[2].eventos.keydown(direita);
+  assert.deepEqual(painelAtivo(), ['relatorios']);
+  assert.equal(abas[3].getAttribute('aria-selected'), 'true');
+  abas[4].eventos.click();
+  assert.deepEqual(painelAtivo(), ['logs']);
+});
+
 test("menu mobile mantém foco, ARIA e rolagem consistentes ao fechar ou mudar para desktop", () => {
   const eventos = {};
   const classes = new Set();

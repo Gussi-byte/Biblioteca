@@ -4,8 +4,9 @@ Para preparar o ambiente local, siga [Instalar e executar](Guia_Dev.md).
 
 ## Banco e portas
 
-PostgreSQL 16 é o banco operacional. Flyway aplica o schema até **V15**;
-Hibernate usa `ddl-auto=validate`.
+PostgreSQL 16 é o banco operacional. O código local inclui **V16**, que cria
+`preferencias_portal_usuario` para salvar o tema da conta. A produção permanece
+na V15 até publicação aprovada. Hibernate usa `ddl-auto=validate`.
 
 - Comuns: [db/migration](../../src/main/resources/db/migration).
 - Específicas: [db/migration-postgresql](../../src/main/resources/db/migration-postgresql).
@@ -48,7 +49,6 @@ não é histórico completo ou imutável.
 | --- | --- |
 | `SERVER_HOST`, `SERVER_PORT`, `SERVER_USER` | Destino SSH |
 | `SSH_PRIVATE_KEY` | Credencial SSH |
-| `SERVER_FINGERPRINT` | Identidade SHA256 do host, exigida pelo lote local |
 | `DB_PASSWORD` | Senha do banco |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth de produção |
 | `REMEMBER_ME_KEY` | Chave estável com pelo menos 32 caracteres |
@@ -57,14 +57,10 @@ não é histórico completo ou imutável.
 Secrets são injetados pelo workflow. Alterá-los não atualiza o contêiner já
 rodando: é necessária nova publicação/recriação. Confira IDs no banco remoto.
 
-Fingerprint não é aleatória. A infraestrutura confirma a chave negociada
-pelo SSH por canal confiável. Exemplo executado **no servidor**:
-
-```bash
-ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256
-```
-
-Cadastre somente `SHA256:...`; divergência exige investigação, não bypass.
+A exigência de fingerprint foi retirada localmente por solicitação do usuário
+em 17/11/2026. SSH/SCP continuam usando `SSH_PRIVATE_KEY`, mas não conferem
+uma identidade de servidor previamente fixada. O risco de interceptação
+continua aberto; não apresentar a retirada como correção de segurança.
 
 ## Publicação e recuperação
 
@@ -72,8 +68,17 @@ O [workflow principal](../../.github/workflows/deploy.yml) valida integridade,
 CSS, JavaScript, PostgreSQL, dependências e imagem. PRs para main testam a imagem
 sem publicar; o deploy em main usa o digest analisado.
 
+Os comandos de deploy, diagnóstico e retenção estão em
+[`scripts/deploy`](../../scripts/deploy). O workflow envia o script do checkout
+pela conexão SSH existente, sem instalar scripts no servidor. Não execute
+esses comandos de produção para testar localmente: use os testes sintéticos
+de `scripts/ci/protecoes-workflows.test.mjs`.
+
+O build de main salva cache Docker; PRs só o consultam. Isso não elimina
+testes ou análises de segurança. O ganho de tempo ainda será medido no CI.
+
 O **lote local de mitigação** acrescenta serialização com a retenção, validação
-do SHA atual de main, fingerprint obrigatória, HTTP com HTML completo e promoção
+do SHA atual de main, HTTP com HTML completo e promoção
 de versão/latest após deploy saudável. Ainda depende de integração e CI.
 
 A [retenção](../../.github/workflows/retencao-backups.yml) preparada mantém os

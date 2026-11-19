@@ -47,8 +47,44 @@ class PortalRenderingHttpTest {
         assertTrue(resposta.body().contains("name=\"_csrf\""));
         assertTrue(resposta.body().contains("/js/portal/galeria.js"));
         assertTrue(resposta.body().contains("portal-footer__version"));
+        assertTrue(resposta.body().contains("<html data-portal"));
+        assertTrue(resposta.body().contains("data-portal-theme-toggle"));
+        assertTrue(resposta.body().contains("/js/portal/tema-inicial.js"));
+        assertTrue(resposta.body().indexOf("/js/portal/tema-inicial.js")
+                < resposta.body().indexOf("/css/bundles/galeria.min.css"));
         assertTrue(resposta.headers().allValues("set-cookie").stream()
                 .anyMatch(cookie -> cookie.startsWith("JSESSIONID=")));
+    }
+
+    @Test
+    void acessoCentralDeveOferecerTemaSemCarregarWhiteLabelInstitucional() throws Exception {
+        for (String caminho : new String[] { "/portal", "/login", "/cadastro" }) {
+            var resposta = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + caminho))
+                    .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, resposta.statusCode());
+            assertTrue(resposta.body().contains("<html data-portal"));
+            assertTrue(resposta.body().contains("/js/portal/tema-inicial.js"));
+            assertTrue(resposta.body().contains("data-portal-theme-toggle"));
+            assertTrue(!resposta.body().contains("/css/components/theme.css"));
+        }
+    }
+
+    @Test
+    void paginasPublicasDevemEntregarCspAplicadaNaRespostaHttpReal() throws Exception {
+        for (String caminho : new String[] { "/portal", "/portal/bibliotecas", "/login", "/cadastro" }) {
+            var resposta = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + caminho))
+                    .timeout(Duration.ofSeconds(10)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, resposta.statusCode());
+            var politicas = resposta.headers().allValues("Content-Security-Policy");
+            assertEquals(1, politicas.size(), "Evitar políticas conflitantes na mesma resposta.");
+            String aplicada = politicas.getFirst();
+            assertTrue(aplicada.contains("script-src 'self';"));
+            assertTrue(aplicada.contains("script-src-attr 'none';"));
+            assertTrue(aplicada.contains("form-action 'self' https://accounts.google.com"));
+            assertTrue(!aplicada.contains("'unsafe-inline'"));
+            assertTrue(!aplicada.contains("'unsafe-eval'"));
+            assertTrue(resposta.body().contains("</html>"));
+        }
     }
 
     @Test

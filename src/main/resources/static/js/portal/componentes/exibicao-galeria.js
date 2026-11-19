@@ -1,12 +1,14 @@
 export function iniciarExibicaoGaleria(raiz) {
   const grade = raiz.querySelector("[data-gallery-grid]");
   if (!grade) return;
-  const botoes = [...raiz.querySelectorAll("[data-gallery-layout]")];
+  const botao = raiz.querySelector("[data-gallery-layout-toggle]");
+  if (!botao) return;
   const alterar = (modo) => {
     grade.dataset.layout = modo === "compacto" ? "compacto" : "completo";
-    botoes.forEach((botao) => botao.setAttribute("aria-pressed",
-      String(botao.dataset.galleryLayout === grade.dataset.layout)));
+    const compacto = grade.dataset.layout === "compacto";
+    botao.setAttribute("aria-checked", String(compacto));
+    botao.title = compacto ? "Usar exibição completa" : "Usar exibição compacta";
   };
-  botoes.forEach((botao) => botao.addEventListener("click", () => alterar(botao.dataset.galleryLayout)));
+  botao.addEventListener("click", () => alterar(grade.dataset.layout === "compacto" ? "completo" : "compacto"));
   alterar("completo");
 }

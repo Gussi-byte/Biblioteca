@@ -26,20 +26,17 @@ public class GoogleAccountController {
 
     @PostMapping("/entrar")
     public String iniciarLogin(HttpSession sessao) {
-        SessaoOAuthGoogle.iniciarLogin(sessao);
-        return "redirect:/oauth2/authorization/google";
+        return "redirect:/oauth2/authorization/google?fluxo=" + SessaoOAuthGoogle.iniciarLogin(sessao);
     }
 
     @PostMapping("/cadastrar")
     public String iniciarCadastro(HttpSession sessao) {
-        SessaoOAuthGoogle.iniciarCadastro(sessao);
-        return "redirect:/oauth2/authorization/google";
+        return "redirect:/oauth2/authorization/google?fluxo=" + SessaoOAuthGoogle.iniciarCadastro(sessao);
     }
 
     @PostMapping("/vincular")
     public String iniciarVinculo(HttpSession sessao) {
         Usuario usuario = usuarioAutenticado.obter();
-        SessaoOAuthGoogle.iniciarVinculo(sessao, usuario.getId());
-        return "redirect:/oauth2/authorization/google";
+        return "redirect:/oauth2/authorization/google?fluxo=" + SessaoOAuthGoogle.iniciarVinculo(sessao, usuario.getId());
     }
 }

@@ -40,6 +40,106 @@ HttpOnly não impede que XSS opere pela sessão. SameSite não substitui CSRF.
 Proxy deve remover headers Forwarded/X-Forwarded-* não confiáveis antes de
 definir os seus. O repositório não comprova configuração efetiva do proxy.
 
+### Dispositivos, abas e aparência da conta
+
+**Lote local de 17/11:** até três sessões autenticadas por conta, por instância.
+`AUTH_MAX_SESSIONS` permite 1–10; padrão 3 sem secret novo. No quarto login,
+expira a sessão menos recentemente utilizada. Login local, OIDC e Remember-Me
+são agrupados pelo ID global em `RegistroSessoesConta`, sem depender de e-mail,
+subject, foto ou cargos como chave de comparação. Registro/expiração têm seção
+crítica curta para manter o teto também em logins paralelos; a resolução da conta
+fica fora dela. O filtro consulta o registro em memória, sem SELECT por acesso.
+
+Spring verifica a expiração no próximo pedido: API recebe JSON 401
+`AUTH_SESSION_LIMIT`, navegação recebe `/login?sessao=limite`; cookies da sessão
+encerrada são removidos. Publisher Servlet libera registros no logout, timeout
+e troca do ID. Requisição já autorizada/em andamento pode concluir: não cancelar
+transação confirmada nem prometer interrupção instantânea de um dispositivo.
+Logout de um aparelho preserva as outras HttpSessions autenticadas. A política
+JDBC existente de logout/expiração pode revogar os lembretes persistentes da
+conta; isso não encerra essas outras HttpSessions. Não há gestão visual de
+dispositivos, expulsão remota sob demanda ou controle distribuído entre réplicas.
+
+Abas do mesmo navegador contam como uma sessão e ainda compartilham a biblioteca
+selecionada. `FiltroSerializacaoSessao` ordena mutações, login/logout e callback
+OIDC **antes** de carregar o SecurityContext. Dispositivos distintos não
+compartilham esse monitor. `FiltroContextoNavegacao` congela autenticação,
+instituição e marcador sob o mesmo monitor; leituras seguem paralelas após o
+snapshot. A fachada substitui/persiste um novo SecurityContext ao trocar cargos
+ou identidade, sem modificar o objeto de outra request em voo.
+
+O HTML autenticado recebe marcador opaco da navegação. Formulários e o cliente
+CSRF o enviam por `_contexto_navegacao` ou `X-Contexto-Navegacao`. Login, entrada
+institucional e volta ao portal renovam o marcador. Escrita de página antiga
+recebe 409 `NAVIGATION_CONTEXT_CHANGED` e orientação para atualizar. Não
+sincronizar esse marcador por localStorage/BroadcastChannel: isso validaria o
+formulário antigo silenciosamente. O marcador **não escolhe** conta/biblioteca,
+não concede permissão nem substitui CSRF. Clientes legados sem marcador mantêm
+o contrato anterior; a seleção ainda é da sessão. GETs antigos podem refletir
+a seleção atual, e as telas não recebem mudanças em tempo real. Isolamento
+completo de bibliotecas por aba exige contexto institucional explícito nas URLs
+e APIs, tratado em lote próprio. Escritas longas na mesma sessão podem fazer
+outras requisições aguardarem o snapshot; medir antes de ampliar o lock.
+
+`SessaoOAuthGoogle` guarda até cinco intenções de início, cada uma com nonce.
+`RepositorioAutorizacaoGoogle` associa a intenção ao state gerado pelo Spring,
+com até cinco autorizações e dez minutos de validade por sessão. Consumo único,
+isolamento entre sessões e recusa após troca de navegação impedem reutilizar
+contexto de cadastro/vínculo de outra aba. Não registrar state, nonce, cookies
+ou URL de callback com query. OIDC continua validando state, nonce e tokens
+pelo Spring; testes locais não fazem autenticação real contra Google.
+
+Testes: `SessoesSimultaneasHttpTest` usa servidor real, CookieManager separado
+por aparelho e H2; `RegistroSessoesContaTest` testa oito registros paralelos e
+contagem local/OIDC; `RepositorioAutorizacaoGoogleTest` testa retornos invertidos,
+replay, state inválido, troca de navegação, limite e validade. O controle atual
+depende de uma única instância com HttpSession em memória; antes de adicionar
+réplicas, projetar armazenamento/registro compartilhados e expiração coerente.
+
+Validação final local: 403 testes Java executados, zero falhas/erros, um teste
+PostgreSQL ignorado; 142 testes JavaScript aprovados. Execução e limites no
+[checkpoint](contexto-e-arquitetura.md#checkpoint). Não confundir com aprovação
+de CI, Verifly ou ambiente de produção.
+
+### Operações de circulação entre abas/dispositivos
+
+Reserva e empréstimo bloqueiam obra/registro/exemplar no banco; reservas têm
+`@Version`, e retirada bloqueia a reserva. O monitor HTTP não substitui essas
+transações: sessões diferentes e tarefas agendadas não passam pelo mesmo lock.
+O lote corrige ausência de exemplar elegível e cancelamento de reserva já
+alterada para `ExcecaoConflitoNegocio` (HTTP 409), sem alterar schema ou eliminar
+os erros internos de registro/exemplar ausente que indicam inconsistência.
+
+`ConcorrenciaCirculacaoTest` executa duas threads/transações reais em cada um de
+cinco cenários: reserva duplicada, empréstimo duplicado, reserva × empréstimo,
+cancelamento duplicado e cancelamento × retirada. Confere uma única confirmação
+e o estado final. Em H2 houve deadlock 40001 com rollback de uma transação,
+tratado pela camada HTTP como 409. Não houve dupla confirmação nos casos
+executados. Revisar ordem de aquisição dos locks e reproduzir no PostgreSQL
+antes de concluir sobre frequência/latência. Não aplicar retry automático em
+POST sem idempotência: o cliente pode não saber se a primeira ação confirmou.
+
+Achado separado no teste: `/api/usuarios/me` ainda depende de vínculo
+institucional em `UsuarioService.buscarPerfil`; conta global sem vínculo pode
+receber 500. Os probes de sessão usam a API global de tema para não confundir
+esse contrato legado com a contagem de sessões. Corrigir o contrato de perfil
+global em lote próprio, sem criar vínculo automaticamente para fazer o GET passar.
+
+V16 cria preferência em tabela separada da conta, sem copiar senha/cargo/vínculo.
+PUT usa identidade da sessão; `X-Portal-Conta` só recusa escrita de uma página
+de outra conta. CSRF, conta global ativa, validação de enum e FK/CHECK permanecem
+obrigatórios. Bloqueio pessimista da conta serializa a primeira criação; depois
+a última gravação confirmada prevalece. Aparência não concede autorização.
+GET não cria vínculo nem escreve preferência; cache por ID não autentica ninguém.
+Cache/visitante e preferência da conta são separados. O header de conta da API
+de tema é mantido, além do marcador geral de navegação do lote de sessões.
+
+Evidência local deste lote: 111 testes Java, 139 JavaScript e Chrome sintético
+com tema de conta, CSRF e Cropper sob CSP aplicada. Migrations vazia/upgrade
+V15→V16 foram verificadas em H2; PostgreSQL/CI e dispositivos reais continuam
+pendentes. Esses números pertencem ao lote anterior de aparência; a limitação
+de sessões foi acrescentada depois, conforme os testes no checkpoint. Sem deploy.
+
 ### Reutilização da identidade por requisição
 
 [FachadaUsuarioAutenticado](../../src/main/java/com/library/demo/usuario/seguranca/FachadaUsuarioAutenticado.java)
@@ -66,9 +166,11 @@ Não extrapolar para latência ou carga real de produção.
 - JPA/JDBC parametrizado; não concatenar entrada em SQL.
 - Thymeleaf escapa conteúdo; JS usa textContent para nomes/mensagens/logs.
   Não confiar em conteúdo externo por ter vindo do banco.
-- CSP efetiva básica: base-uri self, object-src none, frame-ancestors none.
-  **CSP completa continua Report-Only**, com permissões legadas como estilo
-  inline. Não afirmar bloqueio completo de XSS.
+- CSP aplicada: base-uri self, object-src none, frame-ancestors none,
+  script-src self, script-src-attr none e form-action self/accounts.google.com.
+  Não permitir scripts inline, eval, scripts data:/blob: ou hosts arbitrários.
+  **As demais restrições de recursos continuam Report-Only**; não afirmar
+  bloqueio completo de XSS nem isolamento de todo conteúdo servido na origem.
 - Headers incluem nosniff, frame deny, Strict-Origin-When-Cross-Origin,
   Permissions-Policy e HSTS sob HTTPS, sem preload/includeSubDomains.
   Antes de endurecer CSP, testar OAuth, fontes, estilos, formulários e uploads.
@@ -88,6 +190,32 @@ preservar 400/401/403/404/409, 503 para indisponibilidade de dados e 500 para
 inesperados. Não converter todo erro de framework em 500.
 Mensagens públicas fixas não revelam SQL, stack, caminhos ou causas internas.
 Contêiner não expõe exception, stack trace, binding ou mensagem técnica.
+
+### CSP: endurecimento local de 17/11/2026
+
+A etapa aplica scripts e destinos de formulário a portal e bibliotecas.
+Scripts ES, bootstrap de tema e Cropper/WebJar são da própria origem. O POST
+local do Google redireciona ao provedor: `accounts.google.com` é exceção
+explícita de form-action; não substituir por self isolado nem por https: amplo.
+
+A política completa em observação reutiliza as diretivas aplicadas. Inclui
+blob: somente em img-src para os recortes, e imagens HTTPS de
+*.googleusercontent.com para fotos OAuth. Estilos inline continuam tolerados
+na política em observação por causa dos componentes dinâmicos. Report-Only
+gera avisos no navegador; não há coletor remoto configurado por essa etapa.
+
+Evidência local: 36 testes Java aprovados (24 de arquitetura, sete de injeção,
+quatro HTTP real e um de headers). Chrome com página sintética, política do
+fonte e scripts reais bloqueou inline, handlers, javascript:, eval, scripts
+data:/blob:/outra origem e formulário externo; zero requisições ao receptor
+de ataque local. Tema, formulário local e recorte PNG pelo Cropper funcionaram.
+Redirecionamento ao Google foi interceptado no navegador: não equivale a
+autenticação OAuth real. Provas temporárias ficaram fora do repositório.
+
+Antes de promover imagens/fontes/frames/conexões: validar todos os contextos,
+recortes de marca/avatar, mapas, impressão, fotos Google e recursos do proxy.
+Não adicionar unsafe-inline/unsafe-eval a scripts para resolver incompatibilidade.
+Sem mudança de workflow, infraestrutura, sessão, banco ou autorização neste lote.
 
 ## Diário técnico: escopo e privacidade
 
@@ -118,6 +246,13 @@ Rotas desconhecidas usam padrão seguro; só lista explícita de caminhos fixos
 (favicon, robots, manifest e Chrome DevTools) pode substituir curinga por
 caminho exato, sem query. Registros antigos com /** não permitem reconstruir
 o endereço. Não passar a registrar caminho bruto para resolver essa lacuna.
+
+`GET /.well-known/appspecific/com.chrome.devtools.json` com 404 é compatível
+com a descoberta automática de workspace do Chrome: arquivo opcional, não
+uma falha funcional por si só. A pilha dos filtros indica passagem da request,
+não prova origem do defeito. Não criar arquivo expondo caminhos locais nem
+silenciar todos os 404 para reduzir ruído. Referência:
+[Chrome DevTools](https://developer.chrome.com/docs/devtools/automatic-workspaces).
 
 Sucessos de consultas aos próprios logs e estáticos selecionados não entram
 nos totais, evitando realimentação. Falhas relevantes permanecem registradas.
@@ -164,7 +299,7 @@ IDs Axx referem-se à [auditoria consolidada](workflow-qualidade-git.md#auditori
 | Prioridade | Condição/impacto | Ação e confirmação |
 | --- | --- | --- |
 | P1 · A01/A03 | Escrita no repo permite modificar workflows; políticas YAML não isolam colaboradores | Proteção/revisão obrigatória e environments conforme plano; chave diagnóstica mínima; testar negação |
-| P1 · A04 | Host SSH sem identidade confirmada permite interceptação | Fingerprint confiável em SSH/SCP; testar ausência/divergência sem acessar servidor errado |
+| P1 · A04 | Host SSH sem identidade confirmada permite interceptação | Exigência de fingerprint retirada localmente a pedido do usuário em 17/11/2026; risco permanece aberto, sem substituto; chave privada não confirma o host |
 | P1 · A05 | Retenção sem backups periódicos pode deixar recuperação insuficiente | Mínimo de três preparado; definir cópia externa e restaurar em banco isolado |
 | P2 · A11 | Legado pode continuar como UID 0; faltam limites CPU/RAM | Migrar ownership de forma planejada, medir antes de limitar; não chmod/chown geral |
 | P2 · A12 | Compose publica porta em todas as interfaces; alcance depende do firewall | Usuário confirmou bloqueio externo; verificar consumidores antes de bind loopback |

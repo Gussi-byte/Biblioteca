@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html data-portal lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Encontre bibliotecas, conheça seus acervos e escolha onde continuar sua leitura." />
     <title>Encontre sua biblioteca | Portal de Bibliotecas</title>
@@ -37,6 +38,11 @@
               <stop stop-color="#ddd7e7" stop-opacity="0.32" />
               <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
             </radialGradient>
+            <linearGradient id="gallery-banner-tile-depth" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ffffff" stop-opacity=".42" />
+              <stop offset=".5" stop-color="#b8aebf" stop-opacity=".1" />
+              <stop offset="1" stop-color="#5f4b78" stop-opacity=".16" />
+            </linearGradient>
           </defs>
           <rect width="1000" height="600" fill="url(#gallery-banner-margin)" />
           <rect width="1000" height="600" fill="url(#gallery-banner-light)" />
@@ -44,10 +50,10 @@
           <g id="gallery-banner-tile-clusters">
             <g fill="#8b7a9b" fill-opacity="0.07">
               <rect x="0" y="102" width="34" height="34" />
-              <rect x="34" y="136" width="34" height="34" />
+              <rect x="34" y="136" width="34" height="34" fill="url(#gallery-banner-tile-depth)" fill-opacity="1" />
               <rect x="68" y="102" width="34" height="34" />
               <rect x="34" y="442" width="34" height="34" />
-              <rect x="68" y="476" width="34" height="34" />
+              <rect x="68" y="476" width="34" height="34" fill="url(#gallery-banner-tile-depth)" fill-opacity="1" />
               <rect x="102" y="442" width="34" height="34" />
             </g>
             <g fill="none" stroke="#8b7a9b" stroke-opacity="0.13">
@@ -130,9 +136,11 @@
           </section>
 
           <div class="gallery-results-bar"><p class="gallery-results" role="status" aria-live="polite" aria-atomic="true" data-gallery-count th:text="|${#lists.size(bibliotecas)} bibliotecas públicas disponíveis|">Carregando bibliotecas</p>
-            <div class="gallery-display" role="group" aria-label="Exibição das bibliotecas">
-              <button type="button" aria-pressed="true" data-gallery-layout="completo"><i class="fa-regular fa-image" aria-hidden="true"></i> Completo</button>
-              <button type="button" aria-pressed="false" data-gallery-layout="compacto"><i class="fa-solid fa-list" aria-hidden="true"></i> Compacto</button>
+            <div class="gallery-display">
+              <button type="button" role="switch" aria-label="Exibição compacta" aria-checked="false" title="Usar exibição compacta" data-gallery-layout-toggle>
+                <span class="gallery-display__complete" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i> Card</span>
+                <span class="gallery-display__compact" aria-hidden="true"><i class="fa-solid fa-list"></i> Lista</span>
+              </button>
             </div>
             <label class="gallery-order">Ordenar por <select data-gallery-sort><option value="nome">Nome: A a Z</option><option value="nome-desc">Nome: Z a A</option></select></label></div>
           <div class="gallery-grid" data-gallery-grid>

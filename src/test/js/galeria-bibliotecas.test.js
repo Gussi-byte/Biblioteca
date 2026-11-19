@@ -46,21 +46,24 @@ test("filtros mobile movem os mesmos campos e preservam valores ao voltar ao des
   assert.equal(campos.bairro, "Centro");
 });
 
-test("exibição compacta alterna somente o layout e os atributos de seleção", () => {
+test("interruptor alterna layout, estado acessível e dica da próxima ação", () => {
   const grade = { dataset: {} };
-  const botoes = ["completo", "compacto"].map((modo) => ({
-    dataset: { galleryLayout: modo },
-    setAttribute(_, valor) { this.pressionado = valor; },
+  const botao = {
+    atributos: {},
+    setAttribute(nome, valor) { this.atributos[nome] = valor; },
     addEventListener(_, acao) { this.clicar = acao; },
-  }));
-  iniciarExibicaoGaleria({ querySelector: () => grade, querySelectorAll: () => botoes });
+  };
+  iniciarExibicaoGaleria({ querySelector: seletor => seletor === "[data-gallery-grid]" ? grade : botao });
   assert.equal(grade.dataset.layout, "completo");
-  botoes[1].clicar();
+  assert.equal(botao.atributos["aria-checked"], "false");
+  assert.equal(botao.title, "Usar exibição compacta");
+  botao.clicar();
   assert.equal(grade.dataset.layout, "compacto");
-  assert.equal(botoes[0].pressionado, "false");
-  assert.equal(botoes[1].pressionado, "true");
-  botoes[0].clicar();
+  assert.equal(botao.atributos["aria-checked"], "true");
+  assert.equal(botao.title, "Usar exibição completa");
+  botao.clicar();
   assert.equal(grade.dataset.layout, "completo");
+  assert.equal(botao.atributos["aria-checked"], "false");
 });
 
 const bibliotecas = [

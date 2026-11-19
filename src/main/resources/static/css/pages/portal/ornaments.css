@@ -11,7 +11,7 @@
   background: url("/img/portal-bolhas-cantos.svg") center / contain no-repeat;
 }
 
-.portal-catalog::before { top: 1rem; left: 0; opacity: .8; }
+.portal-catalog::before { top: 1rem; left: 0; transform: translateX(-90%); opacity: .8; }
 .portal-catalog::after { right: 0; bottom: .5rem; transform: rotate(180deg); opacity: .65; }
-.portal-guidance::before { top: 1.5rem; left: 0; transform: rotate(-15deg); opacity: .65; }
+.portal-guidance::before { top: 1.5rem; left: 0; transform: translateX(-90%); opacity: .65; }
 .portal-guidance::after { right: 0; bottom: .5rem; transform: rotate(165deg); opacity: .85; }

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body>
+  <th:block th:fragment="inicializacao">
+    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
+    <script th:src="@{/js/portal/tema-inicial.js}" data-portal-theme-bootstrap
+            th:attr="data-portal-theme-owner=${usuarioLogado != null ? usuarioLogado.id : null},data-portal-theme-preference=${temaPortalConta}"></script>
+    <script type="module" th:src="@{/js/portal/componentes/tema-portal.js}"></script>
+  </th:block>
+  <button th:fragment="alternar" class="portal-theme-toggle" type="button"
+          data-portal-theme-toggle aria-label="Modo escuro" aria-pressed="false"
+          data-portal-theme-hint="Ativar modo escuro" hidden>
+    <i class="fa-regular fa-moon portal-theme-toggle__moon" aria-hidden="true"></i>
+    <svg class="portal-theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+    </svg>
+    <span class="portal-theme-toggle__label">Modo escuro</span>
+  </button>
+</body></html>

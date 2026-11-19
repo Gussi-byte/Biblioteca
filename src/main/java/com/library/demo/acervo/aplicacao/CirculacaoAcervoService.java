@@ -11,6 +11,7 @@ import com.library.demo.acervo.dominio.RegistroAcervo;
 import com.library.demo.acervo.dominio.StatusExemplar;
 import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 /** Resolve e bloqueia os vínculos físicos usados pela circulação. */
 @Service
@@ -52,10 +53,10 @@ public class CirculacaoAcervoService {
         Exemplar exemplar = copias.stream()
                 .filter(copia -> copia.getStatus() == statusEsperado)
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "O registro de acervo não possui exemplar "
+                .orElseThrow(() -> new ExcecaoConflitoNegocio(
+                        "Não há exemplar "
                                 + descricao(statusEsperado)
-                                + " para circulação."));
+                                + " para esta operação. Atualize a página e tente novamente."));
 
         return new ContextoCirculacao(registro, exemplar);
     }

@@ -82,15 +82,16 @@
   }
 
   .portal-page .portal-header__access {
-    width: 42px;
-    min-height: 42px;
-    padding: 0;
+    width: auto;
+    min-height: 2.5rem;
+    padding: 0 .625rem;
+    gap: .375rem;
+    font-size: .8rem;
     justify-content: center;
   }
 
-  .portal-header__access span {
-    display: none;
-  }
+  .portal-header__access-label { display: none; }
+  .portal-header__access-compact { display: inline; }
 
   .portal-banner {
     min-height: 172px;

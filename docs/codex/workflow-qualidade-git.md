@@ -78,21 +78,41 @@ O quadro descreve o lote preparado; conferir o checkpoint para publicação.
 | Testes do principal | Push/PR para develop/main; manual normal | Integridade, Java 26/Node 24, CSS, JS, npm audit, Maven verify + PostgreSQL 16, Trivy JAR |
 | Imagem candidata | PR para main | Build local, Trivy SO/JAR e dois smokes; sem publicar imagem ou acessar produção |
 | Build/publicação | Main após testes, fora do diagnóstico | Publica SHA no GHCR, analisa e testa digest |
-| Deploy | Main após imagem aprovada | SSH/SCP com fingerprint; preflight, backup condicional, troca e rollback |
+| Deploy | Main após imagem aprovada | SSH/SCP por chave; preflight, backup condicional, troca e rollback |
 | Promoção | Após build e deploy aprovados | Confere revisão e promove o mesmo digest para versão/latest |
 | Diagnóstico | Manual, opção diagnostico_uploads, somente main | Metadados de permissões/UID/GID; não deploy |
 | Retenção | Cron diário 03:17 UTC ou manual em main | Remove candidatos expirados com mínimo preservado; não cria backup |
 
-Sem fingerprint confirmada, testes locais e revisão/CI de PR podem avançar.
-Somente os jobs com publicação ou acesso ao servidor exigem esse dado.
 Push/PR/merge continuam sujeitos à autorização: não fazer merge em main para
-experimentar o pipeline, pois essa branch dispara publicação. Não gerar
-fingerprint fictícia nem remover o guard para liberar um job remoto.
+experimentar o pipeline, pois essa branch dispara publicação. A exigência de
+fingerprint foi retirada localmente por instrução explícita do usuário em
+17/11/2026; o risco de identidade de host permanece aberto (A04).
 
 Não criar workflows duplicados para cada verificação. Considerar custos,
 checks/revisão e cancelamento antes de consolidar jobs.
 A validação completa em push e PR pode duplicar trabalho, mas protege caminhos
 diferentes; medir antes de retirar cobertura.
+
+### Organização dos comandos remotos
+
+O YAML coordena jobs, permissões, gatilhos e valores de ambiente. Os comandos
+remotos ficam em `scripts/deploy/`: `implantar.sh`, `diagnosticar-uploads.sh`
+e `reter-backups.sh`. A extração local de 17/11 mantém os IDs dos seis jobs
+do principal, os checks existentes e o workflow de retenção separado.
+
+`scripts/ci/preparar-script-remoto.mjs` lê somente esses três caminhos,
+relativos ao próprio checkout; exige LF e recusa expressões GitHub no Bash.
+Prepara um output multilinha com delimitadores aleatórios e heredoc literal:
+a ação SSH fixada recebe texto e o servidor executa esse texto com Bash explícito.
+Não usar `script_path` sem suporte da versão fixada, `eval`, interpolação de
+secrets no código ou cópias de scripts no servidor. Configurações chegam pelo
+`envs` já usado na ação; os diretórios usam `INFRA_DIRECTORY`, `UPLOAD_DIRECTORY`
+e `BACKUP_DIRECTORY`. O helper não lê nem imprime valores de credenciais.
+
+Testes sintéticos executam o mesmo transporte e os scripts de produção:
+entrada inválida, baseline sem autorização, falha de backup/preflight,
+rollback na inicialização/prontidão e caminho saudável. Docker e respostas
+do banco são simulados; isso não substitui os dois smokes Docker do CI.
 
 ### Ref, SSH e permissões
 
@@ -104,9 +124,10 @@ pull_request_target nem fazer checkout de código não confiável com credenciai
 [validar-ref-producao.sh](../../scripts/ci/validar-ref-producao.sh) exige main,
 SHA válido e igualdade com a ponta de main consultada pela API.
 Falha de API bloqueia conexão/promoção.
-[validar-fingerprint-ssh.sh](../../scripts/ci/validar-fingerprint-ssh.sh)
-exige SHA256 de host confirmado; SSH e SCP recebem fingerprint.
-Formato válido não prova procedência: confirmar por canal confiável.
+SSH/SCP usam a chave privada configurada, sem pinning do host no lote atual.
+Não confundir autenticação do cliente com confirmação da identidade do servidor.
+Não retirar os guards de revisão, concorrência, testes, prontidão ou rollback
+com base na autorização específica de remoção da fingerprint.
 
 Produção, diagnóstico e retenção compartilham concurrency biblioteca-producao,
 sem cancelar execução em andamento. PRs substituídos podem ser cancelados.
@@ -120,6 +141,17 @@ Docker tem estágios Node/Lightning CSS, Maven e runtime Temurin.
 Bases ainda são tags mutáveis; deploy seleciona **digest**, sem reconstruir no host.
 Ajustes mínimos apk de brotli/expat corrigiram CVEs; não removê-los sem provar
 que a base nova já contém as versões corrigidas.
+
+Cache BuildKit localmente configurado com backend GitHub Actions v2 e scope
+`biblioteca-producao`. Somente o build de main exporta (`mode=max`); o PR
+consulta esse scope, sem `cache-to` e sem secrets de produção. Não importar
+scopes de PR no build de produção. O isolamento de refs do GitHub também se
+aplica. Camadas intermediárias entram no cache; preservar `.dockerignore` e
+nunca copiar credenciais/estado de runtime para estágios de build.
+Importação/exportação têm timeout de dois minutos; falha ao exportar cache
+é tolerada, mas build, scanners e smokes continuam obrigatórios. Sem cache,
+o build continua completo. Primeiro uso é frio; comparar build frio/quente e
+armazenamento antes de declarar redução de custo ou duração.
 
 Trivy 0.76.2: JAR usa rootfs, não fs que o ignora; relatório deve conter
 pacotes Java. Imagem deve conter cobertura de SO e JAR.
@@ -147,7 +179,8 @@ Java: raiz read-only, cap-drop ALL, no-new-privileges, pids-limit 512,
 tmpfs /tmp 256 MiB, volumes próprios e rotação Docker 3×10 MiB.
 Não estão definidos limites CPU/RAM; não declarar processo não-root no legado.
 
-Backup pré-Flyway é condicional a migration; validar schema V15, sem baseline
+Backup pré-Flyway é condicional a migration; validar a versão esperada do schema
+(V16 no lote local de preferência por conta), sem baseline
 automático. Baseline remoto exige entrada manual explícita e banco inspecionado.
 Preservar contêiner anterior durante troca. Usar set -Ee para herdar trap ERR.
 Após startup/Flyway, executar
@@ -165,7 +198,7 @@ Só primeiro nível, arquivo regular não vazio com nome estrito
 biblioteca_pre_flyway_*.dump; ignorar links e nomes fora do padrão.
 Preservar três mais recentes mesmo antigos; bloquear entrada inválida,
 diretório raiz simbólico e falha de inventário.
-Teste sintético extrai o script real do YAML, sem depender de cópia paralela.
+Teste sintético lê o script versionado usado pelo workflow, sem cópia paralela.
 Isso não cria backup periódico, cópia externa nem valida restauração.
 
 ## Auditoria consolidada
@@ -223,7 +256,8 @@ A repetição pós-publicação valida digest real; não removê-la só por dura
 
 Em 15/11: 25 caches, 5.362.341.588 B (~4,99 GiB);
 quatro bases Trivy usam ~79,2%; 15 caches Maven ~916 MB, dois npm ~7,9 MB.
-Sem cache remoto BuildKit configurado. Avaliar cache e refs obsoletas com
+Na auditoria não havia cache remoto BuildKit; o lote local de 17/11 o configura
+com escrita só em main, ainda sem medição remota. Avaliar cache e refs obsoletas com
 inventário antes de excluir; cancelamento de PR já preparado reduz desperdício.
 
 JAR 79.344.640 B (~75,67 MiB); imagem reportada 312.485.888 B (~298,01 MiB);
@@ -248,7 +282,7 @@ P3: refatoração planejada. “Local” significa implementado/testado, sem CI/
 | A01 | P1 · API protected:false; regras/proteção 403 pelo plano | Externo: plano/política de PR e checks obrigatórios; não interpretar 403 como inventário completo de regras |
 | A02 | P1 · Deploys competiam por contêiner/volume | Local: concurrency + SHA; validar concorrência/execução substituída no CI |
 | A03 | P1 · Diagnóstico manual com chave de produção | Local: somente main/SHA; pendem environment e chave mínima externos |
-| A04 | P1 · SSH/SCP sem host pinning | Local: fingerprint obrigatória; falta confirmar secret confiável/integrar |
+| A04 | P1 · SSH/SCP sem host pinning | Risco aberto: exigência de fingerprint retirada localmente por pedido do usuário em 17/11; nenhuma proteção substituta foi implementada |
 | A05 | P1 · Retenção podia envelhecer todos os dumps | Local: mínimo três/testes; backup periódico/externo/restore pendentes |
 | A06 | P2 · Erro Logback externo marcava diário inválido | Local: só árvore do próprio appender; regressões de erro externo/real/aninhado |
 | A07 | P2 · Perda/cobertura parcial pouco visível | Local: avisos de descarte/janela; totais históricos completos não implementados |
@@ -257,7 +291,7 @@ P3: refatoração planejada. “Local” significa implementado/testado, sem CI/
 | A10 | P2 · Tags estáveis antes do deploy, prontidão sem HTTP | Local: promoção posterior + quatro rotas completas; CI remoto pendente |
 | A11 | P2 · UID legado/ausência de limites CPU/RAM | Planejar migração de ownership e medir recursos; não retirar compatibilidade |
 | A12 | P2 · Compose publica 5433 sem IP específico | Infra: usuário informa firewall fechado; confirmar consumidores antes de restringir bind |
-| A13 | P2 · Cache/preparação pesada | Cancelamento PR local; BuildKit/pruning seletivo ainda em avaliação |
+| A13 | P2 · Cache/preparação pesada | Cache BuildKit local: main escreve, PR só lê; medir build frio/quente e espaço no CI antes de concluir ganho; pruning seletivo ainda em avaliação |
 | A14 | P2 · Teste JS não cobria orquestrador | Local: fixture de ciclo/abort/sync; navegador E2E ainda pendente |
 | A15 | P2 · Docs divergentes e cronologia repetida | Consolidação desta etapa; conferir links, configuração e limites |
 | A16 | P2 · Develop/feature sem fechamento de main | Pendência Git: comparar/integrar com autorização antes de limpar branches |
@@ -284,7 +318,7 @@ prova que uma URL pode desaparecer.
 4. Sincronizar branches antes de exclusões (estimativa 2–4 h com revisão).
 5. Backup externo/restauração, UID/recursos, coleta de produção e CVEs periódicas:
    ações próprias com infraestrutura, sem bloqueios de acesso improvisados.
-6. Só depois, cache (4–8 h de ensaio), consultas/arquitetura por módulo e assets
+6. Medir o cache já preparado localmente; depois, consultas/arquitetura por módulo e assets
    (2–5 h com inspeção visual). Estimativas não são prazos garantidos.
 
 Medições futuras precisam usar mesma revisão/carga/JVM/limites e registrar:

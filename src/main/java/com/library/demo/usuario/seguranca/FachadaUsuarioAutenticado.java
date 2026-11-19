@@ -104,7 +104,7 @@ public class FachadaUsuarioAutenticado {
                 autenticacao.getCredentials(),
                 List.of(new SimpleGrantedAuthority("ROLE_" + papel)));
         atualizada.setDetails(autenticacao.getDetails());
-        SecurityContextHolder.getContext().setAuthentication(atualizada);
+        salvarAutenticacao(atualizada, true);
     }
 
     /** Retira cargos institucionais ao voltar ao portal sem invalidar a sessão. */
@@ -116,7 +116,7 @@ public class FachadaUsuarioAutenticado {
                 autenticacao.getPrincipal(), autenticacao.getCredentials(),
                 List.of(new SimpleGrantedAuthority("ROLE_PORTAL")));
         atualizada.setDetails(autenticacao.getDetails());
-        SecurityContextHolder.getContext().setAuthentication(atualizada);
+        salvarAutenticacao(atualizada, true);
     }
 
     /** Mantém a sessão local válida quando o próprio usuário troca o e-mail. */
@@ -141,6 +141,19 @@ public class FachadaUsuarioAutenticado {
                         atual.getCredentials(),
                         atual.getAuthorities());
         atualizado.setDetails(atual.getDetails());
-        SecurityContextHolder.getContext().setAuthentication(atualizado);
+        salvarAutenticacao(atualizado, false);
+    }
+
+    private void salvarAutenticacao(Authentication autenticacao, boolean renovarNavegacao) {
+        var contexto = new org.springframework.security.core.context.SecurityContextImpl(autenticacao);
+        SecurityContextHolder.setContext(contexto);
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes atributos) {
+            var sessao = atributos.getRequest().getSession(false);
+            if (sessao != null) {
+                sessao.setAttribute(org.springframework.security.web.context.HttpSessionSecurityContextRepository
+                        .SPRING_SECURITY_CONTEXT_KEY, contexto);
+                if (renovarNavegacao) ContextoNavegacao.renovar(sessao);
+            }
+        }
     }
 }

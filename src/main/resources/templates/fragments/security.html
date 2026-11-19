@@ -5,6 +5,9 @@
       <meta name="_csrf" th:content="${_csrf.token}" />
 
       <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+      <meta name="_contexto_navegacao" th:if="${contextoNavegacao != null}"
+            th:content="${contextoNavegacao}" />
+      <script type="module" th:src="@{/js/compartilhado/componentes/contexto-navegacao.js}"></script>
 
     </th:block>
   </body>

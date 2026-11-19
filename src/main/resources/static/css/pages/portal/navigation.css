@@ -156,7 +156,6 @@
   }
   .portal-header .portal-header__nav a,
   .portal-header__actions > .portal-admin-access,
-  .portal-page .portal-header__access,
   .portal-header .portal-header__settings .portal-settings {
     position: relative;
     min-width: 2.75rem;
@@ -169,7 +168,6 @@
   }
   .portal-header .portal-header__nav a,
   .portal-header__actions > .portal-admin-access,
-  .portal-page .portal-header__access,
   .portal-header .portal-profile__trigger,
   .portal-header .portal-header__settings .portal-settings {
     height: 2.75rem;
@@ -183,7 +181,6 @@
   .portal-header .portal-header__nav a::after { display: none; }
   .portal-header .portal-header__nav a:is(:hover, :focus-visible),
   .portal-header__actions > .portal-admin-access:is(:hover, :focus-visible),
-  .portal-page .portal-header__access:is(:hover, :focus-visible),
   .portal-header .portal-profile__trigger:is(:hover, :focus-visible),
   .portal-header .portal-profile[open] > .portal-profile__trigger {
     color: var(--portal-accent-strong);
@@ -202,8 +199,7 @@
   .portal-header .portal-header__settings .portal-settings > span { display: none; }
   /* Rótulo fora do fluxo: o alvo e seus vizinhos não se movem no hover. */
   .portal-header__nav .portal-nav-action__label,
-  .portal-header__actions > .portal-admin-access > span,
-  .portal-header__actions > .portal-header__access > span {
+  .portal-header__actions > .portal-admin-access > span {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -234,18 +230,11 @@
     transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
   }
   .portal-header__nav a:is(:hover, :focus-visible) .portal-nav-action__label,
-  .portal-header__actions > .portal-admin-access:is(:hover, :focus-visible) > span,
-  .portal-header__actions > .portal-header__access:is(:hover, :focus-visible) > span {
+  .portal-header__actions > .portal-admin-access:is(:hover, :focus-visible) > span {
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
   }
-  .portal-header__actions > .portal-header__access > span {
-    left: auto;
-    right: 0;
-    transform: translateY(-.25rem);
-  }
-  .portal-header__actions > .portal-header__access:is(:hover, :focus-visible) > span { transform: translateY(0); }
   .portal-header .portal-profile__trigger { gap: 0; padding: .25rem; }
   .portal-header .portal-profile__trigger > .portal-profile__avatar {
     width: 2.125rem;

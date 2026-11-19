@@ -21,6 +21,7 @@ public class ManipuladorSucessoOAuthGoogle implements AuthenticationSuccessHandl
             Authentication autenticacao)
             throws IOException, ServletException {
         SessaoOAuthGoogle.Contexto contexto = SessaoOAuthGoogle.consumir();
+        ContextoNavegacao.renovar(requisicao.getSession());
         String destino = contexto.fluxo() == SessaoOAuthGoogle.Fluxo.VINCULO
                 ? "/perfil?googleVinculado=true#dados-pessoais"
                 : "/portal";

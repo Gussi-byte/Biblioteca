@@ -45,7 +45,13 @@ class FrontendArchitectureTest {
             "biblioteca/usuario/perfil/pagina.html";
 
     private static final Pattern HANDLER_INLINE = Pattern.compile(
-            "(?i)\\son(?:click|change|input|submit|keydown|keyup|load)\\s*=");
+            "(?i)\\s(?:th:)?on[a-z]+\\s*=");
+
+    private static final Pattern SCRIPT = Pattern.compile(
+            "(?is)<script\\b([^>]*)>(.*?)</script\\s*>");
+
+    private static final Pattern SCRIPT_LOCAL = Pattern.compile(
+            "(?i)(?<![\\w:-])(?:th:)?src\\s*=\\s*\"(?:@\\{)?/(?!/)");
 
     private static final Pattern PUBLICACAO_GLOBAL = Pattern.compile(
             "\\b(?:window|globalThis)\\.(?!location\\b)[A-Za-z_$][\\w$]*\\s*=");
@@ -123,17 +129,23 @@ class FrontendArchitectureTest {
     private static final List<String> MODULOS_CSS_LOGIN = List.of(
             "css/components/autenticacao/foundation.css",
             "css/components/autenticacao/institutional-panel.css",
+            "css/components/toast.css",
             "css/pages/login/form-shell.css",
             "css/pages/login/form-controls.css",
-            "css/pages/login/responsive.css");
+            "css/pages/login/responsive.css",
+            "css/components/portal-theme.css",
+            "css/components/portal-theme/auth.css");
 
     private static final List<String> MODULOS_CSS_CADASTRO = List.of(
             "css/components/autenticacao/foundation.css",
             "css/components/autenticacao/institutional-panel.css",
+            "css/components/toast.css",
             "css/pages/cadastro/form-shell.css",
             "css/pages/cadastro/form-controls.css",
             "css/pages/cadastro/registration.css",
-            "css/pages/cadastro/responsive.css");
+            "css/pages/cadastro/responsive.css",
+            "css/components/portal-theme.css",
+            "css/components/portal-theme/auth.css");
 
     private static final List<String> MODULOS_CSS_INDEX = List.of(
             "css/pages/index/foundation.css",
@@ -184,6 +196,22 @@ class FrontendArchitectureTest {
                 violacoes.isEmpty(),
                 () -> "Templates com handlers JavaScript inline:\n"
                         + String.join("\n", violacoes));
+    }
+
+    @Test
+    void scriptsDosTemplatesDevemSerLocaisESemCorpoInline() throws IOException {
+        List<String> violacoes = new ArrayList<>();
+        for (Path template : arquivosComExtensao(TEMPLATES, ".html")) {
+            Matcher scripts = SCRIPT.matcher(Files.readString(template, StandardCharsets.UTF_8));
+            while (scripts.find()) {
+                if (!SCRIPT_LOCAL.matcher(scripts.group(1)).find() || !scripts.group(2).isBlank()) {
+                    violacoes.add(relativo(template));
+                    break;
+                }
+            }
+        }
+        assertTrue(violacoes.isEmpty(),
+                () -> "Scripts incompatíveis com a CSP aplicada:\n" + String.join("\n", violacoes));
     }
 
     @Test

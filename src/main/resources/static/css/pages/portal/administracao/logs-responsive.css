@@ -1,0 +1,84 @@
+/* Adaptação de layout; cores permanecem no componente e no tema do portal. */
+@media screen and (max-width: 100rem) {
+  .ops-logs__hero { flex-direction: column; align-items: stretch; }
+  .ops-logs__hero > div:first-of-type, .ops-logs__actions { flex: initial; }
+  .ops-logs__actions { align-self: stretch; width: 100%; margin-bottom: 0; }
+  .ops-logs__hero-accent { display: none; }
+  .ops-logs__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ops-logs__charts { grid-template-columns: minmax(0, 1fr); }
+  .ops-logs__filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ops-logs__search { grid-column: 1 / -1; }
+}
+
+@media screen and (max-width: 64rem) {
+  .ops-logs__failure-data { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ops-logs__failure-component { grid-column: 1 / -1; }
+  .ops-logs button.ops-logs__event { grid-template-columns: 4.8rem minmax(0, 1fr) 9rem; }
+  .ops-logs__event > span:last-child { display: none; }
+}
+
+@media screen and (max-width: 44rem) {
+  .ops-logs { gap: 1rem; }
+  .ops-logs__hero { padding: 1.25rem; gap: 1.25rem; }
+  .ops-logs h2 { font-size: clamp(1.5rem, 5vw, 2rem); text-wrap: balance; }
+  .ops-logs__hero p { font-size: .9rem; }
+  .ops-logs__hero-art { opacity: .12; max-height: 6rem; }
+  .ops-logs__actions { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .ops-logs .ops-logs__actions button { min-height: 2.875rem; }
+  .ops-logs__metrics article { padding: 1.125rem; min-height: 11rem; }
+  .ops-logs__metrics strong { font-size: clamp(2rem, 5vw, 2.75rem); }
+  .ops-logs__metric-icon { width: 2.125rem; height: 2.125rem; top: 1rem; right: 1rem; }
+  .ops-logs__metric-title { padding-right: 2.5rem; }
+  .ops-logs__filters, .ops-logs__chart, .ops-logs__stream, .ops-logs__recurrences { padding: 1rem; }
+  .ops-logs__filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .ops-logs .ops-logs__filters :is(input, select) { min-height: 2.875rem; font-size: 1rem; }
+  .ops-logs__stream-heading { align-items: flex-start; flex-wrap: wrap; gap: .5rem; }
+  .ops-logs button.ops-logs__event { grid-template-columns: 4.4rem minmax(0, 1fr); grid-template-areas: "level detail" "info info" "meta meta"; gap: .6rem .75rem; padding: .875rem; }
+  .ops-logs__event > .ops-logs__level { grid-area: level; }
+  .ops-logs__event-info { grid-area: info; }
+  .ops-logs__event-info > span { display: none; }
+  .ops-logs__event-info strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .8rem; line-height: 1.5; }
+  .ops-logs__event-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: .72rem; line-height: 1.5; }
+  .ops-logs__event > span:last-child { display: block; grid-area: detail; justify-self: end; align-self: center; font-size: .75rem; }
+  .ops-logs__pagination button { min-width: 2.75rem; min-height: 2.75rem; }
+  .ops-logs .ops-logs__chart-period { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; padding: .625rem .5rem; gap: .5rem; margin-block: .875rem .5rem; }
+  .ops-logs__chart-period time { display: flex; flex-direction: column; gap: .125rem; }
+  .ops-logs__chart-period time > span { font-size: .68rem; opacity: .85; }
+  .ops-logs__chart-period strong { font-size: .95rem; font-weight: 750; }
+  .ops-logs__period-separator { opacity: .7; }
+  .ops-logs__timeline-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .ops-logs__plot { grid-column: 1 / -1; grid-row: 1; height: 17rem; }
+  .ops-logs button.ops-logs__chart-arrow { display: flex; align-items: center; justify-content: center; gap: .625rem; width: 100%; height: 2.75rem; min-height: 2.75rem; grid-row: 2; }
+  .ops-logs__chart-arrow-label { display: inline; font-size: .8rem; font-weight: 650; }
+  .ops-logs__chart-arrow:first-child { grid-column: 1; }
+  .ops-logs__chart-arrow:last-child { grid-column: 2; }
+  .ops-logs__axis { font-size: 13px; }
+  .ops-logs .ops-logs__legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem !important; }
+  .ops-logs__legend span { justify-content: center; padding: .5rem .375rem; border: 1px solid var(--ops-line); border-radius: .5rem; background: var(--portal-control, #f3f1f7); font-size: .68rem; line-height: 1.4; }
+  .ops-logs__legend i { width: .875rem; flex-shrink: 0; }
+  .ops-logs__level-row { grid-template-columns: minmax(0, 1fr) auto; padding: .8rem; gap: .65rem; }
+  .ops-logs__level-row > .ops-logs__level { justify-self: start; }
+  .ops-logs__level-total { grid-column: 2; grid-row: 1; }
+  .ops-logs__level-description { grid-column: 1 / -1; }
+  .ops-logs__level-description strong { font-size: .85rem; }
+  .ops-logs__level-description span { font-size: .78rem; }
+  .ops-logs__codes-heading { align-items: flex-start; }
+  .ops-logs__dialog { width: calc(100% - 1.5rem); max-width: none; max-height: calc(100dvh - 1.5rem); padding: 1rem; }
+  .ops-logs__dialog pre { padding: .875rem; font-size: .75rem; }
+  .ops-logs__dialog form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ops-logs__dialog form button { min-height: 2.75rem; min-width: 0; }
+}
+
+@media screen and (max-width: 36rem) {
+  .ops-logs__metrics { grid-template-columns: minmax(0, 1fr); }
+  .ops-logs__metrics article { min-height: 10rem; gap: .5rem; grid-template-rows: auto auto 1fr auto; }
+  .ops-logs__metrics strong { font-size: 2.5rem; }
+  .ops-logs__metrics small { font-size: .8rem; }
+  .ops-logs__failure { padding: .875rem; }
+  .ops-logs__failure-heading { grid-template-columns: auto minmax(0, 1fr); gap: .6rem; }
+  .ops-logs__failure-count { grid-column: 1 / -1; justify-self: start; }
+  .ops-logs__failure-data { grid-template-columns: minmax(0, 1fr); }
+  .ops-logs__failure-footer { align-items: stretch; flex-direction: column; gap: .75rem; }
+  .ops-logs__failure-footer button { min-height: 2.75rem; }
+  .ops-logs__codes-empty { align-items: flex-start; padding: 1rem; gap: .75rem; }
+}

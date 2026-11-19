@@ -1,0 +1,43 @@
+/* Cabeçalho, navegação e editor de avatar compartilhados pelo portal. */
+@media screen {
+  :root[data-portal][data-portal-theme="dark"] {
+    & .portal-header { background: rgb(20 27 38 / 96%); border-color: var(--portal-border); }
+    & .portal-brand__label-short { color: var(--portal-ink); }
+    & .portal-header__nav a,
+    & .portal-admin-access,
+    & .portal-menu-toggle,
+    & .portal-profile__trigger { color: var(--portal-control-text); background: var(--portal-control); border-color: var(--portal-control-border); }
+    & .portal-header__nav a:hover,
+    & .portal-admin-access:hover,
+    & .portal-menu-toggle:hover { background: var(--portal-control-hover); }
+    & .portal-header__settings .portal-settings:disabled { background: #222c3b; color: #a9a6b4; border-color: var(--portal-border); }
+    & .portal-profile__trigger:is(:hover, :focus-visible),
+    & .portal-profile[open] > .portal-profile__trigger { background: var(--portal-control-hover); }
+    & .portal-header__nav .portal-nav-action__label,
+    & .portal-admin-access > span { background: var(--portal-surface); color: var(--portal-ink); border-color: var(--portal-border); }
+    & .portal-header__access { color: #fff; background: linear-gradient(125deg, #46556d, #354258); border-color: #77869c; }
+    & .portal-header__access:hover { background: #52617a; }
+    & .portal-menu { background: linear-gradient(145deg, #202a39, #171e2b); color: var(--portal-ink); border-color: var(--portal-border); }
+    & .portal-menu__account,
+    & .portal-menu__guest,
+    & .portal-menu__links a,
+    & .portal-menu__close { background: var(--portal-control); color: var(--portal-ink); border-color: var(--portal-border); }
+    & .portal-profile__camera { background: #655078; border-color: var(--portal-surface); }
+    & .avatar-crop-preview-panel { background: #222c3b; }
+    & .avatar-crop-preview-heading strong { color: var(--portal-ink); }
+    & .avatar-crop-preview-heading small,
+    & .avatar-crop-preview-surface > span,
+    & .avatar-crop-preview-panel > p,
+    & .avatar-crop-instructions,
+    & .avatar-crop-status { color: var(--portal-text); }
+    & .avatar-crop-instructions strong { color: var(--portal-ink); }
+    & .avatar-action--primary { background: #655078; }
+    & .avatar-action--danger { background: #482c35; color: #ffc3cc; }
+    & .avatar-crop-status.has-error { color: #ffc3cc; }
+    & .avatar-fallback-notice { background: #27364b; color: var(--portal-ink); border-color: #667e9d; }
+    & .avatar-fallback-notice :is(strong, p, .avatar-fallback-notice__eyebrow) { color: var(--portal-ink); }
+    @media (max-width: 42.5rem) {
+      & .portal-header__actions { background: var(--portal-surface); }
+    }
+  }
+}

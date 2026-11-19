@@ -26,6 +26,7 @@ import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 /**
  * Coordena o ciclo completo de reservas e sincroniza o status da obra. Os
@@ -312,8 +313,8 @@ public class ReservaService {
         }
 
         if (!reserva.getStatus().permiteCancelamento()) {
-            throw new IllegalArgumentException(
-                    "Esta reserva não pode ser cancelada no estado atual.");
+            throw new ExcecaoConflitoNegocio(
+                    "Esta reserva já mudou de estado e não pode ser cancelada. Atualize a página.");
         }
 
         reserva.cancelar(agora);

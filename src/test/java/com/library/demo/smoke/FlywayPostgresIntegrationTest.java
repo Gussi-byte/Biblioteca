@@ -59,7 +59,7 @@ class FlywayPostgresIntegrationTest {
         Integer migracoes = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history "
                         + "where version in ('1', '2', '3', '4', '5', '6', "
-                        + "'7', '8', '9', '10', '11', '12', '13', '14', '15') "
+                        + "'7', '8', '9', '10', '11', '12', '13', '14', '15', '16') "
                         + "and success = true",
                 Integer.class);
         String tabelaObras = jdbc.queryForObject(
@@ -116,7 +116,9 @@ class FlywayPostgresIntegrationTest {
                         + "'cidade', 'pais')",
                 Integer.class);
 
-        assertEquals(15, migracoes);
+        assertEquals(16, migracoes);
+        assertEquals("preferencias_portal_usuario", jdbc.queryForObject(
+                "select to_regclass('public.preferencias_portal_usuario')::text", String.class));
         assertEquals("obras", tabelaObras);
         assertEquals("obras_bibliograficas", tabelaObrasBibliograficas);
         assertEquals("edicoes", tabelaEdicoes);

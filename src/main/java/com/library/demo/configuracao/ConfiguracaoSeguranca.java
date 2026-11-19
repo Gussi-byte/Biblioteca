@@ -33,6 +33,15 @@ import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
 import com.library.demo.usuario.seguranca.ProtecaoTentativasLogin;
 import com.library.demo.usuario.seguranca.ServicoDetalhesUsuario;
 import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
+import com.library.demo.usuario.seguranca.RegistroSessoesConta;
+import com.library.demo.usuario.seguranca.RespostaSessaoExpirada;
+import com.library.demo.usuario.seguranca.RepositorioAutorizacaoGoogle;
+import com.library.demo.usuario.seguranca.FiltroSerializacaoSessao;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import com.library.demo.biblioteca.web.sessao.ContextoBibliotecaSessao;
+import com.library.demo.biblioteca.web.sessao.FiltroContextoNavegacao;
 
 /**
  * Define autenticação local e Google, autorização por perfil, login/logout e
@@ -41,25 +50,26 @@ import com.library.demo.usuario.seguranca.ServicoUsuarioOidcGoogle;
 @Configuration
 public class ConfiguracaoSeguranca {
 
-    // Diretivas sem alterar scripts, estilos, fontes ou os formularios existentes.
-    private static final String POLITICA_CSP_BASICA = String.join("; ",
-            "base-uri 'self'",
-            "object-src 'none'",
-            "frame-ancestors 'none'");
-
-    private static final String POLITICA_CSP_RELATORIO = String.join("; ",
-            "default-src 'self'",
+    // Primeira etapa aplicada: scripts locais e formulários com destino conhecido.
+    // O formulário OAuth local redireciona para accounts.google.com no navegador.
+    private static final String POLITICA_CSP_APLICADA = String.join("; ",
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'none'",
-            "form-action 'self'",
             "script-src 'self'",
+            "script-src-attr 'none'",
+            "form-action 'self' https://accounts.google.com");
+
+    // Demais recursos permanecem em observação até a validação de cada contexto.
+    private static final String POLITICA_CSP_RELATORIO = String.join("; ",
+            POLITICA_CSP_APLICADA,
+            "default-src 'self'",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
                     + "https://cdnjs.cloudflare.com",
             "font-src 'self' data: https://fonts.gstatic.com "
                     + "https://cdnjs.cloudflare.com",
-            "img-src 'self' data: https://covers.openlibrary.org "
-                    + "https://www.google.com",
+            "img-src 'self' data: blob: https://covers.openlibrary.org "
+                    + "https://www.google.com https://*.googleusercontent.com",
             "frame-src https://www.google.com",
             "connect-src 'self'");
 
@@ -112,12 +122,16 @@ public class ConfiguracaoSeguranca {
             ProtecaoTentativasLogin protecaoTentativasLogin,
             ManipuladorFalhaLoginLocal manipuladorFalhaLoginLocal,
             ManipuladorSucessoLoginLocal manipuladorSucessoLoginLocal,
-            AcessoAdministrativoPortal acessoPortal)
+            AcessoAdministrativoPortal acessoPortal,
+            RegistroSessoesConta registroSessoes,
+            PropriedadesSessoes propriedadesSessoes,
+            RespostaSessaoExpirada respostaSessaoExpirada,
+            ContextoBibliotecaSessao contextoBiblioteca)
             throws Exception {
         segurancaHttp
                 .headers(cabecalhos -> cabecalhos
                         .addHeaderWriter(new StaticHeadersWriter(
-                                "Content-Security-Policy", POLITICA_CSP_BASICA))
+                                "Content-Security-Policy", POLITICA_CSP_APLICADA))
                         .contentTypeOptions(opcoes -> { })
                         .frameOptions(frame -> frame.deny())
                         .referrerPolicy(referencia -> referencia.policy(
@@ -133,7 +147,11 @@ public class ConfiguracaoSeguranca {
                                 .reportOnly()))
                 .sessionManagement(sessao -> sessao
                         .sessionFixation(fixacao -> fixacao.changeSessionId())
-                        .enableSessionUrlRewriting(false))
+                        .enableSessionUrlRewriting(false)
+                        .maximumSessions(propriedadesSessoes.getMaximoPorConta())
+                        .maxSessionsPreventsLogin(false)
+                        .sessionRegistry(registroSessoes)
+                        .expiredSessionStrategy(respostaSessaoExpirada))
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers("/portal/administracao", "/portal/administracao/**")
                         .access((autenticacao, contexto) -> new AuthorizationDecision(
@@ -250,6 +268,8 @@ public class ConfiguracaoSeguranca {
                         .permitAll())
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
+                        .authorizationEndpoint(endpoint -> endpoint
+                                .authorizationRequestRepository(new RepositorioAutorizacaoGoogle()))
                         .userInfoEndpoint(informacoesUsuario -> informacoesUsuario
                                 .oidcUserService(servicoUsuarioOidcGoogle::loadUser))
                         .successHandler(manipuladorSucessoOAuthGoogle)
@@ -266,8 +286,16 @@ public class ConfiguracaoSeguranca {
         segurancaHttp.addFilterBefore(
                 new FiltroLimiteTentativasLogin(protecaoTentativasLogin),
                 UsernamePasswordAuthenticationFilter.class);
+        segurancaHttp.addFilterBefore(new FiltroContextoNavegacao(contextoBiblioteca), AuthorizationFilter.class);
+        segurancaHttp.addFilterBefore(new FiltroSerializacaoSessao(), SecurityContextHolderFilter.class);
 
         return segurancaHttp.build();
+    }
+
+    /** Libera registros de sessões destruídas/expiradas pelo contêiner Servlet. */
+    @Bean
+    public HttpSessionEventPublisher eventosSessao() {
+        return new HttpSessionEventPublisher();
     }
 
     /** Usa a tabela criada pelo Flyway; nunca deixa o Spring alterar o schema. */

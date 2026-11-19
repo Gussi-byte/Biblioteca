@@ -178,7 +178,7 @@
 
 .portal-page .portal-header__access {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 2.75rem;
   align-items: center;
   gap: 9px;
   padding: 0 17px;
@@ -202,6 +202,12 @@
 
 .portal-header__access i {
   font-size: 0.78rem;
+}
+
+.portal-header__access-compact { display: none; }
+.portal-page .portal-header__access:focus-visible {
+  outline: 2px solid var(--portal-accent-strong);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

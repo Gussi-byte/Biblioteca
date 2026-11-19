@@ -24,6 +24,7 @@ import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.acervo.aplicacao.CirculacaoAcervoService;
 import com.library.demo.biblioteca.dominio.Biblioteca;
+import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 
 @ExtendWith(MockitoExtension.class)
 class CirculacaoAcervoServiceTest {
@@ -102,12 +103,12 @@ class CirculacaoAcervoServiceTest {
         when(exemplares.bloquearPorRegistroEBiblioteca(31L, 7L))
                 .thenReturn(List.of(reservado));
 
-        IllegalStateException erro = assertThrows(
-                IllegalStateException.class,
+        ExcecaoConflitoNegocio erro = assertThrows(
+                ExcecaoConflitoNegocio.class,
                 () -> service.bloquearPorObra(obra));
 
         assertEquals(
-                "O registro de acervo não possui exemplar disponível para circulação.",
+                "Não há exemplar disponível para esta operação. Atualize a página e tente novamente.",
                 erro.getMessage());
     }
 

@@ -13,6 +13,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import com.library.demo.usuario.seguranca.ManipuladorFalhaOAuthGoogle;
 import com.library.demo.usuario.seguranca.ManipuladorSucessoOAuthGoogle;
 import com.library.demo.usuario.seguranca.SessaoOAuthGoogle;
+import com.library.demo.usuario.seguranca.RepositorioAutorizacaoGoogle;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 
 class ManipuladoresOAuthGoogleTest {
 
@@ -23,7 +25,7 @@ class ManipuladoresOAuthGoogleTest {
             var login = new MockHttpServletResponse();
             new ManipuladorSucessoOAuthGoogle().onAuthenticationSuccess(requisicao, login, null);
             assertEquals("/portal", login.getRedirectedUrl());
-            SessaoOAuthGoogle.iniciarCadastro(requisicao.getSession());
+            prepararContexto(requisicao, SessaoOAuthGoogle.iniciarCadastro(requisicao.getSession()));
             var cadastro = new MockHttpServletResponse();
             new ManipuladorSucessoOAuthGoogle().onAuthenticationSuccess(requisicao, cadastro, null);
             assertEquals("/portal", cadastro.getRedirectedUrl());
@@ -38,7 +40,7 @@ class ManipuladoresOAuthGoogleTest {
         MockHttpServletResponse resposta = new MockHttpServletResponse();
 
         try {
-            SessaoOAuthGoogle.iniciarVinculo(requisicao.getSession(), 15L);
+            prepararContexto(requisicao, SessaoOAuthGoogle.iniciarVinculo(requisicao.getSession(), 15L));
 
             assertEquals(SessaoOAuthGoogle.Fluxo.VINCULO,
                     SessaoOAuthGoogle.consultar().fluxo());
@@ -63,7 +65,7 @@ class ManipuladoresOAuthGoogleTest {
         MockHttpServletResponse resposta = new MockHttpServletResponse();
 
         try {
-            SessaoOAuthGoogle.iniciarVinculo(requisicao.getSession(), 15L);
+            prepararContexto(requisicao, SessaoOAuthGoogle.iniciarVinculo(requisicao.getSession(), 15L));
 
             new ManipuladorFalhaOAuthGoogle().onAuthenticationFailure(
                     requisicao,
@@ -84,7 +86,7 @@ class ManipuladoresOAuthGoogleTest {
         MockHttpServletResponse resposta = new MockHttpServletResponse();
 
         try {
-            SessaoOAuthGoogle.iniciarCadastro(requisicao.getSession());
+            prepararContexto(requisicao, SessaoOAuthGoogle.iniciarCadastro(requisicao.getSession()));
 
             new ManipuladorFalhaOAuthGoogle().onAuthenticationFailure(
                     requisicao,
@@ -97,6 +99,16 @@ class ManipuladoresOAuthGoogleTest {
         } finally {
             RequestContextHolder.resetRequestAttributes();
         }
+    }
+
+    private void prepararContexto(MockHttpServletRequest requisicao, String inicio) {
+        var repositorio = new RepositorioAutorizacaoGoogle();
+        requisicao.setParameter("fluxo", inicio);
+        var autorizacao = OAuth2AuthorizationRequest.authorizationCode().authorizationUri("https://accounts.google.com/auth")
+                .clientId("teste").redirectUri("http://localhost/login/oauth2/code/google").state("state-teste").build();
+        repositorio.saveAuthorizationRequest(autorizacao, requisicao, new MockHttpServletResponse());
+        requisicao.setParameter("state", "state-teste");
+        repositorio.removeAuthorizationRequest(requisicao, new MockHttpServletResponse());
     }
 
     private MockHttpServletRequest prepararRequisicao() {

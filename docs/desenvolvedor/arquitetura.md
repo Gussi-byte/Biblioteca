@@ -60,6 +60,14 @@ Não crie uma camada apenas para preencher essa estrutura.
 6. **Administração global:** exige conta ativa autorizada em `PORTAL_ADMIN_IDS`;
    cargo institucional não basta.
 
+No lote local, cada conta pode manter três sessões; um novo login encerra a
+menos recentemente usada. Celular e computador são sessões diferentes;
+abas do mesmo navegador compartilham uma sessão e a biblioteca selecionada.
+Uma ação de página antiga pede atualização se outra aba trocar a conta ou
+biblioteca. As telas não são espelhadas em tempo real. Reservas/empréstimos
+continuam protegidos por transações no banco; disputas retornam conflito,
+sem repetir a confirmação. O limite depende da instância atual do servidor.
+
 Devoluções do mês são filtradas pela data real de devolução; não há exclusão
 mensal de histórico. A foto é editada no portal e reutilizada nas bibliotecas.
 Notificações ainda pertencem à conta global.

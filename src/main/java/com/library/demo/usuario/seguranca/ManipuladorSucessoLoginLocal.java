@@ -35,6 +35,7 @@ public class ManipuladorSucessoLoginLocal implements AuthenticationSuccessHandle
                 conta,
                 IdentificadorSeguranca.origem(requisicao));
         auditoria.loginConcluido(requisicao, conta);
+        ContextoNavegacao.renovar(requisicao.getSession());
         resposta.sendRedirect(requisicao.getContextPath() + "/portal");
     }
 }

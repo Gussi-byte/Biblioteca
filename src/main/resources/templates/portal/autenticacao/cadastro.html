@@ -1,12 +1,12 @@
 <!doctype html>
-<html
+<html data-portal
   lang="pt-BR"
   xmlns:th="http://www.thymeleaf.org"
 >
   <head>
     <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <th:block th:replace="~{fragments/security :: csrf}"></th:block>
 
     <title>Cadastro | Portal de Bibliotecas</title>
     <link rel="icon" th:href="@{/img/logo_generica.png}" />
@@ -36,7 +36,7 @@
     />
   </head>
 
-  <body>
+  <body class="portal-auth-page">
     <div th:replace="~{fragments/loading :: pageLoader}"></div>
     <main class="login-page">
       <!-- =====================================================
@@ -85,6 +85,7 @@
 
       <section class="form-panel">
         <div class="login-card register-card">
+          <button th:replace="~{fragments/portal/aparencia :: alternar}"></button>
           <a
             th:href="@{/portal}"
             class="back-home"

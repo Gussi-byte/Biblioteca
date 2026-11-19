@@ -135,7 +135,7 @@ class ApplicationContextTest {
     private String versaoAplicacao;
 
     @Test
-    void flywayDeveAplicarTodasAsMigracoesAteV15() {
+    void flywayDeveAplicarTodasAsMigracoesAteV16() {
         Integer migracoesAplicadas = jdbc.queryForObject(
                 "select count(*) from \"flyway_schema_history\" "
                         + "where \"success\" = true and \"version\" is not null",
@@ -146,8 +146,8 @@ class ApplicationContextTest {
                         + "order by \"installed_rank\" desc limit 1",
                 String.class);
 
-        assertEquals(15, migracoesAplicadas);
-        assertEquals("15", versaoAtual);
+        assertEquals(16, migracoesAplicadas);
+        assertEquals("16", versaoAtual);
     }
 
     @Test
@@ -215,7 +215,7 @@ class ApplicationContextTest {
     }
 
     @Test
-    void respostasDevemBloquearCspBasicaEManterPoliticaCompletaEmRelatorio() throws Exception {
+    void respostasDevemRestringirScriptsEFormulariosSemBloquearOAuth() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
@@ -234,9 +234,15 @@ class ApplicationContextTest {
                                 org.hamcrest.Matchers.containsString(
                                         "object-src 'none'"),
                                 org.hamcrest.Matchers.containsString(
-                                        "frame-ancestors 'none'"))))
+                                        "frame-ancestors 'none'"),
+                                org.hamcrest.Matchers.containsString(
+                                        "img-src 'self' data: blob:"),
+                                org.hamcrest.Matchers.containsString(
+                                        "https://*.googleusercontent.com"))))
                 .andExpect(header().string("Content-Security-Policy",
-                        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"))
+                        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+                                + "script-src 'self'; script-src-attr 'none'; "
+                                + "form-action 'self' https://accounts.google.com"))
                 .andExpect(header().doesNotExist("Strict-Transport-Security"));
 
         mvc.perform(get("/").secure(true))

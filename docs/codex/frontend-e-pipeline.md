@@ -20,6 +20,12 @@ Mover HTML exige atualizar view name, th:replace/insert, consumidores e testes;
 URLs HTTP não precisam mudar. Preservar IDs, names, data-*, ARIA, th:*, sec:*,
 forms e token CSRF. Nunca desabilitar segurança para contornar renderização.
 
+O fragmento `fragments/portal/aparencia :: inicializacao` materializa
+`_csrf.token` no head com `fragments/security :: csrf`, inclusive em login e
+cadastro. Não duplicar essas metas. A criação tardia da sessão, durante um formulário
+após o envio parcial de HTML, pode truncar a resposta. Preservar esse início
+antecipado e o teste HTTP real de primeira visita sem cookies.
+
 ## ES Modules e erros
 
 Separar transporte (`api`), regras determinísticas sem DOM/rede (`regras`),
@@ -76,6 +82,67 @@ A engrenagem é preparação indisponível. Não simular configurações salvas.
 Versão vem de biblioteca.versao filtrada pelo Maven e de
 AtributosGlobaisAplicacao; não fixar versão em JS/HTML.
 
+## Aparência do portal
+
+O modo claro/escuro abrange início, galeria, login, cadastro e administração
+do portal. Bibliotecas não carregam esse componente nem consomem sua escolha.
+As sete páginas completas do portal recebem `data-portal` no elemento `html`
+e o fragmento `fragments/portal/aparencia :: inicializacao` no início do head,
+antes dos estilos. Não marcar partes ou shells institucionais.
+
+`js/portal/tema-inicial.js` é uma exceção pequena e intencional ao carregamento
+ES Module: script externo clássico, síncrono e sem dependências que aplica
+`data-portal-theme` antes do primeiro desenho. Não adicionar rede, regras de
+negócio ou globais nesse bootstrap. O controle interativo continua ES Module
+em `portal/componentes/tema-portal.js`, com inicialização idempotente.
+
+Visitante usa `portal-tema` no localStorage; conta autenticada usa a preferência
+persistida por usuário, aceita somente `light`/`dark`. O servidor inclui dono e
+preferência no script externo de bootstrap por data-*, sem JS inline. Sem
+preferência da conta, seguir o sistema; não importar automaticamente a escolha
+do visitante. Isso evita herdar a aparência de outra pessoa num computador comum.
+
+GET/PUT `/api/usuarios/me/tema-portal` usam sessão e respostas no-store. PUT
+exige CSRF e `X-Portal-Conta` igual à identidade atual; o cabeçalho detecta aba
+antiga, nunca escolhe o usuário a alterar. Transportes ficam em `usuario/api`.
+Cliques têm resposta visual imediata e gravações sequenciais; falha informa
+que a escolha não foi salva. Não redirecionar a página em falhas de sincronização.
+Cache `portal-tema:conta:<id>` só é publicado depois de gravação confirmada.
+Abas sincronizam a mesma conta por storage; outras contas/chave visitante são
+ignoradas. Foco, retorno de aba e pageshow persistido consultam o servidor,
+sem polling ou push entre dispositivos. Respostas atrasadas não vencem cliques.
+
+Armazenamento negado não pode bloquear a tela nem a gravação no servidor.
+Sem JS, manter tema claro e botão oculto. Nenhuma aparência altera a sessão,
+os cargos, os vínculos ou a configuração white label das bibliotecas.
+
+`css/components/portal-theme.css` reúne tokens e o botão BEM. As entradas
+importam depois as variações necessárias de `portal-theme/`: `shared` para
+cabeçalho/avatar, `public` para início/galeria, `admin` para administração e
+`auth` para autenticação. Preservar ordem/especificidade perante
+`portal-auth-theme.css`; não carregar todos os contextos em cada bundle.
+
+Nos dois temas de login/cadastro, `auth.css` harmoniza `:autofill` e
+`:-webkit-autofill` com o fundo do wrapper e seu foco, preservando texto,
+cursor e preenchimento automático. Manter o inset do autofill também no tema
+claro, com a mesma duração/curva da transição do fundo; removê-lo ao trocar
+o tema produz flash dividido entre ícone e texto. Ambos respeitam movimento
+reduzido. Não desativar autocomplete nem usar transições artificialmente
+longas para ocultar o estilo do navegador.
+
+Variantes escuras ficam em `@media screen`, sob
+`:root[data-portal][data-portal-theme="dark"]`, preservando a impressão clara.
+Tratar fundos, ornamentos SVG e cores semânticas por componente; não inverter
+fotos/logotipos globalmente. Revisar textos secundários, gráficos, campos,
+erros, foco, estados selecionados e o editor de avatar em ambos os temas.
+O botão usa nome acessível estável, `aria-pressed` e tooltip da próxima ação,
+exibido no hover/foco sem alterar o tamanho do alvo.
+No celular, acesso mantém texto curto e o menu oferece o controle rotulado.
+
+Login/cadastro recebem fundo grafite e halo discreto apenas em modo escuro
+e layout de duas colunas (acima de 820 px), em `portal-theme/auth.css`.
+Preservar o fundo responsivo e a aparência clara ao ajustar essa iluminação.
+
 ## Galeria e componentes públicos
 
 `portal/bibliotecas/galeria.html` usa entry galeria e módulos da feature.
@@ -86,6 +153,18 @@ Distância/dias/períodos/aberta agora permanecem indisponíveis até existir da
 e regra de cálculo. Modal mostra endereço/cidade/país/status sem inventar status.
 No mobile, busca principal fica acessível e filtros secundários em modal
 centralizado; apresentação compacta não muda autorização.
+
+O modo compacto apresenta uma lista horizontal no desktop: miniatura,
+informações e ações em colunas. No mobile, miniatura ao lado do nome/status
+e ações abaixo; a descrição fica disponível no modal de detalhes. Reutilizar
+os mesmos cards, formulários e atributos de seleção; não duplicar dados ou
+reduzir os alvos das ações de cada card abaixo de 44 px para ganhar densidade.
+Exibição é alternada por um interruptor (`data-gallery-layout-toggle`), com
+dois ícones visíveis e indicador deslizante. Preservar `role="switch"`, nome
+estável, `aria-checked` e dica da próxima ação sincronizados com a grade.
+O controle tem altura de 36 px; não duplicar os formulários ou os cards.
+Ao adaptar SVGs ao tema, preservar `fill="none"` nos grupos de caminhos
+abertos: preenchê-los fecha as formas implicitamente e cria triângulos.
 
 FAQ deve começar fechado. Carrossel, ornamentos, cartões e CTA respeitam
 contraste, espaço, nome acessível e movimento reduzido. SVG decorativo não
@@ -149,6 +228,56 @@ Manter SVG anterior durante consulta, área estável e aviso sobreposto;
 não reiniciar animação da aba nem provocar tremor. ResizeObserver adapta
 largura sem buscar novamente. Escala vertical mínima 20, ampliada conforme
 dados; não truncar picos. Horários locais e intervalo realmente desenhado.
+
+Layout adaptativo dos logs em `pages/portal/administracao/logs-responsive.css`,
+importado após `logs.css` e antes do tema. Regras limitadas a `screen` para não
+interferir na impressão. Até 100rem: ações abaixo do título, indicadores/filtros
+em duas colunas e gráficos empilhados; até 44rem: filtros em uma coluna,
+controles de toque maiores e setas abaixo da área útil do gráfico; até 36rem:
+indicadores e dados de recorrência em uma coluna. No diário mobile, mostrar
+nível, rota limitada visualmente a duas linhas, data, HTTP/duração e “Ver log”.
+Código/classe ficam no modal completo; não truncar os dados recebidos nem a
+rota do nome acessível. A linha inteira é um botão com `aria-haspopup="dialog"`.
+Modal limitado ao viewport dinâmico, com conteúdo completo e opção de cópia.
+No gráfico mobile: datas/horários em dois elementos `time`, controles com
+“Anterior”/“Próximo”, legendas separadas e área de 17rem. SVG acompanha largura
+e altura reais; ResizeObserver redesenha sem nova consulta ao mudar qualquer
+dimensão. Em áreas estreitas, grade com quatro divisões e três horários.
+Séries mantêm todos os pontos, inclusive zeros; círculos destacam somente
+valores positivos para evitar sobreposição na linha de base. Preservar a
+janela de até uma hora e ampliar a escala quando houver picos acima de 20.
+Menu da central usa seis colunas acima de 100rem, três até 100rem e duas até
+48rem. Por decisão visual do usuário, mantém composição original com ícone e
+título agrupados, com ajuste óptico de .25rem à esquerda por padding assimétrico,
+e destaque na aba ativa/hover. Contornos e preenchimento
+permanentes separam cada aba em todas as larguras; não duplicar com linhas
+verticais entre botões. “Em breve” participa do fluxo dentro do botão, antes
+do ícone/título, com gradiente, borda interna e contraste próprio. No hover/foco,
+entra da direita para a esquerda e abre espaço lateral, sem alterar a altura
+do grid nem cobrir os elementos. Até 48rem, a tag fica abaixo do título e ao
+lado do ícone para caber na mesma altura. Usuários, Bibliotecas e Feedback têm
+`aria-disabled="true"`, ícones dessaturados e texto atenuado. A tag aparece no
+hover ou foco visível; em dispositivos sem hover ou com ponteiro de toque,
+permanece visível. Não usar `disabled` nativo: as setas podem dar foco a essas
+abas para explicar a indisponibilidade, sem selecionar nem abrir seus painéis.
+O seletor compartilhado bloqueia clique, ativação por teclado e atalhos
+`data-admin-open`; a seleção inicial também ignora abas indisponíveis.
+Visão geral, Relatórios e Logs continuam navegáveis. Os painéis futuros ficam
+ocultos; a restrição visual não substitui autorização no servidor.
+Respeitar movimento reduzido. Altura mínima 3.25rem, sem faixa extra reservada;
+em telas até 24rem, ícones e espaçamento ligeiramente menores
+evitam colisão com títulos. Testar também texto ampliado.
+O agrupador experimental `admin-hub__tab-copy` foi removido.
+O título do banner usa escala fluida única, sem
+saltos de tamanho nos antigos breakpoints. Medidas em rem acompanham tamanho
+de texto; preservar semântica e navegação por teclado. Cores de fundo, borda,
+hover e foco escuros ficam em `portal-theme/admin.css`; hover não altera
+`aria-selected`. Testar antes/no/depois de cada breakpoint, não apenas
+resoluções isoladas associadas a nomes de dispositivos.
+
+Até 40rem, metadados do banner ficam na mesma linha: última consulta à esquerda
+e “← Voltar” à direita. O link mantém nome acessível “Voltar ao portal”; desktop
+preserva o texto completo. Variantes visuais por CSS, sem alterar a navegação.
 
 Cards mostram requisições, 5xx, respostas 2xx+3xx e p95 com número de amostras.
 “Do dia” somente no recorte do dia atual; caso contrário “Período selecionado”.

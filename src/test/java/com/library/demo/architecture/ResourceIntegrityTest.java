@@ -195,16 +195,16 @@ class ResourceIntegrityTest {
 
     @Test
     void deployDeveValidarRememberMeAntesDeOperarOServidor() throws IOException {
-        String workflow = Files.readString(
-                Path.of(".github", "workflows", "deploy.yml"),
+        String script = Files.readString(
+                Path.of("scripts", "deploy", "implantar.sh"),
                 StandardCharsets.UTF_8);
         String validacao = "if [ \"${#REMEMBER_ME_KEY}\" -lt 32 ]; then";
 
         assertTrue(
-                workflow.contains(validacao),
+                script.contains(validacao),
                 "O deploy deve rejeitar uma REMEMBER_ME_KEY curta");
         assertTrue(
-                workflow.indexOf(validacao) < workflow.indexOf("docker compose"),
+                script.indexOf(validacao) < script.indexOf("docker compose"),
                 "A chave deve ser validada antes de operar banco e containers");
     }
 

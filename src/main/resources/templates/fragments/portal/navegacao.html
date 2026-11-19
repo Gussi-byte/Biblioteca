@@ -3,7 +3,7 @@
   <body>
     <th:block th:fragment="links">
       <a th:href="@{/portal/bibliotecas}" aria-label="Bibliotecas">
-        <span class="portal-nav-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+        <span class="portal-nav-icon" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
         <span class="portal-nav-action__label">Bibliotecas</span>
       </a>
       <a th:href="@{/portal#ajuda}" aria-label="Como funciona">
@@ -52,6 +52,7 @@
         </section>
         <section class="portal-menu__settings" aria-label="Preferências do portal">
           <h3>Preferências</h3>
+          <button th:replace="~{fragments/portal/aparencia :: alternar}"></button>
           <button th:replace="~{fragments/portal/perfil :: configuracoes}"></button>
         </section>
       </div>

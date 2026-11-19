@@ -1,101 +1,88 @@
 package com.library.demo.usuario.seguranca;
 
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.UUID;
+
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-/**
- * Guarda temporariamente na sessão qual operação iniciou o OAuth. O contexto é
- * consumido no sucesso ou na falha para evitar seu reaproveitamento acidental.
- */
+/** Intenção por início OAuth; o callback recebe apenas o contexto ligado ao seu state. */
 public final class SessaoOAuthGoogle {
+    private static final String INICIOS = SessaoOAuthGoogle.class.getName() + ".inicios";
+    private static final String CONTEXTO = SessaoOAuthGoogle.class.getName() + ".contexto";
+    static final int LIMITE = 5;
+    static final long VALIDADE_SEGUNDOS = 600;
 
-    private static final String FLUXO =
-            SessaoOAuthGoogle.class.getName() + ".FLUXO";
-    private static final String USUARIO_ID =
-            SessaoOAuthGoogle.class.getName() + ".USUARIO_ID";
+    private SessaoOAuthGoogle() { }
 
-    private SessaoOAuthGoogle() {
-    }
-
-    public static void iniciarLogin(HttpSession sessao) {
-        iniciar(sessao, Fluxo.LOGIN, null);
-    }
-
-    public static void iniciarCadastro(HttpSession sessao) {
-        iniciar(sessao, Fluxo.CADASTRO, null);
-    }
-
-    public static void iniciarVinculo(HttpSession sessao, Long usuarioId) {
-        iniciar(sessao, Fluxo.VINCULO, usuarioId);
+    public static String iniciarLogin(HttpSession sessao) { return iniciar(sessao, Fluxo.LOGIN, null); }
+    public static String iniciarCadastro(HttpSession sessao) { return iniciar(sessao, Fluxo.CADASTRO, null); }
+    public static String iniciarVinculo(HttpSession sessao, Long usuarioId) {
+        if (usuarioId == null) throw new IllegalArgumentException("A conta é obrigatória para vincular o Google.");
+        return iniciar(sessao, Fluxo.VINCULO, usuarioId);
     }
 
     public static Contexto consultar() {
-        HttpSession sessao = sessaoAtual();
-
-        if (sessao == null) {
-            return contextoPadrao();
-        }
-
-        Object fluxoSalvo = sessao.getAttribute(FLUXO);
-        Object usuarioIdSalvo = sessao.getAttribute(USUARIO_ID);
-
-        Fluxo fluxo = fluxoSalvo instanceof Fluxo valor
-                ? valor
-                : Fluxo.LOGIN;
-        Long usuarioId = usuarioIdSalvo instanceof Long valor
-                ? valor
-                : null;
-
-        return new Contexto(fluxo, usuarioId);
-    }
-
-    public static Contexto consumir() {
-        // Ler e remover no mesmo ponto torna o contexto de uso único.
-        Contexto contexto = consultar();
-        HttpSession sessao = sessaoAtual();
-
-        if (sessao != null) {
-            sessao.removeAttribute(FLUXO);
-            sessao.removeAttribute(USUARIO_ID);
-        }
-
-        return contexto;
-    }
-
-    private static HttpSession sessaoAtual() {
-        if (!(RequestContextHolder.getRequestAttributes()
-                instanceof ServletRequestAttributes atributos)) {
-            return null;
-        }
-
-        return atributos.getRequest().getSession(false);
-    }
-
-    private static Contexto contextoPadrao() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes atributos
+                && atributos.getRequest().getAttribute(CONTEXTO) instanceof Contexto contexto) return contexto;
         return new Contexto(Fluxo.LOGIN, null);
     }
 
-    private static void iniciar(
-            HttpSession sessao,
-            Fluxo fluxo,
-            Long usuarioId) {
-        sessao.setAttribute(FLUXO, fluxo);
+    public static Contexto consumir() {
+        Contexto contexto = consultar();
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes atributos) {
+            atributos.getRequest().removeAttribute(CONTEXTO);
+        }
+        return contexto;
+    }
 
-        if (usuarioId == null) {
-            sessao.removeAttribute(USUARIO_ID);
-        } else {
-            sessao.setAttribute(USUARIO_ID, usuarioId);
+    static void prepararCallback(HttpServletRequest requisicao, Contexto contexto) {
+        requisicao.setAttribute(CONTEXTO, contexto);
+    }
+
+    static Inicio retirarInicio(HttpServletRequest requisicao) {
+        var sessao = requisicao.getSession();
+        String identificador = requisicao.getParameter("fluxo");
+        if (identificador == null) {
+            return new Inicio(new Contexto(Fluxo.LOGIN, null), ContextoNavegacao.obter(sessao), Instant.now());
+        }
+        synchronized (sessao) {
+            var inicios = inicios(sessao);
+            Inicio inicio = inicios.remove(identificador);
+            if (inicio == null || inicio.instante().plusSeconds(VALIDADE_SEGUNDOS).isBefore(Instant.now())
+                    || !inicio.navegacao().equals(ContextoNavegacao.obter(sessao))) {
+                throw new OAuth2AuthenticationException("oauth2_inicio_invalido");
+            }
+            return inicio;
         }
     }
 
-    public enum Fluxo {
-        LOGIN,
-        CADASTRO,
-        VINCULO
+    private static String iniciar(HttpSession sessao, Fluxo fluxo, Long usuarioId) {
+        synchronized (sessao) {
+            var inicios = inicios(sessao);
+            Instant agora = Instant.now();
+            inicios.values().removeIf(inicio -> inicio.instante().plusSeconds(VALIDADE_SEGUNDOS).isBefore(agora));
+            while (inicios.size() >= LIMITE) inicios.remove(inicios.keySet().iterator().next());
+            String identificador = UUID.randomUUID().toString();
+            inicios.put(identificador, new Inicio(new Contexto(fluxo, usuarioId), ContextoNavegacao.obter(sessao), agora));
+            return identificador;
+        }
     }
 
-    public record Contexto(Fluxo fluxo, Long usuarioId) {
+    private static LinkedHashMap<String, Inicio> inicios(HttpSession sessao) {
+        if (sessao.getAttribute(INICIOS) instanceof Inicios inicios) return inicios.valores();
+        var inicios = new Inicios(new LinkedHashMap<>());
+        sessao.setAttribute(INICIOS, inicios);
+        return inicios.valores();
     }
+
+    public enum Fluxo { LOGIN, CADASTRO, VINCULO }
+    public record Contexto(Fluxo fluxo, Long usuarioId) { }
+    record Inicio(Contexto contexto, String navegacao, Instant instante) { }
+    private record Inicios(LinkedHashMap<String, Inicio> valores) { }
 }

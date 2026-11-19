@@ -38,6 +38,14 @@ renomeadas em massa.
 Na biblioteca, `theme.css` vem depois do bundle para aplicar white label.
 Portal, login e cadastro têm identidade neutra. Tema não recebe layout estrutural.
 
+O portal oferece modo claro/escuro pelo botão de lua/sol, também presente em
+login/cadastro e no menu mobile. Na conta, a escolha fica salva no banco e é
+reutilizada em outros dispositivos ao abrir ou voltar à página. Para visitantes,
+fica apenas neste navegador. Sem escolha salva, segue o tema do dispositivo.
+Bibliotecas mantêm o white label. Tokens e
+variações estão em `css/components/portal-theme/`; cada entrada importa apenas
+seu contexto. Não inverter fotos ou logotipos para adaptar o contraste.
+
 ## Compilar e revisar
 
 ```powershell

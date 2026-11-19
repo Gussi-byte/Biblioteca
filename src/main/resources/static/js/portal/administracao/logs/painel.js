@@ -89,11 +89,13 @@ export function iniciarLogs(raiz) {
       const linha = elemento('button', null, 'ops-logs__event');
       linha.type = 'button';
       const nivel = NIVEIS.includes(item.nivel) ? item.nivel : 'INFO';
+      linha.setAttribute('aria-haspopup', 'dialog');
+      linha.setAttribute('aria-label', `Abrir log ${nivel}: ${item.metodo} ${item.rota}. ${hora(item.instante)}. HTTP ${item.status}.`);
       const info = elemento('span', null, 'ops-logs__event-info');
       info.append(elemento('strong', `${item.metodo} ${item.rota}`), elemento('span', `${item.codigo} · ${item.origem}`));
       const resumo = elemento('span', null, 'ops-logs__event-meta');
       resumo.append(elemento('time', hora(item.instante)), elemento('span', `HTTP ${item.status} · ${formatarTempo(item.duracaoMs)}`));
-      linha.append(elemento('span', nivel, `ops-logs__level ops-logs__level--${nivel.toLowerCase()}`), info, resumo, elemento('span', 'Detalhes →'));
+      linha.append(elemento('span', nivel, `ops-logs__level ops-logs__level--${nivel.toLowerCase()}`), info, resumo, elemento('span', 'Ver log →'));
       linha.addEventListener('click', () => modalDetalhes.abrir(item));
       lista.append(linha);
     });

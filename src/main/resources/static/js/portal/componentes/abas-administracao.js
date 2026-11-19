@@ -7,9 +7,15 @@ export function iniciarAbasAdministracao(raiz) {
   const paineis = [...raiz.querySelectorAll('[data-admin-panel]')];
   if (!abas.length || !paineis.length) return;
 
+  const indisponivel = aba => aba.getAttribute('aria-disabled') === 'true';
+  const focarAba = aba => {
+    abas.forEach(item => { item.tabIndex = item === aba ? 0 : -1; });
+    aba.focus();
+  };
+
   const selecionar = (nome, focar = false) => {
     const aba = abas.find(item => item.dataset.adminTab === nome);
-    if (!aba || !paineis.some(item => item.dataset.adminPanel === nome)) return;
+    if (!aba || indisponivel(aba) || !paineis.some(item => item.dataset.adminPanel === nome)) return;
     abas.forEach(item => {
       const ativa = item === aba;
       item.setAttribute('aria-selected', String(ativa));
@@ -22,7 +28,7 @@ export function iniciarAbasAdministracao(raiz) {
       if (abrir && estavaOculto) animarEntradaPainel(item);
       else if (!abrir) cancelarEntradaPainel(item);
     });
-    if (focar) aba.focus();
+    if (focar) focarAba(aba);
   };
 
   abas.forEach((aba, indice) => {
@@ -35,12 +41,15 @@ export function iniciarAbasAdministracao(raiz) {
       else if (evento.key === 'End') destino = abas.length - 1;
       else return;
       evento.preventDefault();
-      selecionar(abas[destino].dataset.adminTab, true);
+      const proxima = abas[destino];
+      // Abas em preparação podem receber foco para explicar a indisponibilidade.
+      if (indisponivel(proxima)) focarAba(proxima);
+      else selecionar(proxima.dataset.adminTab, true);
     });
   });
   raiz.querySelectorAll('[data-admin-open]').forEach(botao => {
     botao.addEventListener('click', () => selecionar(botao.dataset.adminOpen, true));
   });
-  selecionar(abas.find(item => item.getAttribute('aria-selected') === 'true')?.dataset.adminTab
-    ?? abas[0].dataset.adminTab);
+  selecionar(abas.find(item => item.getAttribute('aria-selected') === 'true' && !indisponivel(item))?.dataset.adminTab
+    ?? abas.find(item => !indisponivel(item))?.dataset.adminTab);
 }
