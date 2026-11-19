@@ -36,20 +36,7 @@ test('refs não integradas e parâmetros inválidos são recusados sem consultar
   ]) conferir(validarRef({ FALHA_API: 'true', ...env }), 1);
 });
 
-test('fingerprint ausente ou malformada bloqueia a operação sem imprimir seu valor', () => {
-  const script = caminhoBash(join(raiz, 'scripts/ci/validar-fingerprint-ssh.sh'));
-  for (const valor of ['', 'fingerprint-invalida-nao-exibir', 'SHA256:abc', `SHA256:${'a'.repeat(43)}\n`]) {
-    const resultado = executar('source "$1"', { SERVER_FINGERPRINT: valor }, [script]);
-    conferir(resultado, 1);
-    if (valor) assert.equal((resultado.stdout + resultado.stderr).includes(valor), false);
-  }
-  conferir(executar('source "$1"', { SERVER_FINGERPRINT: `SHA256:${'a'.repeat(43)}` }, [script]));
-});
-
-const retencao = readFileSync(join(raiz, '.github/workflows/retencao-backups.yml'), 'utf8');
-const partes = retencao.split('          script: |');
-assert.equal(partes.length, 2, 'O teste deve executar o bloco remoto real de retenção.');
-const scriptRetencao = partes[1].split(/\r?\n/).map(linha => linha.startsWith('            ') ? linha.slice(12) : linha).join('\n');
+const scriptRetencao = readFileSync(join(raiz, 'scripts/deploy/reter-backups.sh'), 'utf8');
 assert.equal(scriptRetencao.includes('${{'), false, 'Configurações remotas devem chegar por env, não interpoladas como código.');
 
 function fixture(t) {
@@ -147,21 +134,199 @@ test('prontidão exige sucesso e HTML completo nas quatro rotas antes de aprovar
   conferir(simular('incompleto'), 1);
 });
 
-test('toda conexão SSH/SCP declara fingerprint e workflows remotos compartilham trava', () => {
+function preparar(t, arquivo, env = {}) {
+  const f = fixture(t);
+  const output = join(dirname(f.backups), 'github-output');
+  const resultado = spawnSync(process.execPath, ['scripts/ci/preparar-script-remoto.mjs', arquivo], {
+    cwd: raiz, env: { ...process.env, GITHUB_OUTPUT: output, ...env }, encoding: 'utf8', timeout: 10_000,
+  });
+  return { resultado, output };
+}
+
+function lerTransporte(output) {
+  const linhas = readFileSync(output, 'utf8').trimEnd().split('\n');
+  const delimitador = linhas.shift().replace('script<<', '');
+  assert.equal(linhas.pop(), delimitador);
+  return linhas.join('\n');
+}
+
+test('transporte envia Bash literal do checkout, sem incorporar valores de secrets', t => {
+  for (const arquivo of ['implantar', 'diagnosticar-uploads', 'reter-backups']) {
+    const segredo = 'valor-sintetico-que-nao-pode-entrar-no-script';
+    const f = preparar(t, `scripts/deploy/${arquivo}.sh`, { REMEMBER_ME_KEY: segredo });
+    conferir(f.resultado);
+    assert.equal(f.resultado.stdout, '');
+    const output = readFileSync(f.output, 'utf8');
+    const script = lerTransporte(f.output);
+    assert.match(script, /^bash <<'BIBLIOTECA_BASH_[a-f0-9]{32}'\n/);
+    assert.ok(script.includes(readFileSync(join(raiz, `scripts/deploy/${arquivo}.sh`), 'utf8').trimEnd()));
+    assert.equal(output.includes(segredo), false);
+    conferir(spawnSync(bash, ['-n'], { input: script, encoding: 'utf8', timeout: 10_000 }));
+    if (arquivo === 'reter-backups') {
+      const backups = join(dirname(f.output), 'backups');
+      conferir(executar(script, {
+        BACKUP_DIRECTORY: caminhoBash(backups), BACKUP_RETENTION_DAYS: '30', BACKUP_DRY_RUN: 'true',
+      }));
+      conferir(executar(script, { BACKUP_RETENTION_DAYS: '0' }), 1);
+    }
+  }
+});
+
+// Não invoca Docker real. O wrapper efetivamente enviado por SSH executa o
+// script de produção com respostas sintéticas, incluindo falhas na troca.
+const dockerSimulado = String.raw`
+docker() {
+  printf '%s\n' "$*" >> "$CHAMADAS_DOCKER"
+  case "$1" in
+    login) cat >/dev/null ;;
+    network|compose|pull|volume|stop|rename|start|rm|image|container) return 0 ;;
+    inspect) printf 'running\n' ;;
+    logs) printf 'Started AplicacaoBiblioteca\n' ;;
+    run)
+      if [[ $* == *preparar-armazenamento.sh* ]]; then printf '1000:1000 1000\n'
+      elif [[ $* == *'--entrypoint sh'* ]]; then [[ $CENARIO != preflight ]] || return 41
+      elif [[ $2 == -d ]]; then [[ $CENARIO != inicializacao ]] || return 42; printf 'novo-container\n'
+      else return 97; fi ;;
+    exec)
+      if [[ $* == *pg_isready* ]]; then return 0
+      elif [[ $* == *to_regclass* ]]; then [[ $CENARIO == legado ]] && printf 'f\n' || printf 't\n'
+      elif [[ $* == *information_schema* ]]; then printf '10\n'
+      elif [[ $* == *COALESCE* ]]; then [[ $CENARIO == backup ]] && printf '15\n' || printf '16\n'
+      elif [[ $* == *pg_dump* ]]; then return 44
+      elif [[ $* == *'COUNT(DISTINCT'* ]]; then printf '16\n'
+      elif [[ $* == *'id -u'* || $* == *'id -g'* ]]; then printf '1000\n'
+      elif [[ $* == *verificar-prontidao.sh* ]]; then [[ $CENARIO != prontidao ]] || return 43
+      else printf 'Comando nao simulado: %s\n' "$*" >&2; return 97; fi ;;
+    *) printf 'Comando nao simulado: %s\n' "$*" >&2; return 97 ;;
+  esac
+}
+export -f docker
+`;
+
+function simularDeploy(t, cenario, env = {}) {
+  const f = preparar(t, 'scripts/deploy/implantar.sh');
+  conferir(f.resultado);
+  const pasta = dirname(f.output);
+  const chamadas = join(pasta, 'docker-chamadas');
+  writeFileSync(chamadas, '');
+  // Arquivo temporário evita o limite de comprimento de argumentos no Windows.
+  const comandos = join(pasta, 'deploy-simulado.sh');
+  writeFileSync(comandos, dockerSimulado + lerTransporte(f.output) + '\n');
+  const resultado = executar('source "$1"', {
+    CENARIO: cenario, CHAMADAS_DOCKER: caminhoBash(chamadas), INFRA_DIRECTORY: caminhoBash(pasta),
+    IMAGE_NAME: 'teste/biblioteca', IMAGE_DIGEST: `sha256:${'a'.repeat(64)}`,
+    REMEMBER_ME_KEY: 'chave-sintetica-com-mais-de-trinta-e-dois-caracteres',
+    GITHUB_TOKEN: 'token-sintetico', GITHUB_ACTOR: 'teste', DB_USERNAME: 'teste', DB_PASSWORD: 'teste',
+    DB_NAME: 'teste', DB_PORT: '5433', APP_PORT: '8080', BIBLIOTECA_SLUG_PADRAO: 'teste',
+    FLYWAY_BASELINE_ON_MIGRATE: 'false', EXPECTED_FLYWAY_VERSION: '16', CONTAINER_NAME: 'biblioteca-app',
+    ...env,
+  }, [caminhoBash(comandos)]);
+  return { resultado, chamadas: readFileSync(chamadas, 'utf8'), pasta };
+}
+
+test('deploy recusa digest e chave inválidos antes de operar Docker', t => {
+  for (const env of [{ IMAGE_DIGEST: 'latest' }, { REMEMBER_ME_KEY: '' }, { REMEMBER_ME_KEY: 'curta' }]) {
+    const f = simularDeploy(t, 'normal', env);
+    conferir(f.resultado, 1);
+    assert.equal(f.chamadas, '');
+  }
+});
+
+test('preflight, baseline sem autorização e falha de backup preservam aplicação ativa', t => {
+  for (const [cenario, status] of [['preflight', 41], ['legado', 1], ['backup', 1]]) {
+    const f = simularDeploy(t, cenario);
+    conferir(f.resultado, status);
+    assert.doesNotMatch(f.chamadas, /^stop biblioteca-app$/m);
+    assert.doesNotMatch(f.chamadas, /^run -d /m);
+    if (cenario === 'backup') assert.deepEqual(readdirSync(join(f.pasta, 'backups')), []);
+  }
+});
+
+test('falhas ao iniciar e validar HTML restauram o contêiner anterior sem recriá-lo', t => {
+  for (const [cenario, status] of [['inicializacao', 42], ['prontidao', 43]]) {
+    const f = simularDeploy(t, cenario);
+    conferir(f.resultado, status);
+    assert.match(f.chamadas, /^stop biblioteca-app$/m);
+    assert.match(f.chamadas, /^rename biblioteca-app-anterior-\S+ biblioteca-app$/m);
+    assert.match(f.chamadas, /^start biblioteca-app$/m);
+    assert.doesNotMatch(f.chamadas, /^image prune/m);
+    assert.equal((f.chamadas.match(/^run -d /gm) || []).length, 1);
+  }
+});
+
+test('deploy saudável mantém restrições e só remove anterior após Flyway e HTML', t => {
+  const f = simularDeploy(t, 'normal');
+  conferir(f.resultado);
+  const novo = f.chamadas.split('\n').find(linha => linha.startsWith('run -d '));
+  for (const flag of ['--read-only', '--cap-drop ALL', '--security-opt no-new-privileges=true',
+    '--user 1000:1000', '--group-add 1000', 'SESSION_COOKIE_SECURE=true', 'REMEMBER_ME_SECURE_COOKIE=true']) {
+    assert.ok(novo.includes(flag), flag);
+  }
+  const prontidao = f.chamadas.indexOf('exec biblioteca-app sh /usr/local/bin/verificar-prontidao.sh');
+  assert.ok(prontidao > f.chamadas.indexOf('COUNT(DISTINCT'));
+  assert.ok(prontidao < f.chamadas.indexOf('rm biblioteca-app-anterior-'));
+  assert.doesNotMatch(f.chamadas, /^start biblioteca-app$/m);
+});
+
+test('preparação recusa caminhos fora da lista e ausência de output do runner', t => {
+  for (const arquivo of ['../Auth.env', 'Auth.env', 'scripts/deploy/../ci/validar-ref-producao.sh']) {
+    conferir(preparar(t, arquivo).resultado, 1);
+  }
+  conferir(preparar(t, 'scripts/deploy/implantar.sh', { GITHUB_OUTPUT: '' }).resultado, 1);
+});
+
+test('scripts de deploy têm LF e sintaxe Bash válida', () => {
+  for (const nome of ['implantar', 'diagnosticar-uploads', 'reter-backups']) {
+    const codigo = readFileSync(join(raiz, `scripts/deploy/${nome}.sh`), 'utf8');
+    assert.equal(codigo.includes('\r'), false);
+    assert.equal(codigo.includes('${{'), false);
+    conferir(spawnSync(bash, ['-n'], { input: codigo, encoding: 'utf8', timeout: 10_000 }));
+  }
+});
+
+test('conexões mantêm chave SSH e workflows remotos preservam revisão e trava', () => {
   for (const nome of ['deploy.yml', 'retencao-backups.yml']) {
     const yaml = readFileSync(join(raiz, '.github/workflows', nome), 'utf8');
     assert.match(yaml, /^concurrency:\r?\n/m);
     assert.match(yaml, /biblioteca-producao/);
+    assert.match(yaml, /bash scripts\/ci\/validar-ref-producao\.sh/);
     for (const etapa of yaml.split(/^      - name:/m).slice(1)) {
       if (/uses: appleboy\/(?:ssh|scp)-action@/.test(etapa))
-        assert.match(etapa, /fingerprint: \$\{\{ secrets\.SERVER_FINGERPRINT \}\}/);
+        assert.match(etapa, /key: \$\{\{ secrets\.SSH_PRIVATE_KEY \}\}/);
     }
   }
   const deploy = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
   assert.match(deploy, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
   assert.match(deploy, /diagnostico-uploads:\s+if:.*github\.ref == 'refs\/heads\/main'/);
   assert.match(deploy, /promover-imagem:\s+needs: \[build-and-push, deploy\]/);
-  const gate = deploy.indexOf('docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-prontidao.sh');
-  assert.ok(gate > deploy.indexOf('trap restaurar_aplicacao_anterior ERR'));
-  assert.ok(gate < deploy.lastIndexOf('trap - ERR'));
+  const implantacao = readFileSync(join(raiz, 'scripts/deploy/implantar.sh'), 'utf8');
+  const gate = implantacao.indexOf('docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-prontidao.sh');
+  assert.ok(gate > implantacao.indexOf('trap restaurar_aplicacao_anterior ERR'));
+  assert.ok(gate < implantacao.lastIndexOf('trap - ERR'));
+  for (const [nome, scripts] of [
+    ['deploy.yml', ['diagnosticar-uploads', 'implantar']],
+    ['retencao-backups.yml', ['reter-backups']],
+  ]) {
+    const yaml = readFileSync(join(raiz, '.github/workflows', nome), 'utf8');
+    for (const script of scripts) assert.ok(yaml.includes(`run: node scripts/ci/preparar-script-remoto.mjs scripts/deploy/${script}.sh`));
+    assert.equal((yaml.match(/script: \$\{\{ steps\.comandos-remotos\.outputs\.script \}\}/g) || []).length, scripts.length);
+    assert.equal(yaml.includes('script: |'), false);
+  }
+});
+
+test('cache de produção é somente leitura nos PRs e não substitui scan ou smokes', () => {
+  const yaml = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
+  const pr = yaml.split('  validar-imagem-pr:')[1].split('  build-and-push:')[0];
+  const publicacao = yaml.split('  build-and-push:')[1].split('  diagnostico-uploads:')[0];
+  assert.match(pr, /cache-from: type=gha,version=2,scope=biblioteca-producao/);
+  assert.equal(pr.includes('cache-to:'), false);
+  assert.match(pr, /push: false/);
+  assert.equal(pr.includes('secrets.'), false);
+  assert.match(publicacao, /cache-to: type=gha,version=2,scope=biblioteca-producao,mode=max,timeout=2m,ignore-error=true/);
+  for (const etapa of [pr, publicacao]) {
+    assert.match(etapa, /severity: HIGH,CRITICAL/);
+    assert.match(etapa, /exit-code: '1'/);
+    assert.match(etapa, /testar-runtime-docker\.sh "\$IMAGEM_TESTADA" novo/);
+    assert.match(etapa, /testar-runtime-docker\.sh "\$IMAGEM_TESTADA" legado/);
+  }
 });
