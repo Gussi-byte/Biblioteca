@@ -2,18 +2,45 @@
 
 ## Checkpoint
 
-**Referência: 19/11/2026.** Confirmar Git e infraestrutura ao retomar.
+**Referência: 20/11/2026.** Confirmar Git e infraestrutura ao retomar.
 
-**Publicação emergencial autorizada em 19/11:** usuário solicitou envio direto
-à `main`, sem etapa em develop/PR nesta entrega. Preparação 0.5.1 com tema,
-sessões/CSP, responsividade e simplificação de CI já acordados. Não dispensar
-barreiras, Verifly nem gates remotos. Validação local: Maven verify com 403
-testes (zero falhas/erros, um PostgreSQL ignorado), 144 testes JS, 17 testes de
-workflow aprovados (um symlink ignorado no Windows) e 14 bundles verificados.
-PostgreSQL real, scanners e smokes Docker ficam no CI. A rotina remota de
-retenção de hoje falhou na autenticação SSH; confirmar correção da chave com
-a infraestrutura. Deploy ainda não confirmado. `docs/desenvolvedor/pedido.md`
-é documento local do usuário e deve permanecer fora desta publicação.
+**Estado atual de 19/11:** 0.5.1 publicada no código em `main`, `develop` e
+`feature/multibiblioteca`, todas em `3fae4e9a940bc598a9a153bd4a89e4ee35df6d3f`.
+A publicação direta em main foi excepcional e autorizada para essa entrega.
+[CI 44606938482](https://github.com/Gussi-byte/Biblioteca/actions/runs/44606938482)
+aprovou testes, PostgreSQL, análise de dependências/imagem e runtime Docker;
+o deploy foi bloqueado pela autenticação SSH antes dos comandos de instalação.
+A chave passou a ser interpretada, mas o servidor ainda recusou a autenticação
+por chave pública. Produção permanece na última versão comprovada, 0.5.0.
+`docs/desenvolvedor/pedido.md` é documento local do usuário, fora da publicação.
+
+**Retomada de publicação em 20/11:** usuário autorizou publicar main e os
+patches recentes. O diagnóstico somente leitura
+[44770464553](https://github.com/Gussi-byte/Biblioteca/actions/runs/44770464553)
+autenticou por SSH e consultou o servidor com sucesso: a nova chave foi aceita.
+Isso resolve o bloqueio de autenticação, sem provar sucesso do próximo deploy
+nem implementar pinning da identidade do host. Integrar o patch Spring somente
+após Verifly/CI; preservar backup pré-Flyway, prontidão, rollback e promoção
+condicionada à saúde do deploy.
+
+**Atualização Spring em preparação:** branch `fix/spring-boot-4.1.3`, baseada
+em `3fae4e9`. Parent 4.1.2 → 4.1.3; Framework 7.0.11, Security 7.1.3,
+Hibernate 7.4.15.Final e Jackson 3.1.8 conferidos no JAR. Sem mudança da versão
+da aplicação (0.5.1), Java, banco ou migrations. Validação em checkout temporário,
+com npm ci/build CSS, 403 testes Java (zero falhas/erros, um PostgreSQL ignorado)
+e empacotamento/cobertura concluídos. JDK local 27, compilação release 26;
+CI Java 26 e nova aprovação Verifly ainda pendentes. Não atribuir correção de
+CVE específica sem identificar o aviso correspondente. Trivy 0.76.2 com base
+atualizada em 19/11 verificou 73 pacotes Java do JAR, sem achados HIGH/CRITICAL;
+não inclui o sistema operacional da imagem Docker. Barreira de integridade
+aprovou 808 arquivos. Sem commit/push deste lote.
+
+**Demonstração temporária encerrada em 20/11:** ngrok desligado por pedido do
+usuário; nenhum processo do agente ou listener da porta 4040 permaneceu.
+A aplicação local foi preservada. Credenciais e logs da demonstração ficam
+em TEMP, fora do Git. O build isolado não substituiu seu JAR Spring 4.1.2.
+Os detalhes abaixo registram os lotes que compuseram 0.5.1; indicações antigas
+de alterações locais não substituem este estado atual.
 
 **Responsividade local de 19/11:** administração com título menor em notebooks
 e menu regular de três/duas colunas; logs com indicadores em quatro/duas/uma
@@ -72,13 +99,13 @@ Sem mudança funcional de autenticação, commit, push ou deploy neste ajuste.
 
 | Dimensão | Estado comprovado |
 | --- | --- |
-| Versão / schema | 0.5.1 em preparação; produção comprovada 0.5.0/V15; local V16 para preferência de tema |
+| Versão / schema | Código 0.5.1; produção comprovada 0.5.0/V15; local V16 para preferência de tema |
 | Base do incremento | `696d4613945fef52e74b34401afe7265c41289f1`, merge da PR #57 em develop |
-| Branch local | `feature/tema-escuro-portal`; alterações locais para revisão visual |
-| Main | `a5dee65311639b41fd544fda5f56f86131dfba9d`, PR #56 |
+| Branch local | `fix/spring-boot-4.1.3`; atualização do parent ainda sem commit |
+| Main / develop / multibiblioteca | `3fae4e9a940bc598a9a153bd4a89e4ee35df6d3f` |
 | Último deploy comprovado | [Actions 43523022587](https://github.com/Gussi-byte/Biblioteca/actions/runs/43523022587), release 0.5.0 em 13/11 |
 | Imagem publicada | `ghcr.io/gussi-byte/biblioteca@sha256:b4458432ce46b437104f6c784392ff315944ca095120b53e7b39de2b39a034b4` |
-| Escopo autorizado atual | Commit e publicação emergencial direta em main com CI, incluindo os incrementos locais descritos neste checkpoint |
+| Escopo autorizado atual | Publicar main com os patches recentes, incluindo Spring 4.1.3, mediante Verifly e CI |
 
 **Mitigações integradas em develop, sem publicação nova:** PR #57, revisada
 pelo usuário e integrada antes desta feature. Cancelamento de validações

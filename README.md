@@ -4,7 +4,7 @@ Aplicação web para acessar bibliotecas, consultar acervos e gerenciar usuário
 empréstimos, reservas e notificações. Uma conta global pode ter cargos diferentes
 em cada instituição.
 
-**Pilha:** Java 26, Spring Boot 4.1.2, PostgreSQL 16, Flyway, Thymeleaf,
+**Pilha:** Java 26, Spring Boot 4.1.3, PostgreSQL 16, Flyway, Thymeleaf,
 Spring Security, JavaScript ES Modules e Lightning CSS.
 
 - [Instalar e executar localmente](docs/desenvolvedor/Guia_Dev.md)
