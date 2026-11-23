@@ -35,10 +35,12 @@ Não crie uma camada apenas para preencher essa estrutura.
 | --- | --- |
 | [UsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/UsuarioService.java) | Cadastro e operações da conta |
 | [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Gestão do vínculo e histórico institucional |
+| [ConsultaGestaoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaGestaoUsuariosService.java) | Busca, filtros, paginação e contadores dos usuários da biblioteca |
 | [ServicoVinculoBiblioteca](../../src/main/java/com/library/demo/biblioteca/aplicacao/ServicoVinculoBiblioteca.java) | Recupera/cria o vínculo na entrada |
 | [EmprestimoService](../../src/main/java/com/library/demo/emprestimo/aplicacao/EmprestimoService.java) | Empréstimo, renovação e devolução |
 | [CirculacaoAcervoService](../../src/main/java/com/library/demo/acervo/aplicacao/CirculacaoAcervoService.java) | Disponibilidade dos exemplares |
 | [ReservaService](../../src/main/java/com/library/demo/reserva/aplicacao/ReservaService.java) | Solicitação e regras de reserva |
+| [ExpiracaoReservasService](../../src/main/java/com/library/demo/reserva/aplicacao/ExpiracaoReservasService.java) | Coordena a expiração nas bibliotecas ativas, com transação independente por biblioteca |
 | [AtendimentoReservaService](../../src/main/java/com/library/demo/emprestimo/aplicacao/AtendimentoReservaService.java) | Atendimento de reserva como empréstimo |
 | [PainelLogsService](../../src/main/java/com/library/demo/observabilidade/aplicacao/PainelLogsService.java) | Filtros e indicadores técnicos |
 | [DiarioOperacional](../../src/main/java/com/library/demo/observabilidade/persistencia/DiarioOperacional.java) | Janela em memória e gravação JSONL |
@@ -71,6 +73,10 @@ sem repetir a confirmação. O limite depende da instância atual do servidor.
 Devoluções do mês são filtradas pela data real de devolução; não há exclusão
 mensal de histórico. A foto é editada no portal e reutilizada nas bibliotecas.
 Notificações ainda pertencem à conta global.
+
+A gestão de usuários consulta 10 registros por página, com limite de 15.
+Busca, perfil e status são filtrados no banco; os indicadores representam
+todos os vínculos da biblioteca, independentemente da página consultada.
 
 ## Entregue e planejado
 
