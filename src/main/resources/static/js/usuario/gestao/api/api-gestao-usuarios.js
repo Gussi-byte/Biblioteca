@@ -3,9 +3,11 @@ import { lerRespostaHttp } from "../../../compartilhado/api/http.js";
 
 const ENDPOINT = "/api/gestao/usuarios";
 
-async function listarUsuarios() {
-  const resposta = await fetch(ENDPOINT, {
+async function listarUsuarios({ pagina = 0, tamanho = 10, busca = "", perfil = "", status = "" } = {}, { signal } = {}) {
+  const parametros = new URLSearchParams({ pagina, tamanho, busca, perfil, status });
+  const resposta = await fetch(`${ENDPOINT}?${parametros}`, {
     headers: { Accept: "application/json" },
+    signal,
   });
   return lerRespostaHttp(resposta, { redirecionarParaLogin: true });
 }

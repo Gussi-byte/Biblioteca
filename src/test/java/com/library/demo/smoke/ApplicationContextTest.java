@@ -854,9 +854,9 @@ class ApplicationContextTest {
         emprestimos.saveAndFlush(emprestimoExterno);
 
         var sessao = sessaoComPapel(administrador.getEmail(), "ROLE_ADMINISTRADOR");
-        mvc.perform(get("/api/gestao/usuarios").session(sessao))
-                .andExpect(jsonPath("$[?(@.email == 'somente-portal@portal.test')]").doesNotExist())
-                .andExpect(jsonPath("$[?(@.email == 'leitor-remocao@portal.test')]").exists());
+        mvc.perform(get("/api/gestao/usuarios").param("busca", "portal.test").session(sessao))
+                .andExpect(jsonPath("$.itens[?(@.email == 'somente-portal@portal.test')]").doesNotExist())
+                .andExpect(jsonPath("$.itens[?(@.email == 'leitor-remocao@portal.test')]").exists());
         var pagina = mvc.perform(get("/usuarios").session(sessao)).andReturn();
         var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
         mvc.perform(delete("/api/gestao/usuarios/{id}", leitor.getId()).session(sessao)
@@ -876,7 +876,7 @@ class ApplicationContextTest {
         assertEquals(0, jdbc.queryForObject("select count(*) from solicitacoes_renovacao where emprestimo_id = ?",
                 Integer.class, emprestimo.getId()));
         mvc.perform(get("/api/gestao/usuarios").session(sessao))
-                .andExpect(jsonPath("$[?(@.email == 'leitor-remocao@portal.test')]").doesNotExist());
+                .andExpect(jsonPath("$.itens[?(@.email == 'leitor-remocao@portal.test')]").doesNotExist());
     }
 
     private Usuario criarContaDoPortal(String nome, String email, PerfilUsuario perfil) {
@@ -1707,9 +1707,9 @@ class ApplicationContextTest {
         var csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
         assertNotNull(csrf);
 
-        mvc.perform(get("/api/gestao/usuarios").session(sessao))
+        mvc.perform(get("/api/gestao/usuarios").param("busca", "leitor-gerenciado@biblioteca.test").session(sessao))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.email == 'leitor-gerenciado@biblioteca.test')]").exists());
+                .andExpect(jsonPath("$.itens[?(@.email == 'leitor-gerenciado@biblioteca.test')]").exists());
 
         mvc.perform(get("/api/gestao/usuarios/{id}/historico", leitor.getId())
                         .session(sessao))

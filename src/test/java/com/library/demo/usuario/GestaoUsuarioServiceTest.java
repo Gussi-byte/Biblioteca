@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
 import com.library.demo.biblioteca.dominio.Biblioteca;
@@ -31,6 +35,7 @@ import com.library.demo.reserva.dominio.StatusReserva;
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
+import com.library.demo.usuario.aplicacao.ConsultaGestaoUsuariosService;
 import com.library.demo.usuario.aplicacao.FotoPerfilService;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
@@ -78,6 +83,7 @@ class GestaoUsuarioServiceTest {
     private Biblioteca biblioteca;
 
     private GestaoUsuarioService service;
+    @Mock private VinculoUsuarioBibliotecaRepository.ResumoGestao resumo;
 
     @BeforeEach
     void preparar() {
@@ -106,10 +112,10 @@ class GestaoUsuarioServiceTest {
         Usuario leitor = usuario(11L, "Leitor", true);
         var vinculoAdministrador = vinculo(administrador, PerfilUsuario.ADMINISTRADOR);
         var vinculoLeitor = vinculo(leitor, PerfilUsuario.LEITOR);
-        when(vinculos.findByBibliotecaIdOrderByUsuarioNomeUsuario(BIBLIOTECA_ID))
-                .thenReturn(List.of(vinculoAdministrador, vinculoLeitor));
+        prepararListagem(List.of(vinculoAdministrador, vinculoLeitor));
 
-        var resposta = service.listar(10L);
+        var resposta = new ConsultaGestaoUsuariosService(vinculos, bibliotecaAtual)
+                .listar(10L, 0, 10, "", "", "").itens();
 
         assertEquals(2, resposta.size());
         assertFalse(resposta.get(0).isPodeAlterarPerfil());
@@ -196,11 +202,11 @@ class GestaoUsuarioServiceTest {
                 BIBLIOTECA_ID)).thenReturn(Optional.of(vinculoBibliotecario));
         when(vinculos.findByUsuarioIdAndBibliotecaId(21L, BIBLIOTECA_ID))
                 .thenReturn(Optional.of(vinculoLeitor));
-        when(vinculos.findByBibliotecaIdOrderByUsuarioNomeUsuario(BIBLIOTECA_ID))
-                .thenReturn(List.of(vinculoLeitor));
+        prepararListagem(List.of(vinculoLeitor));
         when(vinculos.saveAndFlush(vinculoLeitor)).thenReturn(vinculoLeitor);
 
-        var listagem = service.listar(20L);
+        var listagem = new ConsultaGestaoUsuariosService(vinculos, bibliotecaAtual)
+                .listar(20L, 0, 10, "", "", "").itens();
         var resposta = service.alterarStatus(20L, 21L, false);
 
         assertFalse(listagem.get(0).isPodeAlterarPerfil());
@@ -378,6 +384,12 @@ class GestaoUsuarioServiceTest {
                 "A conta global está inativa e não pode receber acesso.",
                 erro.getMessage());
         verify(vinculos, never()).saveAndFlush(vinculo);
+    }
+
+    private void prepararListagem(List<VinculoUsuarioBiblioteca> itens) {
+        when(vinculos.consultarGestao(eq(BIBLIOTECA_ID), eq("%%"), isNull(), isNull(), any()))
+                .thenReturn(new PageImpl<>(itens, PageRequest.of(0, 10), itens.size()));
+        when(vinculos.resumirGestao(eq(BIBLIOTECA_ID), any())).thenReturn(resumo);
     }
 
     private VinculoUsuarioBiblioteca vinculo(
