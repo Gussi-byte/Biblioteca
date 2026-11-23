@@ -4,6 +4,31 @@ Contratos atuais e riscos conhecidos. Estado de publicação/testes:
 [checkpoint](contexto-e-arquitetura.md#checkpoint). Controles abaixo não
 constituem certificação de ausência de vulnerabilidades.
 
+## JVM e Java4Shell — CVE-2026-114938
+
+O hotfix de 22/11/2026 adota **Temurin 27.0.1.1+4** no build, CI e runtime.
+JDK/JRE Alpine 3.24 ficam fixados por tag e digest no Dockerfile. Bytecode
+continua Java 26; atualizar Spring ou o JDK do computador não atualiza o JRE
+embutido na imagem que já está rodando.
+
+Fonte do build corrigido e condições de exploração:
+[aviso Adoptium](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/).
+A falha envolve o decodificador Base64 otimizado em x64 com AVX-512 VBMI;
+não afirmar exploração ou exposição concreta sem avaliar o ambiente.
+
+`scripts/docker/verificar-java.sh` exige o runtime `27.0.1.1+4`: execução
+no build, CI, ambos os smokes, preflight e contêiner iniciado. Falha no
+preflight preserva a aplicação ativa; falha após a troca aciona rollback.
+O rollback pode recuperar uma imagem vulnerável anterior: nesse caso a
+correção continua pendente e exige nova intervenção, nunca declarar mitigação
+concluída só porque a página voltou a responder. Scanner sem achados não
+substitui a conferência da JVM efetivamente instalada.
+
+Quando não houver build corrigido para um ambiente local, a Adoptium indica
+`-XX:-UseBASE64Intrinsics` como mitigação temporária. Não aplicar esse flag
+como substituto silencioso do upgrade pedido para produção. A instalação
+Java do host/IDE é separada da imagem Docker e precisa de inventário próprio.
+
 ## Autorização, autenticação e sessão
 
 Fontes:

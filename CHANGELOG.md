@@ -2,7 +2,26 @@
 
 Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
-## [0.5.0 Experimental] - Em preparação (2026-11-13)
+## [0.5.2 Experimental] - 2026-11-22
+
+### Corrigido
+
+- Java do servidor atualizado para a versão corrigida 27.0.1.1+4.
+- A publicação passa a conferir a versão do Java antes de trocar a aplicação
+  e novamente após a inicialização.
+- Contas, acervos, reservas e empréstimos continuam com os mesmos fluxos.
+
+Sem mudança na estrutura do banco de dados. O checkpoint registra o estado
+efetivo dos testes e da publicação.
+
+## [0.5.1 Experimental] - 2026-11-20
+
+- Modo claro e escuro no portal, com preferência salva por conta.
+- Melhorias de navegação e exibição no celular, incluindo os logs administrativos.
+- Proteções para sessões simultâneas e ações feitas em abas diferentes.
+- Spring Boot atualizado para 4.1.3.
+
+## [0.5.0 Experimental] - 2026-11-13
 
 ### Adicionado
 
@@ -30,8 +49,8 @@ Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 - Organização dos endereços das páginas, sem mudar os links usados pelas pessoas.
 
 A estrutura do banco continua a mesma. As abas Usuários, Bibliotecas e Feedback
-do painel ainda estão sendo preparadas. Esta versão ainda não foi colocada no ar;
-a configuração do monitoramento externo não faz parte desta entrega.
+do painel ainda estão sendo preparadas. A configuração do monitoramento externo
+não faz parte desta entrega.
 
 ## [0.3.1 Experimental] - 2026-11-02
 
