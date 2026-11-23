@@ -11,12 +11,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DataAccessException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
@@ -31,6 +34,7 @@ import com.library.demo.emprestimo.aplicacao.dto.EmprestimoCriacaoRequest;
 import com.library.demo.reserva.aplicacao.ReservaService;
 import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
+import com.library.demo.suporte.BancoPostgresTeste;
 
 /** Transações/threads independentes: não usa o lock HTTP nem simula repositórios. */
 @SpringBootTest(properties = {
@@ -43,6 +47,11 @@ import com.library.demo.usuario.persistencia.UsuarioRepository;
         "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
 })
 class ConcorrenciaCirculacaoTest {
+    @DynamicPropertySource
+    static void configurarPostgresIsolado(DynamicPropertyRegistry propriedades) {
+        BancoPostgresTeste.configurarSeInformado(propriedades);
+    }
+
     @Autowired private UsuarioRepository usuarios;
     @Autowired private ObraRepository obras;
     @Autowired private ServicoBibliotecaAtual biblioteca;
@@ -85,7 +94,8 @@ class ConcorrenciaCirculacaoTest {
         assertEquals("DISPONIVEL", statusObra(dados.obra()));
     }
 
-    @Test void cancelamentoERetiradaNaoDeixamReservaCanceladaComEmprestimoConfirmado() throws Exception {
+    @RepeatedTest(5)
+    void cancelamentoERetiradaNaoDeixamReservaCanceladaComEmprestimoConfirmado() throws Exception {
         var dados = dados();
         Long reserva = reservas.criarParaUsuario(dados.usuario(), dados.obra()).id();
         reservas.aprovarAdministrativa(reserva);
@@ -114,7 +124,8 @@ class ConcorrenciaCirculacaoTest {
     private boolean executar(CountDownLatch iniciar, Callable<?> operacao) throws Exception {
         iniciar.await();
         try { operacao.call(); return true; }
-        catch (IllegalArgumentException | ExcecaoConflitoNegocio | DataAccessException conflito) { return false; }
+        // Deadlocks, timeouts e outros erros de banco devem reprovar o teste.
+        catch (IllegalArgumentException | ExcecaoConflitoNegocio | ObjectOptimisticLockingFailureException conflito) { return false; }
     }
     private Dados dados() {
         return new TransactionTemplate(transacoes).execute(status -> {

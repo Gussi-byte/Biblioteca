@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
@@ -112,7 +113,10 @@ class EmprestimoServiceTest {
 
         service.criar(dto);
 
-        verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
+        var ordem = inOrder(vinculos, obras, circulacaoAcervo);
+        ordem.verify(vinculos).bloquearVinculoAtivo(usuario);
+        ordem.verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
+        ordem.verify(circulacaoAcervo).bloquearPorObra(obra);
         assertEquals(StatusObra.EMPRESTADO, obra.getStatus());
         verify(exemplar).emprestar();
         verify(circulacaoAcervo).salvar(exemplar);
@@ -144,19 +148,17 @@ class EmprestimoServiceTest {
 
     @Test
     void deveRecusarUsuarioInativo() {
-        Obra obra = obra(1L);
         Usuario usuario = usuario(2L);
         usuario.setAtivo(false);
         EmprestimoCriacaoRequest dto = novoEmprestimo(1L, 2L,
                 LocalDate.of(2026, 9, 22), LocalDate.of(2026, 9, 30));
-        when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
-                .thenReturn(Optional.of(obra));
         when(usuarios.findById(2L)).thenReturn(Optional.of(usuario));
 
         IllegalArgumentException erro = assertThrows(
                 IllegalArgumentException.class, () -> service.criar(dto));
 
         assertTrue(erro.getMessage().contains("inativo"));
+        verifyNoInteractions(obras, vinculos, circulacaoAcervo);
         verify(emprestimos, never()).save(any());
     }
 

@@ -77,18 +77,42 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
 
-        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
-        Optional<Reserva> findByIdAndUsuarioIdAndBibliotecaId(
-                        Long id,
-                        Long usuarioId,
-                        Long bibliotecaId);
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("""
+                        select reserva from Reserva reserva
+                        where reserva.id = :id
+                          and reserva.usuario.id = :usuarioId
+                          and reserva.biblioteca.id = :bibliotecaId
+                        """)
+        Optional<Reserva> bloquearPorIdUsuarioEBiblioteca(
+                        @Param("id") Long id,
+                        @Param("usuarioId") Long usuarioId,
+                        @Param("bibliotecaId") Long bibliotecaId);
 
         Optional<Reserva> findByIdAndBibliotecaId(Long id, Long bibliotecaId);
 
+        @Query("""
+                        select distinct reserva.biblioteca.id from Reserva reserva
+                        where reserva.biblioteca.ativa = true
+                          and reserva.status = :status
+                          and reserva.expiraEm <= :limite
+                        order by reserva.biblioteca.id
+                        """)
+        List<Long> buscarBibliotecasComReservasVencidas(
+                        @Param("status") StatusReserva status,
+                        @Param("limite") LocalDateTime limite);
+
+        @Query("""
+                        select reserva from Reserva reserva
+                        where reserva.status = :status
+                          and reserva.biblioteca.id = :bibliotecaId
+                          and reserva.expiraEm <= :limite
+                        order by reserva.id
+                        """)
         List<Reserva> findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
-                        StatusReserva status,
-                        Long bibliotecaId,
-                        LocalDateTime limite);
+                        @Param("status") StatusReserva status,
+                        @Param("bibliotecaId") Long bibliotecaId,
+                        @Param("limite") LocalDateTime limite);
 
         @EntityGraph(attributePaths = { "obra", "usuario" })
         List<Reserva> findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
