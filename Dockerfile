@@ -11,8 +11,10 @@ COPY src/main/resources/static/img ./src/main/resources/static/img
 RUN npm run build:css
 
 # --- Estágio 2: Build Java ---
-FROM eclipse-temurin:26-jdk-alpine AS build
+FROM eclipse-temurin:27.0.1.1_4-jdk-alpine-3.24@sha256:3ce6707ba035480069ff65d12265a8806d74fe9fd761987d183dd86362def451 AS build
 WORKDIR /app
+COPY scripts/docker/verificar-java.sh /usr/local/bin/verificar-java.sh
+RUN sh /usr/local/bin/verificar-java.sh
 
 # Copia configurações do Maven e baixa dependências
 COPY .mvn .mvn
@@ -25,8 +27,10 @@ COPY --from=frontend-build /app/src/main/resources/static/css/bundles ./src/main
 RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
 
 # --- Estágio 3: Execução ---
-FROM eclipse-temurin:26-jre-alpine
+FROM eclipse-temurin:27.0.1.1_4-jre-alpine-3.24@sha256:51f686a5322c0b762dff27e8e94b4b6582d7e71321d3a23b1f3c53b4078aabc5
 WORKDIR /app
+COPY scripts/docker/verificar-java.sh /usr/local/bin/verificar-java.sh
+RUN sh /usr/local/bin/verificar-java.sh
 
 # Correções de segurança para bibliotecas já herdadas da imagem base.
 RUN apk add --no-cache --upgrade \

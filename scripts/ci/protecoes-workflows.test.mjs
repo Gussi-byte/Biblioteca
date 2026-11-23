@@ -134,6 +134,16 @@ test('prontidão exige sucesso e HTML completo nas quatro rotas antes de aprovar
   conferir(simular('incompleto'), 1);
 });
 
+test('gate Java aceita somente o build corrigido e recusa versão antiga, parecida ou indisponível', () => {
+  const script = caminhoBash(join(raiz, 'scripts/docker/verificar-java.sh'));
+  const simular = versao => executar('java() { if [[ $VERSAO == indisponivel ]]; then return 74; fi; printf "    java.runtime.version = %s\\n" "$VERSAO" >&2; }; source "$1"',
+    { VERSAO: versao }, [script]);
+  conferir(simular('27.0.1.1+4'));
+  for (const versao of ['26.0.2+9', '27.0.1+12', '27.0.1.1+3', '27.0.1.10+4', '', 'indisponivel']) {
+    conferir(simular(versao), 1);
+  }
+});
+
 function preparar(t, arquivo, env = {}) {
   const f = fixture(t);
   const output = join(dirname(f.backups), 'github-output');
@@ -183,7 +193,8 @@ docker() {
     inspect) printf 'running\n' ;;
     logs) printf 'Started AplicacaoBiblioteca\n' ;;
     run)
-      if [[ $* == *preparar-armazenamento.sh* ]]; then printf '1000:1000 1000\n'
+      if [[ $* == *verificar-java.sh* ]]; then [[ $CENARIO != java ]] || return 45
+      elif [[ $* == *preparar-armazenamento.sh* ]]; then printf '1000:1000 1000\n'
       elif [[ $* == *'--entrypoint sh'* ]]; then [[ $CENARIO != preflight ]] || return 41
       elif [[ $2 == -d ]]; then [[ $CENARIO != inicializacao ]] || return 42; printf 'novo-container\n'
       else return 97; fi ;;
@@ -195,6 +206,7 @@ docker() {
       elif [[ $* == *pg_dump* ]]; then return 44
       elif [[ $* == *'COUNT(DISTINCT'* ]]; then printf '16\n'
       elif [[ $* == *'id -u'* || $* == *'id -g'* ]]; then printf '1000\n'
+      elif [[ $* == *verificar-java.sh* ]]; then [[ $CENARIO != java-runtime ]] || return 46
       elif [[ $* == *verificar-prontidao.sh* ]]; then [[ $CENARIO != prontidao ]] || return 43
       else printf 'Comando nao simulado: %s\n' "$*" >&2; return 97; fi ;;
     *) printf 'Comando nao simulado: %s\n' "$*" >&2; return 97 ;;
@@ -233,7 +245,7 @@ test('deploy recusa digest e chave inválidos antes de operar Docker', t => {
 });
 
 test('preflight, baseline sem autorização e falha de backup preservam aplicação ativa', t => {
-  for (const [cenario, status] of [['preflight', 41], ['legado', 1], ['backup', 1]]) {
+  for (const [cenario, status] of [['preflight', 41], ['legado', 1], ['backup', 1], ['java', 45]]) {
     const f = simularDeploy(t, cenario);
     conferir(f.resultado, status);
     assert.doesNotMatch(f.chamadas, /^stop biblioteca-app$/m);
@@ -243,7 +255,7 @@ test('preflight, baseline sem autorização e falha de backup preservam aplicaç
 });
 
 test('falhas ao iniciar e validar HTML restauram o contêiner anterior sem recriá-lo', t => {
-  for (const [cenario, status] of [['inicializacao', 42], ['prontidao', 43]]) {
+  for (const [cenario, status] of [['inicializacao', 42], ['prontidao', 43], ['java-runtime', 46]]) {
     const f = simularDeploy(t, cenario);
     conferir(f.resultado, status);
     assert.match(f.chamadas, /^stop biblioteca-app$/m);
@@ -329,4 +341,21 @@ test('cache de produção é somente leitura nos PRs e não substitui scan ou sm
     assert.match(etapa, /testar-runtime-docker\.sh "\$IMAGEM_TESTADA" novo/);
     assert.match(etapa, /testar-runtime-docker\.sh "\$IMAGEM_TESTADA" legado/);
   }
+});
+
+test('build, CI e deploy exigem o runtime corrigido sem elevar o bytecode do projeto', () => {
+  const dockerfile = readFileSync(join(raiz, 'Dockerfile'), 'utf8');
+  for (const tipo of ['jdk', 'jre']) {
+    assert.match(dockerfile, new RegExp(`FROM eclipse-temurin:27\\.0\\.1\\.1_4-${tipo}-alpine-3\\.24@sha256:[a-f0-9]{64}`));
+  }
+  assert.equal((dockerfile.match(/RUN sh \/usr\/local\/bin\/verificar-java\.sh/g) || []).length, 2);
+  const workflow = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
+  assert.match(workflow, /java-version: "27\.0\.1\.1\+4"/);
+  assert.match(workflow, /run: sh scripts\/docker\/verificar-java\.sh/);
+  const deploy = readFileSync(join(raiz, 'scripts/deploy/implantar.sh'), 'utf8');
+  assert.ok(deploy.indexOf('/usr/local/bin/verificar-java.sh') < deploy.indexOf('docker stop "$CONTAINER_NAME"'));
+  assert.match(deploy, /docker exec "\$CONTAINER_NAME" sh \/usr\/local\/bin\/verificar-java\.sh/);
+  const smoke = readFileSync(join(raiz, 'scripts/ci/testar-runtime-docker.sh'), 'utf8');
+  assert.match(smoke, /docker exec "\$app" sh \/usr\/local\/bin\/verificar-java\.sh/);
+  assert.match(readFileSync(join(raiz, 'pom.xml'), 'utf8'), /<java.version>26<\/java.version>/);
 });

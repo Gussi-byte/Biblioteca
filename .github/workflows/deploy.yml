@@ -70,8 +70,11 @@ jobs:
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
         with:
           distribution: temurin
-          java-version: "26"
+          java-version: "27.0.1.1+4"
           cache: maven
+
+      - name: Confirmar JVM corrigida
+        run: sh scripts/docker/verificar-java.sh
 
       - name: Configurar Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6

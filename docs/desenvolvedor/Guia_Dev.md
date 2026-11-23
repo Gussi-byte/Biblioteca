@@ -5,7 +5,8 @@ do clone. Não é necessário instalar Maven ou TypeScript globalmente.
 
 ## 1. Requisitos e download
 
-Instale Git, **JDK 26**, **Node.js 24 com npm** e **PostgreSQL 16**.
+Instale Git, **Temurin JDK 27.0.1.1+4**, **Node.js 24 com npm** e **PostgreSQL 16**.
+O Maven mantém o bytecode em Java 26; isso não permite usar uma JVM vulnerável.
 Docker é uma alternativa para o banco. Container Tools é uma extensão;
 o mecanismo Docker precisa estar instalado e em execução.
 
@@ -134,7 +135,7 @@ Não use `down -v`: ele remove o volume com os dados.
 ## Outros ambientes e problemas comuns
 
 Linux/macOS usam `npm` e `./mvnw`; se necessário, execute `chmod +x mvnw`.
-Mantenha `Auth.env` na raiz e prefira JDK 26 para reproduzir o CI.
+Mantenha `Auth.env` na raiz e use Temurin JDK 27.0.1.1+4 para reproduzir o CI.
 
 | Sintoma | Conferir |
 | --- | --- |

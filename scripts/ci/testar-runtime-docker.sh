@@ -33,6 +33,9 @@ trap limpar EXIT
 if ! docker image inspect "$imagem" >/dev/null 2>&1; then
   docker pull "$imagem"
 fi
+docker run --rm --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges=true --entrypoint sh "$imagem" \
+  /usr/local/bin/verificar-java.sh
 docker network create "$rede" >/dev/null
 rede_criada=true
 docker volume create "$uploads" >/dev/null
@@ -156,6 +159,7 @@ done
 echo 'HTML completo nas quatro rotas públicas.'
 
 # Exercita também o mesmo gate utilizado antes de finalizar o deploy remoto.
+docker exec "$app" sh /usr/local/bin/verificar-java.sh
 docker exec "$app" sh /usr/local/bin/verificar-prontidao.sh
 
 # Confirma escrita somente nos mounts previstos e bloqueio na raiz.

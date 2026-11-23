@@ -105,6 +105,10 @@ fi
 # 3. Pull da nova imagem da Biblioteca
 echo "=== Atualizando imagem da aplicação ==="
 docker pull "$IMAGEM_NOVA"
+# Recusar imagem/JVM incorreta antes de interromper a aplicação existente.
+docker run --rm --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges=true --entrypoint sh "$IMAGEM_NOVA" \
+  /usr/local/bin/verificar-java.sh
 # Volume privado separado de uploads; não alterar ownership existente.
 docker volume create biblioteca_logs > /dev/null
 
@@ -275,6 +279,7 @@ fi
 echo "Flyway validado no banco remoto."
 
 # Falha HTTP/HTML ainda aciona o rollback com o contêiner anterior preservado.
+docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-java.sh
 docker exec "$CONTAINER_NAME" sh /usr/local/bin/verificar-prontidao.sh
 
 trap - ERR

@@ -75,7 +75,7 @@ O quadro descreve o lote preparado; conferir o checkpoint para publicação.
 
 | Fluxo | Disparo | Cobertura e acesso |
 | --- | --- | --- |
-| Testes do principal | Push/PR para develop/main; manual normal | Integridade, Java 26/Node 24, CSS, JS, npm audit, Maven verify + PostgreSQL 16, Trivy JAR |
+| Testes do principal | Push/PR para develop/main; manual normal | Integridade, Temurin 27.0.1.1+4/Node 24, bytecode 26, CSS, JS, npm audit, Maven verify + PostgreSQL 16, Trivy JAR |
 | Imagem candidata | PR para main | Build local, Trivy SO/JAR e dois smokes; sem publicar imagem ou acessar produção |
 | Build/publicação | Main após testes, fora do diagnóstico | Publica SHA no GHCR, analisa e testa digest |
 | Deploy | Main após imagem aprovada | SSH/SCP por chave; preflight, backup condicional, troca e rollback |
@@ -138,7 +138,11 @@ editar o próprio workflow: proteção/environment e chave mínima são pendênc
 ### Build, scan e promoção
 
 Docker tem estágios Node/Lightning CSS, Maven e runtime Temurin.
-Bases ainda são tags mutáveis; deploy seleciona **digest**, sem reconstruir no host.
+JDK e JRE Temurin 27.0.1.1+4 têm tags e digests fixados para corrigir Java4Shell;
+Node permanece em tag mutável. O gate `verificar-java.sh` confere a versão
+efetiva no build, CI, smokes, preflight e contêiner iniciado. Deploy seleciona
+**digest**, sem reconstruir no host. Não atualizar somente o Spring ou reiniciar
+o mesmo contêiner esperando substituir a JVM embutida na imagem.
 Ajustes mínimos apk de brotli/expat corrigiram CVEs; não removê-los sem provar
 que a base nova já contém as versões corrigidas.
 

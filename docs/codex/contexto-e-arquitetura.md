@@ -2,7 +2,22 @@
 
 ## Checkpoint
 
-**Referência: 20/11/2026.** Confirmar Git e infraestrutura ao retomar.
+**Referência: 22/11/2026.** Confirmar Git e infraestrutura ao retomar.
+
+**Hotfix atual — Java4Shell:** usuário solicitou atualização e reinício da
+aplicação Docker. Base: `3f7087557cb64d8c202e90081962ac159b5577ff`, PR #58,
+produção 0.5.1/V16 confirmada pelo
+[deploy 44773087676](https://github.com/Gussi-byte/Biblioteca/actions/runs/44773087676).
+Nova branch `fix/java4shell-temurin-27`, versão 0.5.2 em preparação. Spring
+permanece 4.1.3; sem migration ou mudança de fluxo. JDK/JRE Docker e CI passam
+para Temurin 27.0.1.1+4, com digests oficiais fixados e conferência da JVM antes
+e depois da troca. O bytecode permanece 26 para limitar a mudança ao runtime.
+Testes, Verifly, PR/CI e deploy deste hotfix ainda precisam ser concluídos.
+Validação inicial: 23 testes de workflow/changelog aprovados, um cenário de
+symlink ignorado no Windows; 14 bundles CSS e barreira de 809 arquivos aprovados.
+Sem Docker local disponível: os smokes Linux pertencem ao CI. O Java Oracle
+local detectado foi 27.0.1.0.3; isso não é o build corrigido de produção.
+Os registros anteriores abaixo são históricos e não substituem este estado.
 
 **Estado atual de 19/11:** 0.5.1 publicada no código em `main`, `develop` e
 `feature/multibiblioteca`, todas em `3fae4e9a940bc598a9a153bd4a89e4ee35df6d3f`.
@@ -99,13 +114,13 @@ Sem mudança funcional de autenticação, commit, push ou deploy neste ajuste.
 
 | Dimensão | Estado comprovado |
 | --- | --- |
-| Versão / schema | Código 0.5.1; produção comprovada 0.5.0/V15; local V16 para preferência de tema |
-| Base do incremento | `696d4613945fef52e74b34401afe7265c41289f1`, merge da PR #57 em develop |
-| Branch local | `fix/spring-boot-4.1.3`; atualização do parent ainda sem commit |
-| Main / develop / multibiblioteca | `3fae4e9a940bc598a9a153bd4a89e4ee35df6d3f` |
-| Último deploy comprovado | [Actions 43523022587](https://github.com/Gussi-byte/Biblioteca/actions/runs/43523022587), release 0.5.0 em 13/11 |
-| Imagem publicada | `ghcr.io/gussi-byte/biblioteca@sha256:b4458432ce46b437104f6c784392ff315944ca095120b53e7b39de2b39a034b4` |
-| Escopo autorizado atual | Publicar main com os patches recentes, incluindo Spring 4.1.3, mediante Verifly e CI |
+| Versão / schema | Código 0.5.2 em preparação; produção comprovada 0.5.1/V16 |
+| Base do incremento | `3f7087557cb64d8c202e90081962ac159b5577ff`, merge da PR #58 em main |
+| Branch local | `fix/java4shell-temurin-27` |
+| Main | `3f7087557cb64d8c202e90081962ac159b5577ff`; develop/multibiblioteca devem ser conferidas separadamente |
+| Último deploy comprovado | [Actions 44773087676](https://github.com/Gussi-byte/Biblioteca/actions/runs/44773087676), versão 0.5.1 em 20/11 |
+| Imagem publicada | Digest registrado no job de promoção da execução acima; não confundir com imagem candidata do hotfix |
+| Escopo autorizado atual | Corrigir a JVM para 27.0.1.1+4 e recriar a aplicação de produção, preservando Verifly, CI, prontidão e rollback |
 
 **Mitigações integradas em develop, sem publicação nova:** PR #57, revisada
 pelo usuário e integrada antes desta feature. Cancelamento de validações
