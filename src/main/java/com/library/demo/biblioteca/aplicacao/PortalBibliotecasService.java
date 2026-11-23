@@ -1,6 +1,8 @@
 package com.library.demo.biblioteca.aplicacao;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -31,11 +33,19 @@ public class PortalBibliotecasService {
 
     @Transactional(readOnly = true)
     public List<BibliotecaPortalResponse> listarPublicas() {
-        return bibliotecas
+        List<Biblioteca> publicas = bibliotecas
                 .findAllByAtivaTrueAndVisibilidadeOrderByNomeAsc(
-                        VisibilidadeBiblioteca.PUBLICA)
-                .stream()
-                .map(this::converter)
+                        VisibilidadeBiblioteca.PUBLICA);
+        if (publicas.isEmpty()) return List.of();
+
+        List<Long> ids = publicas.stream().map(biblioteca -> biblioteca.getId()).toList();
+        Map<Long, Long> totais = new HashMap<>();
+        for (var contagem : registrosAcervo.contarPorBibliotecasESituacao(ids, SituacaoRegistroAcervo.ATIVO)) {
+            totais.put(contagem.getBibliotecaId(), contagem.getQuantidade());
+        }
+        return publicas.stream()
+                .map(biblioteca -> BibliotecaPortalResponse.de(
+                        biblioteca, totais.getOrDefault(biblioteca.getId(), 0L)))
                 .toList();
     }
 

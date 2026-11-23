@@ -38,6 +38,7 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
                         @Param("id") Long id,
                         @Param("bibliotecaId") Long bibliotecaId);
 
+        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario", "exemplar" })
         @Query("""
                         select e from Emprestimo e
                         where e.biblioteca.id = :bibliotecaId

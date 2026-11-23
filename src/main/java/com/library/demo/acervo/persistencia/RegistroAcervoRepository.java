@@ -1,5 +1,7 @@
 package com.library.demo.acervo.persistencia;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -31,6 +33,21 @@ public interface RegistroAcervoRepository
     long countByBibliotecaIdAndSituacao(
             Long bibliotecaId,
             SituacaoRegistroAcervo situacao);
+
+    @Query("""
+            select r.biblioteca.id as bibliotecaId, count(r.id) as quantidade
+            from RegistroAcervo r
+            where r.biblioteca.id in :bibliotecaIds and r.situacao = :situacao
+            group by r.biblioteca.id
+            """)
+    List<ContagemPorBiblioteca> contarPorBibliotecasESituacao(
+            @Param("bibliotecaIds") Collection<Long> bibliotecaIds,
+            @Param("situacao") SituacaoRegistroAcervo situacao);
+
+    interface ContagemPorBiblioteca {
+        Long getBibliotecaId();
+        long getQuantidade();
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
