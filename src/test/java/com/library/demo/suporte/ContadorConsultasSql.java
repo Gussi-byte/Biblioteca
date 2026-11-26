@@ -12,18 +12,23 @@ public class ContadorConsultasSql implements StatementInspector {
     @Override
     public String inspect(String sql) {
         var consultas = CONSULTAS.get();
-        if (consultas != null) consultas.add(sql);
+        if (consultas != null)
+            consultas.add(sql);
         return sql;
     }
 
     public static Captura iniciar() {
-        if (CONSULTAS.get() != null) throw new IllegalStateException("Captura já iniciada.");
+        if (CONSULTAS.get() != null)
+            throw new IllegalStateException("Captura já iniciada.");
         var consultas = new ArrayList<String>();
         CONSULTAS.set(consultas);
         return new Captura(consultas);
     }
 
     public record Captura(List<String> consultas) implements AutoCloseable {
-        @Override public void close() { CONSULTAS.remove(); }
+        @Override
+        public void close() {
+            CONSULTAS.remove();
+        }
     }
 }
