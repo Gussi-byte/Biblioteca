@@ -93,7 +93,7 @@ public class ManipuladorExcecoesApi {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> tratarInesperado(Exception erro) {
         if (erro instanceof org.springframework.security.access.AccessDeniedException) {
-            return problema(HttpStatus.FORBIDDEN, "ACESSO_NEGADO", "Acesso não autorizado.", null);
+            return responderAcessoNegado("ACESSO_NEGADO", "Acesso não autorizado.");
         }
         if (erro instanceof org.springframework.security.core.AuthenticationException) {
             return problema(HttpStatus.UNAUTHORIZED, "AUTENTICACAO_NECESSARIA", "Entre na sua conta para continuar.", null);
@@ -111,6 +111,11 @@ public class ManipuladorExcecoesApi {
         }
         return problema(HttpStatus.INTERNAL_SERVER_ERROR, "FALHA_INTERNA",
                 "Não foi possível concluir a operação. Tente novamente mais tarde.", erro);
+    }
+
+    /** Compartilha o formato HTTP sem depender de exceções dos módulos de negócio. */
+    public ResponseEntity<ProblemDetail> responderAcessoNegado(String codigo, String mensagem) {
+        return problema(HttpStatus.FORBIDDEN, codigo, mensagem, null);
     }
 
     private ResponseEntity<ProblemDetail> problema(HttpStatus status, String codigo,
