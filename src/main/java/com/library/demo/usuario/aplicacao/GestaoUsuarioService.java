@@ -1,5 +1,7 @@
 package com.library.demo.usuario.aplicacao;
 
+import static com.library.demo.usuario.aplicacao.UsuarioGestaoMapper.converter;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,7 +35,6 @@ import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
 import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
-import com.library.demo.usuario.dominio.Usuario;
 import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
 import com.library.demo.usuario.persistencia.UsuarioRepository;
 
@@ -69,18 +70,6 @@ public class GestaoUsuarioService {
         this.notificacoes = notificacoes;
         this.usuarios = usuarios;
         this.renovacoes = renovacoes;
-    }
-
-    @Transactional(readOnly = true)
-    public List<UsuarioGestaoResponse> listar(Long operadorId) {
-        Biblioteca unidade = bibliotecaAtual.obter();
-        VinculoUsuarioBiblioteca operador = exigirOperador(
-                operadorId,
-                unidade.getId());
-        return vinculos.findByBibliotecaIdOrderByUsuarioNomeUsuario(unidade.getId())
-                .stream()
-                .map(vinculo -> converter(vinculo, operador))
-                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -358,19 +347,7 @@ public class GestaoUsuarioService {
     private VinculoUsuarioBiblioteca exigirOperador(
             Long operadorId,
             Long bibliotecaId) {
-        validarId(operadorId, "operador");
-        VinculoUsuarioBiblioteca operador = vinculos
-                .findByUsuarioIdAndBibliotecaIdAndAtivoTrue(
-                        operadorId,
-                        bibliotecaId)
-                .orElseThrow(() -> new ExcecaoConflitoNegocio(
-                        "O operador não possui acesso ativo à unidade atual."));
-        if (operador.getPerfil() != PerfilUsuario.BIBLIOTECARIO
-                && operador.getPerfil() != PerfilUsuario.ADMINISTRADOR) {
-            throw new ExcecaoConflitoNegocio(
-                    "O perfil atual não pode gerenciar usuários.");
-        }
-        return operador;
+        return AcessoGestaoUsuario.exigirOperador(vinculos, operadorId, bibliotecaId);
     }
 
     private void exigirAdministrador(VinculoUsuarioBiblioteca operador) {
@@ -408,42 +385,6 @@ public class GestaoUsuarioService {
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("O identificador do " + campo + " é inválido.");
         }
-    }
-
-    private UsuarioGestaoResponse converter(
-            VinculoUsuarioBiblioteca vinculo,
-            VinculoUsuarioBiblioteca operador) {
-        Usuario usuario = vinculo.getUsuario();
-        boolean contaAtiva = Boolean.TRUE.equals(usuario.getAtivo());
-        boolean vinculoAtivo = Boolean.TRUE.equals(vinculo.getAtivo());
-        boolean proprioUsuario = Objects.equals(
-                usuario.getId(),
-                operador.getUsuario().getId());
-        boolean administradorProtegido = vinculo.getPerfil()
-                == PerfilUsuario.ADMINISTRADOR;
-        boolean operadorAdministrador = operador.getPerfil()
-                == PerfilUsuario.ADMINISTRADOR;
-        return new UsuarioGestaoResponse(
-                usuario.getId(),
-                usuario.getNomeUsuario(),
-                usuario.getEmail(),
-                usuario.getTelefone(),
-                vinculo.getPerfil().name(),
-                contaAtiva && vinculoAtivo,
-                contaAtiva,
-                vinculoAtivo,
-                usuario.getCriadoEm(),
-                vinculo.getAtualizadoEm(),
-                usuario.getFotoPerfilUrlResolvida(),
-                usuario.getGoogleSubject() != null
-                        && !usuario.getGoogleSubject().isBlank(),
-                operadorAdministrador
-                        && !proprioUsuario
-                        && !administradorProtegido,
-                !proprioUsuario && !administradorProtegido,
-                operadorAdministrador
-                        && !proprioUsuario
-                        && !administradorProtegido);
     }
 
     private UsuarioHistoricoItemResponse converterEmprestimo(

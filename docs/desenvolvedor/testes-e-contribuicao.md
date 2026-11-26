@@ -44,10 +44,19 @@ Resultados recentes ficam somente no [checkpoint](../codex/contexto-e-arquitetur
 | Migration | PostgreSQL vazio, upgrade e recuperação |
 | Docker/CI | Scripts de proteção e smokes novo/legado no Linux |
 
-O CI fornece PostgreSQL descartável ao `FlywayPostgresIntegrationTest`.
-Localmente ele é ignorado sem `TEST_POSTGRES_URL`, `TEST_POSTGRES_USERNAME`
-e `TEST_POSTGRES_PASSWORD`. Use exclusivamente banco descartável:
-testes podem recriar o schema. H2 não comprova compatibilidade PostgreSQL.
+O CI fornece PostgreSQL descartável pelos valores `TEST_POSTGRES_URL`,
+`TEST_POSTGRES_USERNAME` e `TEST_POSTGRES_PASSWORD`.
+`FlywayPostgresIntegrationTest` só executa quando a URL está configurada.
+`PaginacaoGestaoUsuariosIntegrationTest` e `ConcorrenciaCirculacaoTest` usam
+esse mesmo banco quando informado e H2 quando não informado.
+Use exclusivamente banco descartável: testes podem recriar o schema.
+H2 não comprova compatibilidade PostgreSQL.
+
+Para conferir os três casos com o banco de teste já configurado:
+
+```powershell
+.\mvnw.cmd "-Dtest=PaginacaoGestaoUsuariosIntegrationTest,ConcorrenciaCirculacaoTest,FlywayPostgresIntegrationTest" test
+```
 
 `PortalRenderingHttpTest` usa HTTP real para detectar HTML truncado.
 MockMvc e DOM simulado em Node não substituem navegador, OAuth externo ou

@@ -121,7 +121,6 @@ public class DiarioOperacional {
             encoder.start();
             arquivo.setEncoder(encoder);
             arquivo.setRollingPolicy(politica);
-            arquivo.setTriggeringPolicy(politica);
             arquivo.start();
             persistenciaDisponivel = arquivo.isStarted() && !falhaDoAppender;
         } catch (Exception erro) {

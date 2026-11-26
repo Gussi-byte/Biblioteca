@@ -1,7 +1,5 @@
 package com.library.demo.usuario.web.controller;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,11 +8,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.usuario.aplicacao.GestaoUsuarioService;
+import com.library.demo.usuario.aplicacao.ConsultaGestaoUsuariosService;
+import com.library.demo.usuario.aplicacao.dto.UsuariosGestaoPaginaResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioExclusaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioGestaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
@@ -32,17 +33,25 @@ public class GestaoUsuarioRestController {
 
     private final GestaoUsuarioService gestao;
     private final FachadaUsuarioAutenticado autenticado;
+    private final ConsultaGestaoUsuariosService consultas;
 
     public GestaoUsuarioRestController(
             GestaoUsuarioService gestao,
-            FachadaUsuarioAutenticado autenticado) {
+            FachadaUsuarioAutenticado autenticado,
+            ConsultaGestaoUsuariosService consultas) {
         this.gestao = gestao;
         this.autenticado = autenticado;
+        this.consultas = consultas;
     }
 
     @GetMapping
-    public List<UsuarioGestaoResponse> listar() {
-        return gestao.listar(autenticado.obter().getId());
+    public UsuariosGestaoPaginaResponse listar(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "10") int tamanho,
+            @RequestParam(defaultValue = "") String busca,
+            @RequestParam(defaultValue = "") String perfil,
+            @RequestParam(defaultValue = "") String status) {
+        return consultas.listar(autenticado.obter().getId(), pagina, tamanho, busca, perfil, status);
     }
 
     @GetMapping("/{usuarioId}/historico")

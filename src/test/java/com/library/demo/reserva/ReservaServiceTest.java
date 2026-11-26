@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -106,6 +108,11 @@ class ReservaServiceTest {
         prepararCriacao(usuario, obra);
 
         service.criarParaUsuario(usuario.getId(), obra.getId());
+
+        var ordem = inOrder(vinculos, obras, circulacaoAcervo);
+        ordem.verify(vinculos).bloquearVinculoAtivo(usuario);
+        ordem.verify(obras).findByIdAndBibliotecaIdForUpdate(obra.getId(), 1L);
+        ordem.verify(circulacaoAcervo).bloquearPorObra(obra);
 
         ArgumentCaptor<Reserva> captor = ArgumentCaptor.forClass(Reserva.class);
         verify(reservas).save(captor.capture());
@@ -245,8 +252,30 @@ class ReservaServiceTest {
     }
 
     @Test
+    void expiracaoAgendadaDeveConsultarBibliotecaExplicitaSemContextoWeb() {
+        when(reservas.findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                StatusReserva.APROVADA, 9L, AGORA)).thenReturn(List.of());
+
+        assertEquals(0, service.expirarVencidasNaBiblioteca(9L));
+
+        verify(reservas).findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                StatusReserva.APROVADA, 9L, AGORA);
+        verifyNoInteractions(bibliotecaAtual);
+    }
+
+    @Test
+    void expiracaoAgendadaDeveRejeitarBibliotecaInvalidaAntesDeConsultarReservas() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.expirarVencidasNaBiblioteca(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.expirarVencidasNaBiblioteca(0L));
+
+        verifyNoInteractions(reservas, bibliotecaAtual);
+    }
+
+    @Test
     void deveImpedirCancelamentoDeReservaDeOutroUsuario() {
-        when(reservas.findByIdAndUsuarioIdAndBibliotecaId(10L, 2L, 1L))
+        when(reservas.bloquearPorIdUsuarioEBiblioteca(10L, 2L, 1L))
                 .thenReturn(Optional.empty());
 
         IllegalArgumentException erro = assertThrows(
@@ -264,7 +293,7 @@ class ReservaServiceTest {
         Usuario usuario = usuario(2L, true);
         Obra obra = obra(1L, StatusObra.RESERVADO);
         Reserva reserva = reservaPendente(10L, obra, usuario);
-        when(reservas.findByIdAndUsuarioIdAndBibliotecaId(10L, 2L, 1L))
+        when(reservas.bloquearPorIdUsuarioEBiblioteca(10L, 2L, 1L))
                 .thenReturn(Optional.of(reserva));
         when(obras.findByIdAndBibliotecaIdForUpdate(1L, 1L))
                 .thenReturn(Optional.of(obra));
