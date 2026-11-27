@@ -6,7 +6,10 @@ import java.util.Locale;
 
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 
-/** Instrumentação exclusiva de teste, por thread, sem parâmetros ou dados pessoais. */
+/**
+ * Instrumentação exclusiva de teste, por thread, sem parâmetros ou dados
+ * pessoais.
+ */
 public class ContadorConsultasIdentidade implements StatementInspector {
     private static final ThreadLocal<List<String>> CONSULTAS = new ThreadLocal<>();
 
@@ -20,13 +23,17 @@ public class ContadorConsultasIdentidade implements StatementInspector {
     }
 
     public static Captura iniciar() {
-        if (CONSULTAS.get() != null) throw new IllegalStateException("Captura já iniciada.");
+        if (CONSULTAS.get() != null)
+            throw new IllegalStateException("Captura já iniciada.");
         var consultas = new ArrayList<String>();
         CONSULTAS.set(consultas);
         return new Captura(consultas);
     }
 
     public record Captura(List<String> consultas) implements AutoCloseable {
-        @Override public void close() { CONSULTAS.remove(); }
+        @Override
+        public void close() {
+            CONSULTAS.remove();
+        }
     }
 }
