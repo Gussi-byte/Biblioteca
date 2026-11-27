@@ -83,7 +83,7 @@ jobs:
           cache: npm
 
       - name: Testar proteções dos workflows com dados sintéticos
-        run: node --test scripts/ci/protecoes-workflows.test.mjs
+        run: node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs
 
       - name: Instalar dependências do frontend
         run: npm ci
@@ -375,6 +375,17 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           REMEMBER_ME_KEY: ${{ secrets.REMEMBER_ME_KEY }}
           PORTAL_ADMIN_IDS: ${{ secrets.PORTAL_ADMIN_IDS }}
+          # A senha habilita o canal; a variável permite desligá-lo explicitamente.
+          SUPORTE_EMAIL_HABILITADO: ${{ vars.SUPORTE_EMAIL_HABILITADO || (secrets.SUPORTE_SMTP_PASSWORD != '' && 'true' || 'false') }}
+          SUPORTE_EMAIL_REMETENTE: ${{ secrets.SUPORTE_EMAIL_REMETENTE }}
+          SUPORTE_EMAIL_DESTINATARIO: ${{ secrets.SUPORTE_EMAIL_DESTINATARIO }}
+          SUPORTE_SMTP_HOST: ${{ vars.SUPORTE_SMTP_HOST || 'smtp.gmail.com' }}
+          SUPORTE_SMTP_PORT: ${{ vars.SUPORTE_SMTP_PORT || '587' }}
+          SUPORTE_SMTP_USERNAME: ${{ secrets.SUPORTE_SMTP_USERNAME }}
+          SUPORTE_SMTP_PASSWORD: ${{ secrets.SUPORTE_SMTP_PASSWORD }}
+          SUPORTE_SMTP_AUTH: "true"
+          SUPORTE_SMTP_STARTTLS: ${{ vars.SUPORTE_SMTP_STARTTLS || 'true' }}
+          SUPORTE_SMTP_SSL: ${{ vars.SUPORTE_SMTP_SSL || 'false' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_NAME: ${{ steps.nome-imagem.outputs.valor }}
           IMAGE_DIGEST: ${{ needs.build-and-push.outputs.digest }}
@@ -388,7 +399,7 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,PORTAL_ADMIN_IDS,GITHUB_TOKEN,IMAGE_NAME,IMAGE_DIGEST,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE,INFRA_DIRECTORY
+          envs: DB_PASSWORD,DB_USERNAME,DB_NAME,DB_PORT,APP_PORT,BIBLIOTECA_SLUG_PADRAO,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,REMEMBER_ME_KEY,PORTAL_ADMIN_IDS,SUPORTE_EMAIL_HABILITADO,SUPORTE_EMAIL_REMETENTE,SUPORTE_EMAIL_DESTINATARIO,SUPORTE_SMTP_HOST,SUPORTE_SMTP_PORT,SUPORTE_SMTP_USERNAME,SUPORTE_SMTP_PASSWORD,SUPORTE_SMTP_AUTH,SUPORTE_SMTP_STARTTLS,SUPORTE_SMTP_SSL,GITHUB_TOKEN,IMAGE_NAME,IMAGE_DIGEST,CONTAINER_NAME,EXPECTED_FLYWAY_VERSION,GITHUB_ACTOR,FLYWAY_BASELINE_ON_MIGRATE,INFRA_DIRECTORY
           script: ${{ steps.comandos-remotos.outputs.script }}
 
   promover-imagem:
