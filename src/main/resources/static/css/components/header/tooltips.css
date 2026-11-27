@@ -1,0 +1,61 @@
+/* Dicas dos atalhos de ícone: fora do fluxo, com o contraste do white label. */
+.site-header .header-action-button[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .5rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2rem));
+  min-height: 2.25rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--theme-primary-strong, #236527);
+  border-radius: .625rem;
+  color: var(--theme-on-primary, #fff);
+  background: var(--theme-primary-dark, #174d24);
+  box-shadow: 0 6px 18px rgb(var(--theme-shadow-color, 34 72 42) / 20%);
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -.25rem);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+}
+.site-header .header-action-button[data-tooltip-align="end"]::after {
+  right: 0;
+  left: auto;
+  transform: translateY(-.25rem);
+}
+.site-header .header-action-button[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.site-header .header-action-button[data-tooltip-align="end"]:focus-visible::after {
+  transform: translateY(0);
+}
+@media (hover: hover) {
+  .site-header .header-action-button[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+  .site-header .header-action-button[data-tooltip-align="end"]:hover::after {
+    transform: translateY(0);
+  }
+}
+/* Não cobrir o painel de notificações quando ele estiver aberto. */
+.site-header .header-action-button[data-tooltip][aria-expanded="true"]::after {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .header-action-button[data-tooltip]::after { transition: none; }
+}

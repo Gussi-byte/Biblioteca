@@ -104,6 +104,13 @@ conta desativada continuam visíveis.
 Menus de ações se abrem alinhados à direita; no mobile mantêm largura útil
 e alvos de pelo menos 44px, sem caber apenas na largura do botão.
 
+Os quatro atalhos de ícone do cabeçalho institucional usam `data-tooltip`
+e `components/header/tooltips.css`, compilado no entry header. A dica fica
+fora do fluxo, aparece no hover e foco visível, respeita movimento reduzido
+e consome `theme-primary-dark`/`theme-on-primary`. O último atalho alinha a
+dica à direita para evitar corte na borda. Os nomes ARIA e a autorização
+Thymeleaf permanecem; notificações abertas ocultam a dica para não cobrir o painel.
+
 ## Aparência do portal
 
 O modo claro/escuro abrange início, galeria, login, cadastro e administração
