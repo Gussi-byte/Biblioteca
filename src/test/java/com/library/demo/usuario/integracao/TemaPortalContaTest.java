@@ -153,13 +153,20 @@ class TemaPortalContaTest {
     @Test
     void preferenciaDaContaDeveVirNoHtmlAntesDoBootstrapSemDadosSensiveis() throws Exception {
         var conta = conta();
-        temas.salvar(conta, conta.getId(), "dark");
-        mvc.perform(get("/portal").session(sessao(conta, false)))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content().string(org.hamcrest.Matchers.containsString("data-portal-theme-preference=\"dark\"")))
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("data-portal-theme-owner=\"" + conta.getId() + "\"")));
+        var sessao = sessao(conta, false);
+        // A mesma conta deve receber sua escolha em cada tela, antes do primeiro desenho.
+        for (String tema : java.util.List.of("dark", "light")) {
+            salvar(sessao, conta.getId(), tema);
+            for (String rota : java.util.List.of("/portal", "/portal/bibliotecas", "/portal/suporte")) {
+                mvc.perform(get(rota).session(sessao))
+                        .andExpect(status().isOk())
+                        .andExpect(model().attribute("temaPortalConta", tema))
+                        .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                                "data-portal-theme-preference=\"" + tema + "\"")))
+                        .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                                "data-portal-theme-owner=\"" + conta.getId() + "\"")));
+            }
+        }
     }
 
     @Test

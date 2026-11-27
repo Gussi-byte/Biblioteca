@@ -9,7 +9,7 @@ const bootstrap = readFileSync(new URL('../../../main/resources/static/js/portal
 
 function contexto({ salvo = null, escuro = false, bloqueado = false, portal = true, conta = null, temaConta = null } = {}) {
   const eventos = {};
-  const botoes = Array.from({ length: 2 }, () => ({ hidden: true, atributos: {},
+  const botoes = Array.from({ length: 2 }, () => ({ hidden: true, inert: true, atributos: {},
     setAttribute(chave, valor) { this.atributos[chave] = valor; },
     addEventListener(nome, acao) { this[nome] = acao; }
   }));
@@ -54,6 +54,7 @@ test('clique sincroniza controles, acessibilidade e preferência entre páginas'
   assert.equal(c.salvo(), 'dark');
   for (const botao of c.botoes) {
     assert.equal(botao.hidden, false);
+    assert.equal(botao.inert, false);
     assert.equal(botao.atributos['aria-pressed'], 'true');
     assert.equal(botao.atributos['data-portal-theme-hint'], 'Ativar modo claro');
   }
@@ -171,4 +172,26 @@ test('consulta antiga e resposta de outra conta não substituem o clique atual',
   const outra=contexto({conta:'7',temaConta:'light'});
   iniciarTemaPortal(outra.raiz,outra.ambiente,{consultar:async()=>({tema:'dark',contaId:8})});
   await outra.eventos.focus();assert.equal(outra.pagina.dataset.portalTheme,'light');
+});
+
+test('visitante relê a escolha mais recente ao voltar pelo histórico ou focar outra página', () => {
+  const c = contexto({ salvo: 'light', escuro: true });
+  iniciarTemaPortal(c.raiz, c.ambiente);
+  // Simula a escolha feita em outra tela, com esta página preservada pelo navegador.
+  c.ambiente.localStorage.setItem('portal-tema', 'dark');
+  c.eventos.pageshow({ persisted: true });
+  assert.equal(c.pagina.dataset.portalTheme, 'dark');
+  c.ambiente.localStorage.setItem('portal-tema', 'light');
+  c.eventos.focus();
+  assert.equal(c.pagina.dataset.portalTheme, 'light');
+  assert.equal(c.botoes[0].atributos['aria-pressed'], 'false');
+});
+
+test('retorno à página preserva a escolha local quando o armazenamento está bloqueado', () => {
+  const c = contexto({ bloqueado: true });
+  iniciarTemaPortal(c.raiz, c.ambiente);
+  c.botoes[0].click();
+  c.eventos.pageshow({ persisted: true });
+  c.eventos.focus();
+  assert.equal(c.pagina.dataset.portalTheme, 'dark');
 });

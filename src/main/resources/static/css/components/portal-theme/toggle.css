@@ -18,6 +18,12 @@
   transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 .portal-theme-toggle[hidden] { display: none !important; }
+/* O bootstrap definiu o tema: reserva o espaço até o controle ficar pronto. */
+[data-portal-theme] .portal-theme-toggle[hidden] {
+  display: inline-flex !important;
+  visibility: visible;
+  pointer-events: none;
+}
 .portal-theme-toggle:hover { background: var(--portal-control-hover); border-color: var(--portal-focus-ring); box-shadow: 0 3px 10px rgb(0 0 0 / 14%); }
 .portal-theme-toggle:active { box-shadow: inset 0 2px 5px rgb(0 0 0 / 16%); }
 .portal-theme-toggle:focus-visible { outline: 2px solid var(--portal-focus-ring); outline-offset: 3px; }
