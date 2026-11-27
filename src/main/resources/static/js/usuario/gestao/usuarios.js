@@ -4,8 +4,8 @@ import {
   alterarStatusUsuario,
   consultarExclusaoUsuario,
   excluirUsuario,
-  listarUsuarios,
 } from "./api/api-gestao-usuarios.js";
+import { criarConsultaUsuarios } from "./api/consulta-usuarios.js";
 import {
   atualizarIconePerfil,
 } from "./componentes/apresentacao-usuario.js";
@@ -13,12 +13,7 @@ import { criarDialogoConfirmacao } from "./componentes/dialogo-confirmacao.js";
 import { criarControladorHistorico } from "./componentes/historico-usuario.js";
 import { criarDialogoMensagem } from "./componentes/dialogo-mensagem.js";
 import { criarRenderizadorUsuario } from "./componentes/linha-usuario.js";
-import {
-  calcularMetricas,
-  filtrarUsuarios,
-  paginarUsuarios,
-  rotuloPerfil,
-} from "./regras/regras-gestao-usuarios.js";
+import { rotuloPerfil } from "./regras/regras-gestao-usuarios.js";
 
 const elementos = {
   lista: document.getElementById("usersList"),
@@ -62,7 +57,11 @@ const elementos = {
 const USUARIOS_POR_PAGINA = 10;
 let usuarios = [];
 let carregando = false;
-let paginaAtual = 1;
+let paginaAtual = 0;
+let totalItens = 0;
+let totalPaginas = 1;
+let resumo;
+let pesquisaAgendada;
 
 const dialogoConfirmacao = criarDialogoConfirmacao({
   dialogo: elementos.confirmacaoDialogo,
@@ -102,18 +101,16 @@ const renderizadorUsuario = criarRenderizadorUsuario({
 });
 
 function atualizarMetricas() {
-  const metricas = calcularMetricas(usuarios);
-  elementos.total.textContent = metricas.total;
-  elementos.ativos.textContent = metricas.ativos;
-  elementos.equipe.textContent = metricas.equipe;
-  elementos.suspensos.textContent = metricas.suspensos;
+  elementos.total.textContent = resumo?.total ?? "—";
+  elementos.ativos.textContent = resumo?.ativos ?? "—";
+  elementos.equipe.textContent = resumo?.equipe ?? "—";
+  elementos.suspensos.textContent = resumo?.suspensos ?? "—";
 }
 
 function atualizarPaginacao(total, quantidadeVisivel) {
-  const totalPaginas = Math.max(1, Math.ceil(total / USUARIOS_POR_PAGINA));
-  elementos.paginaIndicador.textContent = `Página ${paginaAtual} de ${totalPaginas}`;
-  elementos.paginaAnterior.disabled = paginaAtual <= 1;
-  elementos.proximaPagina.disabled = paginaAtual >= totalPaginas;
+  elementos.paginaIndicador.textContent = `Página ${paginaAtual + 1} de ${totalPaginas}`;
+  elementos.paginaAnterior.disabled = carregando || paginaAtual <= 0;
+  elementos.proximaPagina.disabled = carregando || paginaAtual + 1 >= totalPaginas;
   const exibidos = document.createElement("strong");
   exibidos.textContent = String(quantidadeVisivel);
   const quantidade = document.createElement("strong");
@@ -128,28 +125,11 @@ function atualizarPaginacao(total, quantidadeVisivel) {
 }
 
 function renderizar() {
-  const filtrados = filtrarUsuarios(usuarios, {
-    busca: elementos.busca.value,
-    perfil: elementos.perfil.value,
-    status: elementos.status.value,
-  });
-  const paginacao = paginarUsuarios(
-    filtrados,
-    paginaAtual,
-    USUARIOS_POR_PAGINA,
-  );
-  paginaAtual = paginacao.pagina;
-  const pagina = paginacao.itens;
-  elementos.lista.replaceChildren(...pagina.map(renderizadorUsuario.criarLinha));
-  elementos.contador.textContent = String(filtrados.length);
-  elementos.vazio.hidden = filtrados.length !== 0 || carregando;
-  atualizarPaginacao(paginacao.total, paginacao.quantidadeVisivel);
+  elementos.lista.replaceChildren(...usuarios.map(renderizadorUsuario.criarLinha));
+  elementos.contador.textContent = String(totalItens);
+  elementos.vazio.hidden = totalItens !== 0 || carregando || !elementos.erro.hidden;
+  atualizarPaginacao(totalItens, usuarios.length);
   atualizarMetricas();
-}
-
-function substituirUsuario(atualizado) {
-  usuarios = usuarios.map((usuario) => usuario.id === atualizado.id ? atualizado : usuario);
-  renderizar();
 }
 
 async function alterarPerfil(usuario, seletor, icone) {
@@ -168,7 +148,8 @@ async function alterarPerfil(usuario, seletor, icone) {
   }
   seletor.disabled = true;
   try {
-    substituirUsuario(await alterarPerfilUsuario(usuario.id, novoPerfil));
+    await alterarPerfilUsuario(usuario.id, novoPerfil);
+    await carregarUsuarios();
     notificar("success", "Perfil institucional atualizado.", { title: "Usuário atualizado" });
   } catch (erro) {
     seletor.value = perfilAnterior;
@@ -191,7 +172,8 @@ async function alterarStatus(usuario, botao) {
   if (!confirmado) return;
   botao.disabled = true;
   try {
-    substituirUsuario(await alterarStatusUsuario(usuario.id, proximoEstado));
+    await alterarStatusUsuario(usuario.id, proximoEstado);
+    await carregarUsuarios();
     notificar("success", `Acesso ${proximoEstado ? "reativado" : "suspenso"}.`, { title: "Usuário atualizado" });
   } catch (erro) {
     botao.disabled = false;
@@ -232,8 +214,7 @@ async function excluirConta(usuario, botao) {
 
   try {
     await excluirUsuario(usuario.id);
-    usuarios = usuarios.filter((item) => item.id !== usuario.id);
-    renderizar();
+    await carregarUsuarios();
     notificar("success", "O vínculo foi removido. A conta do portal foi preservada.", {
       title: "Vínculo removido",
     });
@@ -243,43 +224,74 @@ async function excluirConta(usuario, botao) {
   }
 }
 
-async function carregarUsuarios() {
-  if (carregando) return;
-  carregando = true;
-  elementos.carregando.style.display = "flex";
-  elementos.erro.hidden = true;
-  elementos.vazio.hidden = true;
-  elementos.lista.replaceChildren();
-  elementos.atualizar.disabled = true;
-  try {
-    usuarios = await listarUsuarios();
-  } catch (erro) {
+const consultaUsuarios = criarConsultaUsuarios({
+  aoIniciar() {
+    carregando = true;
+    elementos.lista.setAttribute("aria-busy", "true");
+    elementos.carregando.style.display = "flex";
+    elementos.erro.hidden = true;
+    elementos.vazio.hidden = true;
+    elementos.atualizar.disabled = true;
+    atualizarPaginacao(totalItens, usuarios.length);
+  },
+  aoSucesso(dados) {
+    usuarios = dados.itens;
+    paginaAtual = dados.pagina;
+    totalItens = dados.totalItens;
+    totalPaginas = dados.totalPaginas;
+    resumo = dados.resumo;
+    renderizar();
+  },
+  aoErro(erro) {
     usuarios = [];
+    totalItens = 0;
+    totalPaginas = 1;
+    paginaAtual = 0;
+    resumo = undefined;
+    elementos.lista.replaceChildren();
     elementos.erro.querySelector("p").textContent = erro.message;
     elementos.erro.hidden = false;
     elementos.contador.textContent = "0";
     atualizarMetricas();
-  } finally {
+  },
+  aoFinalizar() {
     carregando = false;
+    elementos.lista.setAttribute("aria-busy", "false");
     elementos.carregando.style.display = "none";
     elementos.atualizar.disabled = false;
-  }
-  if (elementos.erro.hidden) renderizar();
+    elementos.vazio.hidden = totalItens !== 0 || !elementos.erro.hidden;
+    atualizarPaginacao(totalItens, usuarios.length);
+  },
+});
+
+function carregarUsuarios() {
+  clearTimeout(pesquisaAgendada);
+  return consultaUsuarios.executar({
+    pagina: paginaAtual,
+    tamanho: USUARIOS_POR_PAGINA,
+    busca: elementos.busca.value,
+    perfil: elementos.perfil.value,
+    status: elementos.status.value,
+  });
 }
 
 function limparFiltros() {
   elementos.busca.value = "";
   elementos.perfil.value = "";
   elementos.status.value = "";
-  paginaAtual = 1;
-  renderizar();
+  paginaAtual = 0;
+  carregarUsuarios();
   elementos.busca.focus();
 }
 
 [elementos.busca, elementos.perfil, elementos.status].forEach((elemento) => {
   elemento.addEventListener(elemento === elementos.busca ? "input" : "change", () => {
-    paginaAtual = 1;
-    renderizar();
+    paginaAtual = 0;
+    if (elemento === elementos.busca) {
+      clearTimeout(pesquisaAgendada);
+      consultaUsuarios.cancelar();
+      pesquisaAgendada = setTimeout(carregarUsuarios, 250);
+    } else carregarUsuarios();
   });
 });
 elementos.atualizar.addEventListener("click", carregarUsuarios);
@@ -289,14 +301,15 @@ elementos.mensagemDialogo.addEventListener("click", (evento) => {
   if (evento.target === elementos.mensagemDialogo) elementos.mensagemDialogo.close();
 });
 elementos.paginaAnterior.addEventListener("click", () => {
-  if (paginaAtual <= 1) return;
+  if (paginaAtual <= 0 || carregando) return;
   paginaAtual -= 1;
-  renderizar();
+  carregarUsuarios();
   elementos.lista.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 elementos.proximaPagina.addEventListener("click", () => {
+  if (carregando || paginaAtual + 1 >= totalPaginas) return;
   paginaAtual += 1;
-  renderizar();
+  carregarUsuarios();
   elementos.lista.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 document.addEventListener("click", (evento) => {
@@ -306,6 +319,11 @@ document.addEventListener("click", (evento) => {
 });
 document.addEventListener("keydown", (evento) => {
   if (evento.key === "Escape") renderizadorUsuario.fecharOutrosMenus();
+});
+
+window.addEventListener("pagehide", () => {
+  clearTimeout(pesquisaAgendada);
+  consultaUsuarios.cancelar();
 });
 
 carregarUsuarios();

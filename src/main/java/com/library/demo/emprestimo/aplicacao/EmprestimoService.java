@@ -155,14 +155,14 @@ public class EmprestimoService {
         if (dto.getDataDevolucaoPrevista().isBefore(dto.getDataEmprestimo()))
             throw new IllegalArgumentException("A previsão de devolução não pode ser anterior à data do empréstimo.");
 
-        // Usa o mesmo lock empregado pelo fluxo de reservas. Assim, empréstimo x
-        // empréstimo e empréstimo x reserva não conseguem consumir a mesma obra.
+        // Criação de empréstimos e reservas bloqueia primeiro o usuário e depois
+        // a obra, evitando a inversão de locks entre essas duas operações.
         Long bibliotecaId = bibliotecaAtual.obter().getId();
+        Usuario usuario = obterUsuarioAtivo(dto.getUsuarioId());
         Obra obra = obraRepository.findByIdAndBibliotecaIdForUpdate(
                 dto.getObraId(),
                 bibliotecaId)
                 .orElseThrow(() -> new IllegalArgumentException("Obra não encontrada."));
-        Usuario usuario = obterUsuarioAtivo(dto.getUsuarioId());
         ContextoCirculacao contexto = circulacaoAcervo.bloquearPorObra(obra);
         Exemplar exemplar = contexto.exemplar();
         if (obra.getStatus() != StatusObra.DISPONIVEL

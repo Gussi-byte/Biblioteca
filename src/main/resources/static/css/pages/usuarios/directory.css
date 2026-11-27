@@ -1,5 +1,7 @@
 
 .users-workspace {
+  container: users-directory / inline-size;
+  min-width: 0;
   padding: clamp(22px, 3vw, 34px);
   border: 1px solid var(--users-border);
   border-radius: 22px;
@@ -10,6 +12,7 @@
 .workspace-heading {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 18px;
   padding-bottom: 22px;
@@ -48,7 +51,7 @@
 
 .users-filters {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) 210px 190px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 13.125rem) minmax(0, 11.875rem);
   gap: 12px;
   padding: 20px 0;
 }
@@ -75,7 +78,7 @@
 .users-list { display: grid; gap: 10px; }
 .user-row {
   display: grid;
-  grid-template-columns: minmax(250px, 1.35fr) minmax(170px, 0.72fr) minmax(155px, 0.76fr) minmax(135px, 0.62fr) minmax(180px, 0.74fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
   min-height: 92px;
@@ -85,6 +88,38 @@
   background: var(--users-surface);
   transition: border 160ms ease, box-shadow 160ms ease;
 }
+.user-row > *,
+.user-row__header > *,
+.user-row__details > *,
+.users-filters > label { min-width: 0; }
+.user-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.user-row__header .user-identity { flex: 1 1 0; }
+.user-row__header .user-actions-field { flex: 0 0 7rem; }
+.user-row__details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem .5rem .25rem;
+  border-top: 1px solid var(--users-border);
+  border-radius: 0 0 .75rem .75rem;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--users-green-50) 65%, var(--users-surface)),
+    var(--users-surface));
+}
+.user-row__details > :is(.user-permission, .user-access-status, .user-created) {
+  width: 100%;
+  max-width: 12rem;
+  justify-self: center;
+  padding-top: 0;
+}
+.user-row__details .status-badge { min-height: 38px; }
+.user-row__details .user-field-label { min-height: .85rem; line-height: 1.25; }
 .user-row:hover { border-color: #c8dccf; box-shadow: 0 8px 24px rgba(6, 77, 54, 0.06); }
 .user-row--suspended { background: color-mix(in srgb, var(--users-red-soft) 28%, var(--users-surface)); }
 .user-identity { display: flex; align-self: center; align-items: center; gap: 13px; min-width: 0; }

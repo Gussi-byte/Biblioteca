@@ -37,6 +37,27 @@ Cliente HTTP deve aceitar `application/problem+json`, ler detail e preservar
 prioridade da extensão legada mensagem. Usar CSRF para mutações; não interpretar
 401/403 como sucesso. Dados dinâmicos entram por textContent/DOM seguro.
 
+### Organização dos testes ES
+
+`src/test/js/<feature>/` acompanha os módulos de produção; utilitários de teste
+reutilizados ficam em `src/test/js/suporte/`. Usar `.test.js` somente para suítes:
+o comando oficial `node --test "src/test/js/**/*.test.js"` faz descoberta recursiva
+também no CI. Não reintroduzir a lista manual de arquivos no `package.json`.
+
+Separar transporte, regras e componentes quando houver responsabilidades
+distintas; não importar uma suíte em outra. Nos logs, separar painel, gráfico,
+intervalos, formatação, ações, detalhes e armazenamento. Helpers compartilhados
+preparam/restauram o ambiente; as asserções permanecem no cenário correspondente.
+Casos que substituem `fetch`, `document` ou `window` não devem rodar de forma
+concorrente dentro do mesmo processo; a descoberta padrão isola os arquivos.
+Comentários devem explicar intenção, isolamento e efeitos esperados. Uma inspeção
+de texto-fonte ou um DOM simulado deve ser identificada como tal, sem descrição de E2E.
+
+Movimentar suítes exige corrigir imports e caminhos de `new URL`/templates,
+conferir consumidores e comparar casos executados antes/depois. Preservar nomes
+e asserções durante refatoração mecânica; não atualizar relatórios históricos
+para fingir que foram executados na nova estrutura.
+
 ## CSS: convenções oficiais
 
 1. Lightning CSS compila, agrupa, minifica e transforma compatibilidade.
@@ -82,11 +103,40 @@ A engrenagem é preparação indisponível. Não simular configurações salvas.
 Versão vem de biblioteca.versao filtrada pelo Maven e de
 AtributosGlobaisAplicacao; não fixar versão em JS/HTML.
 
+### Gestão institucional de usuários
+
+`users-workspace` é o contêiner nomeado `users-directory`. Na faixa intermediária,
+`user-row__header` agrupa identidade e ações; `user-row__details` alinha perfil,
+acesso e data em três colunas, com divisor e fundo institucional suave.
+A partir de 64rem úteis, os agrupadores usam `display: contents` e os cinco
+campos ficam na mesma linha. Até 32rem úteis, o mobile usa uma ficha contínua:
+rótulos à esquerda, valores à direita, sem bordas individuais em cargo/data
+somente leitura. O seletor editável ocupa uma linha completa e mantém 44px
+de alvo. Identidade vem primeiro, ficha depois e ações ocupam o rodapé inteiro;
+o menu abre para cima dentro da largura do card. Rótulos e controles mantêm
+alinhamento e os estilos de laptop/desktop permanecem independentes.
+Manter `minmax(0, ...)`/`min-width: 0`, os mesmos controles e handlers,
+sem duplicar ações ou ocultar overflow como remendo. A ordem do DOM mantém
+cabeçalho, dados e histórico; o histórico segue atravessando o card inteiro.
+Na composição intermediária (mais de 32rem e menos de 64rem úteis), ocultar
+somente a explicação positiva de circulação liberada; a ficha mobile também
+dispensa essa repetição. O estado Ativo permanece; avisos de suspensão ou
+conta desativada continuam visíveis.
+Menus de ações se abrem alinhados à direita; no mobile mantêm largura útil
+e alvos de pelo menos 44px, sem caber apenas na largura do botão.
+
+Os quatro atalhos de ícone do cabeçalho institucional usam `data-tooltip`
+e `components/header/tooltips.css`, compilado no entry header. A dica fica
+fora do fluxo, aparece no hover e foco visível, respeita movimento reduzido
+e consome `theme-primary-dark`/`theme-on-primary`. O último atalho alinha a
+dica à direita para evitar corte na borda. Os nomes ARIA e a autorização
+Thymeleaf permanecem; notificações abertas ocultam a dica para não cobrir o painel.
+
 ## Aparência do portal
 
 O modo claro/escuro abrange início, galeria, login, cadastro e administração
 do portal. Bibliotecas não carregam esse componente nem consomem sua escolha.
-As sete páginas completas do portal recebem `data-portal` no elemento `html`
+Todas as páginas completas do portal, incluindo suporte, recebem `data-portal` no elemento `html`
 e o fragmento `fragments/portal/aparencia :: inicializacao` no início do head,
 antes dos estilos. Não marcar partes ou shells institucionais.
 
@@ -109,8 +159,11 @@ Cliques têm resposta visual imediata e gravações sequenciais; falha informa
 que a escolha não foi salva. Não redirecionar a página em falhas de sincronização.
 Cache `portal-tema:conta:<id>` só é publicado depois de gravação confirmada.
 Abas sincronizam a mesma conta por storage; outras contas/chave visitante são
-ignoradas. Foco, retorno de aba e pageshow persistido consultam o servidor,
-sem polling ou push entre dispositivos. Respostas atrasadas não vencem cliques.
+ignoradas. Foco, retorno de aba e pageshow persistido consultam o servidor para contas
+autenticadas e releem a chave única do navegador para visitantes, sem polling
+ou push entre dispositivos. Respostas atrasadas não vencem cliques.
+Ao adicionar uma página, incluí-la em PAGINAS_PORTAL de AtributosGlobaisUsuario
+para entregar a preferência da conta ao bootstrap antes do primeiro desenho.
 
 Armazenamento negado não pode bloquear a tela nem a gravação no servidor.
 Sem JS, manter tema claro e botão oculto. Nenhuma aparência altera a sessão,
@@ -310,3 +363,35 @@ Botão de topo aparece somente perto do fim, com foco no título, safe areas e
 movimento reduzido; não inserir dentro de painel animado.
 Preservar URLs de img/images/assets/uploads e consultar referências no banco
 antes de remover duplicatas. Gerados e saídas de testes não são fonte.
+
+## Suporte e estabilidade de carregamento
+
+Página `portal/suporte/pagina.html`, entrada `entries/suporte.css` (15º bundle)
+e orquestrador `js/portal/suporte.js`. HTTP em `suporte/api/envio.js`,
+validação/interação em `componentes/formulario.js`, textos determinísticos em
+`regras/orientacoes.js` e renderização em `componentes/orientacoes.js`.
+
+Reutilizar navbar, rodapé, avatar, toast, CSRF, cliente HTTP e tokens de tema.
+O atalho “Suporte” usa o ícone de pergunta anteriormente “Como funciona”;
+não reintroduzir o segundo atalho de balão. FAQ permanece em `/portal#ajuda`.
+A ilustração local é decorativa; SVGs ficam atrás do conteúdo, sem capturar
+eventos. O canto esquerdo do banner usa escala .55 sem borrão/máscara.
+
+Orientações: cinco itens por assunto, transição cancelável de saída/entrada,
+sem resposta antiga vencer seleção recente; respeitar movimento reduzido.
+Mensagens aparecem como texto. Em falha, preservar formulário; sucesso exige
+protocolo. Timeout cliente 20 s, sem reenvio automático. Campo de mensagem
+40–3000 caracteres, aparado também no servidor. Indisponibilidade do canal
+bloqueia envio e tem tratamento 503; a faixa de prazo não certifica SMTP.
+
+Toda rota completa de portal, inclusive suporte, integra PAGINAS_PORTAL em
+AtributosGlobaisUsuario. Visitante relê a chave única ao receber foco,
+visibilitychange e pageshow persistido; conta consulta preferência do servidor.
+Não criar chave por página nem copiar preferência de outra conta.
+
+No fragmento de aparência, o botão inicia `hidden inert`. Sem bootstrap,
+continua oculto; com `data-portal-theme`, CSS desenha o controle no tamanho
+final, sem aceitar interação. O módulo liga handlers antes de remover hidden
+e inert. Preservar estado não interativo, ícone correto por tema e estabilidade
+dos vizinhos; testar módulo atrasado, mobile e login/cadastro, além do caminho
+normal. Não usar timeout ou JS inline para mascarar o carregamento.

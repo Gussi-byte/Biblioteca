@@ -1,5 +1,8 @@
 # Documentação do projeto
 
+Referência: candidata **0.5.3**, em preparação para revisão; produção e gates
+constam do [checkpoint](codex/contexto-e-arquitetura.md#checkpoint).
+
 São **cinco guias por público**. Comece pelo assunto da sua atividade;
 não é necessário ler toda a pasta para executar a aplicação.
 

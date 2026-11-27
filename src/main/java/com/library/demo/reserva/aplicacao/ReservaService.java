@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.reserva.configuracao.PropriedadesReserva;
@@ -177,7 +178,7 @@ public class ReservaService {
         validarId(usuarioId, "Usuário inválido.");
 
         Reserva reserva = reservaRepository
-                .findByIdAndUsuarioIdAndBibliotecaId(
+                .bloquearPorIdUsuarioEBiblioteca(
                         reservaId,
                         usuarioId,
                         bibliotecaAtual.obter().getId())
@@ -191,7 +192,7 @@ public class ReservaService {
     public ReservaResponse cancelarAdministrativa(Long reservaId) {
         validarId(reservaId, "Reserva inválida.");
 
-        Reserva reserva = reservaRepository.findByIdAndBibliotecaId(
+        Reserva reserva = reservaRepository.bloquearPorIdEBiblioteca(
                 reservaId,
                 bibliotecaAtual.obter().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Reserva não encontrada."));
@@ -205,12 +206,23 @@ public class ReservaService {
      */
     @Transactional
     public int expirarVencidas() {
+        return expirarVencidas(bibliotecaAtual.obter().getId());
+    }
+
+    /** Entrada interna do agendamento, sem depender do contexto de navegação. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public int expirarVencidasNaBiblioteca(Long bibliotecaId) {
+        validarId(bibliotecaId, "A biblioteca da expiração é obrigatória.");
+        return expirarVencidas(bibliotecaId);
+    }
+
+    private int expirarVencidas(Long bibliotecaId) {
         LocalDateTime agora = LocalDateTime.now(clock);
 
         List<Reserva> vencidas = reservaRepository
                 .findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
                         StatusReserva.APROVADA,
-                        bibliotecaAtual.obter().getId(),
+                        bibliotecaId,
                         agora);
 
         vencidas.forEach(reserva -> expirar(reserva, agora));
@@ -305,6 +317,7 @@ public class ReservaService {
     }
 
     private ReservaResponse cancelarOuExpirar(Reserva reserva) {
+        // A reserva já está bloqueada, como na retirada, antes de alterar estado/obra.
         LocalDateTime agora = LocalDateTime.now(clock);
 
         if (reserva.estaExpiradaEm(agora)) {

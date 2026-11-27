@@ -118,7 +118,7 @@ function criarRenderizadorUsuario({
     badge.className = `status-badge status-badge--${usuario.ativo ? "active" : "suspended"}`;
     badge.textContent = usuario.ativo ? "Ativo" : "Suspenso";
     const detalhe = document.createElement("small");
-    detalhe.className = "status-detail";
+    detalhe.className = `status-detail${usuario.ativo && usuario.contaAtiva ? " status-detail--available" : ""}`;
     detalhe.textContent = !usuario.contaAtiva
       ? "Conta desativada no sistema"
       : usuario.ativo
@@ -222,14 +222,14 @@ function criarRenderizadorUsuario({
     const linha = document.createElement("article");
     linha.className = `user-row${usuario.ativo ? "" : " user-row--suspended"}`;
     linha.dataset.userId = usuario.id;
-    linha.append(
-      criarIdentidade(usuario),
-      criarPerfil(usuario),
-      criarStatus(usuario),
-      criarDataCriacao(usuario),
-      criarAcao(usuario),
-      criarPainelHistorico(usuario),
-    );
+    // Identidade e ações formam o cabeçalho; os três dados usam a mesma faixa.
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "user-row__header";
+    cabecalho.append(criarIdentidade(usuario), criarAcao(usuario));
+    const dados = document.createElement("div");
+    dados.className = "user-row__details";
+    dados.append(criarPerfil(usuario), criarStatus(usuario), criarDataCriacao(usuario));
+    linha.append(cabecalho, dados, criarPainelHistorico(usuario));
     return linha;
   }
 

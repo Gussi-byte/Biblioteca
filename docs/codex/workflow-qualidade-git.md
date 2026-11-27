@@ -13,7 +13,7 @@ git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-Para os scripts de CI: `node --test scripts/ci/protecoes-workflows.test.mjs`.
+Para os scripts de CI: `node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs`.
 No Windows há caso de symlink condicionado a permissão; Linux deve exercê-lo.
 ShellCheck/actionlint/Bash validam scripts/workflow quando disponíveis;
 não substituem smoke real. JavaScript usa Node, não browser.
@@ -61,9 +61,35 @@ Backup continua sujeito à política de destino/armazenamento; não relaxar gate
 ou produzir backup no mesmo volume para obter aprovação artificial.
 
 Última aprovação histórica registrada: head 6c1f4da, execução
-20261113T201807Z-c868ab08. Não cobre as mitigações atuais ainda não commitadas.
+20261113T201807Z-c868ab08. É evidência histórica; não cobre a candidata 0.5.3.
 Revalidar estado/configuração do Verifly; checkpoints antigos sobre AGENTS.md
 sujo ou wrapper defeituoso não são diagnóstico atual.
+
+## Organização e rastreabilidade dos testes Java
+
+Manter package-by-feature em `src/test/java/com/library/demo`, com subpacotes
+`unitario` e `integracao`. A classificação considera o ambiente exercitado:
+testes isolados podem usar Mockito, transporte HTTP simulado ou diretório
+temporário; integração inicializa o contexto Spring e exercita colaboradores
+reais. Não deduzir HTTP real apenas do sufixo da classe: conferir o código.
+
+Exceções com responsabilidade transversal: `migracao.h2` (V2–V16),
+`migracao.postgres`, `smoke`, `architecture` e `suporte`.
+`usuario.unitario.seguranca` reúne os contratos isolados de identidade e sessão.
+`integracao.unitario` pertence ao domínio de integrações externas.
+
+Preservar nomes de classes e métodos, asserções, fixtures, anotações e condições
+de execução. Os testes de integração continuam no Surefire; não renomear para
+`*IT` nem excluir da fase `test` apenas para organizar pastas. Antes de mover,
+procurar referências qualificadas em imports, propriedades, reflexão e scripts.
+O inspector `com.library.demo.smoke.ContadorConsultasIdentidade` é carregado
+por propriedade Hibernate; manter o contrato ao reorganizar seu consumidor.
+
+Para validar movimentações, comparar os casos individuais Surefire anteriores
+e posteriores normalizando apenas o pacote, além de executar `clean verify`.
+Guardar o mapa de movimentações fora do Git e não reescrever relatórios
+históricos para aparentar que já usavam os pacotes atuais. Comentários devem
+explicar comportamento e limites, sem prometer cobertura que não foi medida.
 
 ## Pipeline presente no código local
 
@@ -189,7 +215,7 @@ automático. Baseline remoto exige entrada manual explícita e banco inspecionad
 Preservar contêiner anterior durante troca. Usar set -Ee para herdar trap ERR.
 Após startup/Flyway, executar
 [verificar-prontidao.sh](../../scripts/docker/verificar-prontidao.sh):
-HTTP local em /portal, /portal/bibliotecas, /login e /cadastro, resposta íntegra
+HTTP local em /portal, /portal/bibliotecas, /portal/suporte, /login e /cadastro, resposta íntegra
 até </html>, sem instalar ferramenta adicional. Só então liberar recuperação
 e remover o anterior. Não é teste de TLS/proxy ou todo fluxo autenticado.
 
@@ -205,7 +231,33 @@ diretório raiz simbólico e falha de inventário.
 Teste sintético lê o script versionado usado pelo workflow, sem cópia paralela.
 Isso não cria backup periódico, cópia externa nem valida restauração.
 
-## Auditoria consolidada
+## Contrato de release e SMTP 0.5.3
+
+Quatro secrets são transmitidos apenas no deploy: SUPORTE_SMTP_USERNAME,
+SUPORTE_SMTP_PASSWORD, SUPORTE_EMAIL_REMETENTE e SUPORTE_EMAIL_DESTINATARIO.
+A senha presente habilita o canal, salvo override em vars.SUPORTE_EMAIL_HABILITADO.
+Gmail/587/STARTTLS são padrões operacionais documentados; host, porta e TLS
+podem ser ajustados por variables de Actions. Preflight exige todos os campos,
+porta válida, autenticação e exatamente um modo TLS antes de qualquer Docker.
+Não autentica SMTP; confirmar entrega após publicação com teste autorizado.
+
+Docker recebe `-e NOME`, sem senha nos argumentos. Preservar heredoc literal,
+mascaramento de secrets e ausência de shell tracing. Os testes sintéticos
+conferem STARTTLS/TLS implícito, campos ausentes, entrada inválida, ausência
+de senha na saída e nenhuma troca de contêiner em falhas de configuração.
+
+A barreira de integridade também recusa senhas SMTP/datasource literais em
+properties/YAML. Executar seu teste sintético, sem ler Auth.env.
+
+Verifly pode usar o adaptador oficial com `-ProjectPath` apontando à worktree
+limpa e `-ResultPath` externo. Preservar JSON v1, SHA e todos os gates; isso
+não grava aprovação no dashboard. Não alterar configuração/gates para obter
+uma aprovação artificial. Não criar backup sem pedido.
+
+Tag/release estável somente no SHA de main aprovado e implantado. A preparação
+usa commits revisáveis e PR → develop; main aguarda aprovação posterior.
+
+## Auditoria consolidada — histórico de 15/11/2026
 
 Preserva os resultados relevantes do relatório técnico de 15/11/2026,
 agora distribuídos entre este guia, contexto e segurança.
@@ -276,10 +328,12 @@ zero HIGH/CRITICAL na base Trivy atualizada em 15/11 às 12:50:30Z.
 Reavaliar SBOM não é puxar nova imagem, escanear host ou atestar zero risco.
 Bases mutáveis e ausência de scan periódico continuam pendências.
 
-### Achados e situação das mitigações
+### Achados e situação na auditoria histórica
 
 P1: antes de aumentar exposição/publicações. P2: manutenção próxima.
-P3: refatoração planejada. “Local” significa implementado/testado, sem CI/deploy.
+P3: refatoração planejada. Nesta tabela histórica, “Local” significa o estado
+de 15–17/11, antes das integrações posteriores; não é uma lista atual de bloqueios.
+Para o estado atual, usar o checkpoint e os contratos acima.
 
 | ID | Prioridade / evidência | Situação e verificação necessária |
 | --- | --- | --- |

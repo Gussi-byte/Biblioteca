@@ -221,9 +221,13 @@ try {
             if ($extension -match '^\.(properties|yml|yaml)$') {
                 $credentialMatches = [regex]::Matches(
                     $content,
-                    '(?im)^\s*(?:DB_PASSWORD|GOOGLE_CLIENT_SECRET)\s*[:=]\s*(.*)$')
+                    '(?im)^\s*(?:DB_PASSWORD|GOOGLE_CLIENT_SECRET|SUPORTE_SMTP_PASSWORD|spring\.mail\.password|spring\.datasource\.password)\s*[:=]\s*(.*)$')
                 foreach ($credentialMatch in $credentialMatches) {
                     $value = $credentialMatch.Groups[1].Value.Trim()
+                    # Aspas de properties/YAML não tornam uma credencial segura.
+                    if ($value -match '^([''"])(.*)\1$') {
+                        $value = $Matches[2].Trim()
+                    }
                     if ($value -and
                         $value -notmatch '^\$\{' -and
                         $value -notmatch '^(?i:<|exemplo|example|changeme|troque|biblioteca_test)') {

@@ -18,6 +18,33 @@ if [ "${#REMEMBER_ME_KEY}" -lt 32 ]; then
   false
 fi
 
+# Validar o canal antes de interromper a versão atual. Nunca imprimir valores.
+SUPORTE_EMAIL_HABILITADO="${SUPORTE_EMAIL_HABILITADO:-false}"
+SUPORTE_SMTP_PORT="${SUPORTE_SMTP_PORT:-587}"
+SUPORTE_SMTP_AUTH="${SUPORTE_SMTP_AUTH:-true}"
+SUPORTE_SMTP_STARTTLS="${SUPORTE_SMTP_STARTTLS:-true}"
+SUPORTE_SMTP_SSL="${SUPORTE_SMTP_SSL:-false}"
+if [[ "$SUPORTE_EMAIL_HABILITADO" != true && "$SUPORTE_EMAIL_HABILITADO" != false ]]; then
+  echo "Configuração de suporte inválida; deploy cancelado."
+  exit 1
+fi
+if [[ "$SUPORTE_EMAIL_HABILITADO" == true ]]; then
+  for campo in SUPORTE_EMAIL_REMETENTE SUPORTE_EMAIL_DESTINATARIO SUPORTE_SMTP_HOST SUPORTE_SMTP_USERNAME SUPORTE_SMTP_PASSWORD; do
+    if [[ -z "${!campo:-}" || "${!campo}" == *$'\r'* || "${!campo}" == *$'\n'* ]]; then
+      echo "Configuração SMTP incompleta ou inválida; deploy cancelado antes da troca."
+      exit 1
+    fi
+  done
+  if ! [[ "$SUPORTE_SMTP_PORT" =~ ^[0-9]{1,5}$ ]] || ((10#$SUPORTE_SMTP_PORT < 1 || 10#$SUPORTE_SMTP_PORT > 65535)) ||
+     [[ "$SUPORTE_SMTP_AUTH" != true ]] ||
+     ! { [[ "$SUPORTE_SMTP_STARTTLS" == true && "$SUPORTE_SMTP_SSL" == false ]] ||
+         [[ "$SUPORTE_SMTP_STARTTLS" == false && "$SUPORTE_SMTP_SSL" == true ]]; }; then
+    echo "SMTP exige porta válida, autenticação e uma forma de TLS; deploy cancelado."
+    exit 1
+  fi
+fi
+export SUPORTE_EMAIL_HABILITADO SUPORTE_SMTP_PORT SUPORTE_SMTP_AUTH SUPORTE_SMTP_STARTTLS SUPORTE_SMTP_SSL
+
 echo "=== Efetuando login no GHCR ==="
 echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
@@ -190,6 +217,16 @@ iniciar_aplicacao() {
     -e DEBUG=false \
     -e REMEMBER_ME_KEY="$REMEMBER_ME_KEY" \
     -e PORTAL_ADMIN_IDS="${PORTAL_ADMIN_IDS:-}" \
+    -e SUPORTE_EMAIL_HABILITADO \
+    -e SUPORTE_EMAIL_REMETENTE \
+    -e SUPORTE_EMAIL_DESTINATARIO \
+    -e SUPORTE_SMTP_HOST \
+    -e SUPORTE_SMTP_PORT \
+    -e SUPORTE_SMTP_USERNAME \
+    -e SUPORTE_SMTP_PASSWORD \
+    -e SUPORTE_SMTP_AUTH \
+    -e SUPORTE_SMTP_STARTTLS \
+    -e SUPORTE_SMTP_SSL \
     -e REMEMBER_ME_SECURE_COOKIE=true \
     -e SESSION_COOKIE_SECURE=true \
     -e UPLOAD_DIR="/app/uploads" \

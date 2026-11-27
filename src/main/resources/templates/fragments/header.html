@@ -225,7 +225,7 @@
               aria-label="Notificações"
               aria-expanded="false"
               aria-controls="header-notification-panel"
-              title="Notificações"
+              data-tooltip="Notificações"
             >
               <i class="fa-regular fa-bell" aria-hidden="true"></i>
 
@@ -285,7 +285,7 @@
             th:href="@{/perfil#dados-pessoais}"
             class="header-action-button settings-button"
             aria-label="Abrir configura&ccedil;&otilde;es da conta"
-            title="Configura&ccedil;&otilde;es da conta"
+            data-tooltip="Configura&ccedil;&otilde;es da conta"
           >
             <i class="fa-solid fa-gear" aria-hidden="true"></i>
           </a>
@@ -296,7 +296,7 @@
             th:href="@{/emprestimos}"
             class="header-action-button admin-panel-button"
             aria-label="Abrir painel administrativo"
-            title="Painel administrativo"
+            data-tooltip="Painel administrativo"
           >
             <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
           </a>
@@ -351,7 +351,8 @@
               type="submit"
               class="header-action-button logout-btn"
               aria-label="Voltar ao portal"
-              title="Voltar ao portal"
+              data-tooltip="Voltar ao portal"
+              data-tooltip-align="end"
             >
               <i
                 class="fa-solid fa-arrow-right-from-bracket"

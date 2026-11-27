@@ -35,6 +35,7 @@ export function iniciarTemaPortal(raiz, ambiente, api = {
       botao.setAttribute('aria-pressed', String(tema === 'dark'));
       botao.setAttribute('data-portal-theme-hint', tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro');
       botao.hidden = false;
+      botao.inert = false;
     }
   };
 
@@ -54,6 +55,16 @@ export function iniciarTemaPortal(raiz, ambiente, api = {
       if (preferencia) armazenar(preferencia);
     } catch { /* Falha de atualização em segundo plano não muda a navegação. */ }
     finally { consultando = false; }
+  };
+
+  const sincronizarPreferencia = () => {
+    if (conta) return sincronizarConta();
+    if (raiz.visibilityState === 'hidden') return;
+    // O histórico pode restaurar um documento antigo sem executar o bootstrap novamente.
+    try {
+      preferencia = preferenciaValida(ambiente.localStorage.getItem(chave));
+      aplicar();
+    } catch { /* Mantém a escolha desta página se o armazenamento estiver bloqueado. */ }
   };
 
   for (const botao of botoes) {
@@ -83,9 +94,9 @@ export function iniciarTemaPortal(raiz, ambiente, api = {
     preferencia = preferenciaValida(evento.newValue);
     aplicar();
   });
-  ambiente.addEventListener?.('focus', sincronizarConta);
-  ambiente.addEventListener?.('pageshow', evento => { if (evento.persisted) void sincronizarConta(); });
-  raiz.addEventListener?.('visibilitychange', sincronizarConta);
+  ambiente.addEventListener?.('focus', sincronizarPreferencia);
+  ambiente.addEventListener?.('pageshow', evento => { if (evento.persisted) void sincronizarPreferencia(); });
+  raiz.addEventListener?.('visibilitychange', sincronizarPreferencia);
   instancias.set(raiz, true);
   aplicar();
 }

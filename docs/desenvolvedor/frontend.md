@@ -36,7 +36,7 @@ Não edite bundles nem habilite CSS Modules. Classes legadas não precisam ser
 renomeadas em massa.
 
 Na biblioteca, `theme.css` vem depois do bundle para aplicar white label.
-Portal, login e cadastro têm identidade neutra. Tema não recebe layout estrutural.
+Portal, suporte, login e cadastro têm identidade neutra. Tema não recebe layout estrutural.
 
 O portal oferece modo claro/escuro pelo botão de lua/sol, também presente em
 login/cadastro e no menu mobile. Na conta, a escolha fica salva no banco e é
@@ -55,7 +55,7 @@ npm.cmd run test:js
 ```
 
 Maven sozinho não produz bundles. Docker e CI executam o build CSS.
-Ao mover CSS, confira `url()`, cascata e aparência.
+São 15 bundles, incluindo suporte. Ao mover CSS, confira `url()`, cascata e aparência.
 
 Revise 320, 375, 640, 768, 1024 e 1440 px, zoom de 200%, teclado, foco, modais,
 nomes longos, imagens ausentes e rolagem lateral. Animações respeitam
@@ -67,3 +67,13 @@ Recursos futuros ficam indisponíveis, sem simular operações ou status.
 
 Evite nova dependência quando HTML, SVG ou componentes existentes resolverem.
 Contratos detalhados: [frontend do Codex](../codex/frontend-e-pipeline.md).
+
+## Suporte
+
+A página usa `portal/suporte/pagina.html`, `entries/suporte.css` e
+`js/portal/suporte.js`. As orientações mudam conforme o assunto, respeitando
+movimento reduzido. Navbar, rodapé, tema, toast e cliente HTTP são reutilizados.
+
+O tema é único entre as páginas. O ícone é desenhado desde o bootstrap e fica
+inerte até o módulo estar pronto; sem JS permanece oculto. Confira navegação,
+recarregamento e histórico, inclusive com o módulo carregando lentamente.

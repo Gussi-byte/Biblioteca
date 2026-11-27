@@ -123,13 +123,13 @@ test('falha ao inventariar backups bloqueia exclusão, em vez de tratar lista co
   assert.deepEqual(readdirSync(f.backups), ['biblioteca_pre_flyway_preservado.dump']);
 });
 
-test('prontidão exige sucesso e HTML completo nas quatro rotas antes de aprovar', () => {
+test('prontidão exige sucesso e HTML completo nas cinco rotas antes de aprovar', () => {
   const script = caminhoBash(join(raiz, 'scripts/docker/verificar-prontidao.sh'));
   const simular = modo => executar('wget() { local url="${@: -1}"; printf "PROBE %s\\n" "$url" >&2; if [[ $url == */portal/bibliotecas && $MODO == erro ]]; then return 8; fi; if [[ $url == */cadastro && $MODO == incompleto ]]; then printf "<html>parcial"; else printf "<html>teste</html>"; fi; }; source "$1"',
     { MODO: modo }, [script]);
   const saudavel = simular('saudavel');
   conferir(saudavel);
-  assert.equal((saudavel.stderr.match(/PROBE /g) || []).length, 4);
+  assert.equal((saudavel.stderr.match(/PROBE /g) || []).length, 5);
   conferir(simular('erro'), 1);
   conferir(simular('incompleto'), 1);
 });
@@ -358,4 +358,50 @@ test('build, CI e deploy exigem o runtime corrigido sem elevar o bytecode do pro
   const smoke = readFileSync(join(raiz, 'scripts/ci/testar-runtime-docker.sh'), 'utf8');
   assert.match(smoke, /docker exec "\$app" sh \/usr\/local\/bin\/verificar-java\.sh/);
   assert.match(readFileSync(join(raiz, 'pom.xml'), 'utf8'), /<java.version>26<\/java.version>/);
+});
+
+const smtpValido = {
+  SUPORTE_EMAIL_HABILITADO: 'true', SUPORTE_EMAIL_REMETENTE: 'suporte@example.test',
+  SUPORTE_EMAIL_DESTINATARIO: 'equipe@example.test', SUPORTE_SMTP_HOST: 'smtp.example.test',
+  SUPORTE_SMTP_USERNAME: 'suporte@example.test', SUPORTE_SMTP_PASSWORD: 'canario-smtp-nao-e-senha',
+  SUPORTE_SMTP_PORT: '587', SUPORTE_SMTP_AUTH: 'true', SUPORTE_SMTP_STARTTLS: 'true', SUPORTE_SMTP_SSL: 'false',
+};
+
+test('SMTP incompleto ou sem TLS cancela o deploy antes de operar Docker e não expõe valores', t => {
+  for (const alteracao of [
+    { SUPORTE_SMTP_PASSWORD: '' }, { SUPORTE_EMAIL_DESTINATARIO: '' }, { SUPORTE_SMTP_HOST: '' },
+    { SUPORTE_EMAIL_REMETENTE: 'invalido\r\ninjetado' }, { SUPORTE_SMTP_PORT: '0' },
+    { SUPORTE_SMTP_PORT: '65536' }, { SUPORTE_SMTP_PORT: '587;echo senha' },
+    { SUPORTE_SMTP_AUTH: 'false' }, { SUPORTE_SMTP_STARTTLS: 'false' },
+    { SUPORTE_SMTP_SSL: 'true' }, { SUPORTE_EMAIL_HABILITADO: 'sim' },
+  ]) {
+    const f = simularDeploy(t, 'normal', { ...smtpValido, ...alteracao });
+    conferir(f.resultado, 1);
+    assert.equal(f.chamadas, '');
+    assert.equal((f.resultado.stdout + f.resultado.stderr).includes(smtpValido.SUPORTE_SMTP_PASSWORD), false);
+  }
+});
+
+test('SMTP STARTTLS ou TLS implícito chega ao Docker por nomes de env, sem senha nos argumentos', t => {
+  for (const alteracao of [{}, { SUPORTE_SMTP_PORT: '465', SUPORTE_SMTP_STARTTLS: 'false', SUPORTE_SMTP_SSL: 'true' }]) {
+    const f = simularDeploy(t, 'normal', { ...smtpValido, ...alteracao });
+    conferir(f.resultado);
+    const novo = f.chamadas.split('\n').find(linha => linha.startsWith('run -d '));
+    for (const campo of Object.keys(smtpValido)) assert.ok(novo.includes('-e ' + campo), campo);
+    assert.equal(f.chamadas.includes(smtpValido.SUPORTE_SMTP_PASSWORD), false);
+    assert.equal((f.resultado.stdout + f.resultado.stderr).includes(smtpValido.SUPORTE_SMTP_PASSWORD), false);
+  }
+});
+
+test('workflow transmite todo o contrato SMTP somente na etapa de deploy', () => {
+  const yaml = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
+  const remoto = yaml.split('      - name: Deploy via SSH')[1].split('\n  promover-imagem:')[0];
+  const envs = remoto.match(/^\s+envs: (.+)$/m)[1].split(',');
+  for (const campo of Object.keys(smtpValido)) {
+    assert.ok(envs.includes(campo), campo);
+    assert.match(remoto, new RegExp('^\\s+' + campo + ':', 'm'));
+  }
+  for (const campo of ['SUPORTE_SMTP_PASSWORD', 'SUPORTE_SMTP_USERNAME', 'SUPORTE_EMAIL_REMETENTE', 'SUPORTE_EMAIL_DESTINATARIO'])
+    assert.ok(remoto.includes('secrets.' + campo), campo);
+  assert.ok(remoto.includes("vars.SUPORTE_EMAIL_HABILITADO"));
 });
