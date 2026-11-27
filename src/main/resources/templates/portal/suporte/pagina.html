@@ -1,0 +1,175 @@
+<!doctype html>
+<html data-portal lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tire dúvidas, relate um problema ou compartilhe sua sugestão com a equipe do Portal de Bibliotecas." />
+    <title>Suporte | Portal de Bibliotecas</title>
+    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/bundles/suporte.min.css}" />
+  </head>
+  <body class="portal-page support-page">
+    <a class="support-skip" href="#mensagem">Ir para o formulário</a>
+    <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
+    <main class="support-main">
+      <svg class="support-main__ornaments" viewBox="0 0 1600 1800" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="support-edge-light" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M0 410H75Q115 410 115 450V510Q115 550 155 550H310" />
+          <path d="M1600 710H1515Q1475 710 1475 750V850Q1475 890 1435 890H1350" />
+          <path d="M0 1230H90Q130 1230 130 1270V1350Q130 1390 170 1390H235" />
+          <path d="M1600 1500H1500Q1460 1500 1460 1540V1610Q1460 1650 1420 1650H1300" />
+          <circle cx="310" cy="550" r="7"/><circle cx="1350" cy="890" r="8"/>
+          <circle cx="235" cy="1390" r="6"/><circle cx="1300" cy="1650" r="7"/>
+          <circle cx="40" cy="950" r="60"/><circle cx="40" cy="950" r="44"/>
+          <circle cx="1560" cy="1120" r="70"/><circle cx="1560" cy="1120" r="48"/>
+        </g>
+        <g fill="url(#support-edge-light)" stroke="currentColor" stroke-width=".6">
+          <rect x="24" y="620" width="70" height="70" rx="16"/>
+          <rect x="84" y="665" width="46" height="46" rx="12"/>
+          <rect x="1490" y="350" width="84" height="84" rx="20"/>
+          <rect x="1460" y="410" width="42" height="42" rx="11"/>
+          <rect x="30" y="1550" width="56" height="56" rx="14" transform="rotate(-10 58 1578)"/>
+          <rect x="1500" y="1360" width="54" height="54" rx="14" transform="rotate(12 1527 1387)"/>
+        </g>
+        <path d="M0 1710Q390 1600 780 1710T1600 1700V1800H0Z" fill="currentColor" fill-opacity=".11"/>
+        <path d="M0 1740Q390 1630 780 1740T1600 1730" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      <section class="support-hero" aria-labelledby="support-title">
+        <svg class="support-hero__geometry" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="support-hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width=".65" stroke-opacity=".25"/>
+            </pattern>
+          </defs>
+          <rect width="1440" height="520" fill="url(#support-hero-grid)"/>
+          <g fill="none" stroke="currentColor">
+            <g class="support-hero__corner" transform="scale(.55)">
+              <rect x="-100" y="-100" width="275" height="210" rx="28" stroke-width="14" stroke-opacity=".23"/>
+              <rect x="90" y="-130" width="210" height="190" rx="24" stroke-width="11" stroke-opacity=".17"/>
+            </g>
+            <rect x="1160" y="330" width="300" height="260" rx="35" stroke-width="16" stroke-opacity=".2"/>
+            <rect x="1290" y="270" width="210" height="250" rx="28" stroke-width="10" stroke-opacity=".13"/>
+            <path d="M15 415H105Q140 415 140 450V520M850 0V45Q850 78 885 78H990" stroke-opacity=".22"/>
+            <circle cx="990" cy="78" r="6" stroke-opacity=".35"/>
+            <circle cx="1340" cy="120" r="23" stroke-opacity=".25"/>
+            <circle cx="1340" cy="120" r="10" stroke-opacity=".16"/>
+          </g>
+          <path d="M0 440Q420 350 820 470T1440 415V520H0Z" fill="currentColor" fill-opacity=".05"/>
+        </svg>
+        <div class="support-hero__content">
+          <a class="support-back" th:href="@{/portal}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar ao portal</span></a>
+          <span class="support-eyebrow"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Estamos por aqui</span>
+          <h1 id="support-title">Como podemos <span>ajudar?</span></h1>
+          <p>Uma dúvida, uma ideia ou algo que não funcionou? Converse com a equipe e ajude a melhorar o portal.</p>
+        </div>
+        <div class="support-hero__art" aria-hidden="true">
+          <svg viewBox="0 0 480 330" focusable="false">
+            <defs>
+              <linearGradient id="support-envelope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67717e"/><stop offset="1" stop-color="#303842"/></linearGradient>
+              <linearGradient id="support-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dedee7"/></linearGradient>
+            </defs>
+            <g class="support-hero__paths" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M15 110H95L125 80H180M340 245H400L435 210H470M70 265V220L100 190M315 30H375L410 65"/>
+              <circle cx="15" cy="110" r="4"/><circle cx="470" cy="210" r="4"/><circle cx="315" cy="30" r="4"/>
+              <rect x="48" y="40" width="38" height="38" rx="10"/><rect x="389" y="265" width="24" height="24" rx="6"/>
+            </g>
+            <ellipse class="support-hero__halo" cx="250" cy="180" rx="170" ry="135"/>
+            <g class="support-hero__envelope">
+              <rect x="115" y="115" width="255" height="164" rx="24" fill="url(#support-envelope)"/>
+              <rect x="149" y="53" width="189" height="173" rx="18" fill="url(#support-paper)"/>
+              <g stroke="#9694a7" stroke-width="8" stroke-linecap="round"><path d="M179 91H260M179 116H304M179 140H286"/></g>
+              <path d="M115 134L230 216Q243 225 256 216L370 134V257Q370 279 348 279H137Q115 279 115 257Z" fill="url(#support-envelope)"/>
+              <path d="M119 265L203 204M366 265L283 204" fill="none" stroke="#c7cad6" stroke-opacity=".35" stroke-width="2"/>
+              <circle cx="342" cy="87" r="40" fill="#ece8f2" stroke="#b8afc8" stroke-width="2"/>
+              <path d="M326 87L337 98L359 76" fill="none" stroke="#5f4b78" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <span>Conversa que faz a diferença</span>
+        </div>
+      </section>
+
+      <section class="support-layout" aria-label="Contato com a equipe">
+        <div class="support-form-card" id="mensagem">
+          <header class="support-section-heading">
+            <h2 class="portal-eyebrow support-form-title">Suporte e sugestões</h2>
+            <p>Converse com a equipe responsável pelo Portal de Bibliotecas. Tire dúvidas, sugira melhorias ou relate problemas usando o formulário abaixo.</p>
+          </header>
+          <div class="support-availability" role="note">
+            <span class="support-availability__icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+            <p><strong>Qual e o tempo de resposta?</strong><span>O prazo de resposta para um email é de 1 a 2 dias úteis após o envio. Agradecemos sua paciência enquanto a equipe analisa sua mensagem.</span></p>
+          </div>
+          <form class="support-form" data-support-form th:attr="data-support-enabled=${suporteDisponivel}" action="/api/portal/suporte" method="post">
+            <label class="support-field support-field--wide" for="support-name"><span>Nome completo</span>
+              <input id="support-name" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Como podemos chamar você?" th:value="${usuarioLogado != null ? usuarioLogado.nomeUsuario : ''}" />
+            </label>
+            <label class="support-field" for="support-email"><span>E-mail</span>
+              <input id="support-email" name="email" type="email" autocomplete="email" required maxlength="150" placeholder="voce@exemplo.com" th:value="${usuarioLogado != null ? usuarioLogado.email : ''}" />
+              <small>É por aqui que a equipe poderá responder.</small>
+            </label>
+            <label class="support-field" for="support-phone"><span>Telefone <small>(opcional)</small></span>
+              <input id="support-phone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="(00) 00000-0000" />
+            </label>
+            <label class="support-field support-field--wide" for="support-subject"><span>Assunto</span>
+              <select id="support-subject" name="assunto" required>
+                <option value="" disabled selected>Selecione um assunto</option>
+                <option value="DUVIDA">Tenho uma dúvida</option>
+                <option value="PROBLEMA">Algo não funcionou</option>
+                <option value="SUGESTAO">Quero sugerir uma melhoria</option>
+                <option value="OUTRO">Outro assunto</option>
+              </select>
+            </label>
+            <label class="support-field support-field--wide" for="support-message"><span>Mensagem</span>
+              <textarea id="support-message" name="mensagem" rows="7" minlength="40" maxlength="3000" required placeholder="Descreva o assunto que deseja enviar à equipe." aria-describedby="support-message-hint support-counter"></textarea>
+              <span class="support-message-meta"><small id="support-message-hint">Escreva pelo menos 40 caracteres.</small><small class="support-counter" id="support-counter"><span data-support-count>0</span> / 3.000</small></span>
+            </label>
+            <div class="support-form__bottom support-field--wide">
+              <p class="support-form__notice"><span class="support-form__notice-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span><span>Ao enviar, seus dados de contato e sua mensagem serão encaminhados por e-mail à equipe do portal. Não inclua dados sensíveis sobre sua conta ou de outra pessoa.</span></p>
+              <button class="support-submit" type="submit" disabled><span data-support-submit-label>Enviar mensagem</span><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
+            </div>
+            <p class="support-result support-field--wide" data-support-result role="status" aria-live="polite" tabindex="-1" hidden></p>
+          </form>
+          <noscript><p class="support-availability">Ative o JavaScript para enviar sua mensagem com segurança.</p></noscript>
+        </div>
+
+        <aside class="support-guidance" aria-label="Antes de enviar">
+          <div class="support-guidance__card">
+            <header class="support-guidance__heading">
+              <span class="support-guidance__icon"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i></span>
+              <h2>Uma boa conversa começa com contexto</h2>
+            </header>
+            <figure class="support-guidance__illustration" aria-hidden="true">
+              <img th:src="@{/img/Suporte ao Cliente.webp}" alt="" width="1448" height="1086" loading="lazy" decoding="async" />
+            </figure>
+            <div class="support-guidance__content" data-support-guidance aria-live="polite" aria-atomic="true">
+              <p data-support-guidance-intro>Use as orientações abaixo para escrever uma mensagem clara e explicar seu pedido.</p>
+              <ol data-support-guidance-list>
+                <li><span>01</span><div><strong>Escolha o assunto</strong><p>Indique se quer tirar uma dúvida, relatar um problema ou sugerir uma melhoria.</p></div></li>
+                <li><span>02</span><div><strong>Conte o que precisa</strong><p>Explique seu pedido com pelo menos 40 caracteres.</p></div></li>
+                <li><span>03</span><div><strong>Dê um pouco de contexto</strong><p>Informe a página ou a biblioteca relacionada ao seu contato.</p></div></li>
+                <li><span>04</span><div><strong>Confira seu e-mail</strong><p>Use um endereço que você acompanha para receber a resposta da equipe.</p></div></li>
+                <li><span>05</span><div><strong>Revise e envie</strong><p>Confira as informações e guarde o protocolo após a confirmação do envio.</p></div></li>
+              </ol>
+            </div>
+          </div>
+          <div class="support-help-card">
+            <a class="support-help-link" th:href="@{/portal#ajuda}"><i class="fa-regular fa-circle-question" aria-hidden="true"></i><span><strong>Uma dúvida rápida?</strong><small>Veja as perguntas frequentes</small></span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <p class="support-guidance__note">Este canal atende o portal. Para regras de empréstimo ou devolução, procure também a equipe da sua biblioteca.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
+    <script type="module" th:src="@{/js/portal/suporte.js}"></script>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
+  </body>
+</html>

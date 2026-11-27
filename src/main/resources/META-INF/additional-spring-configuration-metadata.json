@@ -28,6 +28,22 @@
       "name": "biblioteca.versao",
       "type": "java.lang.String",
       "description": "Versão da aplicação preenchida pelo Maven durante o build."
+    },
+    {
+      "name": "biblioteca.suporte.habilitado",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Habilita o envio SMTP do suporte somente após configurar remetente, destinatário e servidor."
+    },
+    {
+      "name": "biblioteca.suporte.remetente",
+      "type": "java.lang.String",
+      "description": "Endereço fixo autorizado pelo servidor SMTP."
+    },
+    {
+      "name": "biblioteca.suporte.destinatario",
+      "type": "java.lang.String",
+      "description": "Endereço fixo da equipe que recebe as mensagens de suporte."
     }
   ]
 }

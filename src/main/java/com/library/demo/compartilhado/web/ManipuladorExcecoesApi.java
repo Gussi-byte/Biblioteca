@@ -118,6 +118,11 @@ public class ManipuladorExcecoesApi {
         return problema(HttpStatus.FORBIDDEN, codigo, mensagem, null);
     }
 
+    /** Formato comum para recusas controladas por uma feature, sem dados internos. */
+    public ResponseEntity<ProblemDetail> responderProblema(HttpStatus status, String codigo, String mensagem) {
+        return problema(status, codigo, mensagem, null);
+    }
+
     private ResponseEntity<ProblemDetail> problema(HttpStatus status, String codigo,
             String mensagem, Throwable erro) {
         String id = UUID.randomUUID().toString();

@@ -86,6 +86,13 @@ class PackageArchitectureTest {
                         "com.library.demo.acervo.compatibilidade.persistencia");
 
         private static final Map<String, Set<String>> PACOTES_POR_MODULO = Map.ofEntries(
+                        Map.entry("suporte", Set.of(
+                                        "com.library.demo.suporte",
+                                        "com.library.demo.suporte.aplicacao",
+                                        "com.library.demo.suporte.aplicacao.dto",
+                                        "com.library.demo.suporte.configuracao",
+                                        "com.library.demo.suporte.infraestrutura",
+                                        "com.library.demo.suporte.web")),
                         Map.entry("acervo", Set.of(
                                         "com.library.demo.acervo",
                                         "com.library.demo.acervo.aplicacao",
@@ -269,6 +276,7 @@ class PackageArchitectureTest {
                                 "observabilidade",
                                 "acervo",
                                 "biblioteca",
+                                "suporte",
                                 "catalogo",
                                 "emprestimo",
                                 "integracao",
