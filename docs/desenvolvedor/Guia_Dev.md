@@ -150,3 +150,28 @@ Mantenha `Auth.env` na raiz e use Temurin JDK 27.0.1.1+4 para reproduzir o CI.
 
 Logs privados ficam em `logs/`; uploads em `uploads/`. `LOG_DIR` e
 `UPLOAD_DIR` alteram esses destinos. Não envie essas pastas ao Git.
+
+## Suporte por e-mail (opcional)
+
+O sistema inicia com o canal desligado. Para testar envios reais, configure
+somente no seu `Auth.env`:
+
+```properties
+SUPORTE_EMAIL_HABILITADO=true
+SUPORTE_EMAIL_REMETENTE=suporte@exemplo.com
+SUPORTE_EMAIL_DESTINATARIO=equipe@exemplo.com
+SUPORTE_SMTP_HOST=smtp.gmail.com
+SUPORTE_SMTP_PORT=587
+SUPORTE_SMTP_USERNAME=suporte@exemplo.com
+SUPORTE_SMTP_PASSWORD=troque-pela-senha-de-aplicativo
+SUPORTE_SMTP_AUTH=true
+SUPORTE_SMTP_STARTTLS=true
+SUPORTE_SMTP_SSL=false
+```
+
+Para Gmail, use senha de aplicativo da conta habilitada para isso, não a senha
+normal. Use os dados do seu provedor; o exemplo não é uma credencial.
+Reinicie a aplicação e abra `/portal/suporte`. Envie uma mensagem identificada
+como teste, confira o protocolo e o recebimento no destino/spam.
+Um protocolo confirma aceitação pelo SMTP; não prova entrega final.
+Nunca copie credenciais para issue, PR, captura de tela ou documentação.

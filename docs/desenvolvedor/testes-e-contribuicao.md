@@ -1,81 +1,91 @@
 # Testes e contribuição
 
-## Fluxo
+## Antes de enviar uma mudança
 
-1. Confira pasta, branch e mudanças locais.
-2. Identifique consumidores e testes.
-3. Faça uma mudança pequena e rode o teste mais próximo.
-4. Revise o diff e execute as verificações adequadas.
-5. Prepare commit/PR com revisão e autorização.
+1. Confira pasta, branch e arquivos alterados; preserve trabalho existente.
+2. Rode os testes próximos da mudança e revise o diff.
+3. Valide o lote com os comandos abaixo.
+4. Abra PR para `develop`; a publicação usa PR posterior para `main`.
 
-Fluxo: `feature/*`, `fix/*` ou `refactor/*` → `develop` → `main`.
-Hotfix de main precisa retornar às branches de desenvolvimento.
-Use Conventional Commits: `fix(reserva): bloqueia vínculo suspenso`.
+Use commits pequenos, por exemplo `fix(suporte): protege dados no diagnóstico`.
+Main dispara deploy: integrar nela exige aprovação.
 
-## Comandos
+## Comandos principais
 
 ```powershell
+npm.cmd ci
 npm.cmd run build:css
 npm.cmd run check:css
 npm.cmd run test:js
-.\mvnw.cmd clean verify
+.\mvnw.cmd -B -ntp clean verify
 git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-Teste Java pontual:
+Teste pontual: `.\mvnw.cmd "-Dtest=ServicoSuporteTest,SuporteHttpTest" test`.
+Surefire gera resultados em `target/surefire-reports`; JaCoCo em
+`target/site/jacoco/index.html` após `verify`.
+Totais recentes: [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+
+Proteções do pipeline:
 
 ```powershell
-.\mvnw.cmd "-Dtest=UsuarioServiceTest" test
+$env:BASH_PATH = 'C:\Program Files\Git\bin\bash.exe'
+node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs
 ```
 
-JaCoCo: `target/site/jacoco/index.html` após `verify`.
-Resultados recentes ficam somente no [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+O teste de link simbólico depende de permissão do Windows; o CI Linux o executa.
+Não desative controles para obter resultado verde.
 
-## O que validar
+## Organização
 
-| Mudança | Verificação |
+| Testes Java | Função |
 | --- | --- |
-| Regra de negócio | Sucesso, recusa, transação e concorrência quando relevante |
-| Endpoint | Acesso permitido/negado, CSRF e isolamento institucional |
-| Autenticação/upload | Entrada inválida, limites e uso legítimo |
-| JavaScript | Suíte Node e comportamento no navegador |
-| HTML/CSS | Build, arquitetura e revisão visual |
-| Migration | PostgreSQL vazio, upgrade e recuperação |
-| Docker/CI | Scripts de proteção e smokes novo/legado no Linux |
+| `<feature>/unitario` | Regras e componentes sem contexto Spring |
+| `<feature>/integracao` | Segurança, persistência ou HTTP da funcionalidade |
+| `migracao/h2` e `migracao/postgres` | Flyway e validação do schema |
+| `smoke` | Inicialização, HTTP e fluxos que atravessam funcionalidades |
+| `architecture` | Contratos estruturais e recursos |
+| `suporte` | Utilitários de teste; diferente de `suporte/unitario`, que testa o canal de contato |
 
-O CI fornece PostgreSQL descartável pelos valores `TEST_POSTGRES_URL`,
-`TEST_POSTGRES_USERNAME` e `TEST_POSTGRES_PASSWORD`.
-`FlywayPostgresIntegrationTest` só executa quando a URL está configurada.
-`PaginacaoGestaoUsuariosIntegrationTest` e `ConcorrenciaCirculacaoTest` usam
-esse mesmo banco quando informado e H2 quando não informado.
-Use exclusivamente banco descartável: testes podem recriar o schema.
-H2 não comprova compatibilidade PostgreSQL.
+Surefire descobre classes `*Test` nos subpacotes, inclusive integrações.
+Não há fase Failsafe separada. Cada classe deve explicar objetivamente seu papel.
 
-Para conferir os três casos com o banco de teste já configurado:
+JavaScript acompanha as features; logs estão em `portal/administracao/logs`.
+Descoberta recursiva de `*.test.js`; fixtures HTTP compartilhadas ficam em
+`src/test/js/suporte/ambiente-http.js`. Exemplo:
+`node --test "src/test/js/reserva/*.test.js"`.
 
-```powershell
-.\mvnw.cmd "-Dtest=PaginacaoGestaoUsuariosIntegrationTest,ConcorrenciaCirculacaoTest,FlywayPostgresIntegrationTest" test
-```
+## Banco de teste
 
-`PortalRenderingHttpTest` usa HTTP real para detectar HTML truncado.
-MockMvc e DOM simulado em Node não substituem navegador, OAuth externo ou
-validação visual.
+A maioria usa H2 isolado. O CI fornece PostgreSQL **16** descartável com
+`TEST_POSTGRES_URL`, `TEST_POSTGRES_USERNAME` e `TEST_POSTGRES_PASSWORD`.
+Configure esses valores somente para banco descartável: testes podem recriar
+schema e dados. Nunca use o banco pessoal ou de produção.
 
-## Integridade e Git
+`FlywayPostgresIntegrationTest` é ignorado sem a URL; paginação, concorrência
+e `CirculacaoPermissoesHttpTest` podem usar esse banco quando informado.
+H2 não comprova compatibilidade PostgreSQL; a execução local em PostgreSQL 18
+também não substitui o CI em 16.
 
-Instale o hook uma vez por clone:
+## O que cada evidência comprova
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\instalar-hooks.ps1
-```
+- Testes de negócio: resultado, recusa, estado e rollback conforme o cenário.
+- HTTP: autorização, CSRF, erros e isolamento institucional.
+- HTTP real: integridade da resposta, inclusive HTML completo.
+- Node: lógica e transporte simulado; não comprova renderização no navegador.
+- JaCoCo: linhas e decisões exercitadas; não mede desempenho ou ausência de bugs.
+- Revisão visual: larguras, teclado, contraste, foco e comportamento das telas.
 
-Antes do commit, rode a barreira com `-Mode Staged`.
-Não versione secrets, dumps, backups, uploads novos, logs, `target`,
-`node_modules` ou bundles. Uploads legados autorizados têm manifesto;
-não apague arquivos somente por parecerem duplicados.
+Os 51 testes do relatório acadêmico antigo e a avaliação de 485 Java/168 Node
+de 26/11 são execuções históricas distintas. Não atribua a elas resultados atuais.
 
-A PR informa problema, solução, testes, limites e recuperação. Verifly aprova
-o **SHA commitado**, com worktree limpa. `Doctor` não equivale a inspeção;
-outro SHA exige nova aprovação.
-Detalhes: [workflow técnico](../codex/workflow-qualidade-git.md).
+## Git e Verifly
+
+Instale o hook por clone com `scripts/git/instalar-hooks.ps1`.
+Antes de commitar, rode a barreira com `-Mode Staged`.
+Não versione secrets, dumps, logs, gerados, uploads novos ou `node_modules`.
+
+Verifly inspeciona o **SHA commitado com árvore limpa**. Doctor não aprova código.
+Use checkout isolado para preservar documentos locais; não oculte arquivos nem
+relaxe gates. PR deve informar mudança, testes, limites e recuperação.

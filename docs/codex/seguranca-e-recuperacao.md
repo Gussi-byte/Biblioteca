@@ -242,6 +242,42 @@ recortes de marca/avatar, mapas, impressão, fotos Google e recursos do proxy.
 Não adicionar unsafe-inline/unsafe-eval a scripts para resolver incompatibilidade.
 Sem mudança de workflow, infraestrutura, sessão, banco ou autorização neste lote.
 
+## Canal público de suporte — contrato 0.5.3
+
+`SuporteRestController` recebe JSON validado com CSRF, sem conceder vínculo,
+cargo ou identidade. E-mail informado não comprova titularidade; aparece apenas
+em Reply-To e texto. `EmailSmtpSuporte` tem remetente/destinatário externos fixos,
+texto simples e assunto enumerado com UUID. Recusa CR/LF, destino múltiplo ou
+nome pessoal em endereços de configuração. Não adicionar anexos/HTML, redirecionamento,
+destino de formulário ou URLs externas sem nova análise.
+
+`LimiteCorpoSuporte` lê no máximo 32.769 bytes e recusa acima de 32 KiB antes da
+desserialização, inclusive chunked; o contrato atual retorna 400. DTO: nome 2–80,
+e-mail até 150, telefone opcional até 25, assunto DUVIDA/PROBLEMA/SUGESTAO/OUTRO,
+mensagem aparada 40–3000. Telefone usa a regra brasileira já existente.
+`SuporteRequest.toString()` não imprime os campos.
+
+`ProtecaoEnvioSuporte`: janela de 15 min, três tentativas/origem e 30 no total,
+mapa limitado a 1024 entradas; reserva sincronizada. Usa peer servlet original,
+desembrulhando ForwardedHeaderFilter, sem confiar em X-Forwarded-For.
+Atrás de proxy isso pode juntar visitantes no mesmo limite; só mudar para IP
+encaminhado com prova de proxy confiável. Estado é local, reinício/réplicas não
+compartilham cotas. CSRF e cotas reduzem abuso, não são CAPTCHA ou autenticação.
+
+`ServicoSuporte` limita dois envios simultâneos, libera Semaphore em finally,
+retorna 429/Retry-After ao limitar e 503 seguro quando SMTP está indisponível.
+Transportes têm conexão/leitura/escrita de 5 s e não fazem retry automático.
+Sucesso confirma aceitação SMTP, não entrega final; um timeout pode ser ambíguo.
+O prazo de 1–2 dias úteis é compromisso de atendimento, não agendamento técnico.
+Não armazenar contato/mensagem no diário, console, exceção encadeada ou Git.
+
+Produção exige autenticação e STARTTLS obrigatório OU TLS implícito, com
+verificação de identidade TLS. Senhas somente em secret/ambiente. O preflight
+não autentica no provedor: valores inválidos ainda podem produzir 503 após
+startup. Nunca imprimir env, rodar com shell tracing, registrar sessão SMTP
+ou confirmar entrega por status do botão. A barreira Git bloqueia senhas SMTP
+literais em properties/YAML; não certifica todo histórico nem serviços externos.
+
 ## Diário técnico: escopo e privacidade
 
 Fontes:
@@ -339,6 +375,28 @@ Cookies seguros observados anteriormente em /login são evidência pontual,
 não auditoria contínua. Grafana local não comprova produção monitorada.
 
 ## Incidentes e recuperação
+
+### Credencial histórica de banco — revisão de 26/11/2026
+
+A auditoria encontrou uma senha literal em versões antigas de
+`src/main/resources/application.properties:4`, presentes nos commits
+`6e3c23b` e `c30910e`; a retirada ocorreu em `930a8f1`. Não reproduzir o valor
+em documentação, fixtures, mensagens ou arquivos de bloqueio. O usuário confirmou
+a troca em todos os ambientes. A comparação local em memória confirmou que
+`Auth.env` usa outro valor; não houve autenticação com a senha antiga nem
+verificação independente da revogação no servidor.
+
+Por decisão do usuário, preservar o histórico e os SHAs citados no artigo.
+A credencial antiga permanece legível no histórico; a proteção depende de sua
+revogação e de não ser reutilizada. Arquivos de ambiente continuam ignorados.
+Se houver evidência de uso ativo ou outro segredo, reavaliar rotação e limpeza
+coordenada; não executar force-push como correção automática.
+
+A barreira compartilhada pelo hook e CI passa a reconhecer também
+`spring.datasource.password`, inclusive valores entre aspas. Os testes usam
+Git descartável e canários fictícios, conferem os modos Staged/Repository e
+recusam senha no índice mesmo quando a cópia de trabalho já foi corrigida.
+Essa verificação não substitui uma varredura completa de segredos e do histórico.
 
 **25/10 — corrupção:** objetos/packfiles ilegíveis e conteúdo estranho em
 arquivos; clone remoto íntegro e checkpoints permitiram recuperação.

@@ -22,6 +22,7 @@ Pacotes em [com.library.demo](../../src/main/java/com/library/demo):
 | `emprestimo` / `reserva` | Empréstimos, devoluções, renovações e reservas |
 | `notificacao` | Mensagens e lembretes |
 | `preferencia` / `integracao` | White label e referências externas |
+| `suporte` | Contato com a equipe do portal por SMTP; sem gravar mensagens no banco |
 | `observabilidade` | Registro HTTP, diário privado e painel técnico |
 | `compartilhado` / `configuracao` | Contratos transversais e configuração |
 
@@ -42,6 +43,8 @@ Não crie uma camada apenas para preencher essa estrutura.
 | [ReservaService](../../src/main/java/com/library/demo/reserva/aplicacao/ReservaService.java) | Solicitação e regras de reserva |
 | [ExpiracaoReservasService](../../src/main/java/com/library/demo/reserva/aplicacao/ExpiracaoReservasService.java) | Coordena a expiração nas bibliotecas ativas, com transação independente por biblioteca |
 | [AtendimentoReservaService](../../src/main/java/com/library/demo/emprestimo/aplicacao/AtendimentoReservaService.java) | Atendimento de reserva como empréstimo |
+| [ServicoSuporte](../../src/main/java/com/library/demo/suporte/aplicacao/ServicoSuporte.java) | Valida e limita envios de contato |
+| [EmailSmtpSuporte](../../src/main/java/com/library/demo/suporte/infraestrutura/EmailSmtpSuporte.java) | Envia texto ao destino fixo, com credenciais externas |
 | [PainelLogsService](../../src/main/java/com/library/demo/observabilidade/aplicacao/PainelLogsService.java) | Filtros e indicadores técnicos |
 | [DiarioOperacional](../../src/main/java/com/library/demo/observabilidade/persistencia/DiarioOperacional.java) | Janela em memória e gravação JSONL |
 
@@ -62,7 +65,7 @@ Não crie uma camada apenas para preencher essa estrutura.
 6. **Administração global:** exige conta ativa autorizada em `PORTAL_ADMIN_IDS`;
    cargo institucional não basta.
 
-No lote local, cada conta pode manter três sessões; um novo login encerra a
+Cada conta pode manter três sessões; um novo login encerra a
 menos recentemente usada. Celular e computador são sessões diferentes;
 abas do mesmo navegador compartilham uma sessão e a biblioteca selecionada.
 Uma ação de página antiga pede atualização se outra aba trocar a conta ou
@@ -82,7 +85,7 @@ todos os vínculos da biblioteca, independentemente da página consultada.
 
 | Disponível | Ainda não entregue |
 | --- | --- |
-| Portal, galeria pública, login central, perfil e foto | Convites privados e confirmação do e-mail local |
+| Portal, galeria pública, login central, perfil, foto e suporte por e-mail | Convites privados e confirmação do e-mail local |
 | Acervo, circulação e gestão local de vínculos | Solicitação/aprovação de novas bibliotecas no portal |
 | Central global, relatórios e logs internos | Gestão global nas abas Usuários, Bibliotecas e Feedback |
 | Filtros locais e detalhes da galeria | Distância, horários e status aberto/fechado calculados |
@@ -90,3 +93,7 @@ todos os vínculos da biblioteca, independentemente da página consultada.
 Google OIDC e Open Library são integrações externas. Libphonenumber verifica
 estrutura do telefone, não sua existência ou posse. Segurança e mudanças ainda
 não publicadas constam do [checkpoint técnico](../codex/contexto-e-arquitetura.md#checkpoint).
+
+O suporte é público com CSRF, campos validados, limites e SMTP configurado.
+A resposta fornece protocolo após aceitação; a equipe recebe os dados por e-mail.
+Não altera perfil, vínculo ou conta, nem funciona como chat em tempo real.

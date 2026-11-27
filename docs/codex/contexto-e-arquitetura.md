@@ -2,89 +2,100 @@
 
 ## Checkpoint
 
-**Referência: 23/11/2026.** Repositório ativo: `C:\Pasta_programador\Biblioteca`.
-Confirmar branch, SHA, worktree e remoto ao retomar.
+**Referência: 27/11/2026 — candidata 0.5.3, sem deploy desta entrega.**
+Clone principal: `C:\Pasta_programador\Biblioteca`.
+Worktree de preparação: `C:\Pasta_programador\Biblioteca-release-0.5.3`,
+branch `release/0.5.3`. Confirmar Git e status ao retomar.
 
-**Base:** `619ab8d134e0d75613699b2d110358d22a9fdbec`, merge da PR #59.
-`main`, `develop` e `feature/multibiblioteca` remotas estavam nessa base na
-conferência desta entrega. Branch de trabalho: `fix/expiracao-multibiblioteca`.
-Código 0.5.2, Spring Boot 4.1.3, schema V16; este lote não muda versão,
-migrations, dependências, CSS/HTML ou workflows.
-
-O [pipeline de main 45096650158](https://github.com/Gussi-byte/Biblioteca/actions/runs/45096650158)
-concluiu testes, build, deploy e promoção com sucesso na base acima.
-Isso substitui o antigo checkpoint de hotfix pendente; não é inspeção ao vivo
-do servidor nem aprovação das alterações posteriores desta branch.
-
-**Escopo autorizado desta entrega:** commits, checkpoint e push da branch de
-correções. PR, merge em develop/main, nova release e deploy exigem continuidade
-do fluxo de revisão. O relatório acadêmico local não integra estes commits.
-
-| Commit | Alteração e contrato preservado |
+| Referência | Estado verificado |
 | --- | --- |
-| `5f95d99` | Expiração em bibliotecas ativas públicas e privadas, transação independente por biblioteca; ordem de bloqueios de criação e cancelamento/retirada |
-| `b751a78` | Contagens agrupadas da galeria e carregamento das relações necessárias à fila de empréstimos; isolamento institucional preservado |
-| `188755e` | Paginação e filtros da gestão de usuários no servidor; consulta separada dos comandos, DTO e autorização compartilhados |
-| `b940a85` | Remove configuração duplicada da política de rotação do diário; persistência e tratamento de falhas preservados |
+| Produção/base main | `619ab8d134e0d75613699b2d110358d22a9fdbec`, PR #59, versão 0.5.2; o [run 45096650158](https://github.com/Gussi-byte/Biblioteca/actions/runs/45096650158) registra deploy e promoção aprovados. Não é inspeção ao vivo de produção. |
+| Base develop | `4a636a02eec4123839fd7e32994874a2d325c3b3`, PR #61; já inclui responsividade e tooltips institucionais, além da correção de expiração integrada pela PR #60. |
+| Testes integrados à candidata | `teste/testes` até `6641e4fc789615d2214ed690673b9ecdb2e6e8cf`: reorganização, cobertura e recusa institucional HTTP 403. |
+| Versão/schema | POM 0.5.3; Spring Boot 4.1.3; bytecode 26; CI/runtime Temurin 27.0.1.1+4; Flyway V16 inalterado. |
 
-**API de usuários:** GET `/api/gestao/usuarios` recebe `pagina` iniciada em zero,
-`tamanho` (padrão 10, máximo 15), `busca`, `perfil` e `status`.
-Retorna `{itens, pagina, tamanho, totalItens, totalPaginas, resumo}`.
-Backend e consumidor ES devem ser publicados juntos: a resposta deixou de ser
-um array. Filtros precedem o limite SQL; resumo cobre todos os vínculos locais,
-independentemente da página/filtros. Biblioteca é resolvida no servidor.
-Busca até 120 caracteres, parâmetros validados, curingas literais escapados,
-ordenação por nome/ID e reajuste após remover o último item de uma página.
-O cliente cancela consultas antigas e impede respostas atrasadas de substituir
-a pesquisa atual. A função SQL translate usa cast explícito para String,
-preservando busca com acentos e evitando a sintaxe rejeitada pelo editor.
+**Autorização desta etapa:** verificar SMTP, diagnosticar riscos relevantes,
+atualizar guias, commitar, fazer push e abrir PR para revisão. **Não fazer merge,
+deploy ou publicar tag estável sem a revisão solicitada.** Arquivos acadêmicos
+locais e o painel independente de testes não integram esta release. Não ler
+`Auth.env`; o teste SMTP usou a aplicação já configurada.
 
-**Evidências locais:** cópias temporárias e dados sintéticos, sem Auth.env, banco
-real ou uploads. JDK local Oracle 27.0.1.1; bytecode permanece 26.
+### Conteúdo e diagnóstico da candidata
 
-- `mvnw.cmd -B -ntp clean verify`: 424 testes Java, zero falhas/erros/ignorados;
-  paginação, concorrência e Flyway exercitados em PostgreSQL descartável 18.6.
-- Após o ajuste sintático final do HQL/import: 22 testes dirigidos em H2 e
-  16 em PostgreSQL aprovados. Parser HQL do Spring Data JPA também aceitou a consulta.
-- `npm.cmd run test:js`: 144 aprovados; 14 bundles CSS compilados e verificados.
-- Paginação: 23 usuários em páginas 10/10/3, ordenação, acentos, filtros,
-  curingas, exclusão, isolamento, credenciais ausentes do DTO e parâmetros inválidos.
-- PostgreSQL revelou deadlock entre cancelamento e retirada. O cancelamento
-  passou a bloquear a reserva antes de alterá-la. O teste repete a disputa cinco
-  vezes e não aceita deadlocks/timeouts como conflitos de negócio normais.
-- SQL em amostras equivalentes: galeria 8 → 2 consultas; fila de empréstimos
-  31 → 3. Aumentar a amostra não fez o número de consultas crescer por item.
-  São contagens de SQL, não comparação de latência, CPU ou carga de produção.
-- Barreira Repository: 823 arquivos aprovados; Staged aprovado em cada commit.
-  PostgreSQL de teste desligado e credenciais temporárias removidas.
+- Suporte público em GET `/portal/suporte` e POST `/api/portal/suporte`.
+  Remetente/destinatário fixos, Reply-To informado pelo visitante, texto simples,
+  protocolo somente após aceitação SMTP. Não grava mensagens no banco.
+- Validação de campos, mensagem 40–3000 caracteres, corpo JSON até 32 KiB,
+  CSRF, limites locais por origem/global, dois envios simultâneos e timeouts.
+  Destino não é escolhido pelo formulário; não há anexos nem URL remota arbitrária.
+- Ajuste de privacidade: `SuporteRequest.toString()` omite os dados do contato,
+  inclusive quando o conversor HTTP é registrado em DEBUG.
+- Workflow repassa SUPORTE_* por ambiente; configuração incompleta ou TLS inválido
+  interrompe o deploy antes da troca. O smoke inclui a página de suporte.
+- Tema consistente em suporte/início/galeria/login/cadastro. Preferência da conta
+  chega pelo servidor; visitante relê armazenamento ao restaurar histórico.
+  O ícone de tema é desenhado desde o bootstrap, inerte até os handlers prontos,
+  preservando espaço e comportamento sem JS.
+- SMACSS/ITCSS/BEM, módulos ES e separação Java por feature preservados.
+  SMTP é adaptador de uma porta da aplicação; não há dependência do compartilhado
+  para suporte. Nenhuma migration ou alteração de cargos foi necessária.
+- Dependência nova de produção: `spring-boot-starter-mail`, gerenciada pelo Boot.
+  Frontend continua só com Lightning CSS como dependência de build.
 
-**Verifly/publicação:** inspecionar o SHA final em checkout limpo, preservar o
-resultado JSON do adaptador fora do Git e conferir o mesmo SHA após o push.
-Usar checkout isolado quando houver documentos locais não versionados; não
-ocultar arquivos, relaxar gates ou gerar backup para liberar a inspeção.
-Aprovação do adaptador não equivale a uma aprovação persistida pelo dashboard.
+### Evidências e limites
 
-**Retomada:** revisar visualmente a gestão paginada e preparar PR para develop
-quando autorizado. A galeria e as filas que combinam reservas/renovações ainda
-precisam de paginação no servidor; avaliar tamanho de dados, ordenação e contadores.
-Continuam pendentes a confirmação do primeiro vínculo concorrente, revisão dos
-fallbacks de contexto e testes mais amplos de bloqueios/carga no PostgreSQL.
-A correção de uma disputa não certifica ausência de todas as disputas.
+SMTP real: resposta 200, protocolo
+`3c211541-882a-478c-a8b7-063de158eb18`; **recebimento confirmado pelo usuário**.
+Os quatro secrets de suporte foram conferidos apenas pelos nomes no GitHub.
+Valores e autenticação SMTP de produção não foram consultados/testados.
 
-**Limites mantidos:** sessões, proteção de tentativas e diário dependem da
-instância; abas compartilham seleção institucional, com proteção de página antiga.
-O pentest de acesso direto à origem depende da infraestrutura. Pinning SSH
-foi retirado por decisão do usuário; o risco de identidade do host permanece.
-Grafana comprovou ingestão local, não integração de produção. Confirmação de
-e-mail, convites privados e criação/aprovação de bibliotecas seguem planejados.
-Contratos e riscos permanentes ficam em [segurança](seguranca-e-recuperacao.md)
-e [workflow](workflow-qualidade-git.md).
+Resultados finais de CI e inspeção Verifly pertencem ao SHA da PR.
+Uma validação antes do commit ou de outra revisão não constitui aprovação.
+Os números acadêmicos de 26/11 (485 Java/168 Node) são históricos, anteriores
+à feature de suporte, e não devem ser substituídos por estes resultados.
+
+### Validação local final da candidata
+
+Execução limpa `mvnw.cmd -B -ntp clean verify`: **505 testes Java em 96 suítes,
+zero falhas/erros/ignorados**, em 1 min 45 s no ambiente desta tarefa.
+PostgreSQL descartável local **18**, H2 conforme a suíte; CI usa PostgreSQL **16**
+e precisa comprovar esse ambiente separadamente. Java local Oracle 27.0.1.1;
+não substitui a conferência Temurin do CI/imagem.
+
+- Node: **176 testes aprovados**, sem ignorados.
+- CSS: **15 bundles** compilados/verificados; `npm audit --audit-level=high`
+  sem achados na consulta desta preparação.
+- Scripts de workflow/integridade: 23 aprovados e um caso de symlink condicionado
+  à permissão no Windows; esse caso deve executar no CI Linux.
+- JaCoCo: linhas 5496/6280 (**87,52%**), ramificações 1622/2549 (**63,63%**).
+  Cobertura não comprova ausência de vulnerabilidades, carga ou todos os fluxos.
+- JAR local: **81.574.641 bytes**; seis bibliotecas do transporte/integração de
+  correio inventariadas (~1,03 MB no total). Sem nova dependência JS de runtime.
+  Não há benchmark equivalente para atribuir mudança de CPU/RAM/latência.
+- Edge com módulo de tema atrasado: **24 combinações** de quatro páginas e seis
+  larguras (360, 390, 768, 1024, 1366, 1920), sem deslocamento dos controles,
+  ícone inicial inerte e ativação posterior; sem erros JavaScript.
+  Revisões anteriores de suporte cobriram 34 combinações de largura/tema;
+  não equivalem a dispositivos físicos ou teste de produção.
+
+**Retomada:** revisar os commits e a PR de release → develop; depois preparar
+develop → main, verificar imagem/digest, smokes e aprovação de deploy. Publicar
+`v0.5.3`/GitHub Release somente no SHA de main aprovado e implantado; preservar
+`v0.5.2`. Nenhuma tag estável foi movida nesta preparação.
+
+**Pendências conhecidas, fora deste deploy:** identidade SSH sem pinning por
+decisão anterior; restrição da origem/Cloudflare depende da infraestrutura;
+limites de sessão, tentativas e diário são por instância; sem coleta Grafana de
+produção comprovada. Limite SMTP pelo peer pode agrupar visitantes de um mesmo
+proxy. Convites, confirmação de e-mail local, criação/aprovação de bibliotecas,
+paginação remota da galeria e carga/concorrência mais ampla continuam planejados.
+Não declarar esses riscos sanados pela aprovação de testes.
 
 ## Produto e limites de entrega
 
 | Contexto | Implementado | Em planejamento |
 | --- | --- | --- |
-| Portal público | Início, FAQ, acesso recente, galeria pública, perfil, edição de foto e autenticação central | Transparência completa, convites e criação/aprovação de bibliotecas |
+| Portal público | Início, FAQ, acesso recente, galeria pública, perfil, edição de foto, suporte por e-mail e autenticação central | Transparência completa, convites e criação/aprovação de bibliotecas |
 | Galeria | Busca local por nome/cidade/endereço, ordenação, 12 cards/página, modal de detalhes | Distância, agenda de funcionamento e aberto/fechado calculado |
 | Administração global | Visão geral, relatórios e logs | Gestão nas abas Usuários, Bibliotecas e Feedback; são placeholders |
 | Biblioteca | Catálogo, acervo, circulação, gestão de vínculos, notificações e white label | Evolução da separação institucional e eliminação dos fallbacks legados |
@@ -109,6 +120,7 @@ Organização por feature; camadas usuais `dominio/aplicacao/persistencia/web`.
 | `notificacao` | Mensagens, eventos e lembretes agendados |
 | `preferencia` | Tema e identidade institucional |
 | `integracao` | Referências externas |
+| `suporte` | Contato público do portal, validação, limites e adaptador SMTP |
 | `observabilidade` | Metadados HTTP, diário privado e consulta |
 | `compartilhado` | Exceções e contratos sem importar negócio |
 | `configuracao` | Segurança, propriedades, relógio e recursos web |

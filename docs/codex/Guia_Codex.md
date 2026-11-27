@@ -98,3 +98,14 @@ Não repetir tentativas destrutivas sem hipótese nova.
 - Não criar novo MD para cada ajuste. Exceção: entrega solicitada explicitamente;
   definir audiência e ciclo de vida, depois consolidar quando autorizado.
 - Nunca incluir credenciais, logs privados, dados pessoais ou artefatos gerados.
+
+## Preparação da 0.5.3
+
+Os contratos novos de suporte/SMTP estão nos guias de frontend e segurança.
+`Auth.env` não deve ser aberto, analisado ou exibido nesta sessão. Não copiar
+credenciais locais para worktrees, testes, commits ou PRs. Conferir secrets
+apenas pelo nome; qualquer teste externo exige autorização e identificação.
+
+Nesta preparação, merge/deploy/tag estável aguardam revisão do usuário.
+Preservar arquivos acadêmicos locais não versionados e a árvore original.
+Worktree isolada não altera a aplicação que o usuário já está executando.
