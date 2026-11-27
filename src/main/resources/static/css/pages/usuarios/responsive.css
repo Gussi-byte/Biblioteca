@@ -3,9 +3,102 @@
   .users-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1180px) {
-  .user-row { grid-template-columns: minmax(240px, 1.4fr) minmax(160px, 0.8fr); }
-  .user-identity { grid-column: 1 / -1; }
+/* A composição acompanha a largura útil do card, não a marca do aparelho. */
+@container users-directory (min-width: 64rem) {
+  .user-row {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, .75fr) 7rem;
+  }
+  .user-row__header,
+  .user-row__details { display: contents; }
+  .user-row .user-identity { grid-column: 1; grid-row: 1; }
+  .user-row .user-permission { grid-column: 2; grid-row: 1; }
+  .user-row .user-access-status { grid-column: 3; grid-row: 1; }
+  .user-row .user-created { grid-column: 4; grid-row: 1; }
+  .user-row .user-actions-field { grid-column: 5; grid-row: 1; }
+}
+
+/* Na faixa intermediária, o estado Ativo dispensa uma segunda explicação. */
+@container users-directory (width > 32rem) and (width < 64rem) {
+  .status-detail--available { display: none; }
+}
+
+/* No celular, uma ficha contínua substitui os blocos centrados independentes. */
+@container users-directory (max-width: 32rem) {
+  .user-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .user-row__header { display: contents; }
+  .user-row .user-identity { grid-column: 1; grid-row: 1; }
+  .user-row__details {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: .875rem;
+    padding: .25rem .625rem;
+    border: 1px solid var(--users-border);
+    border-radius: .75rem;
+    background: color-mix(in srgb, var(--users-green-50) 60%, var(--users-surface));
+  }
+  .user-row__details > :is(.user-permission, .user-access-status, .user-created) {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr);
+    align-items: center;
+    justify-self: stretch;
+    max-width: none;
+    gap: .25rem .75rem;
+    padding: .625rem 0;
+    border-bottom: 1px solid var(--users-border);
+    text-align: left;
+  }
+  .user-row__details > .user-created { border-bottom: 0; }
+  .user-row__details .user-field-label {
+    grid-column: 1;
+    min-height: 0;
+    margin: 0;
+    color: var(--users-muted);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: 1.4;
+    text-align: left;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+  .user-row__details :is(.role-control, .role-badge, .status-badge, .user-created__value) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .user-row__details .role-control { grid-column: 1 / -1; min-height: 44px; }
+  .user-row__details .user-role-select { min-height: 42px; padding-inline: .375rem; }
+  .user-row__details :is(.role-badge, .user-created__value) {
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    gap: .375rem;
+  }
+  .user-row__details .role-badge { overflow: visible; gap: .25rem; }
+  .user-row__details .role-badge > span { min-width: 0; white-space: nowrap; }
+  .user-row__details :is(.role-badge, .user-created__value) i {
+    width: .875rem;
+    flex-basis: .875rem;
+    padding: 0;
+    border: 0;
+  }
+  .user-row__details .status-badge { min-height: 28px; padding: .25rem .5rem; }
+  .user-row__details .status-detail { grid-column: 1 / -1; margin-top: .125rem; text-align: left; }
+  .user-row__details .status-detail--available { display: none; }
+  .user-row__header .user-actions-field {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    max-width: none;
+    margin: .875rem 0 0;
+    justify-self: stretch;
+  }
+  .user-row .user-actions-menu__trigger { min-height: 44px; justify-content: center; }
+  .user-row .user-actions-menu__content { top: auto; bottom: calc(100% + .5rem); width: 100%; }
+  .user-history { grid-row: 4; margin-top: .875rem; }
 }
 
 @media (max-width: 900px) {
@@ -25,13 +118,13 @@
   .workspace-heading { align-items: flex-start; flex-direction: column; }
   .users-filters { grid-template-columns: 1fr; }
   .search-field { grid-column: auto; }
-  .user-row { grid-template-columns: 1fr; gap: 13px; padding: 17px; }
-  .user-identity { grid-column: auto; }
+  .user-row { padding: 17px; }
   .user-permission,
   .user-access-status,
   .user-created { width: 100%; justify-self: stretch; }
   .user-actions-field { width: 112px; justify-self: end; }
-  .user-actions-menu__content { right: auto; left: 0; width: min(240px, 100%); }
+  .user-actions-menu__trigger { min-height: 44px; }
+  .action-menu-item { min-height: 44px; }
   .message-form { padding: 20px 17px; }
   .message-dialog__actions { align-items: stretch; flex-direction: column-reverse; }
   .message-button { width: 100%; justify-content: center; }
