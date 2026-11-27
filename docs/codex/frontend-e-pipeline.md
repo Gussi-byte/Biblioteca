@@ -82,6 +82,35 @@ A engrenagem é preparação indisponível. Não simular configurações salvas.
 Versão vem de biblioteca.versao filtrada pelo Maven e de
 AtributosGlobaisAplicacao; não fixar versão em JS/HTML.
 
+### Gestão institucional de usuários
+
+`users-workspace` é o contêiner nomeado `users-directory`. Na faixa intermediária,
+`user-row__header` agrupa identidade e ações; `user-row__details` alinha perfil,
+acesso e data em três colunas, com divisor e fundo institucional suave.
+A partir de 64rem úteis, os agrupadores usam `display: contents` e os cinco
+campos ficam na mesma linha. Até 32rem úteis, o mobile usa uma ficha contínua:
+rótulos à esquerda, valores à direita, sem bordas individuais em cargo/data
+somente leitura. O seletor editável ocupa uma linha completa e mantém 44px
+de alvo. Identidade vem primeiro, ficha depois e ações ocupam o rodapé inteiro;
+o menu abre para cima dentro da largura do card. Rótulos e controles mantêm
+alinhamento e os estilos de laptop/desktop permanecem independentes.
+Manter `minmax(0, ...)`/`min-width: 0`, os mesmos controles e handlers,
+sem duplicar ações ou ocultar overflow como remendo. A ordem do DOM mantém
+cabeçalho, dados e histórico; o histórico segue atravessando o card inteiro.
+Na composição intermediária (mais de 32rem e menos de 64rem úteis), ocultar
+somente a explicação positiva de circulação liberada; a ficha mobile também
+dispensa essa repetição. O estado Ativo permanece; avisos de suspensão ou
+conta desativada continuam visíveis.
+Menus de ações se abrem alinhados à direita; no mobile mantêm largura útil
+e alvos de pelo menos 44px, sem caber apenas na largura do botão.
+
+Os quatro atalhos de ícone do cabeçalho institucional usam `data-tooltip`
+e `components/header/tooltips.css`, compilado no entry header. A dica fica
+fora do fluxo, aparece no hover e foco visível, respeita movimento reduzido
+e consome `theme-primary-dark`/`theme-on-primary`. O último atalho alinha a
+dica à direita para evitar corte na borda. Os nomes ARIA e a autorização
+Thymeleaf permanecem; notificações abertas ocultam a dica para não cobrir o painel.
+
 ## Aparência do portal
 
 O modo claro/escuro abrange início, galeria, login, cadastro e administração
