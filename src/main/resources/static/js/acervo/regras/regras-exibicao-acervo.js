@@ -1,3 +1,5 @@
+import { normalizarTexto as normalizarParaBusca } from "../../compartilhado/utilitarios/textos.js";
+
 const ROTULOS_TIPO = Object.freeze({
   LIVRO: "Livro",
   JORNAL: "Jornal",
@@ -22,13 +24,6 @@ function normalizarModoVisualizacao(modo) {
     : "lista";
 }
 
-function normalizarParaBusca(valor) {
-  return String(valor ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
 
 function correspondeAoPeriodo(anoInformado, periodo) {
   const ano = Number.parseInt(anoInformado, 10);
