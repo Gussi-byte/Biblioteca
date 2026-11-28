@@ -17,10 +17,20 @@ import java.util.function.Supplier;
 import jakarta.persistence.EntityManager;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import com.library.demo.suporte.BancoPostgresTeste;
 
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
@@ -30,9 +40,12 @@ import com.library.demo.acervo.persistencia.ExemplarRepository;
 import com.library.demo.acervo.persistencia.RegistroAcervoRepository;
 import com.library.demo.biblioteca.aplicacao.PortalBibliotecasService;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.web.sessao.ContextoBibliotecaSessao;
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.catalogo.dominio.Autor;
 import com.library.demo.emprestimo.aplicacao.EmprestimoService;
+import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
+import com.library.demo.reserva.persistencia.ReservaRepository;
 import com.library.demo.emprestimo.dominio.Emprestimo;
 import com.library.demo.emprestimo.dominio.SolicitacaoRenovacao;
 import com.library.demo.emprestimo.dominio.StatusEmprestimo;
@@ -49,6 +62,7 @@ import com.library.demo.suporte.ContadorConsultasSql;
                 "spring.datasource.password=",
                 "spring.jpa.hibernate.ddl-auto=validate",
                 "spring.jpa.show-sql=false",
+                "spring.jpa.properties.hibernate.query.fail_on_pagination_over_collection_fetch=true",
                 "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                                 + "com.library.demo.suporte.ContadorConsultasSql",
                 "logging.level.root=WARN",
@@ -74,11 +88,36 @@ class ConsultasListagensIntegrationTest {
         @Autowired
         private PortalBibliotecasService portal;
         @Autowired
+        private EmprestimoRepository repositorioEmprestimos;
+        @Autowired
+        private ReservaRepository repositorioReservas;
+
+        @DynamicPropertySource
+        static void configurarPostgresDescartavel(DynamicPropertyRegistry registro) {
+                BancoPostgresTeste.configurarSeInformado(registro);
+        }
+        @Autowired
         private ServicoBibliotecaAtual bibliotecaAtual;
         @Autowired
         private EmprestimoService emprestimos;
         @Autowired
         private Clock clock;
+        @Autowired
+        private ContextoBibliotecaSessao contexto;
+
+        @BeforeEach
+        void selecionarBibliotecaExclusivaDoCaso() {
+                // Outras suítes podem manter dados no PostgreSQL: cada caso usa sua própria unidade.
+                Biblioteca unidade = criarBiblioteca("Unidade do caso", true);
+                var requisicao = new MockHttpServletRequest();
+                RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(requisicao));
+                contexto.selecionar(requisicao.getSession(), unidade.getSlug());
+        }
+
+        @AfterEach
+        void limparContextoDaRequisicao() {
+                RequestContextHolder.resetRequestAttributes();
+        }
 
         @Test
         void galeriaDeveUsarDuasConsultasMesmoComMaisBibliotecas() {
@@ -163,6 +202,104 @@ class ConsultasListagensIntegrationTest {
                                 maior.consultas());
                 assertEquals(3, menor.consultas());
                 assertEquals(menor.consultas(), maior.consultas());
+        }
+
+
+        @Test
+        @SuppressWarnings("unchecked")
+        void opcoesDeEmprestimoDevemFiltrarNoBancoSemConsultaPorAutor() {
+                // Cria autores distintos, uma obra indisponível e outra de uma biblioteca alheia.
+                Biblioteca biblioteca = bibliotecaAtual.obter();
+                Obra primeira = criarObra(biblioteca, StatusObra.DISPONIVEL);
+                Long primeiraId = primeira.getId();
+                criarObra(biblioteca, StatusObra.EMPRESTADO);
+                criarObra(criarBiblioteca("Outra unidade", true), StatusObra.DISPONIVEL);
+
+                var menor = medir(emprestimos::opcoes);
+                var obrasMenor = (List<Map<String, Object>>) menor.resultado().get("obras");
+                assertEquals(List.of(primeiraId), obrasMenor.stream().map(item -> item.get("id")).toList());
+
+                // Inclui mais obras e uma sem autor; o custo SQL deve ficar estável sem perder opções.
+                for (int indice = 0; indice < 5; indice++) {
+                        Obra adicional = criarObra(biblioteca, StatusObra.DISPONIVEL);
+                        if (indice == 0) adicional.setAutores(new ArrayList<>());
+                }
+                var maior = medir(emprestimos::opcoes);
+                var obrasMaior = (List<Map<String, Object>>) maior.resultado().get("obras");
+                assertEquals(6, obrasMaior.size());
+                assertEquals(6L, obrasMaior.stream().map(item -> item.get("id")).distinct().count());
+                assertTrue(obrasMaior.stream().allMatch(item -> item.get("autor") instanceof String autor
+                                && (autor.startsWith("Primeiro ") || autor.startsWith("Segundo ")
+                                                || autor.equals("Autor não informado"))));
+                assertEquals(1L, obrasMaior.stream()
+                                .filter(item -> "Autor não informado".equals(item.get("autor"))).count());
+                assertEquals(menor.resultado().get("usuarios"), maior.resultado().get("usuarios"));
+                System.out.printf("SQL_OPCOES obras=%d/%d consultas=%d/%d%n",
+                                obrasMenor.size(), obrasMaior.size(), menor.consultas(), maior.consultas());
+                assertEquals(menor.consultas(), maior.consultas(),
+                                "Adicionar obras não deve criar uma consulta de autores por item.");
+        }
+
+
+        @ParameterizedTest(name = "Histórico de reservas: {0}")
+        @ValueSource(booleans = { false, true })
+        void historicosDevemAplicarLimiteNoBancoEPreservarIsolamento(boolean consultarReservas) {
+                // Mais de vinte registros e dois autores por obra reproduzem o fetch de coleção paginado.
+                Biblioteca biblioteca = bibliotecaAtual.obter();
+                Emprestimo primeiro = criarEmprestimo(biblioteca, false);
+                Usuario usuario = primeiro.getUsuario();
+                List<Long> ids = new ArrayList<>();
+                for (int indice = 0; indice < 25; indice++) {
+                        Emprestimo emprestimo = indice == 0 ? primeiro : criarEmprestimo(biblioteca, false);
+                        emprestimo.setUsuario(usuario);
+                        emprestimo.setDataEmprestimo(LocalDate.of(2026, 1, 1).plusDays(indice));
+                        if (consultarReservas) {
+                                Reserva reserva = Reserva.builder().obra(emprestimo.getObra())
+                                                .registroAcervo(emprestimo.getRegistroAcervo()).usuario(usuario)
+                                                .criadoEm(LocalDateTime.of(2026, 1, 1, 12, 0).plusDays(indice)).build();
+                                entidades.persist(reserva);
+                                ids.add(reserva.getId());
+                        } else {
+                                ids.add(emprestimo.getId());
+                        }
+                }
+                // Um registro do mesmo usuário em outra unidade nunca pode entrar no recorte.
+                Emprestimo externo = criarEmprestimo(criarBiblioteca("Histórico externo", true), false);
+                externo.setUsuario(usuario);
+                if (consultarReservas) {
+                        entidades.persist(Reserva.builder().obra(externo.getObra())
+                                        .registroAcervo(externo.getRegistroAcervo()).usuario(usuario)
+                                        .criadoEm(LocalDateTime.of(2026, 12, 1, 12, 0)).build());
+                }
+                Long usuarioId = usuario.getId();
+                Long bibliotecaId = biblioteca.getId();
+                entidades.flush();
+                entidades.clear();
+
+                try (var captura = ContadorConsultasSql.iniciar()) {
+                        List<Long> encontrados;
+                        if (consultarReservas) {
+                                var itens = repositorioReservas
+                                                .findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(usuarioId, bibliotecaId);
+                                assertTrue(itens.stream().allMatch(item -> item.getObra().getTitulo() != null));
+                                encontrados = itens.stream().map(item -> item.getId()).toList();
+                        } else {
+                                var itens = repositorioEmprestimos
+                                                .findTop20DistinctByUsuarioIdAndBibliotecaIdOrderByDataEmprestimoDescIdDesc(
+                                                                usuarioId, bibliotecaId);
+                                assertTrue(itens.stream().allMatch(item -> item.getObra().getTitulo() != null));
+                                encontrados = itens.stream().map(item -> item.getId()).toList();
+                        }
+                        List<Long> esperados = ids.reversed().stream().limit(20).toList();
+                        assertEquals(esperados, encontrados);
+                        assertEquals(1, captura.consultas().size(), "O título da obra não deve gerar N+1.");
+                        assertTrue(captura.consultas().getFirst().toLowerCase(java.util.Locale.ROOT)
+                                        .matches("(?s).*(fetch first|fetch next|limit).*"),
+                                        "O limite deve constar no SQL, não apenas no resultado em memória.");
+                        System.out.printf("SQL_HISTORICO tipo=%s total=25 retornados=%d consultas=%d limiteSql=true%n",
+                                        consultarReservas ? "reservas" : "emprestimos",
+                                        encontrados.size(), captura.consultas().size());
+                }
         }
 
         private <T> Medicao<T> medir(Supplier<T> consulta) {

@@ -100,7 +100,9 @@ class GestaoUsuarioServiceTest {
                                 bibliotecaAtual,
                                 notificacoes,
                                 usuarios,
-                                renovacoes);
+                                renovacoes,
+                                new com.library.demo.usuario.aplicacao.ConsultaHistoricoUsuariosService(
+                                                vinculos, emprestimos, reservas, historicoGestao, bibliotecaAtual));
                 lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
                 lenient().when(biblioteca.getId()).thenReturn(BIBLIOTECA_ID);
                 lenient().when(usuarios.findByIdForUpdate(any())).thenReturn(Optional.of(usuario(21L, "Leitor", true)));

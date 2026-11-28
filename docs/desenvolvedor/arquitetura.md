@@ -35,8 +35,10 @@ Não crie uma camada apenas para preencher essa estrutura.
 | Classe | O que faz |
 | --- | --- |
 | [UsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/UsuarioService.java) | Cadastro e operações da conta |
-| [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Gestão do vínculo e histórico institucional |
+| [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Comandos do vínculo; fachada compatível para o histórico |
 | [ConsultaGestaoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaGestaoUsuariosService.java) | Busca, filtros, paginação e contadores dos usuários da biblioteca |
+| [ConsultaHistoricoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaHistoricoUsuariosService.java) | Histórico autorizado, com até 30 itens e contadores completos |
+| [RegrasReversaoGestaoUsuario](../../src/main/java/com/library/demo/usuario/dominio/RegrasReversaoGestaoUsuario.java) | Mesma regra para indicar e executar uma reversão |
 | [ServicoVinculoBiblioteca](../../src/main/java/com/library/demo/biblioteca/aplicacao/ServicoVinculoBiblioteca.java) | Recupera/cria o vínculo na entrada |
 | [EmprestimoService](../../src/main/java/com/library/demo/emprestimo/aplicacao/EmprestimoService.java) | Empréstimo, renovação e devolução |
 | [CirculacaoAcervoService](../../src/main/java/com/library/demo/acervo/aplicacao/CirculacaoAcervoService.java) | Disponibilidade dos exemplares |

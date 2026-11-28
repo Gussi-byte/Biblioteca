@@ -2,24 +2,51 @@
 
 ## Checkpoint
 
-**Referência: 27/11/2026 — candidata 0.5.3, sem deploy desta entrega.**
-Clone principal: `C:\Pasta_programador\Biblioteca`.
-Worktree de preparação: `C:\Pasta_programador\Biblioteca-release-0.5.3`,
-branch `release/0.5.3`. Confirmar Git e status ao retomar.
+**Referência: 28/11/2026 — três lotes da auditoria commitados localmente na release 0.5.3.**
 
-| Referência | Estado verificado |
-| --- | --- |
-| Produção/base main | `619ab8d134e0d75613699b2d110358d22a9fdbec`, PR #59, versão 0.5.2; o [run 45096650158](https://github.com/Gussi-byte/Biblioteca/actions/runs/45096650158) registra deploy e promoção aprovados. Não é inspeção ao vivo de produção. |
-| Base develop | `4a636a02eec4123839fd7e32994874a2d325c3b3`, PR #61; já inclui responsividade e tooltips institucionais, além da correção de expiração integrada pela PR #60. |
-| Testes integrados à candidata | `teste/testes` até `6641e4fc789615d2214ed690673b9ecdb2e6e8cf`: reorganização, cobertura e recusa institucional HTTP 403. |
-| Versão/schema | POM 0.5.3; Spring Boot 4.1.3; bytecode 26; CI/runtime Temurin 27.0.1.1+4; Flyway V16 inalterado. |
+Repositório principal preservado: `C:\Pasta_programador\Biblioteca` (branch
+`teste/testes`, `6641e4f`, com alterações anteriores). As correções desta auditoria
+estão na branch `release/0.5.3`, sobre a base
+`ae16a491eacbf5668222334d73e2fa58e60dcf62` (main/PR #63, candidata 0.5.3).
 
-**Autorização desta etapa:** verificar SMTP, diagnosticar riscos relevantes,
-atualizar guias, commitar, fazer push e abrir PR para revisão. **Não fazer merge,
-deploy ou publicar tag estável sem a revisão solicitada.** Arquivos acadêmicos
-locais e o painel independente de testes não integram esta release. Não ler
-`Auth.env`; o teste SMTP usou a aplicação já configurada.
+As worktrees `Biblioteca-auditoria-qualidade` e
+`Biblioteca-release-0.5.3` são cópias temporárias. Sua remoção foi autorizada
+após conferir os commits, árvore limpa e arquivos ignorados regeneráveis.
+Confirmar a lista com `git worktree list` ao retomar. Não forçar checkout ou
+descartar mudanças da pasta principal para acessar a release.
 
+- Produção: última referência confirmada 0.5.2; a candidata 0.5.3 não teve deploy
+  comprovado. SSH permanece pendente da infraestrutura; ngrok foi encerrado pelo usuário.
+- Primeiro lote: consulta N+1 das opções de empréstimo, CSS sem consumidor,
+  normalização/avatares JS duplicados e versão do README.
+- Segundo lote: histórico de usuários separado dos comandos, regra de reversão
+  compartilhada, testes de recusas e consultas limitadas. Contratos HTTP,
+  transações de escrita, migrations e dependências preservados.
+- Terceiro lote: apresentação/polling de notificações separados, inicialização única,
+  proteção contra respostas obsoletas e destinos normalizados para outra origem.
+- Regressão completa da segunda etapa: 529 Java aprovados/98 suítes, sem falhas ou ignorados; 58 casos de
+  cinco suítes opt-in no PostgreSQL descartável 18.6, demais em H2/mocks.
+  Terceiro lote: 199 Node, 44 Java de arquitetura/recursos, 15 bundles e 14
+  execuções Edge em fixture sintética. DOM/estilos equivalentes em 4 combinações.
+- JaCoCo: linhas 5.548/6.289 (88,22%); ramos 1.646/2.543 (64,73%).
+  Resultados locais não equivalem ao CI, Verifly ou produção.
+- POM 0.5.3; Boot 4.1.3; migrations publicadas inalteradas. Não ler `Auth.env`.
+  Não copiar credenciais nem modificar arquivos acadêmicos/árvore principal.
+
+**Autorização atual:** commits locais na `release/0.5.3` e remoção das duas
+worktrees temporárias após verificação. Não houve push, PR, merge, publicação
+de tag/release ou deploy desta auditoria. Para revisar commits, achados,
+evidências, limites e reversão, ler a [auditoria](auditoria-tecnica-2026-11-28.md).
+
+**Próximo passo:** revisar os commits locais da `release/0.5.3`, sem misturá-los
+com as alterações preexistentes da pasta principal. Continuam pendentes as fronteiras entre
+features, composição/caixa no backend de notificações, OpenLibrary, componentes
+JS de empréstimos/avatar e paginação integral de outras
+listagens. Tratamento de proxy/origem exige coordenação com infraestrutura.
+Não aceitar cabeçalhos encaminhados arbitrários nem reduzir as proteções.
+
+O conteúdo abaixo preserva os contratos e evidências da preparação anterior da
+candidata; suas contagens históricas não substituem a regressão desta auditoria.
 ### Conteúdo e diagnóstico da candidata
 
 - Suporte público em GET `/portal/suporte` e POST `/api/portal/suporte`.
@@ -54,7 +81,7 @@ Uma validação antes do commit ou de outra revisão não constitui aprovação.
 Os números acadêmicos de 26/11 (485 Java/168 Node) são históricos, anteriores
 à feature de suporte, e não devem ser substituídos por estes resultados.
 
-### Validação local final da candidata
+### Validação local anterior da candidata
 
 Execução limpa `mvnw.cmd -B -ntp clean verify`: **505 testes Java em 96 suítes,
 zero falhas/erros/ignorados**, em 1 min 45 s no ambiente desta tarefa.
@@ -78,7 +105,7 @@ não substitui a conferência Temurin do CI/imagem.
   Revisões anteriores de suporte cobriram 34 combinações de largura/tema;
   não equivalem a dispositivos físicos ou teste de produção.
 
-**Retomada:** revisar os commits e a PR de release → develop; depois preparar
+**Fluxo de publicação da candidata, após autorização específica:** revisar os commits e a PR de release → develop; depois preparar
 develop → main, verificar imagem/digest, smokes e aprovação de deploy. Publicar
 `v0.5.3`/GitHub Release somente no SHA de main aprovado e implantado; preservar
 `v0.5.2`. Nenhuma tag estável foi movida nesta preparação.

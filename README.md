@@ -12,6 +12,6 @@ Spring Security, JavaScript ES Modules e Lightning CSS.
 - [Índice da documentação](docs/INTRO.md)
 - [Regras operacionais do Codex](docs/codex/Guia_Codex.md)
 
-Versão declarada: **0.5.2**; schema: **V16**. A versão publicada e as mudanças
+Versão declarada no POM: **0.5.3**; schema: **V16**. A versão publicada e as mudanças
 ainda locais estão separadas no [checkpoint técnico](docs/codex/contexto-e-arquitetura.md#checkpoint).
 Aprovação local não significa publicação em produção.
