@@ -3,7 +3,13 @@ function contarNaoLidas(notificacoes) {
 }
 
 function destinoSeguro(link, alternativa = "/perfil") {
-  if (typeof link !== "string" || !link.startsWith("/") || link.startsWith("//")) {
+  // O parser de URL normaliza barras invertidas e ignora alguns controles.
+  if (
+    typeof link !== "string"
+    || !link.startsWith("/")
+    || link.startsWith("//")
+    || /[\\\u0000-\u001F\u007F]/.test(link)
+  ) {
     return alternativa;
   }
 

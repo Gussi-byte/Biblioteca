@@ -36,3 +36,22 @@ test("marca cópias como lidas sem modificar a coleção original", () => {
   assert.equal(originais[0].lida, false);
   assert.notEqual(atualizadas[0], originais[0]);
 });
+
+for (const [nome, destino] of [
+  ["barra invertida", "/\\externo.invalid"],
+  ["quebra de linha", "/\n/externo.invalid"],
+  ["tabulação", "/\t/externo.invalid"],
+  ["retorno de carro", "/\r/externo.invalid"],
+  ["valor nulo", null],
+  ["objeto", {}],
+]) {
+  test("destino com " + nome + " mantém a navegação dentro da aplicação", () => {
+    const seguro = destinoSeguro(destino);
+    assert.equal(seguro, "/perfil");
+    assert.equal(new URL(seguro, "https://biblioteca.test").origin, "https://biblioteca.test");
+  });
+}
+test("destino interno preserva consulta e fragmento sem normalizar o texto", () => {
+  const destino = "/perfil?busca=livro%20aberto#reservas";
+  assert.equal(destinoSeguro(destino), destino);
+});
