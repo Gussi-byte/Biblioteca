@@ -1,3 +1,4 @@
+import { iniciarAtualizacaoNotificacoes } from "./atualizacao-notificacoes.js";
 import { criarApresentacaoNotificacoes } from "./apresentacao-notificacoes.js";
 import { toast } from "../../compartilhado/componentes/toast.js";
 import {
@@ -23,6 +24,7 @@ import {
 
   const FULL_REFRESH_INTERVAL_MS = 30_000;
   const COUNT_POLL_INTERVAL_MS = 30_000;
+  const centrosInicializados = new WeakSet();
 
   function iniciarNotificacoes() {
     const center = document.querySelector("[data-notification-center]");
@@ -52,12 +54,27 @@ import {
       return;
     }
 
+    if (centrosInicializados.has(center)) return;
+    centrosInicializados.add(center);
+
     let notifications = [];
     let unreadCount = 0;
     let loading = false;
     let countLoading = false;
     let lastLoadAt = 0;
-    let pollTimer = null;
+    let revisao = 0;
+    let alteracoesPendentes = 0;
+    let consultaContador = 0;
+
+    function iniciarAlteracao() {
+      alteracoesPendentes++;
+      revisao++;
+    }
+
+    function concluirAlteracao() {
+      alteracoesPendentes--;
+      revisao++;
+    }
 
     const { renderNotifications, renderLoading, renderError } = criarApresentacaoNotificacoes(list, {
       onOpen: openNotification,
@@ -139,12 +156,14 @@ import {
     }
 
     async function loadNotifications({ showLoading = false } = {}) {
-      // Uma trava impede respostas fora de ordem quando abertura e polling coincidem.
-      if (loading) {
+      // Não aplicar leituras iniciadas antes de uma alteração local.
+      if (loading || alteracoesPendentes > 0) {
         return;
       }
 
       loading = true;
+      const revisaoDaConsulta = revisao;
+      const contadorDaConsulta = ++consultaContador;
 
       if (showLoading) {
         renderLoading();
@@ -156,6 +175,7 @@ import {
           contarNotificacoesNaoLidas().catch(() => null),
         ]);
 
+        if (revisaoDaConsulta !== revisao) return;
         notifications = lista;
 
         if (!Array.isArray(notifications)) {
@@ -164,7 +184,9 @@ import {
 
         const previousCount = unreadCount;
 
-        unreadCount = quantidade ?? contarNaoLidas(notifications);
+        if (contadorDaConsulta === consultaContador) {
+          unreadCount = quantidade ?? contarNaoLidas(notifications);
+        }
 
         lastLoadAt = Date.now();
 
@@ -172,6 +194,7 @@ import {
         updateSummary();
         renderNotifications(notifications);
       } catch (error) {
+        if (revisaoDaConsulta !== revisao) return;
         console.error("[notificacoes] Falha ao carregar notificações.", error);
 
         if (notifications.length === 0) {
@@ -184,15 +207,18 @@ import {
 
     async function refreshUnreadCount() {
       // O polling do contador transfere menos dados enquanto o painel está fechado.
-      if (countLoading || document.hidden) {
+      if (countLoading || loading || alteracoesPendentes > 0 || document.hidden) {
         return;
       }
 
       countLoading = true;
+      const revisaoDaConsulta = revisao;
+      const contadorDaConsulta = ++consultaContador;
 
       try {
         const previousCount = unreadCount;
         const nextCount = await contarNotificacoesNaoLidas();
+        if (revisaoDaConsulta !== revisao || contadorDaConsulta !== consultaContador) return;
 
         unreadCount = nextCount;
 
@@ -223,6 +249,7 @@ import {
       }
 
       if (!notification.lida) {
+        iniciarAlteracao();
         try {
           const updated = await marcarNotificacaoComoLida(notification.id);
 
@@ -240,6 +267,8 @@ import {
             "[notificacoes] Não foi possível marcar a notificação como lida.",
             error,
           );
+        } finally {
+          concluirAlteracao();
         }
       }
 
@@ -253,6 +282,7 @@ import {
       }
 
       button.disabled = true;
+      iniciarAlteracao();
 
       try {
         await excluirNotificacao(notification.id);
@@ -279,6 +309,8 @@ import {
         );
 
         toast.error("Não foi possível excluir a notificação.");
+      } finally {
+        concluirAlteracao();
       }
     }
 
@@ -288,6 +320,7 @@ import {
       }
 
       readAllButton.disabled = true;
+      iniciarAlteracao();
 
       try {
         await marcarTodasNotificacoesComoLidas();
@@ -311,19 +344,9 @@ import {
         toast.error(
           "Não foi possível marcar todas as notificações como lidas.",
         );
+      } finally {
+        concluirAlteracao();
       }
-    }
-
-    function startPolling() {
-      // A aba oculta não precisa gerar consultas; visibilitychange retoma depois.
-      if (pollTimer !== null) {
-        window.clearInterval(pollTimer);
-      }
-
-      pollTimer = window.setInterval(
-        refreshUnreadCount,
-        COUNT_POLL_INTERVAL_MS,
-      );
     }
 
     trigger.addEventListener("click", () => {
@@ -347,14 +370,8 @@ import {
       trigger.focus();
     });
 
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        refreshUnreadCount();
-      }
-    });
-
     loadNotifications({ showLoading: true });
-    startPolling();
+    iniciarAtualizacaoNotificacoes(refreshUnreadCount, COUNT_POLL_INTERVAL_MS);
   }
 
 export { iniciarNotificacoes };
