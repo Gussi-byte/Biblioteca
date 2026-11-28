@@ -1,137 +1,17 @@
-/* ==========================================================================
-   PERFIL — PADRONIZAÇÃO TIPOGRÁFICA
-   Hierarquia única para títulos, textos, metadados e ações.
-   ========================================================================== */
+/* Tipografia dos painéis existentes; preservar a ordem na entrada do perfil. */
 
-.profile-content {
-  --profile-font-title: 1.35rem; /* ~22px */
-  --profile-font-section: 1.05rem; /* ~17px */
-  --profile-font-body: 0.875rem; /* 14px */
-  --profile-font-secondary: 0.8125rem; /* 13px */
-  --profile-font-meta: 0.75rem; /* 12px */
-  --profile-line-body: 1.5;
-}
-
-/* Títulos principais das abas/seções */
-.profile-content .loans-heading h2,
-.profile-content .reservations-heading h2,
-.profile-content .profile-panel > h2 {
-  font-size: var(--profile-font-title);
-  line-height: 1.25;
-  font-weight: 700;
-}
-
-/* Descrições introdutórias */
-.profile-content .loans-heading p,
-.profile-content .reservations-heading p,
-.profile-content .profile-panel > p {
-  font-size: var(--profile-font-body);
-  line-height: var(--profile-line-body);
-}
-
-/* Títulos internos: cards e estados vazios */
-.profile-content .loan-card h3,
-.profile-content .reservation-card h3,
-.profile-content .profile-loans-empty h3,
-.profile-content .profile-empty-state h3 {
-  font-size: var(--profile-font-section);
-  line-height: 1.3;
-  font-weight: 700;
-}
-
-/* Corpo de texto */
-.profile-content .loan-card p,
-.profile-content .reservation-card p,
-.profile-content .profile-loans-empty p,
-.profile-content .profile-empty-state p {
-  font-size: var(--profile-font-body);
-  line-height: var(--profile-line-body);
-}
-
-/* Metadados e informações auxiliares */
-.profile-content small,
-.profile-content .loan-meta,
-.profile-content .reservation-meta,
-.profile-content .reservation-card__meta {
-  font-size: var(--profile-font-secondary);
-  line-height: 1.4;
-}
-
-/* Badges/status */
-.profile-content .status-badge,
-.profile-content .reservation-status,
-.profile-content [class*="badge"] {
-  font-size: var(--profile-font-meta);
-  line-height: 1.2;
-}
-
-/* Botões e links de ação */
-.profile-content button,
-.profile-content .profile-loans-empty__action {
-  font-size: var(--profile-font-body);
-  line-height: 1.2;
-}
-
-/* Mantém a navegação das abas consistente */
 .profile-tabs a,
 .profile-tabs button {
-  font-size: var(--profile-font-body);
+  font-size: inherit;
   line-height: 1.25;
 }
 
-/* Mobile: reduz somente os títulos; corpo permanece legível. */
 @media (max-width: 520px) {
-  .profile-content {
-    --profile-font-title: 1.2rem;
-    --profile-font-section: 1rem;
-    --profile-font-body: 0.875rem;
-    --profile-font-secondary: 0.8125rem;
-    --profile-font-meta: 0.75rem;
-  }
-
   .profile-tabs a,
   .profile-tabs button {
     font-size: 0.8125rem;
   }
 }
-
-/* ==========================================================================
-   PERFIL — TÍTULOS DE SEÇÃO UNIFICADOS
-   Uma classe comum evita diferenças de tamanho causadas pela estrutura
-   específica de cada painel.
-   ========================================================================== */
-
-.profile-content .profile-section-title {
-  margin-top: 0;
-  font-size: 1.35rem !important;
-  line-height: 1.25 !important;
-  font-weight: 700 !important;
-  letter-spacing: 0 !important;
-}
-
-.profile-content .profile-section-description {
-  margin-top: 5px;
-  font-size: 0.875rem !important;
-  line-height: 1.5 !important;
-  font-weight: 400;
-}
-
-@media (max-width: 520px) {
-  .profile-content .profile-section-title {
-    font-size: 1.2rem !important;
-  }
-
-  .profile-content .profile-section-description {
-    font-size: 0.875rem !important;
-  }
-}
-
-/* ==========================================================================
-   PERFIL — CORREÇÃO DEFINITIVA DOS TÍTULOS DE SEÇÃO
-   O HTML atual não possui um ancestral .profile-content. As regras anteriores
-   dependiam dessa classe e, por isso, não eram aplicadas. A padronização agora
-   parte diretamente de .profile-tab-panel, que existe em todas as cinco abas.
-   ========================================================================== */
 
 .profile-tab-panel .profile-section-title {
   margin: 0 0 4px !important;
