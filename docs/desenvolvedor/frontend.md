@@ -22,6 +22,10 @@ Evite duplicação, handlers inline e globais em `window`. Imports usam `.js`.
 Dados do servidor são exibidos como texto, sem inserir nomes, mensagens ou
 logs em `innerHTML`. Reutilize o cliente HTTP para CSRF e mensagens de erro.
 
+Na central de notificações, os componentes separam apresentação, atualização
+periódica e coordenação. Repetir a inicialização no mesmo elemento não cria
+consultas extras; respostas antigas não desfazem ações confirmadas.
+
 ## CSS
 
 | Referência | Uso |

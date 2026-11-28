@@ -37,6 +37,15 @@ Cliente HTTP deve aceitar `application/problem+json`, ler detail e preservar
 prioridade da extensão legada mensagem. Usar CSRF para mutações; não interpretar
 401/403 como sucesso. Dados dinâmicos entram por textContent/DOM seguro.
 
+### Central de notificações
+
+- `notificacao/componentes/painel-notificacoes.js` coordena estado/ações; `apresentacao-notificacoes.js` monta DOM seguro e `atualizacao-notificacoes.js` controla o polling. Manter esses módulos no mesmo lote ao mover seus imports.
+- Inicialização é única por elemento. Preservar os seletores/data-*, classes BEM e callbacks; não publicar a API em window.
+- GETs capturam a revisão das mutações e a ordem do contador. Não aplicar uma resposta anterior a uma leitura/exclusão confirmada; o backend continua autorizando cada comando.
+- Aba oculta e pagehide suspendem o timer. visibilitychange/pageshow retomam uma vez, inclusive pelo histórico do navegador. Isso não implementa descarte de uma futura SPA.
+- `destinoSeguro` rejeita esquemas, dupla barra, barra invertida e controles; manter consulta/fragmento dos caminhos internos legítimos. Produtores atuais têm links fixos.
+- A suíte `notificacao/painel-notificacoes.test.js` controla DOM/rede/timers. Distinguir essa evidência da comparação adicional em Edge registrada na auditoria; não chamar a fixture de E2E Spring.
+
 ### Organização dos testes ES
 
 `src/test/js/<feature>/` acompanha os módulos de produção; utilitários de teste
