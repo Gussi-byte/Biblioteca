@@ -22,6 +22,8 @@ env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
   EXPECTED_FLYWAY_VERSION: "16"
+  # Registros detalhados podem incluir URLs assinadas usadas durante o build.
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
 
 permissions:
   contents: read

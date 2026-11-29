@@ -188,6 +188,12 @@ pacotes Java. Imagem deve conter cobertura de SO e JAR.
 HIGH/CRITICAL, scanner falho ou relatório vazio bloqueiam; não ignorar
 vulnerabilidades sem correção. Artefatos JSON de segurança: sete dias.
 
+Desde 29/11/2026, `DOCKER_BUILD_RECORD_UPLOAD: "false"` no ambiente global
+do workflow impede o envio automático de registros `.dockerbuild` tanto no PR
+quanto na publicação. Esses registros podem conter URLs assinadas temporárias
+de downloads do build. Preservar scans, smokes, cache e os relatórios Trivy;
+a configuração não remove artefatos antigos já publicados.
+
 Imagem SHA pode existir no registry mesmo reprovada. Tags estáveis só são
 promovidas depois de deploy saudável em job separado; token SSH não ganha
 packages:write. Falha da promoção posterior não desfaz automaticamente
