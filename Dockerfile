@@ -3,11 +3,17 @@ FROM node:24-alpine AS frontend-build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts --no-audit --no-fund
 
 COPY scripts/build-css.mjs ./scripts/build-css.mjs
 COPY src/main/resources/static/css ./src/main/resources/static/css
-COPY src/main/resources/static/img ./src/main/resources/static/img
+# Somente recursos referenciados em url(); os bytes não são incorporados ao CSS.
+# O compilador continua verificando a existência de todos os caminhos locais.
+COPY src/main/resources/static/img/matriz.jpg \
+    src/main/resources/static/img/galeria-recorte.svg \
+    src/main/resources/static/img/galeria-fundo-busca.svg \
+    src/main/resources/static/img/portal-bolhas-cantos.svg \
+    ./src/main/resources/static/img/
 RUN npm run build:css
 
 # --- Estágio 2: Build Java ---
@@ -19,12 +25,12 @@ RUN sh /usr/local/bin/verificar-java.sh
 # Copia configurações do Maven e baixa dependências
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw dependency:go-offline -B || true
+RUN chmod +x mvnw && ./mvnw -B -ntp dependency:go-offline
 
-# Copia o código fonte e compila o pacote (ignora testes no build da imagem)
-COPY src ./src
+# Testes rodam no job obrigatório do CI, fora da imagem de produção.
+COPY src/main ./src/main
 COPY --from=frontend-build /app/src/main/resources/static/css/bundles ./src/main/resources/static/css/bundles
-RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
+RUN ./mvnw -B -ntp clean package -Dmaven.test.skip=true
 
 # --- Estágio 3: Execução ---
 FROM eclipse-temurin:27.0.1.1_4-jre-alpine-3.24@sha256:51f686a5322c0b762dff27e8e94b4b6582d7e71321d3a23b1f3c53b4078aabc5

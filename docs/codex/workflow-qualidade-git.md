@@ -13,7 +13,7 @@ git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
-Para os scripts de CI: `node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs`.
+Para os scripts de CI: `node --test --test-concurrency=1 scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs scripts/ci/testar-recuperacao-postgres.test.mjs`.
 No Windows há caso de symlink condicionado a permissão; Linux deve exercê-lo.
 ShellCheck/actionlint/Bash validam scripts/workflow quando disponíveis;
 não substituem smoke real. JavaScript usa Node, não browser.
@@ -172,6 +172,20 @@ o mesmo contêiner esperando substituir a JVM embutida na imagem.
 Ajustes mínimos apk de brotli/expat corrigiram CVEs; não removê-los sem provar
 que a base nova já contém as versões corrigidas.
 
+O Dockerfile copia somente src/main no estágio Java; testes seguem no job
+obrigatório do CI. Não reintroduzir COPY src ou skip de testes no job testes.
+Pré-carregamento dependency:go-offline é uma camada bloqueante, antes das fontes;
+sem || true. Mantê-lo separado permite reutilizar a camada Maven com cache GHA.
+Cache mounts não são persistidos automaticamente pelo backend GHA.
+
+Frontend copia matriz.jpg e os três SVGs de img usados em url(). Antes de incluir
+outro recurso local no CSS, atualizar esse COPY e conferir os 15 bundles;
+ResourceIntegrityTest confronta URLs reais com a seleção. Não desligar a validação
+de caminhos nem usar placeholders na imagem final. Imagens de HTML continuam
+incluídas no JAR. npm ci usa --ignore-scripts --no-audit --no-fund; npm audit
+explícito permanece obrigatório no CI. Reavaliar scripts somente se surgir uma
+dependência que realmente precise deles, com escopo/revisão explícitos.
+
 Cache BuildKit localmente configurado com backend GitHub Actions v2 e scope
 `biblioteca-producao`. Somente o build de main exporta (`mode=max`); o PR
 consulta esse scope, sem `cache-to` e sem secrets de produção. Não importar
@@ -188,12 +202,13 @@ pacotes Java. Imagem deve conter cobertura de SO e JAR.
 HIGH/CRITICAL, scanner falho ou relatório vazio bloqueiam; não ignorar
 vulnerabilidades sem correção. Artefatos JSON de segurança: sete dias.
 
-Desde 29/11/2026, `DOCKER_BUILD_RECORD_UPLOAD: "false"` no ambiente global
-do workflow impede o envio automático de registros `.dockerbuild` tanto no PR
-quanto na publicação. Esses registros podem conter URLs assinadas temporárias
-de downloads do build. Preservar scans, smokes, cache e os relatórios Trivy;
-a configuração não remove artefatos antigos já publicados.
-
+Na patch local, `DOCKER_BUILD_RECORD_UPLOAD: "false"` no ambiente global impede
+upload automático de registros `.dockerbuild` no PR e na publicação. A main
+remota conferida em 30/11 ainda não contém essa configuração. Confirmar sua
+propagação no SHA integrado; não declarar aplicada no servidor ou em todos os
+builds. Registros detalhados podem conter URLs assinadas temporárias.
+Preservar scans, smokes, cache e relatórios Trivy; a flag não remove artefatos
+antigos nem substitui a política de retenção do GitHub/GHCR.
 Imagem SHA pode existir no registry mesmo reprovada. Tags estáveis só são
 promovidas depois de deploy saudável em job separado; token SSH não ganha
 packages:write. Falha da promoção posterior não desfaz automaticamente
@@ -218,7 +233,21 @@ Não estão definidos limites CPU/RAM; não declarar processo não-root no legad
 Backup pré-Flyway é condicional a migration; validar a versão esperada do schema
 (V16 no lote local de preferência por conta), sem baseline
 automático. Baseline remoto exige entrada manual explícita e banco inspecionado.
-Preservar contêiner anterior durante troca. Usar set -Ee para herdar trap ERR.
+Preservar contêiner anterior durante troca. Usar `set -Ee -o pipefail`.
+A prontidão do PostgreSQL tem 30 tentativas com `pg_isready -t 2`;
+esgotamento interrompe antes de parar a aplicação. Toda consulta escalar deve
+validar separadamente o status de `psql` e o formato da resposta, sem converter
+falha/saída vazia em zero. Versão alvo é um inteiro positivo canônico limitado.
+Usar `psql -X -w -v ON_ERROR_STOP=1`, conexão de até 5 s e limites SQL
+(statement 10 s, lock 5 s); estes limites não substituem o timeout do job/SSH
+ou protegem contra travamento do daemon Docker. Não expor stderr do cliente.
+Após a troca, diagnóstico SQL inconclusivo deve acionar uma única recuperação
+no shell principal: chamar consultas dentro de `if`, impedindo que o trap ERR
+herdado seja executado também na substituição de comando. Preservar testes de
+retorno não zero com stdout plausível e de recuperação única.
+Na leitura de logs de startup, consumir todo o fluxo com `grep` sem `-q`;
+com pipefail, saída antecipada pode produzir SIGPIPE. Falha de `docker logs`
+não confirma startup, mesmo com o marcador na saída parcial.
 Após startup/Flyway, executar
 [verificar-prontidao.sh](../../scripts/docker/verificar-prontidao.sh):
 HTTP local em /portal, /portal/bibliotecas, /portal/suporte, /login e /cadastro, resposta íntegra
@@ -226,6 +255,30 @@ até </html>, sem instalar ferramenta adicional. Só então liberar recuperaçã
 e remover o anterior. Não é teste de TLS/proxy ou todo fluxo autenticado.
 
 Rollback da imagem preserva configuração anterior e **não reverte migration**.
+
+### Ensaio de recuperação
+
+Os testes de contrato de `scripts/ci/testar-recuperacao-postgres.test.mjs` rodam
+no job Node existente. Eles não executam PostgreSQL. O ensaio real é opt-in:
+`node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin DIRETORIO`.
+Somente cluster temporário próprio/loopback, dados fictícios, sem host/dump externo
+ou ambiente `PG*` herdado. Não usa secrets nem serviços da aplicação.
+Reproduz SQL das migrations e compara dump/restore completo, schema e sequências;
+não substitui testes do motor Flyway/JPA nem recupera uploads, roles ou secrets.
+A prova de papéis usa autenticação TCP real: SQL de migrations e restore com
+migrador proprietário sem poderes de cluster, dump com backup SELECT e runtime
+com DML sem DDL/histórico Flyway. Dez recusas precisam retornar SQLSTATE 42501.
+Grants de runtime são explícitos; objetos futuros requerem revisão. Dump sem
+ACL exige reaplicar os grants aprovados após restore.
+A configuração produtiva segue compartilhando a identidade: não ativar papéis
+reais sem recuperação comprovada e CI da aplicação. O alvo é runner Flyway
+isolado, sem senha elevada no Java, com FLYWAY_ENABLED=false/ddl-auto=validate
+no runtime após a migration aprovada. Só mudar senhas por conexão não garante
+isolamento da JVM. Não há nova dependência, job ou secret neste lote.
+Validado localmente em PostgreSQL 18.6/Windows; PostgreSQL 16/Linux/CI e recuperação
+operacional continuam pendentes. Não acrescentar agendamento remoto ou envio de
+dumps a artifacts para fazer essa pendência parecer resolvida. Detalhes no
+[guia de recuperação](seguranca-e-recuperacao.md#ensaio-automatizado-de-recuperação--30112026).
 
 ### Retenção segura
 
@@ -262,6 +315,8 @@ uma aprovação artificial. Não criar backup sem pedido.
 
 Tag/release estável somente no SHA de main aprovado e implantado. A preparação
 usa commits revisáveis e PR → develop; main aguarda aprovação posterior.
+
+<a id="auditoria-consolidada"></a>
 
 ## Auditoria consolidada — histórico de 15/11/2026
 
@@ -390,3 +445,96 @@ build frio/quente, startup, CPU, RSS/heap, disco, latência p95 e SQL.
 Economia comprovada hoje é redução de consultas por request e cancelamento
 possível de PR obsoleto; não há base para prometer percentual de CPU, RAM,
 latência ou economia financeira.
+
+## Fechamento do fluxo de integridade — 30/11/2026
+
+Escopo e decisão operacional no [checkpoint](contexto-e-arquitetura.md#checkpoint).
+Etapa 9 consolida os lotes 1–8; a extra 10 foi corrigida e a 11 mitigada
+posteriormente, conforme a seção final deste guia. O
+acompanhamento detalhado é local/ignorado, não deve ser link obrigatório dos
+MDs públicos. Regras e pendências necessárias a outro clone ficam nestes guias.
+L10 documental tratado; L02/L03/L04 e validações operacionais continuam parciais.
+
+### Procedência e regressão final
+
+- Java: resultado completo da etapa 8, clean verify em cópia isolada com H2/mocks:
+  548 casos/100 suítes; 546 aprovados, zero falhas/erros, dois ignorados
+  (PostgreSQL opt-in e symlink Windows), parede 242,143 s. Import/Javadoc finais
+  recompilados. Não repetir esse total como se fosse teste de produção.
+- Na etapa 9, os hashes de 878 fontes/build/testes coincidem com o snapshot
+  final da etapa 8. Mudanças novas são exclusivamente documentais; não há motivo
+  para outra suíte Java completa. Resultados acadêmicos antigos permanecem intactos.
+- Node repetido neste fechamento: **200 testes de frontend aprovados**;
+  **54 contratos de infraestrutura, 53 aprovados e um ignorado** (symlink Windows),
+  zero falhas. Os contratos de recuperação não iniciam PostgreSQL real.
+- Check CSS: 15 bundles conferidos. Não houve alteração visual/CSS nesta etapa.
+  git fsck --full --no-reflogs aprovado; objetos dangling não são corrupção.
+  Barreira Repository e diff devem passar após a última edição documental.
+- Docker, Trivy, actionlint, ShellCheck e PostgreSQL 16 não estavam disponíveis
+  nesta estação. Não houve CI/Verifly/SSH nem teste do servidor nesta etapa.
+  Os testes sintéticos conferem sintaxe Bash/gates, não runtime Docker real.
+
+Comandos Node/infra/CSS são os da seção Validação. Nunca executar o conteúdo
+Auth.env no shell. Ensaio de recuperação remove PG* herdado e cria só seu próprio
+cluster; não adaptar esse executor para dados da aplicação.
+
+### Contratos que a consolidação preserva
+
+| Área | Contrato / evidência |
+| --- | --- |
+| Recuperação | SQL/timeout/saída inconclusiva bloqueiam; rollback de imagem não desfaz migration; restore real antes de trocar papéis |
+| Diário | Expiração de sete dias em ativo/rotacionados/fila/memória; I/O/processo podem atrasar; size cap encurta histórico; não é trilha imutável |
+| Build | COPY Java só src/main; CSS recebe quatro recursos locais; preloading Maven bloqueante; npm sem scripts, auditoria explícita obrigatória |
+| Lotes | 100 lembretes de cada tipo/ciclo; 100 reservas/transação por unidade; cursor de 100 IDs; sem offset em fila que encolhe |
+| Listas | Arrays HTTP preservados. API e interface precisam mudar juntas para paginação sem perder totais/filtros; não paginar fetch de coleção diretamente |
+| Recursos | Preservar caBX/C2PA, URLs e 14 uploads legados; sem deduplicação até conferir referências no banco |
+| Organização | Oito candidatos grandes avaliados, sem extração por tamanho. Auto-configuração/configuração/reflexão/agenda devem ser verificadas antes de excluir |
+
+A medição de lembretes reduziu o primeiro ciclo de 1.002 para 402 instruções
+SQL e 1.250 para 500 entidades com 250 itens de cada tipo; o restante é tratado
+nos próximos ciclos, não eliminado. Galeria até 128 bibliotecas usa 2 SQL, fila
+até 127 empréstimos usa 3 e opções até 126 obras usa 4, conforme a fixture.
+Isso não prova capacidade, latência, pico RSS, CPU nem planos PostgreSQL.
+Teste sequencial sem reenvio não garante exatamente uma vez entre réplicas.
+
+### Artefatos, evidências e liberação
+
+Target raiz mantém a execução da etapa 5 (541 casos/99 suítes); o JAR ainda
+não incorpora os lotes seguintes. Não sobrescrever evidência acadêmica, misturar
+XML/JaCoCo de execuções distintas ou entregar esse JAR como release atual.
+Snapshots/fixtures temporários só podem ser excluídos após verificar caminho,
+links, processos e hashes preservados. Auth.env, uploads, logs, bancos, backups,
+stash e metadados Git não participam da limpeza de derivados.
+
+Evidências privadas ficam em LOCALAPPDATA/Biblioteca/Evidencias, por lote;
+não versionar resumos privados/saídas de banco ou links assinados. A etapa 9
+preserva números de teste, hashes, resultado de links, escopo de ferramentas e
+comparação de espaço, sem copiar stdout/propriedades Surefire ou dados reais.
+O documento local de acompanhamento continua fora do índice.
+
+Antes de liberar: integrar somente com autorização, inspecionar o SHA commitado
+no Verifly com árvore adequada, passar CI PostgreSQL 16/Linux + scans JAR/imagem
+e smokes Docker novo/legado, revisar e comprovar recuperação/acesso do destino.
+Consultar o checkpoint para responsáveis e critérios. Não reduzir esses gates
+para marcar o fluxo como concluído nem disparar main como ensaio.
+
+## Barreira e recuperação histórica — extras 10/11
+
+A regra de markup Java agora mascara comentários, strings, caracteres e text
+blocks somente para detectar SVG; preserva quebras e busca tags com atributos,
+autocontidas ou de fechamento, inclusive em maiúsculas/namespaces. Generics
+List<Path>/Stream<Path> não são tags. Regras JavaScript, segredos e arquivos
+proibidos continuam ativas. Não é parser Java completo: compilação continua
+obrigatória; não usar heurística de integridade como detector universal de ataque.
+
+Regressões permanentes em verificar-integridade.test.mjs: Java aceito é compilado
+com javac --release 26; generics simples/aninhados, limites de tipo, 300 campos,
+comentários, strings/escapes e text block. SVG/JS indevidos são recusados nos dois
+modos; corrigir só a cópia de trabalho não libera conteúdo indevido no índice.
+O CI já configura o JDK antes desses testes; nenhum job/dependência foi criado.
+
+Recuperação histórica: cópia bare independente em LOCALAPPDATA, c77e506, mesma
+árvore que o clone saudável, fsck aprovado e sem dependência por alternates ou
+hardlinks. Não fez checkout, não iniciou aplicação e não recuperou banco/uploads.
+Backup original preservado; diferença package.json salva fora do repo recuperado,
+sem aplicação automática. Proveniência e limites no checkpoint/guia de segurança.

@@ -95,17 +95,22 @@ Não repetir tentativas destrutivas sem hipótese nova.
   pendências e próximo passo. Atualizar a seção em vez de acrescentar cronologia.
 - Especialistas guardam contratos, razões e limites; não duplicam tutoriais.
 - Evidências úteis da auditoria ficam no workflow/segurança, com data e fonte.
+- Não criar links versionados para relatório local ignorado. Publicar contratos
+  e pendências nos guias; manter o acompanhamento privado fora do índice.
 - Não criar novo MD para cada ajuste. Exceção: entrega solicitada explicitamente;
   definir audiência e ciclo de vida, depois consolidar quando autorizado.
 - Nunca incluir credenciais, logs privados, dados pessoais ou artefatos gerados.
 
-## Preparação da 0.5.3
+## Candidata 0.5.3 e ciclo de integridade
 
 Os contratos novos de suporte/SMTP estão nos guias de frontend e segurança.
 `Auth.env` não deve ser aberto, analisado ou exibido nesta sessão. Não copiar
 credenciais locais para worktrees, testes, commits ou PRs. Conferir secrets
 apenas pelo nome; qualquer teste externo exige autorização e identificação.
 
-Nesta preparação, merge/deploy/tag estável aguardam revisão do usuário.
+No fechamento de 30/11, etapas principais 1–9 têm disposição registrada;
+dependências de infraestrutura permanecem abertas. Etapas extras e termos de
+uso não são iniciados automaticamente. A consolidação não autoriza
+commit/merge/deploy/tag estável; usar a autorização vigente de cada operação.
 Preservar arquivos acadêmicos locais não versionados e a árvore original.
 Worktree isolada não altera a aplicação que o usuário já está executando.

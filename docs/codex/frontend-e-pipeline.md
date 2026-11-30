@@ -373,6 +373,26 @@ movimento reduzido; não inserir dentro de painel animado.
 Preservar URLs de img/images/assets/uploads e consultar referências no banco
 antes de remover duplicatas. Gerados e saídas de testes não são fonte.
 
+## Otimização e compatibilidade de imagens
+
+No fechamento local de 30/11, URLs e metadados foram preservados na
+recompressão de cinco PNGs; os seis PNGs com caBX/C2PA e os uploads legados
+continuam intactos. Estado/testes no [checkpoint](contexto-e-arquitetura.md#checkpoint).
+A validação sintética não substitui revisão visual das telas completas.
+
+Medir antes de converter. Recompressão sem perda deve preservar dimensões,
+alpha, perfis/metadados, pixels e URLs; conferir com decodificador independente.
+Não remover caBX/C2PA ou reescrever o conteúdo mantendo manifesto antigo sem
+avaliar procedência/assinaturas. Bytes iguais de pixels não provam assinatura
+válida. Derivados WebP/AVIF exigem avaliação visual, fallback e benefício medido.
+
+Uploads do classpath são compatibilidade, não lixo: conferir referências em
+obras/edicoes.nome_arquivo_capa, usuarios.foto_perfil_url/foto_google_url e
+imagem_marca.url antes de consolidar. ConfiguracaoWeb prioriza diretório externo
+sobre o classpath; mesmo nome pode servir outro conteúdo. Preservar allowlist,
+URLs codificadas/absolutas, contexto da biblioteca e histórico até migração
+explícita com recuperação e testes. Não apagar por hash duplicado isolado.
+
 ## Suporte e estabilidade de carregamento
 
 Página `portal/suporte/pagina.html`, entrada `entries/suporte.css` (15º bundle)

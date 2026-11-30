@@ -184,35 +184,60 @@ test('transporte envia Bash literal do checkout, sem incorporar valores de secre
 
 // Não invoca Docker real. O wrapper efetivamente enviado por SSH executa o
 // script de produção com respostas sintéticas, incluindo falhas na troca.
-const dockerSimulado = String.raw`
+const dockerSimulado = `
+# Respostas controladas: inclusive saída plausível acompanhada de falha do cliente.
+resposta_sql() {
+  local etapa="$1" padrao="$2" variavel="SQL_$1"
+  if [[ \${SQL_FALHA:-} == "$etapa" ]]; then
+    printf '%s' "\${!variavel-}"
+    printf 'detalhe-sintetico-privado\\n' >&2
+    return 75
+  fi
+  printf '%s\\n' "\${!variavel-$padrao}"
+}
+# Esperas são instantâneas apenas na fixture; jamais se conecta ao Docker real.
+sleep() { :; }
 docker() {
-  printf '%s\n' "$*" >> "$CHAMADAS_DOCKER"
+  printf '%s\\n' "$*" >> "$CHAMADAS_DOCKER"
   case "$1" in
     login) cat >/dev/null ;;
     network|compose|pull|volume|stop|rename|start|rm|image|container) return 0 ;;
-    inspect) printf 'running\n' ;;
-    logs) printf 'Started AplicacaoBiblioteca\n' ;;
+    inspect) printf 'running\\n' ;;
+    logs)
+      printf 'Started AplicacaoBiblioteca\\n'
+      if [[ \${LOG_MODO:-} == extenso ]]; then printf '%100000s\\n' 'fim'; fi
+      [[ \${LOG_MODO:-} != falha ]] || return 76 ;;
     run)
       if [[ $* == *verificar-java.sh* ]]; then [[ $CENARIO != java ]] || return 45
-      elif [[ $* == *preparar-armazenamento.sh* ]]; then printf '1000:1000 1000\n'
+      elif [[ $* == *preparar-armazenamento.sh* ]]; then printf '1000:1000 1000\\n'
       elif [[ $* == *'--entrypoint sh'* ]]; then [[ $CENARIO != preflight ]] || return 41
-      elif [[ $2 == -d ]]; then [[ $CENARIO != inicializacao ]] || return 42; printf 'novo-container\n'
+      elif [[ $2 == -d ]]; then [[ $CENARIO != inicializacao ]] || return 42; printf 'novo-container\\n'
       else return 97; fi ;;
     exec)
-      if [[ $* == *pg_isready* ]]; then return 0
-      elif [[ $* == *to_regclass* ]]; then [[ $CENARIO == legado ]] && printf 'f\n' || printf 't\n'
-      elif [[ $* == *information_schema* ]]; then printf '10\n'
-      elif [[ $* == *COALESCE* ]]; then [[ $CENARIO == backup ]] && printf '15\n' || printf '16\n'
-      elif [[ $* == *pg_dump* ]]; then return 44
-      elif [[ $* == *'COUNT(DISTINCT'* ]]; then printf '16\n'
-      elif [[ $* == *'id -u'* || $* == *'id -g'* ]]; then printf '1000\n'
+      if [[ $* == *pg_isready* ]]; then
+        [[ \${BANCO_MODO:-} != indisponivel ]] || return 1
+        if [[ \${BANCO_MODO:-} == recupera ]]; then
+          [[ $(grep -c pg_isready "$CHAMADAS_DOCKER") -ge 3 ]] || return 1
+        fi
+      elif [[ $* == *to_regclass* ]]; then
+        if [[ $CENARIO == legado ]]; then resposta_sql HISTORICO f; else resposta_sql HISTORICO t; fi
+      elif [[ $* == *information_schema* ]]; then resposta_sql TABELAS 10
+      elif [[ $* == *COALESCE* ]]; then
+        if [[ $CENARIO == backup ]]; then resposta_sql VERSAO 15; else resposta_sql VERSAO 16; fi
+      elif [[ $* == *pg_dump* ]]; then
+        [[ $CENARIO != backup ]] || return 44
+        [[ \${DUMP_MODO:-} != vazio ]] || return 0
+        printf 'dump-sintetico-nao-restauravel\\n'
+      elif [[ $* == *'COUNT(DISTINCT'* ]]; then resposta_sql MIGRACOES 16
+      elif [[ $* == *'SELECT type'* ]]; then resposta_sql BASELINE BASELINE
+      elif [[ $* == *'id -u'* || $* == *'id -g'* ]]; then printf '1000\\n'
       elif [[ $* == *verificar-java.sh* ]]; then [[ $CENARIO != java-runtime ]] || return 46
       elif [[ $* == *verificar-prontidao.sh* ]]; then [[ $CENARIO != prontidao ]] || return 43
-      else printf 'Comando nao simulado: %s\n' "$*" >&2; return 97; fi ;;
-    *) printf 'Comando nao simulado: %s\n' "$*" >&2; return 97 ;;
+      else printf 'Comando nao simulado: %s\\n' "$*" >&2; return 97; fi ;;
+    *) printf 'Comando nao simulado: %s\\n' "$*" >&2; return 97 ;;
   esac
 }
-export -f docker
+export -f docker resposta_sql sleep
 `;
 
 function simularDeploy(t, cenario, env = {}) {
@@ -260,7 +285,9 @@ test('falhas ao iniciar e validar HTML restauram o contêiner anterior sem recri
     conferir(f.resultado, status);
     assert.match(f.chamadas, /^stop biblioteca-app$/m);
     assert.match(f.chamadas, /^rename biblioteca-app-anterior-\S+ biblioteca-app$/m);
-    assert.match(f.chamadas, /^start biblioteca-app$/m);
+    // A recuperação deve ocorrer uma vez no shell principal, nunca também em subshell.
+    assert.equal((f.chamadas.match(/^start biblioteca-app$/gm) || []).length, 1);
+    assert.equal((f.chamadas.match(/^rm -f biblioteca-app$/gm) || []).length, 1);
     assert.doesNotMatch(f.chamadas, /^image prune/m);
     assert.equal((f.chamadas.match(/^run -d /gm) || []).length, 1);
   }
@@ -278,6 +305,140 @@ test('deploy saudável mantém restrições e só remove anterior após Flyway e
   assert.ok(prontidao > f.chamadas.indexOf('COUNT(DISTINCT'));
   assert.ok(prontidao < f.chamadas.indexOf('rm biblioteca-app-anterior-'));
   assert.doesNotMatch(f.chamadas, /^start biblioteca-app$/m);
+});
+
+// A troca só pode começar depois de um diagnóstico SQL completo e confiável.
+function conferirRecusaAntesDaTroca(f) {
+  conferir(f.resultado, 1);
+  assert.doesNotMatch(f.chamadas, /^stop biblioteca-app$/m);
+  assert.doesNotMatch(f.chamadas, /^run -d /m);
+  assert.doesNotMatch(f.chamadas, /pg_dump/);
+  assert.doesNotMatch(f.chamadas, /^image prune/m);
+  assert.equal((f.resultado.stdout + f.resultado.stderr).includes('detalhe-sintetico-privado'), false);
+}
+
+for (const [etapa, plausivel] of [['HISTORICO', 't'], ['TABELAS', '10'], ['VERSAO', '16']]) {
+  test(`SQL ${etapa}: falha do cliente bloqueia troca mesmo com saída plausível`, t => {
+    conferirRecusaAntesDaTroca(simularDeploy(t, 'normal', { SQL_FALHA: etapa, [`SQL_${etapa}`]: plausivel }));
+  });
+}
+
+for (const [etapa, invalidos] of [
+  ['HISTORICO', ['', 'true', ' t', 't\nf']],
+  ['TABELAS', ['', 'dez', '-1', '10\n0', '01', '999999999999999999999999']],
+  ['VERSAO', ['', 'erro', '-1', '16\n0', '01', '999999999999999999999999']],
+]) {
+  test(`SQL ${etapa}: saída vazia ou malformada nunca representa banco válido`, t => {
+    for (const valor of invalidos) conferirRecusaAntesDaTroca(simularDeploy(t, 'normal', { [`SQL_${etapa}`]: valor }));
+  });
+}
+
+test('prontidão do banco esgotada interrompe antes das consultas e da troca', t => {
+  const f = simularDeploy(t, 'normal', { BANCO_MODO: 'indisponivel' });
+  conferirRecusaAntesDaTroca(f);
+  assert.equal((f.chamadas.match(/pg_isready/g) || []).length, 30);
+  assert.doesNotMatch(f.chamadas, /\bpsql\b/);
+});
+
+test('prontidão transitória permite diagnóstico após o banco responder', t => {
+  const f = simularDeploy(t, 'normal', { BANCO_MODO: 'recupera' });
+  conferir(f.resultado);
+  assert.equal((f.chamadas.match(/pg_isready/g) || []).length, 3);
+});
+
+test('versão alvo inválida é recusada antes de operar Docker ou compor SQL', t => {
+  for (const valor of ['', '0', '-1', '01', '16;SELECT 1', '999999999999999999999999']) {
+    const f = simularDeploy(t, 'normal', { EXPECTED_FLYWAY_VERSION: valor });
+    conferirRecusaAntesDaTroca(f);
+    assert.equal(f.chamadas, '');
+  }
+});
+
+test('instalação vazia legítima dispensa baseline e dump, sem confundir vazio com erro', t => {
+  const f = simularDeploy(t, 'normal', { SQL_HISTORICO: 'f', SQL_TABELAS: '0' });
+  conferir(f.resultado);
+  assert.doesNotMatch(f.chamadas, /pg_dump|COALESCE|SELECT type/);
+  assert.match(f.chamadas, /^run -d .*FLYWAY_BASELINE_ON_MIGRATE=false/m);
+});
+
+test('histórico existente com zero tabelas é incoerente e bloqueia a troca', t => {
+  conferirRecusaAntesDaTroca(simularDeploy(t, 'normal', { SQL_TABELAS: '0' }));
+});
+
+function conferirDumpAntesDaTroca(f) {
+  conferir(f.resultado);
+  const dump = f.chamadas.indexOf('pg_dump');
+  assert.ok(dump >= 0 && dump < f.chamadas.indexOf('stop biblioteca-app'));
+  const arquivos = readdirSync(join(f.pasta, 'backups'));
+  assert.equal(arquivos.length, 1);
+  assert.ok(readFileSync(join(f.pasta, 'backups', arquivos[0]), 'utf8').length > 0);
+}
+
+test('upgrade e histórico ainda vazio exigem dump bem-sucedido antes da troca', t => {
+  for (const versao of ['0', '15']) conferirDumpAntesDaTroca(simularDeploy(t, 'normal', { SQL_VERSAO: versao }));
+});
+
+test('baseline autorizado preserva o dump e confirma BASELINE V1 após iniciar', t => {
+  const f = simularDeploy(t, 'legado', { FLYWAY_BASELINE_ON_MIGRATE: 'true' });
+  conferirDumpAntesDaTroca(f);
+  assert.match(f.chamadas, /SELECT type/);
+  assert.match(f.chamadas, /^run -d .*FLYWAY_BASELINE_ON_MIGRATE=true/m);
+});
+
+test('dump com sucesso mas sem conteúdo cancela sem parar a aplicação', t => {
+  const f = simularDeploy(t, 'normal', { SQL_VERSAO: '15', DUMP_MODO: 'vazio' });
+  conferir(f.resultado, 1);
+  assert.doesNotMatch(f.chamadas, /^stop biblioteca-app$|^run -d /m);
+  assert.deepEqual(readdirSync(join(f.pasta, 'backups')), []);
+});
+
+function conferirRollback(f) {
+  conferir(f.resultado, 1);
+  assert.match(f.chamadas, /^rename biblioteca-app-anterior-\S+ biblioteca-app$/m);
+  // A recuperação deve ocorrer uma vez no shell principal, nunca também em subshell.
+  assert.equal((f.chamadas.match(/^start biblioteca-app$/gm) || []).length, 1);
+  assert.equal((f.chamadas.match(/^rm -f biblioteca-app$/gm) || []).length, 1);
+  assert.doesNotMatch(f.chamadas, /^image prune/m);
+  assert.equal((f.resultado.stdout + f.resultado.stderr).includes('detalhe-sintetico-privado'), false);
+}
+
+test('validação SQL pós-troca exige sucesso do cliente e contagem válida', t => {
+  for (const valor of ['', 'erro', '-1', '16\n0', '016', '15', '999999999999999999999999']) {
+    conferirRollback(simularDeploy(t, 'normal', { SQL_MIGRACOES: valor }));
+  }
+  conferirRollback(simularDeploy(t, 'normal', { SQL_FALHA: 'MIGRACOES', SQL_MIGRACOES: '16' }));
+});
+
+test('baseline não confirmado ou consulta falha restaura o contêiner anterior', t => {
+  for (const valor of ['', 'SQL', 'BASELINE\nSQL']) {
+    conferirRollback(simularDeploy(t, 'legado', { FLYWAY_BASELINE_ON_MIGRATE: 'true', SQL_BASELINE: valor }));
+  }
+  conferirRollback(simularDeploy(t, 'legado', {
+    FLYWAY_BASELINE_ON_MIGRATE: 'true', SQL_FALHA: 'BASELINE', SQL_BASELINE: 'BASELINE',
+  }));
+});
+
+test('consulta automatizada ignora psqlrc, não pede senha e limita esperas SQL', t => {
+  const f = simularDeploy(t, 'legado', { FLYWAY_BASELINE_ON_MIGRATE: 'true' });
+  conferir(f.resultado);
+  const consultas = f.chamadas.split('\n').filter(l => /\bpsql\b/.test(l));
+  assert.equal(consultas.length, 4);
+  for (const consulta of consultas) {
+    assert.match(consulta, /psql -X -w -v ON_ERROR_STOP=1 /);
+    assert.match(consulta, /-e PGCONNECT_TIMEOUT=5 /);
+    assert.match(consulta, /-e PGOPTIONS=-c statement_timeout=10000 -c lock_timeout=5000 /);
+  }
+  assert.match(f.chamadas, /pg_isready -t 2 -U /);
+});
+
+test('logs extensos não provocam SIGPIPE durante a confirmação de startup', t => {
+  conferir(simularDeploy(t, 'normal', { LOG_MODO: 'extenso' }).resultado);
+});
+
+test('erro ao obter logs não comprova startup mesmo com marcador na saída', t => {
+  const f = simularDeploy(t, 'normal', { LOG_MODO: 'falha' });
+  conferirRollback(f);
+  assert.doesNotMatch(f.chamadas, /COUNT\(DISTINCT/);
 });
 
 test('preparação recusa caminhos fora da lista e ausência de output do runner', t => {
@@ -404,4 +565,44 @@ test('workflow transmite todo o contrato SMTP somente na etapa de deploy', () =>
   for (const campo of ['SUPORTE_SMTP_PASSWORD', 'SUPORTE_SMTP_USERNAME', 'SUPORTE_EMAIL_REMETENTE', 'SUPORTE_EMAIL_DESTINATARIO'])
     assert.ok(remoto.includes('secrets.' + campo), campo);
   assert.ok(remoto.includes("vars.SUPORTE_EMAIL_HABILITADO"));
+});
+
+test('limite de logs do banco é opt-in e preserva o volume e deploy existentes', () => {
+  const compose = readFileSync(join(raiz, 'docker-compose-db.yml'), 'utf8');
+  const opcional = readFileSync(join(raiz, 'docker-compose-db-logs.yml'), 'utf8');
+  assert.doesNotMatch(compose, /logging:/);
+  assert.doesNotMatch(readFileSync(join(raiz, 'scripts/deploy/implantar.sh'), 'utf8'), /docker-compose-db-logs/);
+  assert.match(opcional, /logging:\s*\n\s+driver: local\s*\n\s+options:\s*\n\s+max-size: "10m"\s*\n\s+max-file: "3"/);
+  assert.match(compose, /biblioteca_pgdata:\/var\/lib\/postgresql\/data/);
+  assert.match(compose, /name: biblioteca_pgdata/);
+});
+test('falha no pré-carregamento Maven bloqueia a camada em vez de ser ignorada', t => {
+  const dockerfile = readFileSync(join(raiz, 'Dockerfile'), 'utf8');
+  const comando = dockerfile.match(/^RUN (chmod \+x mvnw && [^\n]*dependency:go-offline[^\n]*)$/m)?.[1];
+  assert.ok(comando, 'O pré-carregamento deve ser uma etapa explícita, antes das fontes.');
+  const f = fixture(t);
+  const diretorio = dirname(f.backups);
+  writeFileSync(join(diretorio, 'mvnw'), '#!/bin/sh\nexit 75\n');
+  conferir(spawnSync(bash, ['-c', comando], {
+    cwd: diretorio, env: ambiente, encoding: 'utf8', timeout: 10_000,
+  }), 75);
+});
+
+test('imagem usa somente fontes produtivas e npm sem scripts, mantendo testes e auditoria no CI', () => {
+  const dockerfile = readFileSync(join(raiz, 'Dockerfile'), 'utf8');
+  assert.match(dockerfile, /^COPY src\/main \.\/src\/main$/m);
+  assert.doesNotMatch(dockerfile, /^COPY src(?:\/test)?\s/m);
+  assert.match(dockerfile, /RUN npm ci --ignore-scripts --no-audit --no-fund/);
+  const ignore = readFileSync(join(raiz, '.dockerignore'), 'utf8');
+  for (const caminho of ['src/test', 'docs', 'early-view', 'Auth.env', 'uploads', 'logs', 'backups']) {
+    assert.ok(ignore.split(/\r?\n/).includes(caminho), caminho);
+  }
+  const yaml = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
+  const testes = yaml.split('  testes:')[1].split('  validar-imagem-pr:')[0];
+  assert.match(testes, /run: npm ci --ignore-scripts --no-audit --no-fund/);
+  assert.match(testes, /run: npm audit --audit-level=high/);
+  assert.match(testes, /run: npm run test:js/);
+  assert.match(testes, /run: \.\/mvnw --batch-mode verify/);
+  assert.doesNotMatch(testes, /maven\.test\.skip|DskipTests/);
+  assert.match(yaml, /DOCKER_BUILD_RECORD_UPLOAD: "false"/);
 });

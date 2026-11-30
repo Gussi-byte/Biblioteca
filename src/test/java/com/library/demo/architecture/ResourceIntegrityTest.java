@@ -185,14 +185,39 @@ class ResourceIntegrityTest {
         @Test
         void buildDockerDeveDisponibilizarImagensAoCompiladorCss() throws IOException {
                 String dockerfile = Files.readString(
-                                Path.of("Dockerfile"),
-                                StandardCharsets.UTF_8);
+                                Path.of("Dockerfile"), StandardCharsets.UTF_8);
+                String origemImagens = "src/main/resources/static/img/";
+                List<String> imagensDisponiveis = new ArrayList<>();
+                for (String linha : dockerfile.lines().toList()) {
+                        String copia = linha.strip();
+                        if (copia.startsWith("COPY ")) copia = copia.substring(5);
+                        if (copia.startsWith(origemImagens)) {
+                                imagensDisponiveis.add(copia.split(" ")[0].substring(origemImagens.length()));
+                        }
+                }
 
-                assertTrue(
-                                dockerfile.contains(
-                                                "COPY src/main/resources/static/img "
-                                                                + "./src/main/resources/static/img"),
-                                "O build frontend do Docker deve copiar imagens referenciadas pelo CSS");
+                // Confere as URLs reais dos bundles: reduzir o COPY não pode quebrar imagens.
+                Pattern urlLocal = Pattern.compile("""
+                                url[(][ ]*["']?((?:[.][.]?/|/)[^ )"'?#]+)
+                                """.strip());
+                int referencias = 0;
+                for (Path css : arquivosComExtensao(STATIC.resolve("css/bundles"), ".css")) {
+                        Matcher urls = urlLocal.matcher(Files.readString(css, StandardCharsets.UTF_8));
+                        while (urls.find()) {
+                                String url = urls.group(1);
+                                Path recurso = (url.startsWith("/")
+                                                ? STATIC.resolve(url.substring(1))
+                                                : css.getParent().resolve(url)).normalize();
+                                assertTrue(recurso.startsWith(STATIC.resolve("img")),
+                                                () -> "Revisar o COPY Docker para o recurso CSS: " + url);
+                                String nome = STATIC.resolve("img").relativize(recurso)
+                                                .toString().replace(java.io.File.separatorChar, '/');
+                                assertTrue(Files.isRegularFile(recurso) && imagensDisponiveis.contains(nome),
+                                                () -> "Recurso CSS indisponível no estágio frontend: " + url);
+                                referencias++;
+                        }
+                }
+                assertTrue(referencias > 0, "Compilar os bundles antes de validar os recursos do Docker");
         }
 
         @Test

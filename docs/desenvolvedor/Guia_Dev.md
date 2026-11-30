@@ -20,8 +20,8 @@ npm.cmd --version
 Copy-Item Auth.env.example Auth.env
 ```
 
-O repositório é privado e exige acesso autorizado. O Maven Wrapper baixa o
-Maven necessário. A primeira preparação precisa de internet.
+O repositório é público. O Maven Wrapper baixa a versão definida pelo projeto;
+a primeira preparação precisa de internet.
 
 ## 2. Configurar o ambiente
 
@@ -97,7 +97,7 @@ instalação. Flyway cria o schema; não habilite baseline para contornar erros.
 ## 4. Compilar e executar
 
 ```powershell
-npm.cmd ci
+npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd run build:css
 npm.cmd run check:css
 .\mvnw.cmd spring-boot:run

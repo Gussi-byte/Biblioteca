@@ -16,7 +16,6 @@ import java.util.function.Supplier;
 
 import jakarta.persistence.EntityManager;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -119,8 +118,9 @@ class ConsultasListagensIntegrationTest {
                 RequestContextHolder.resetRequestAttributes();
         }
 
-        @Test
-        void galeriaDeveUsarDuasConsultasMesmoComMaisBibliotecas() {
+        @ParameterizedTest
+        @ValueSource(ints = { 5, 125 })
+        void galeriaDeveUsarDuasConsultasMesmoComMaisBibliotecas(int adicionais) {
                 Biblioteca publica = criarBiblioteca("Publica", true);
                 criarObra(publica, StatusObra.DISPONIVEL);
                 criarObra(publica, StatusObra.DISPONIVEL);
@@ -136,11 +136,11 @@ class ConsultasListagensIntegrationTest {
                 var menor = medir(portal::listarPublicas);
 
                 List<String> semAcervo = new ArrayList<>();
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < adicionais; i++)
                         semAcervo.add(criarBiblioteca("Vazia " + i, true).getSlug());
                 var maior = medir(portal::listarPublicas);
 
-                assertEquals(menor.resultado().size() + 5, maior.resultado().size());
+                assertEquals(menor.resultado().size() + adicionais, maior.resultado().size());
                 assertEquals(2L, maior.resultado().stream().filter(item -> item.slug().equals(publica.getSlug()))
                                 .findFirst().orElseThrow().quantidadeObras());
                 assertTrue(maior.resultado().stream().filter(item -> semAcervo.contains(item.slug()))
@@ -156,8 +156,9 @@ class ConsultasListagensIntegrationTest {
                 assertEquals(menor.consultas(), maior.consultas());
         }
 
-        @Test
-        void filaAdministrativaNaoDeveConsultarRelacoesPorEmprestimo() {
+        @ParameterizedTest
+        @ValueSource(ints = { 5, 125 })
+        void filaAdministrativaNaoDeveConsultarRelacoesPorEmprestimo(int adicionais) {
                 Biblioteca biblioteca = bibliotecaAtual.obter();
                 Emprestimo primeiro = criarEmprestimo(biblioteca, true);
                 entidades.persist(new SolicitacaoRenovacao(primeiro, LocalDateTime.now(clock)));
@@ -165,7 +166,7 @@ class ConsultasListagensIntegrationTest {
                 Long reservaId = primeiro.getReservaOrigem().getId();
                 var menor = medir(emprestimos::listar);
 
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < adicionais; i++)
                         criarEmprestimo(biblioteca, false);
                 Emprestimo devolvido = criarEmprestimo(biblioteca, false);
                 devolvido.setStatus(StatusEmprestimo.DEVOLVIDO);
@@ -177,8 +178,8 @@ class ConsultasListagensIntegrationTest {
                 var maior = medir(emprestimos::listar);
 
                 assertEquals(1, menor.resultado().size());
-                assertEquals(7, maior.resultado().size());
-                assertEquals(7, maior.resultado().stream().map(item -> item.get("id")).distinct().count());
+                assertEquals(adicionais + 2, maior.resultado().size());
+                assertEquals(adicionais + 2, maior.resultado().stream().map(item -> item.get("id")).distinct().count());
                 var ids = maior.resultado().stream().map(item -> (Long) item.get("id")).toList();
                 assertEquals(ids.stream().sorted(Comparator.reverseOrder()).toList(), ids);
                 assertTrue(maior.resultado().stream().noneMatch(item -> item.get("id").equals(antigo.getId())
@@ -205,9 +206,10 @@ class ConsultasListagensIntegrationTest {
         }
 
 
-        @Test
+        @ParameterizedTest
+        @ValueSource(ints = { 5, 125 })
         @SuppressWarnings("unchecked")
-        void opcoesDeEmprestimoDevemFiltrarNoBancoSemConsultaPorAutor() {
+        void opcoesDeEmprestimoDevemFiltrarNoBancoSemConsultaPorAutor(int adicionais) {
                 // Cria autores distintos, uma obra indisponível e outra de uma biblioteca alheia.
                 Biblioteca biblioteca = bibliotecaAtual.obter();
                 Obra primeira = criarObra(biblioteca, StatusObra.DISPONIVEL);
@@ -220,14 +222,14 @@ class ConsultasListagensIntegrationTest {
                 assertEquals(List.of(primeiraId), obrasMenor.stream().map(item -> item.get("id")).toList());
 
                 // Inclui mais obras e uma sem autor; o custo SQL deve ficar estável sem perder opções.
-                for (int indice = 0; indice < 5; indice++) {
+                for (int indice = 0; indice < adicionais; indice++) {
                         Obra adicional = criarObra(biblioteca, StatusObra.DISPONIVEL);
                         if (indice == 0) adicional.setAutores(new ArrayList<>());
                 }
                 var maior = medir(emprestimos::opcoes);
                 var obrasMaior = (List<Map<String, Object>>) maior.resultado().get("obras");
-                assertEquals(6, obrasMaior.size());
-                assertEquals(6L, obrasMaior.stream().map(item -> item.get("id")).distinct().count());
+                assertEquals(adicionais + 1, obrasMaior.size());
+                assertEquals(adicionais + 1L, obrasMaior.stream().map(item -> item.get("id")).distinct().count());
                 assertTrue(obrasMaior.stream().allMatch(item -> item.get("autor") instanceof String autor
                                 && (autor.startsWith("Primeiro ") || autor.startsWith("Segundo ")
                                                 || autor.equals("Autor não informado"))));
@@ -306,7 +308,11 @@ class ConsultasListagensIntegrationTest {
                 entidades.flush();
                 entidades.clear();
                 try (var captura = ContadorConsultasSql.iniciar()) {
+                        long inicio = System.nanoTime();
                         T resultado = consulta.get();
+                        System.out.printf("ESCALA_LISTAGEM resultadoTipo=%s consultas=%d duracaoMs=%.3f%n",
+                                        resultado instanceof java.util.Collection<?> itens ? "lista-" + itens.size() : "opcoes",
+                                        captura.consultas().size(), (System.nanoTime() - inicio) / 1_000_000.0);
                         return new Medicao<>(resultado, captura.consultas().size());
                 }
         }

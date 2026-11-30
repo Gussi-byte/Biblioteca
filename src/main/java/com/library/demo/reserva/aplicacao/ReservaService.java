@@ -209,11 +209,15 @@ public class ReservaService {
         return expirarVencidas(bibliotecaAtual.obter().getId());
     }
 
-    /** Entrada interna do agendamento, sem depender do contexto de navegação. */
+    /** Expira até 100 itens por transação; chamada pelo proxy, sem contexto de navegação. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public int expirarVencidasNaBiblioteca(Long bibliotecaId) {
         validarId(bibliotecaId, "A biblioteca da expiração é obrigatória.");
-        return expirarVencidas(bibliotecaId);
+        LocalDateTime agora = LocalDateTime.now(clock);
+        var vencidas = reservaRepository
+                .findTop100ByStatusAndBibliotecaIdAndExpiraEmLessThanEqualOrderByExpiraEmAscIdAsc(
+                        StatusReserva.APROVADA, bibliotecaId, agora);
+        return expirar(vencidas, agora);
     }
 
     private int expirarVencidas(Long bibliotecaId) {
@@ -225,6 +229,10 @@ public class ReservaService {
                         bibliotecaId,
                         agora);
 
+        return expirar(vencidas, agora);
+    }
+
+    private int expirar(List<Reserva> vencidas, LocalDateTime agora) {
         vencidas.forEach(reserva -> expirar(reserva, agora));
         return vencidas.size();
     }

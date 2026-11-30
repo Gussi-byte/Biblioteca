@@ -26,7 +26,7 @@ class PainelLogsServiceTest {
 
     @Test
     void calculaTaxasP95EAlertaSemConfundirFiltroDaListaComMetricas() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             for (int indice = 1; indice <= 20; indice++)
                 diario.registrar(evento(indice <= 11, indice * 10));
@@ -49,7 +49,7 @@ class PainelLogsServiceTest {
 
     @Test
     void paginaEJanelaVaziaNaoProduzemTaxasFicticias() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             var service = new PainelLogsService(diario, Clock.fixed(agora, ZoneOffset.UTC));
             var vazio = service.consultar(consulta(null, 0));
@@ -85,7 +85,7 @@ class PainelLogsServiceTest {
 
     @Test
     void graficoIncluiTodosOsEventosDaHoraAteOLimiteFinalInclusive() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             var inicio = agora.minusSeconds(3600);
             for (var instante : List.of(inicio.minusNanos(1), inicio, inicio.plusSeconds(1800), agora,
@@ -111,7 +111,7 @@ class PainelLogsServiceTest {
 
     @Test
     void serieLevePreservaContagensFalhasEIntervalosSemDados() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             var service = new PainelLogsService(diario, Clock.fixed(agora, ZoneOffset.UTC));
             var consulta = consulta(NivelLog.ERROR, 0);
@@ -138,7 +138,7 @@ class PainelLogsServiceTest {
 
     @Test
     void contabiliza4xxPeloStatusSemConfundirComWarnDeLogin() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             for (int status : List.of(302, 403, 404, 503)) {
                 diario.registrar(new EventoOperacional(UUID.randomUUID().toString(), agora.minusSeconds(1),
@@ -177,7 +177,7 @@ class PainelLogsServiceTest {
 
     @Test
     void detalha4xxSemMisturarStatusMetodosOuRotas() {
-        var diario = new DiarioOperacional("ignorado", false);
+        var diario = new DiarioOperacional("ignorado", false, "uploads", Clock.fixed(agora, ZoneOffset.UTC));
         try {
             for (String metodo : List.of("GET", "GET", "POST")) {
                 diario.registrar(new EventoOperacional(UUID.randomUUID().toString(), agora.minusSeconds(1),

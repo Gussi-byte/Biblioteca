@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -46,6 +47,7 @@ import com.library.demo.usuario.dominio.Usuario;
                 "spring.datasource.password=",
                 "spring.jpa.hibernate.ddl-auto=validate",
                 "spring.jpa.show-sql=false",
+                "spring.jpa.properties.hibernate.session_factory.statement_inspector=com.library.demo.suporte.ContadorConsultasSql",
                 "logging.level.root=WARN",
                 "spring.main.banner-mode=off",
                 "biblioteca.reserva.verificacao-expiracao-ms=3600000",
@@ -95,7 +97,7 @@ class ExpiracaoReservasIntegrationTest {
                 }));
 
                 assertEquals(List.of(casos.get(0).bibliotecaId(), casos.get(1).bibliotecaId()),
-                                reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA));
+                                reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)));
 
                 tarefa.expirarReservasVencidas();
 
@@ -105,7 +107,7 @@ class ExpiracaoReservasIntegrationTest {
                 verificarEstado(casos.get(4), "APROVADA", "RESERVADO");
                 verificarEstado(casos.get(5), "PENDENTE", "RESERVADO");
                 assertEquals(List.of(), reservas.buscarBibliotecasComReservasVencidas(
-                                StatusReserva.APROVADA, AGORA));
+                                StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)));
 
                 tarefa.expirarReservasVencidas();
                 for (int i = 0; i < 3; i++)
@@ -133,6 +135,41 @@ class ExpiracaoReservasIntegrationTest {
                 verificarEstado(casos.get(2), "EXPIRADA", "DISPONIVEL");
         }
 
+        @Test
+        void deveLimitarTransacaoEContinuarNoProximoCicloSemBloquearOutraBiblioteca() {
+                var casos = Objects.requireNonNull(new TransactionTemplate(transacoes).execute(status -> {
+                        Biblioteca primeira = criarBiblioteca();
+                        Biblioteca outra = criarBiblioteca();
+                        var lista = new java.util.ArrayList<Caso>();
+                        for (int i = 0; i < 225; i++)
+                                lista.add(criarReserva(primeira, AGORA.minusMinutes(1), true));
+                        lista.add(criarReserva(outra, AGORA.minusMinutes(1), true));
+                        return lista;
+                }));
+                try (var captura = com.library.demo.suporte.ContadorConsultasSql.iniciar()) {
+                        long inicio = System.nanoTime();
+                        tarefa.expirarReservasVencidas();
+                        long expiradas = jdbc.queryForObject(
+                                        "select count(*) from reservas where status = 'EXPIRADA'", Long.class);
+                        System.out.printf("ESCALA_EXPIRACAO entrada=226 expiradas=%d duracaoMs=%.3f sqlCapturado=%d%n",
+                                        expiradas, (System.nanoTime() - inicio) / 1_000_000.0,
+                                        captura.consultas().size());
+                        assertEquals(101L, expiradas);
+                        org.junit.jupiter.api.Assertions.assertTrue(captura.consultas().stream()
+                                        .anyMatch(sql -> sql.toLowerCase(java.util.Locale.ROOT).contains("fetch first")),
+                                        "A seleção do lote deve aplicar limite no SQL.");
+                }
+                verificarEstado(casos.getLast(), "EXPIRADA", "DISPONIVEL");
+                // A segunda instituição é atendida mesmo com fila pendente na primeira.
+                tarefa.expirarReservasVencidas();
+                assertEquals(201L, jdbc.queryForObject(
+                                "select count(*) from reservas where status = 'EXPIRADA'", Long.class));
+                tarefa.expirarReservasVencidas();
+                assertEquals(226L, jdbc.queryForObject(
+                                "select count(*) from reservas where status = 'EXPIRADA'", Long.class));
+                tarefa.expirarReservasVencidas();
+                for (Caso caso : casos) verificarEstado(caso, "EXPIRADA", "DISPONIVEL");
+        }
         private Biblioteca criarBiblioteca() {
                 Biblioteca biblioteca = new Biblioteca("Biblioteca de teste", "teste-" + UUID.randomUUID());
                 entidades.persist(biblioteca);

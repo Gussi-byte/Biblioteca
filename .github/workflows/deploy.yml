@@ -85,10 +85,10 @@ jobs:
           cache: npm
 
       - name: Testar proteções dos workflows com dados sintéticos
-        run: node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs
+        run: node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs scripts/ci/testar-recuperacao-postgres.test.mjs
 
       - name: Instalar dependências do frontend
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Auditar dependências npm
         run: npm audit --audit-level=high

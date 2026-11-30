@@ -11,3 +11,9 @@ test('saúde normal do diário não exibe aviso, mas perdas e histórico parcial
   assert.match(resumirArmazenamento({ ...saudavel, falhasEscrita: 1 }), /gravação ou recuperação/);
   assert.match(resumirArmazenamento({ ...saudavel, persistenciaDisponivel: false }), /persistência está desativada, indisponível ou apresentou falha/);
 });
+
+// Uma falha de limpeza não pode parecer cumprimento do prazo de exclusão.
+test('retencao degradada avisa que registros antigos podem permanecer no disco', () => {
+  assert.match(resumirArmazenamento({ persistenciaDisponivel: true, retencaoDisponivel: false }), /limpeza por prazo está indisponível/);
+  assert.equal(resumirArmazenamento({ persistenciaDisponivel: true, retencaoDisponivel: true }), '');
+});

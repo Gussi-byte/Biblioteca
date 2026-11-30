@@ -13,7 +13,7 @@ Main dispara deploy: integrar nela exige aprovação.
 ## Comandos principais
 
 ```powershell
-npm.cmd ci
+npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd run build:css
 npm.cmd run check:css
 npm.cmd run test:js
@@ -25,15 +25,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-
 Teste pontual: `.\mvnw.cmd "-Dtest=ServicoSuporteTest,SuporteHttpTest" test`.
 Surefire gera resultados em `target/surefire-reports`; JaCoCo em
 `target/site/jacoco/index.html` após `verify`.
+Use clean verify para um relatório completo novo. Sem clean, resultados antigos
+podem permanecer em target e o JaCoCo pode acumular execuções. Preserve a evidência
+necessária antes da limpeza e não apague target enquanto a aplicação o utiliza.
+
 Totais recentes: [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+O target local pode pertencer a uma execução anterior: confira sua procedência.
+A instalação sem auditoria automática não remove o npm audit obrigatório do CI.
 
 Proteções do pipeline:
 
 ```powershell
 $env:BASH_PATH = 'C:\Program Files\Git\bin\bash.exe'
-node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs
+node --test --test-concurrency=1 scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs scripts/ci/testar-recuperacao-postgres.test.mjs
 ```
 
+Os contratos de recuperação não iniciam um banco; o ensaio real é opt-in.
 O teste de link simbólico depende de permissão do Windows; o CI Linux o executa.
 Não desative controles para obter resultado verde.
 

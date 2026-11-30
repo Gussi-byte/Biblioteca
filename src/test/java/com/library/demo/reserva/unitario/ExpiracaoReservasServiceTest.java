@@ -5,6 +5,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import org.springframework.data.domain.PageRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -44,7 +45,7 @@ class ExpiracaoReservasServiceTest {
 
     @Test
     void deveExpirarCadaBibliotecaEncontrada() {
-        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA))
+        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)))
                 .thenReturn(List.of(2L, 9L));
         when(servicoReserva.expirarVencidasNaBiblioteca(2L)).thenReturn(3);
         when(servicoReserva.expirarVencidasNaBiblioteca(9L)).thenReturn(1);
@@ -58,7 +59,7 @@ class ExpiracaoReservasServiceTest {
 
     @Test
     void falhaEmUmaBibliotecaNaoDeveImpedirAsSeguintes() {
-        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA))
+        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)))
                 .thenReturn(List.of(2L, 9L));
         when(servicoReserva.expirarVencidasNaBiblioteca(2L))
                 .thenThrow(new IllegalStateException("Falha simulada"));
@@ -73,10 +74,25 @@ class ExpiracaoReservasServiceTest {
 
     @Test
     void semReservasVencidasNaoDeveAbrirProcessamentosPorBiblioteca() {
-        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA))
+        when(reservas.buscarBibliotecasComReservasVencidas(StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)))
                 .thenReturn(List.of());
 
         assertEquals(0, expiracao.expirarVencidas());
         verifyNoInteractions(servicoReserva);
+    }
+    @Test
+    void deveAvancarPorCursorSemPularBibliotecasQuandoAPaginaEstaCheia() {
+        var primeiraPagina = java.util.stream.LongStream.rangeClosed(1, 100).boxed().toList();
+        when(reservas.buscarBibliotecasComReservasVencidas(
+                StatusReserva.APROVADA, AGORA, 0L, PageRequest.of(0, 100)))
+                .thenReturn(primeiraPagina);
+        when(reservas.buscarBibliotecasComReservasVencidas(
+                StatusReserva.APROVADA, AGORA, 100L, PageRequest.of(0, 100)))
+                .thenReturn(List.of(101L));
+        when(servicoReserva.expirarVencidasNaBiblioteca(101L)).thenReturn(2);
+
+        assertEquals(2, expiracao.expirarVencidas());
+        org.mockito.Mockito.verify(servicoReserva).expirarVencidasNaBiblioteca(100L);
+        org.mockito.Mockito.verify(servicoReserva).expirarVencidasNaBiblioteca(101L);
     }
 }
