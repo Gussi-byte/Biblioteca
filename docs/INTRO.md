@@ -1,7 +1,8 @@
 # Documentação do projeto
 
-Referência: candidata **0.5.3**, em preparação para revisão; produção e gates
-constam do [checkpoint](codex/contexto-e-arquitetura.md#checkpoint).
+Referência do código: **0.5.3**. Fluxo principal de integridade consolidado
+localmente em 30/11/2026; produção, testes e pendências constam do
+[checkpoint](codex/contexto-e-arquitetura.md#checkpoint).
 
 São **cinco guias por público**. Comece pelo assunto da sua atividade;
 não é necessário ler toda a pasta para executar a aplicação.
@@ -34,4 +35,6 @@ não é necessário ler toda a pasta para executar a aplicação.
 - Evidências históricas devem ter data e revisão. Não apresentá-las como testes novos.
 - Separe publicado, validado localmente e planejado.
 - Nunca documente credenciais reais, dados pessoais, dumps ou logs privados.
+- Relatório local ignorado não pode ser a única fonte de uma regra para quem clonar.
+- Os cinco guias de cada público são a referência atual; números históricos mantêm sua data.
 - Código, configuração e testes determinam o comportamento; divergências exigem revisão.

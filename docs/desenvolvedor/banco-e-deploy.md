@@ -39,8 +39,9 @@ Git e imagem não incluem banco e todos os uploads. Não use `volume prune`,
 `down -v` ou remoção de uploads como limpeza comum.
 Backup exige cópia externa e restauração testada.
 
-O diário usa rotação de 5 MB, sete dias e teto de 25 MB de arquivos rotacionados,
-além do ativo. A consulta abrange os últimos 10 mil eventos disponíveis;
+O diário expira eventos com mais de sete dias enquanto o processo está ativo;
+falhas de disco/paradas podem atrasar a exclusão. Rotação: 5 MiB por arquivo e
+até 25 MiB rotacionados, além do ativo. A consulta usa até 10 mil eventos;
 não é histórico completo ou imutável.
 
 ## Secrets de publicação
@@ -76,6 +77,15 @@ pela conexão SSH existente, sem instalar scripts no servidor. Não execute
 esses comandos de produção para testar localmente: use os testes sintéticos
 de `scripts/ci/protecoes-workflows.test.mjs`.
 
+O deploy interrompe antes da troca se o banco não responder ou se uma consulta
+não confirmar seu resultado. Falhas após a troca recuperam o contêiner anterior;
+essa recuperação não desfaz migrations nem substitui um restore testado.
+
+A imagem é compilada somente com src/main; os testes continuam rodando no CI.
+O frontend instala dependências sem scripts e confere os recursos usados no CSS.
+Se adicionar uma imagem em url(), inclua-a também no COPY frontend do Dockerfile.
+Falha ao baixar dependências Maven interrompe o build. A auditoria npm continua
+em etapa própria; não foi desabilitada.
 O build de main salva cache Docker; PRs só o consultam. Isso não elimina
 testes ou análises de segurança. O ganho de tempo ainda será medido no CI.
 
@@ -91,6 +101,33 @@ O contêiner anterior permite rollback de imagem. **Isso não desfaz migration.*
 Mudanças incompatíveis no banco exigem estratégia própria.
 
 Publicação comprovada e pendências: [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+
+## Ensaio local de recuperação
+
+Com Node e PostgreSQL instalados, execute na raiz:
+
+```powershell
+node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin 'C:\Program Files\PostgreSQL\18\bin'
+```
+
+O comando cria um banco temporário com dados fictícios, gera/restaura o dump,
+compara dados/estrutura e remove apenas o ambiente que criou. Não usa `Auth.env`
+ou o banco da aplicação. O resultado JSON mostra as verificações e os tempos.
+Isso não comprova backup de produção, recuperação de uploads ou cópia externa.
+No servidor usamos PostgreSQL 16: repetir com ferramentas dessa versão antes
+de concluir a validação do ambiente produtivo. Pendências operacionais no
+[checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
+
+## Permissões do banco
+
+O ensaio também testa três usuários: migrations alteram o schema, a aplicação
+manipula dados e o backup só lê. Isso ainda não foi aplicado em produção.
+A consulta [diagnosticar-privilegios.sql](../../scripts/banco/diagnosticar-privilegios.sql)
+permite ao responsável conferir permissões sem ler senhas ou dados de usuários.
+Mudanças reais dependem de backup/restore validado e revisão de ownership/grants.
+Não troque apenas o nome do usuário no Compose: um volume existente mantém sua
+configuração. O plano prevê migrations fora do processo Java, que receberá
+somente a credencial da aplicação.
 
 ## SMTP na publicação 0.5.3
 
@@ -108,3 +145,16 @@ de destino. O teste local não garante credenciais/rede do servidor remoto.
 
 A tag Git e a GitHub Release `v0.5.3` devem apontar para o SHA de main aprovado
 e implantado. Preservar `v0.5.2`; preparação/PR não equivale a nova release.
+
+## Limites dos logs
+
+O diário técnico passa a expirar eventos com mais de sete dias, incluindo o
+arquivo ativo e a memória. A limpeza roda ao iniciar e, havendo vencimentos,
+periodicamente enquanto a aplicação estiver ativa. Falhas aparecem no painel;
+processo parado ou problema de disco pode atrasar a exclusão. Rotação por tamanho
+pode reduzir o histórico. Isso não apaga empréstimos, reservas ou contas.
+
+A aplicação já limita os logs Docker a três arquivos de 10 MB. O arquivo opcional
+`docker-compose-db-logs.yml` prepara esse limite para o PostgreSQL, mas não é
+ativado pelo deploy. Aplicá-lo pode reiniciar o banco: combinar com a infraestrutura,
+validar backup/restore e planejar a parada antes. Ele não limita dados/WAL do banco.
