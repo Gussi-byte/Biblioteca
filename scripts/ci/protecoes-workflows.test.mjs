@@ -566,3 +566,13 @@ test('workflow transmite todo o contrato SMTP somente na etapa de deploy', () =>
     assert.ok(remoto.includes('secrets.' + campo), campo);
   assert.ok(remoto.includes("vars.SUPORTE_EMAIL_HABILITADO"));
 });
+
+test('limite de logs do banco é opt-in e preserva o volume e deploy existentes', () => {
+  const compose = readFileSync(join(raiz, 'docker-compose-db.yml'), 'utf8');
+  const opcional = readFileSync(join(raiz, 'docker-compose-db-logs.yml'), 'utf8');
+  assert.doesNotMatch(compose, /logging:/);
+  assert.doesNotMatch(readFileSync(join(raiz, 'scripts/deploy/implantar.sh'), 'utf8'), /docker-compose-db-logs/);
+  assert.match(opcional, /logging:\s*\n\s+driver: local\s*\n\s+options:\s*\n\s+max-size: "10m"\s*\n\s+max-file: "3"/);
+  assert.match(compose, /biblioteca_pgdata:\/var\/lib\/postgresql\/data/);
+  assert.match(compose, /name: biblioteca_pgdata/);
+});
