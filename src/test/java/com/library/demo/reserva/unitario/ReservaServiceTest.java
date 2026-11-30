@@ -264,12 +264,12 @@ class ReservaServiceTest {
 
         @Test
         void expiracaoAgendadaDeveConsultarBibliotecaExplicitaSemContextoWeb() {
-                when(reservas.findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                when(reservas.findTop100ByStatusAndBibliotecaIdAndExpiraEmLessThanEqualOrderByExpiraEmAscIdAsc(
                                 StatusReserva.APROVADA, 9L, AGORA)).thenReturn(List.of());
 
                 assertEquals(0, service.expirarVencidasNaBiblioteca(9L));
 
-                verify(reservas).findByStatusAndBibliotecaIdAndExpiraEmLessThanEqual(
+                verify(reservas).findTop100ByStatusAndBibliotecaIdAndExpiraEmLessThanEqualOrderByExpiraEmAscIdAsc(
                                 StatusReserva.APROVADA, 9L, AGORA);
                 verifyNoInteractions(bibliotecaAtual);
         }

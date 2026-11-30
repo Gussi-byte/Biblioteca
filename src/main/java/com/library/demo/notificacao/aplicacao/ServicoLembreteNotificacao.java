@@ -17,8 +17,8 @@ import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.reserva.persistencia.ReservaRepository;
 
 /**
- * Seleciona itens dentro das janelas configuradas e envia cada lembrete uma
- * única vez, registrando o instante do aviso na própria entidade.
+ * Seleciona lotes dentro das janelas configuradas e registra o instante do aviso
+ * na própria entidade, evitando reenvio nos ciclos sequenciais seguintes.
  */
 @Service
 public class ServicoLembreteNotificacao {
@@ -42,7 +42,7 @@ public class ServicoLembreteNotificacao {
                 this.relogio = relogio;
         }
 
-        /** Processa em uma transação os dois tipos de lembrete e retorna totais. */
+        /** Limita a transação a 100 reservas e 100 empréstimos; pendentes ficam para o próximo ciclo. */
         @Transactional
         public Resultado processarLembretes() {
 
@@ -64,13 +64,13 @@ public class ServicoLembreteNotificacao {
                                 propriedades.getReservaAvisoHoras());
 
                 List<Reserva> reservas = reservaRepository
-                                .findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNullOrderByExpiraEmAscIdAsc(
                                                 StatusReserva.APROVADA,
                                                 agora,
                                                 limite);
 
                 for (Reserva reserva : reservas) {
-                        // O marcador salvo junto com a reserva impede reenvio no próximo job.
+                        // Sem offset: o marcador retira os avisados da próxima seleção, sem pular itens.
                         servicoNotificacao.notificarReservaProximaDeExpirar(reserva);
                         reserva.registrarAvisoExpiracao(agora);
                         reservaRepository.save(reserva);
@@ -87,7 +87,7 @@ public class ServicoLembreteNotificacao {
                                 propriedades.getEmprestimoAvisoDias());
 
                 List<Emprestimo> emprestimos = emprestimoRepository
-                                .findByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNullOrderByDataDevolucaoPrevistaAscIdAsc(
                                                 StatusEmprestimo.ATIVO,
                                                 hoje,
                                                 limite);

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -94,13 +95,16 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
         @Query("""
                         select distinct reserva.biblioteca.id from Reserva reserva
                         where reserva.biblioteca.ativa = true
+                          and reserva.biblioteca.id > :aposBibliotecaId
                           and reserva.status = :status
                           and reserva.expiraEm <= :limite
                         order by reserva.biblioteca.id
                         """)
         List<Long> buscarBibliotecasComReservasVencidas(
                         @Param("status") StatusReserva status,
-                        @Param("limite") LocalDateTime limite);
+                        @Param("limite") LocalDateTime limite,
+                        @Param("aposBibliotecaId") Long aposBibliotecaId,
+                        Pageable pagina);
 
         @Query("""
                         select reserva from Reserva reserva
@@ -114,8 +118,12 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
                         @Param("bibliotecaId") Long bibliotecaId,
                         @Param("limite") LocalDateTime limite);
 
+        /** Lote do agendamento; a consulta síncrona acima mantém seu contrato integral. */
+        List<Reserva> findTop100ByStatusAndBibliotecaIdAndExpiraEmLessThanEqualOrderByExpiraEmAscIdAsc(
+                        StatusReserva status, Long bibliotecaId, LocalDateTime limite);
+
         @EntityGraph(attributePaths = { "obra", "usuario" })
-        List<Reserva> findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+        List<Reserva> findTop100ByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNullOrderByExpiraEmAscIdAsc(
                         StatusReserva status,
                         LocalDateTime inicio,
                         LocalDateTime limite);

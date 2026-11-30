@@ -74,7 +74,7 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
                         StatusEmprestimo status);
 
         @EntityGraph(attributePaths = { "obra", "usuario" })
-        List<Emprestimo> findByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNull(
+        List<Emprestimo> findTop100ByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNullOrderByDataDevolucaoPrevistaAscIdAsc(
                         StatusEmprestimo status,
                         LocalDate inicio,
                         LocalDate limite);
