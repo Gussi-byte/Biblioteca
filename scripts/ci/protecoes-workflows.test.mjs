@@ -576,3 +576,33 @@ test('limite de logs do banco é opt-in e preserva o volume e deploy existentes'
   assert.match(compose, /biblioteca_pgdata:\/var\/lib\/postgresql\/data/);
   assert.match(compose, /name: biblioteca_pgdata/);
 });
+test('falha no pré-carregamento Maven bloqueia a camada em vez de ser ignorada', t => {
+  const dockerfile = readFileSync(join(raiz, 'Dockerfile'), 'utf8');
+  const comando = dockerfile.match(/^RUN (chmod \+x mvnw && [^\n]*dependency:go-offline[^\n]*)$/m)?.[1];
+  assert.ok(comando, 'O pré-carregamento deve ser uma etapa explícita, antes das fontes.');
+  const f = fixture(t);
+  const diretorio = dirname(f.backups);
+  writeFileSync(join(diretorio, 'mvnw'), '#!/bin/sh\nexit 75\n');
+  conferir(spawnSync(bash, ['-c', comando], {
+    cwd: diretorio, env: ambiente, encoding: 'utf8', timeout: 10_000,
+  }), 75);
+});
+
+test('imagem usa somente fontes produtivas e npm sem scripts, mantendo testes e auditoria no CI', () => {
+  const dockerfile = readFileSync(join(raiz, 'Dockerfile'), 'utf8');
+  assert.match(dockerfile, /^COPY src\/main \.\/src\/main$/m);
+  assert.doesNotMatch(dockerfile, /^COPY src(?:\/test)?\s/m);
+  assert.match(dockerfile, /RUN npm ci --ignore-scripts --no-audit --no-fund/);
+  const ignore = readFileSync(join(raiz, '.dockerignore'), 'utf8');
+  for (const caminho of ['src/test', 'docs', 'early-view', 'Auth.env', 'uploads', 'logs', 'backups']) {
+    assert.ok(ignore.split(/\r?\n/).includes(caminho), caminho);
+  }
+  const yaml = readFileSync(join(raiz, '.github/workflows/deploy.yml'), 'utf8');
+  const testes = yaml.split('  testes:')[1].split('  validar-imagem-pr:')[0];
+  assert.match(testes, /run: npm ci --ignore-scripts --no-audit --no-fund/);
+  assert.match(testes, /run: npm audit --audit-level=high/);
+  assert.match(testes, /run: npm run test:js/);
+  assert.match(testes, /run: \.\/mvnw --batch-mode verify/);
+  assert.doesNotMatch(testes, /maven\.test\.skip|DskipTests/);
+  assert.match(yaml, /DOCKER_BUILD_RECORD_UPLOAD: "false"/);
+});

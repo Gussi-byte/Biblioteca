@@ -14,3 +14,8 @@ Auth.env
 .env
 .env.*
 *.log
+
+# Testes e documentação são validados no CI, fora do contexto da imagem.
+src/test
+docs
+early-view
