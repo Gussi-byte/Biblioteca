@@ -101,6 +101,21 @@ try {
         return $extension -match '^\.(dump|backup|bak|zip|7z|rar|class|jar|log)$'
     }
 
+    # SVG dentro de comentário/literal é Java legítimo. Preserva as quebras para
+    # distinguir markup real de argumentos genéricos, sem depender de maiúsculas.
+    function Test-JavaMarkup([string] $content) {
+        $javaLiterals = '(?s)"""(?:\\.|(?!""").)*"""|"(?:\\.|[^"\\])*"|''(?:\\.|[^''\\])*''|//[^\r\n]*|/\*.*?\*/'
+        $code = [regex]::Replace($content, $javaLiterals,
+                [System.Text.RegularExpressions.MatchEvaluator] {
+                    param($match)
+                    return [regex]::Replace($match.Value, '[^\r\n]', ' ')
+                })
+        $tag = '(?:[A-Za-z_][\w.-]*:)?(?:svg|path)'
+        # Abertura com atributo, elemento autocontido ou fechamento. Um <Path>
+        # isolado pode ser um generic válido; a compilação Java continua exigida.
+        return [regex]::IsMatch($code,
+                '(?is)</\s*' + $tag + '\s*>|<\s*' + $tag + '\b(?=\s+[A-Za-z_:][\w:.-]*\s*=|\s*/\s*>)')
+    }
     $fsckOutput = & git fsck --full --no-reflogs 2>&1
     if ($LASTEXITCODE -ne 0) {
         $failures.Add("git fsck encontrou corrupção no repositório.")
@@ -198,7 +213,8 @@ try {
         switch -Regex ($extension) {
             '^\.java$' {
                 if ($normalized.StartsWith("src/main/java/") -and
-                    $content -match '(?im)<svg\b|</svg>|<path\b|webpackBootstrap|sourceMappingURL|^\s*(?:function\s*(?:\w+\s*)?\(|(?:const|let)\s+[A-Za-z_$][\w$]*\s*=)') {
+                    ((Test-JavaMarkup $content) -or
+                    $content -match '(?im)webpackBootstrap|sourceMappingURL|^\s*(?:function\s*(?:\w+\s*)?\(|(?:const|let)\s+[A-Za-z_$][\w$]*\s*=)')) {
                     $failures.Add("Possível conteúdo não Java em $normalized")
                 }
             }
