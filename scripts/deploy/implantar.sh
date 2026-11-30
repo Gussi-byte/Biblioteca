@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Propagar ERR para funções, inclusive falhas de docker run.
-set -Ee
+set -Ee -o pipefail
 
 if ! printf '%s' "${IMAGE_DIGEST:-}" | grep -Eq '^sha256:[a-f0-9]{64}$'; then
   echo "Digest da imagem ausente ou inválido; deploy cancelado."
   exit 1
 fi
 IMAGEM_NOVA="ghcr.io/$IMAGE_NAME@$IMAGE_DIGEST"
+
+# A versão entra em SQL e em comparações: aceitar somente inteiro canônico limitado.
+if [[ ! ${EXPECTED_FLYWAY_VERSION:-} =~ ^[1-9][0-9]{0,8}$ ]]; then
+  echo "Versão esperada do Flyway inválida; deploy cancelado antes de operar Docker." >&2
+  exit 1
+fi
 
 if [ -z "${REMEMBER_ME_KEY:-}" ]; then
   echo "O secret REMEMBER_ME_KEY e obrigatorio para o deploy."
@@ -66,28 +72,61 @@ export DB_PORT="$DB_PORT"
 docker compose -f docker-compose-db.yml up -d || docker-compose -f docker-compose-db.yml up -d
 
 echo "=== Aguardando banco de dados ficar pronto ==="
+BANCO_PRONTO=false
 for i in {1..30}; do
-  if docker exec biblioteca-db pg_isready -U "$DB_USERNAME" -d "$DB_NAME" > /dev/null 2>&1; then
+  if docker exec biblioteca-db pg_isready -t 2 -U "$DB_USERNAME" -d "$DB_NAME" > /dev/null 2>&1; then
+    BANCO_PRONTO=true
     echo "Banco de dados operacional!"
     break
   fi
   echo "Aguardando PostgreSQL inicializar ($i/30)..."
-  sleep 2
+  if [ "$i" -lt 30 ]; then sleep 2; fi
 done
+if [ "$BANCO_PRONTO" != true ]; then
+  echo "Tempo limite aguardando o banco; a aplicação atual foi preservada." >&2
+  exit 1
+fi
+
+# Consulta escalar: status e formato são independentes. Não apagar whitespace
+# para transformar uma resposta inválida em dado válido nem expor stderr do cliente.
+consultar_banco() {
+  local consulta="$1" descricao="$2" formato="$3" resposta
+  if ! resposta=$(docker exec -e PGPASSWORD="$DB_PASSWORD" \
+    -e PGCONNECT_TIMEOUT=5 \
+    -e PGOPTIONS='-c statement_timeout=10000 -c lock_timeout=5000' biblioteca-db \
+    psql -X -w -v ON_ERROR_STOP=1 -U "$DB_USERNAME" -d "$DB_NAME" -tAc "$consulta" 2>/dev/null); then
+    echo "Falha ao consultar $descricao; o estado do banco não foi confirmado." >&2
+    return 1
+  fi
+  if [[ ! $resposta =~ $formato ]]; then
+    echo "Resposta inválida ao consultar $descricao; o estado do banco não foi confirmado." >&2
+    return 1
+  fi
+  printf '%s\n' "$resposta"
+}
 
 # Um banco legado exige autorização explícita para o primeiro baseline.
-# A verificação ocorre antes de interromper o container atual da aplicação.
-POSSUI_HISTORICO=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
-  psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-  "SELECT to_regclass('public.flyway_schema_history') IS NOT NULL;" | tr -d '[:space:]')
-TOTAL_TABELAS=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
-  psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-  "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';" | tr -d '[:space:]')
+# Toda consulta é verificada em um if: falha não executa trap em subshell.
+# Até aqui a aplicação anterior continua ativa.
+if ! POSSUI_HISTORICO=$(consultar_banco \
+  "SELECT to_regclass('public.flyway_schema_history') IS NOT NULL;" \
+  'o histórico do Flyway' '^(t|f)$'); then
+  exit 1
+fi
+if ! TOTAL_TABELAS=$(consultar_banco \
+  "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';" \
+  'a quantidade de tabelas' '^(0|[1-9][0-9]{0,8})$'); then
+  exit 1
+fi
+if [[ $POSSUI_HISTORICO == t && $TOTAL_TABELAS == 0 ]]; then
+  echo "Histórico do Flyway incompatível com o inventário de tabelas; deploy cancelado." >&2
+  exit 1
+fi
 
 BASELINE_NECESSARIO=false
 BACKUP_NECESSARIO=false
 VERSAO_ATUAL=0
-if [ "$POSSUI_HISTORICO" != "t" ] && [ "${TOTAL_TABELAS:-0}" -gt 0 ]; then
+if [ "$POSSUI_HISTORICO" != "t" ] && [ "$TOTAL_TABELAS" -gt 0 ]; then
   if [ "$FLYWAY_BASELINE_ON_MIGRATE" != "true" ]; then
     echo "Banco legado sem flyway_schema_history. O deploy foi interrompido antes de parar a aplicação atual."
     echo "Execute manualmente este workflow com baseline_remoto habilitado."
@@ -97,10 +136,12 @@ if [ "$POSSUI_HISTORICO" != "t" ] && [ "${TOTAL_TABELAS:-0}" -gt 0 ]; then
   BASELINE_NECESSARIO=true
   BACKUP_NECESSARIO=true
 elif [ "$POSSUI_HISTORICO" = "t" ]; then
-  VERSAO_ATUAL=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
-    psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-    "SELECT COALESCE(MAX(CASE WHEN version ~ '^[0-9]+$' THEN version::integer END), 0) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
-  if [ "${VERSAO_ATUAL:-0}" -lt "$EXPECTED_FLYWAY_VERSION" ]; then
+  if ! VERSAO_ATUAL=$(consultar_banco \
+    "SELECT COALESCE(MAX(CASE WHEN version ~ '^[0-9]+$' THEN version::integer END), 0) FROM flyway_schema_history WHERE success = true;" \
+    'a versão atual do Flyway' '^(0|[1-9][0-9]{0,8})$'); then
+    exit 1
+  fi
+  if [ "$VERSAO_ATUAL" -lt "$EXPECTED_FLYWAY_VERSION" ]; then
     BACKUP_NECESSARIO=true
   fi
 fi
@@ -282,7 +323,7 @@ for i in {1..30}; do
     false
   fi
 
-  if docker logs "$CONTAINER_NAME" 2>&1 | grep -q "Started AplicacaoBiblioteca"; then
+  if docker logs "$CONTAINER_NAME" 2>&1 | grep "Started AplicacaoBiblioteca" > /dev/null; then
     echo "Aplicação iniciada com sucesso."
     break
   fi
@@ -295,24 +336,31 @@ for i in {1..30}; do
   sleep 2
 done
 
-MIGRACOES_OK=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
-  psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-  "SELECT COUNT(DISTINCT CASE WHEN version ~ '^[0-9]+$' AND version::integer BETWEEN 1 AND ${EXPECTED_FLYWAY_VERSION} THEN version::integer END) FROM flyway_schema_history WHERE success = true;" | tr -d '[:space:]')
-if [ "${MIGRACOES_OK:-0}" -ne "$EXPECTED_FLYWAY_VERSION" ]; then
+# Falhar no shell principal para executar uma única restauração. O if impede
+# herança do trap ERR dentro da substituição de comando do diagnóstico.
+if ! MIGRACOES_OK=$(consultar_banco \
+  "SELECT COUNT(DISTINCT CASE WHEN version ~ '^[0-9]+$' AND version::integer BETWEEN 1 AND ${EXPECTED_FLYWAY_VERSION} THEN version::integer END) FROM flyway_schema_history WHERE success = true;" \
+  'as migrations aplicadas' '^(0|[1-9][0-9]{0,8})$'); then
+  false
+fi
+if [ "$MIGRACOES_OK" -ne "$EXPECTED_FLYWAY_VERSION" ]; then
   echo "O histórico do Flyway não confirmou todas as versões até V${EXPECTED_FLYWAY_VERSION}."
   false
 fi
 
 if [ "$BASELINE_NECESSARIO" = "true" ]; then
-  TIPO_V1=$(docker exec -e PGPASSWORD="$DB_PASSWORD" biblioteca-db \
-    psql -U "$DB_USERNAME" -d "$DB_NAME" -tAc \
-    "SELECT type FROM flyway_schema_history WHERE version = '1' AND success = true;" | tr -d '[:space:]')
+  if ! TIPO_V1=$(consultar_banco \
+    "SELECT type FROM flyway_schema_history WHERE version = '1' AND success = true;" \
+    'o baseline V1' '^(BASELINE|SQL)$'); then
+    false
+  fi
   if [ "$TIPO_V1" != "BASELINE" ]; then
     echo "A versão 1 não foi registrada como BASELINE no banco legado."
     false
   fi
   echo "Baseline V1 e migrations até V${EXPECTED_FLYWAY_VERSION} confirmados no banco remoto."
 fi
+
 echo "Flyway validado no banco remoto."
 
 # Falha HTTP/HTML ainda aciona o rollback com o contêiner anterior preservado.
