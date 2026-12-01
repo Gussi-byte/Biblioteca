@@ -301,13 +301,9 @@ class EmprestimoServiceTest {
         @SuppressWarnings("unchecked")
         void deveOferecerSomenteObrasDisponiveisEUsuariosAtivos() {
                 Obra disponivel = obra(1L);
-                Obra indisponivel = obra(2L);
-                indisponivel.setStatus(StatusObra.EMPRESTADO);
                 Usuario ativo = usuario(3L);
-                Usuario inativo = usuario(4L);
-                inativo.setAtivo(false);
-                when(obras.findAllByBibliotecaId(1L))
-                                .thenReturn(List.of(disponivel, indisponivel));
+                when(obras.findDistinctByBibliotecaIdAndStatus(1L, StatusObra.DISPONIVEL))
+                                .thenReturn(List.of(disponivel));
                 when(vinculos.listarUsuariosAtivosDaBibliotecaAtual()).thenReturn(List.of(ativo));
 
                 Map<String, Object> opcoes = service.opcoes();

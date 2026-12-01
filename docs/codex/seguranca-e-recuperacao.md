@@ -1,6 +1,8 @@
 # Segurança e recuperação
 
-Contratos atuais e riscos conhecidos. Estado de publicação/testes:
+Contratos atuais e riscos conhecidos, consolidados em 30/11/2026.
+Recuperação/papéis reais ainda exigem infraestrutura; testes locais não os encerram.
+Estado de publicação/testes:
 [checkpoint](contexto-e-arquitetura.md#checkpoint). Controles abaixo não
 constituem certificação de ausência de vulnerabilidades.
 
@@ -323,27 +325,64 @@ Endpoints dados/serie são administrativos, no-store, com datas validadas.
 
 | Limite | Comportamento |
 | --- | --- |
-| Janela | Últimos 10.000 eventos disponíveis em memória |
+| Janela | Até 10.000 eventos, com expiração por idade antes de consultar |
 | Fila / escrita | 512 eventos; um escritor; fila cheia não bloqueia a request |
 | Consulta | Até sete dias; página de 20; sem regex arbitrária ou varredura de disco |
-| Disco | JSONL privado; rotação 5 MB, sete dias, teto 25 MB rotacionados + ativo |
-| Replay | Até 64 arquivos/30 MB e linhas de 8192 caracteres |
+| Disco | JSONL privado; rotação 5 MiB; teto assíncrono de 25 MiB rotacionados, mais ativo |
+| Replay | Até 64 arquivos/30.000.000 bytes, linhas de até 8192 caracteres |
+| Manutenção | Até 64 arquivos reconhecidos, 6.000.000 bytes por arquivo e 36 MiB no conjunto |
 
-Retenção depende de rotação/tamanho; não promete sete dias completos.
-Arquivo ativo pode conter eventos antigos até próxima rotação.
-Replay reconhece arquivos/limites e valida campos obrigatórios, instante,
-nível, HTTP 100–599, duração finita não negativa e trace nulo/32 hex.
-Linhas inválidas são contadas e ignoradas. Isso não comprova autenticidade.
+**Política decidida em 30/11/2026:** expirar eventos com idade superior a sete
+períodos de 24 horas, também no arquivo ativo. O limite exato é preservado;
+limites de quantidade/tamanho podem encurtar o histórico. Não prometer sete dias
+completos nem eliminação em horário exato. Relógio incorreto, processo parado,
+falta de permissões/disco ou arquivos além dos limites impedem essa garantia.
 
-LOG_DIR fica fora de uploads/static, sem links simbólicos; Git e contexto
-Docker excluem logs. Tests gerais desativam persistência; testes de arquivo
-usam @TempDir. Não criar endpoints de provocar falha no runtime.
+DiarioOperacional usa o Clock da aplicação; o escritor executa a manutenção
+quando há vencimento e limita tentativas a uma por minuto. Não depende de novas
+requisições: o poll periódico continua com a aplicação ativa. Ao iniciar, limpa
+antes do replay; rejeita eventos já expirados e descarta os que venceram na fila.
+Consultas removem vencidos da memória, sem I/O de disco. Durante a manutenção,
+a fila pode acumular e chegar ao limite; descartes continuam sinalizados.
 
-A mitigação local restringe status de erro à árvore do próprio
-appender/encoder/política/fluxo de saída; erro externo não marca diário inválido.
-Falha real fica retida até reinício/revalidação: isStarted sozinho não prova
-recuperação. Replay inválido tem contador próprio. UI informa persistência
-degradada, descartes e janela parcial, mesmo com appender saudável.
+RetencaoDiarioOperacional trata somente arquivos regulares diretamente no LOG_DIR
+com nomes eventos.jsonl ou eventos.AAAA-MM-DD.N.jsonl, sem seguir links ou
+subdiretórios. Preserva eventos recentes; regrava por temporário no mesmo diretório
+e troca atômica, ou remove arquivo que ficou sem registros. Temporários próprios
+com nome .retencao-eventos-N.tmp são descartados na limpeza seguinte após
+interrupção, com os mesmos limites de inventário/tamanho. LOG_DIR é por instância;
+não compartilhar entre processos simultâneos. Não há fallback para
+sobrescrita parcial. Linha inválida usa a última modificação do arquivo como
+referência de idade; escrita no arquivo pode alterar essa referência. Não é prova
+de data/autenticidade, e o diário não é evidência imutável. Não preservar incidente
+apenas nele: copiar evidência necessária para destino privado e controlado.
+
+Antes de modificar arquivos, valida o inventário inteiro e seus limites. Excesso,
+falha de leitura/limpeza/movimento atômico sinalizam retencaoDisponivel=false e
+falhasRetencao; a escrita permanece suspensa até manutenção bem-sucedida. A janela
+em memória continua disponível. Janela/arquivos têm contadores de expiração
+distintos, não somáveis como pessoas/eventos únicos. Os contadores são locais e
+reiniciam com o processo. Campos antigos de Estado/HTTP foram preservados.
+
+A UI informa retenção indisponível, descartes, falhas e janela parcial. A falha
+de retenção pode se recuperar após nova verificação; erro do próprio appender
+continua retido até reinício. Não apagar esse sinal só porque isStarted retornou
+true. Replay valida campos obrigatórios, instante, nível, status 100–599,
+duração finita não negativa e trace nulo/32 hex. Inválidos são contados/ignorados.
+
+LOG_DIR fica fora de uploads/static, sem links; Git e Docker excluem logs.
+Testes de arquivo usam @TempDir e relógio controlado. Nunca abrir o diário real
+para comprovar a política. A rotação Logback continua adicional, assíncrona e
+sem quota rígida de filesystem; monitorar disco e alertas operacionalmente.
+
+O driver local 10m/3 da aplicação já existe. Para PostgreSQL, o override
+opt-in docker-compose-db-logs.yml prepara o mesmo limite e **não entra no deploy
+normal**. Aplicar exige recriação/reinício do banco: somente após backup/restore
+validado, revisão do Compose mesclado e janela autorizada. Não apagar volume;
+rotacionar stdout/stderr não limita PGDATA, WAL, dumps ou logs internos em arquivo.
+GHCR/imagens com tag/cache exigem política própria; não usar prune global/volumes.
+Uploads só podem ser classificados órfãos após comparar todas as referências do
+banco e preservar URLs legadas. Não aplicar TTL técnico ao histórico de negócio.
 
 Totais/p95 referem-se à janela e à instância, não histórico completo.
 Taxa HTTP = (2xx+3xx)/total; não é taxa de login ou disponibilidade.
@@ -369,7 +408,7 @@ IDs Axx referem-se à [auditoria consolidada](workflow-qualidade-git.md#auditori
 | P2 | CSP parcial, rate limit local, dados/dumps sem criptografia comprovada | Revisões específicas e evidência de infraestrutura; não declarar resolvido |
 | P2 | Galeria consulta coleção inteira, contexto legado e primeiro vínculo concorrente | Medir consulta; testar corrida; migrar compatibilidade por lote |
 
-PostgreSQL não foi detectado publicamente acessível nesta tarefa; informação
+O usuário informou que PostgreSQL não está publicamente acessível; informação
 do responsável não equivale a varredura independente.
 Cookies seguros observados anteriormente em /login são evidência pontual,
 não auditoria contínua. Grafana local não comprova produção monitorada.
@@ -420,6 +459,93 @@ e preparam somente raiz vazia dos logs. Volume-nocopy impede que a imagem
 reescreva metadados; diário não vazio de outro dono bloqueia publicação.
 Smokes novo/legado são obrigatórios; manter essa compatibilidade até migração
 operacional comprovada. Não conceder capabilities ao Java para contornar.
+
+### Ensaio automatizado de recuperação — 30/11/2026
+
+`node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin DIRETORIO`
+é opt-in e só trabalha em cluster próprio, temporário, loopback, porta dinâmica,
+com senha aleatória e ambiente PostgreSQL herdado removido. Nunca adaptar esse
+executor para receber dump/URL de produção: a fronteira é exclusivamente sintética.
+Usa SQL das migrations publicadas, não o motor Flyway/JPA, e não cria histórico
+fictício. Compara dados de todas as tabelas, colunas, tipos/defaults, constraints,
+índices e sequências. Reparse de CHECK em tabelas temporárias elimina diferenças
+de representação do PostgreSQL sem ignorar expressões; testes negativos conferem
+unicidade, CHECK e isolamento institucional. Dump truncado deve falhar com
+transação única e sem tabelas parciais. Saída contém metadados/hashes, não credenciais.
+
+A execução local passou no PostgreSQL 18.6/Windows (25 tabelas, 17 sequências).
+Produção declara PostgreSQL 16: compatibilidade nessa versão/Linux ainda é
+pendência explícita. Os oito testes de contrato entram no job existente; isso
+não significa que o GitHub executou o restore real. Não repetir a suíte da
+aplicação sem alteração/razão nova; o ensaio é evidência separada.
+
+Remover somente o cluster criado pelo próprio executor após confirmar parada;
+falha de parada preserva o temporário. Interrupção forçada pode deixar recursos,
+que exigem conferência pelo caminho exato. Dumps reais são SQL potencialmente
+executável: restore apenas de fonte confiável em ambiente isolado, com papéis
+restritos e sem exposição de rede/destinos externos. Hash não substitui cifra,
+autenticação ou teste de recuperação.
+
+L02/L03 continuam abertos: faltam operação SSH, agenda periódica, destino externo
+privado/cifrado, alertas de falha/atraso e restore representativo de PostgreSQL,
+uploads, roles/grants e configurações seguras. Git/GHCR não substituem esses dados.
+A etapa 3 de privilégios reais depende dessa capacidade de recuperação.
+Critérios e decisões pendentes no
+[checkpoint e pendências](contexto-e-arquitetura.md#checkpoint).
+
+### Separação de papéis PostgreSQL — preparação da etapa 3
+
+O Compose usa a mesma identidade de bootstrap no Java e no deploy; na instalação
+nova, a imagem oficial cria POSTGRES_USER como superusuário. Estado de produção
+é desconhecido até inventário. Trocar a variável em volume existente não muda
+atributos/ownership de usuários. Não alterar papéis reais antes de restore
+operacional validado. A etapa 3 permanece parcial, mesmo com ensaio aprovado.
+
+`scripts/banco/diagnosticar-privilegios.sql` é somente leitura, sem senhas/dados,
+com catálogo como search_path, flags/memberships, DB/schema/ownership, tabelas,
+sequências e default privileges. Executar com a identidade avaliada, em conexão
+autorizada; resultado é metadado operacional privado. Há limite de 200 tabelas e
+200 sequências; conferir os totais. Não é auditoria completa dos outros bancos,
+pg_hba.conf, certificados ou funções SECURITY DEFINER. Não confundir conexão
+via Unix socket/trust com autenticação TCP por senha.
+
+O módulo de papéis do ensaio é exclusivo de cluster descartável: três credenciais
+aleatórias, migrador proprietário sem superusuário, runtime DML sem DDL e backup
+SELECT sem grupos globais. Testa dez recusas SQLSTATE 42501, flags, memberships,
+grants futuros e dump/restore com conexões distintas reais. O SQL das migrations
+é aplicado sem motor Flyway/JPA; runtime Java/PG16/Linux não foram validados por
+essa prova. Dumps sem ACL exigem reaplicar grants após restore.
+
+Não entregar credencial do migrador ao mesmo Java para alegar isolamento contra
+comprometimento da JVM. Planejar execução Flyway temporária separada, depois Java
+com FLYWAY_ENABLED=false/ddl-auto=validate e somente credencial runtime. Revisar
+gates e scripts juntos; não conceder DDL como correção emergencial de grants.
+Não usar default DML amplo para runtime nem permitir escrita em flyway_schema_history;
+novos objetos exigem revisão por release. Backup de leitura ainda contém dados
+sensíveis: destino privado/cifrado e credencial fora do processo Java.
+O ensaio não habilita RLS; isolamento institucional continua no backend.
+Plano de transição, limites e fontes no
+[checkpoint e pendências](contexto-e-arquitetura.md#checkpoint).
+
+
+Diagnóstico extra de 30/11: a cópia histórica repositorio-original-com-git não
+é fonte Git confiável de recuperação. Em metadados copiados para TEMP, criar refs
+revelou sete objetos corrompidos e seis referências inválidas (fsck exit 3);
+232 arquivos original/cópia têm hashes idênticos. Raiz ativa e clone alternativo
+histórico passam no fsck. Original preservado; não criar refs, limpar objetos ou
+copiar essa .git sobre o projeto para mascarar falhas. Reconstrução deve usar
+fonte saudável em outro destino, preservando diferenças de trabalho e a política
+separada de credenciais/dumps. Isso não prova corrupção do banco ou da aplicação.
+
+
+Mitigação posterior, ainda em 30/11: repositório histórico bare c77e506 criado em
+LOCALAPPDATA/Biblioteca/Recuperacao/historico-c77e506-20261130, sem checkout de
+configurações antigas, hardlinks ou alternates. HEAD/árvore e fsck conferidos;
+241 arquivos elegíveis/metadados originais tiveram hashes preservados. A diferença
+package.json fica em diferencas-preservadas, sem aplicação automática. Isso não
+reconstrói o HEAD exato perdido nem recupera dados do banco/uploads. O original
+corrompido continua preservado e não é fonte de deploy; não confundir a cópia
+histórica alternativa com backup atual ou cópia externa contra falha do disco.
 
 ### Procedimento de recuperação
 

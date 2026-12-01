@@ -72,11 +72,11 @@ class ServicoLembreteNotificacaoTest {
                 Reserva reserva = reservaAprovada(AGORA.plusHours(12));
                 Emprestimo emprestimo = emprestimoAtivo(HOJE.plusDays(2));
                 when(reservas
-                                .findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNullOrderByExpiraEmAscIdAsc(
                                                 StatusReserva.APROVADA, AGORA, AGORA.plusHours(24)))
                                 .thenReturn(List.of(reserva));
                 when(emprestimos
-                                .findByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNullOrderByDataDevolucaoPrevistaAscIdAsc(
                                                 StatusEmprestimo.ATIVO, HOJE, HOJE.plusDays(2)))
                                 .thenReturn(List.of(emprestimo));
 
@@ -95,11 +95,11 @@ class ServicoLembreteNotificacaoTest {
         @Test
         void deveRetornarZeroQuandoNaoHaLembretes() {
                 when(reservas
-                                .findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNullOrderByExpiraEmAscIdAsc(
                                                 any(), any(), any()))
                                 .thenReturn(List.of());
                 when(emprestimos
-                                .findByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndDataDevolucaoPrevistaBetweenAndAvisoDevolucaoEnviadoEmIsNullOrderByDataDevolucaoPrevistaAscIdAsc(
                                                 any(), any(), any()))
                                 .thenReturn(List.of());
 
@@ -115,7 +115,7 @@ class ServicoLembreteNotificacaoTest {
         void naoDeveMarcarReservaQuandoNotificacaoFalhar() {
                 Reserva reserva = reservaAprovada(AGORA.plusHours(12));
                 when(reservas
-                                .findByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNull(
+                                .findTop100ByStatusAndExpiraEmAfterAndExpiraEmLessThanEqualAndAvisoExpiracaoEnviadoEmIsNullOrderByExpiraEmAscIdAsc(
                                                 any(), any(), any()))
                                 .thenReturn(List.of(reserva));
                 when(notificacoes.notificarReservaProximaDeExpirar(reserva))

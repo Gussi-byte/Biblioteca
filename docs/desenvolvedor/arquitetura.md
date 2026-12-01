@@ -35,18 +35,25 @@ Não crie uma camada apenas para preencher essa estrutura.
 | Classe | O que faz |
 | --- | --- |
 | [UsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/UsuarioService.java) | Cadastro e operações da conta |
-| [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Gestão do vínculo e histórico institucional |
+| [GestaoUsuarioService](../../src/main/java/com/library/demo/usuario/aplicacao/GestaoUsuarioService.java) | Comandos do vínculo; fachada compatível para o histórico |
 | [ConsultaGestaoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaGestaoUsuariosService.java) | Busca, filtros, paginação e contadores dos usuários da biblioteca |
+| [ConsultaHistoricoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaHistoricoUsuariosService.java) | Histórico autorizado, com até 30 itens e contadores completos |
+| [RegrasReversaoGestaoUsuario](../../src/main/java/com/library/demo/usuario/dominio/RegrasReversaoGestaoUsuario.java) | Mesma regra para indicar e executar uma reversão |
 | [ServicoVinculoBiblioteca](../../src/main/java/com/library/demo/biblioteca/aplicacao/ServicoVinculoBiblioteca.java) | Recupera/cria o vínculo na entrada |
 | [EmprestimoService](../../src/main/java/com/library/demo/emprestimo/aplicacao/EmprestimoService.java) | Empréstimo, renovação e devolução |
 | [CirculacaoAcervoService](../../src/main/java/com/library/demo/acervo/aplicacao/CirculacaoAcervoService.java) | Disponibilidade dos exemplares |
 | [ReservaService](../../src/main/java/com/library/demo/reserva/aplicacao/ReservaService.java) | Solicitação e regras de reserva |
-| [ExpiracaoReservasService](../../src/main/java/com/library/demo/reserva/aplicacao/ExpiracaoReservasService.java) | Coordena a expiração nas bibliotecas ativas, com transação independente por biblioteca |
+| [ExpiracaoReservasService](../../src/main/java/com/library/demo/reserva/aplicacao/ExpiracaoReservasService.java) | Expira até 100 reservas por transação de biblioteca; o restante segue no próximo ciclo |
 | [AtendimentoReservaService](../../src/main/java/com/library/demo/emprestimo/aplicacao/AtendimentoReservaService.java) | Atendimento de reserva como empréstimo |
 | [ServicoSuporte](../../src/main/java/com/library/demo/suporte/aplicacao/ServicoSuporte.java) | Valida e limita envios de contato |
 | [EmailSmtpSuporte](../../src/main/java/com/library/demo/suporte/infraestrutura/EmailSmtpSuporte.java) | Envia texto ao destino fixo, com credenciais externas |
 | [PainelLogsService](../../src/main/java/com/library/demo/observabilidade/aplicacao/PainelLogsService.java) | Filtros e indicadores técnicos |
 | [DiarioOperacional](../../src/main/java/com/library/demo/observabilidade/persistencia/DiarioOperacional.java) | Janela em memória e gravação JSONL |
+
+Os lembretes processam até 100 reservas e 100 empréstimos por ciclo.
+Os limites distribuem a fila; não apagam itens nem alteram os filtros da interface.
+A galeria e a fila administrativa ainda recebem listas completas; a paginação
+visual não limita automaticamente o volume consultado no banco.
 
 ## Fluxos e permissões
 

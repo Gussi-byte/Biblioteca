@@ -1,0 +1,10 @@
+# Opt-in operacional: não incluído no deploy automático.
+# Aplicar junto ao Compose base somente após backup/restore validado e janela aprovada.
+# Mudar o driver de logs pode recriar/reiniciar o contêiner PostgreSQL.
+services:
+  biblioteca-db:
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

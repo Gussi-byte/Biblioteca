@@ -22,6 +22,10 @@ Evite duplicação, handlers inline e globais em `window`. Imports usam `.js`.
 Dados do servidor são exibidos como texto, sem inserir nomes, mensagens ou
 logs em `innerHTML`. Reutilize o cliente HTTP para CSRF e mensagens de erro.
 
+Na central de notificações, os componentes separam apresentação, atualização
+periódica e coordenação. Repetir a inicialização no mesmo elemento não cria
+consultas extras; respostas antigas não desfazem ações confirmadas.
+
 ## CSS
 
 | Referência | Uso |
@@ -55,7 +59,9 @@ npm.cmd run test:js
 ```
 
 Maven sozinho não produz bundles. Docker e CI executam o build CSS.
-São 15 bundles, incluindo suporte. Ao mover CSS, confira `url()`, cascata e aparência.
+São 15 bundles, incluindo suporte. Ao mover CSS, confira url(), cascata e aparência.
+Se adicionar recurso local em url(), atualize a cópia do estágio frontend no
+[Dockerfile](../../Dockerfile). Imagens do HTML continuam incluídas no JAR.
 
 Revise 320, 375, 640, 768, 1024 e 1440 px, zoom de 200%, teclado, foco, modais,
 nomes longos, imagens ausentes e rolagem lateral. Animações respeitam

@@ -37,6 +37,15 @@ Cliente HTTP deve aceitar `application/problem+json`, ler detail e preservar
 prioridade da extensão legada mensagem. Usar CSRF para mutações; não interpretar
 401/403 como sucesso. Dados dinâmicos entram por textContent/DOM seguro.
 
+### Central de notificações
+
+- `notificacao/componentes/painel-notificacoes.js` coordena estado/ações; `apresentacao-notificacoes.js` monta DOM seguro e `atualizacao-notificacoes.js` controla o polling. Manter esses módulos no mesmo lote ao mover seus imports.
+- Inicialização é única por elemento. Preservar os seletores/data-*, classes BEM e callbacks; não publicar a API em window.
+- GETs capturam a revisão das mutações e a ordem do contador. Não aplicar uma resposta anterior a uma leitura/exclusão confirmada; o backend continua autorizando cada comando.
+- Aba oculta e pagehide suspendem o timer. visibilitychange/pageshow retomam uma vez, inclusive pelo histórico do navegador. Isso não implementa descarte de uma futura SPA.
+- `destinoSeguro` rejeita esquemas, dupla barra, barra invertida e controles; manter consulta/fragmento dos caminhos internos legítimos. Produtores atuais têm links fixos.
+- A suíte `notificacao/painel-notificacoes.test.js` controla DOM/rede/timers. Distinguir essa evidência da comparação adicional em Edge registrada na auditoria; não chamar a fixture de E2E Spring.
+
 ### Organização dos testes ES
 
 `src/test/js/<feature>/` acompanha os módulos de produção; utilitários de teste
@@ -363,6 +372,26 @@ Botão de topo aparece somente perto do fim, com foco no título, safe areas e
 movimento reduzido; não inserir dentro de painel animado.
 Preservar URLs de img/images/assets/uploads e consultar referências no banco
 antes de remover duplicatas. Gerados e saídas de testes não são fonte.
+
+## Otimização e compatibilidade de imagens
+
+No fechamento local de 30/11, URLs e metadados foram preservados na
+recompressão de cinco PNGs; os seis PNGs com caBX/C2PA e os uploads legados
+continuam intactos. Estado/testes no [checkpoint](contexto-e-arquitetura.md#checkpoint).
+A validação sintética não substitui revisão visual das telas completas.
+
+Medir antes de converter. Recompressão sem perda deve preservar dimensões,
+alpha, perfis/metadados, pixels e URLs; conferir com decodificador independente.
+Não remover caBX/C2PA ou reescrever o conteúdo mantendo manifesto antigo sem
+avaliar procedência/assinaturas. Bytes iguais de pixels não provam assinatura
+válida. Derivados WebP/AVIF exigem avaliação visual, fallback e benefício medido.
+
+Uploads do classpath são compatibilidade, não lixo: conferir referências em
+obras/edicoes.nome_arquivo_capa, usuarios.foto_perfil_url/foto_google_url e
+imagem_marca.url antes de consolidar. ConfiguracaoWeb prioriza diretório externo
+sobre o classpath; mesmo nome pode servir outro conteúdo. Preservar allowlist,
+URLs codificadas/absolutas, contexto da biblioteca e histórico até migração
+explícita com recuperação e testes. Não apagar por hash duplicado isolado.
 
 ## Suporte e estabilidade de carregamento
 

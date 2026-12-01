@@ -1,10 +1,7 @@
+import { obterIniciais as obterIniciaisDoNome } from "../../../compartilhado/utilitarios/textos.js";
+
 function obterIniciais(nome) {
-  return String(nome ?? "U")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join("") || "U";
+  return obterIniciaisDoNome(nome, "U");
 }
 
 function preencherAvatar(elemento, usuario) {

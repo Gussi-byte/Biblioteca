@@ -126,9 +126,9 @@ public class EmprestimoService {
     @Transactional(readOnly = true)
     public Map<String, Object> opcoes() {
         List<Map<String, Object>> obras = obraRepository
-                .findAllByBibliotecaId(bibliotecaAtual.obter().getId())
+                .findDistinctByBibliotecaIdAndStatus(
+                        bibliotecaAtual.obter().getId(), StatusObra.DISPONIVEL)
                 .stream()
-                .filter(o -> o.getStatus() == StatusObra.DISPONIVEL)
                 .map(o -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("id", o.getId());
