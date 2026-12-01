@@ -169,8 +169,13 @@ Node permanece em tag mutável. O gate `verificar-java.sh` confere a versão
 efetiva no build, CI, smokes, preflight e contêiner iniciado. Deploy seleciona
 **digest**, sem reconstruir no host. Não atualizar somente o Spring ou reiniciar
 o mesmo contêiner esperando substituir a JVM embutida na imagem.
-Ajustes mínimos apk de brotli/expat corrigiram CVEs; não removê-los sem provar
-que a base nova já contém as versões corrigidas.
+Ajustes mínimos apk de brotli/expat/OpenSSL corrigem CVEs de pacotes já herdados;
+não removê-los sem provar que a base nova contém as versões corrigidas.
+Em 01/12, o Trivy da candidata bloqueou CVE-2026-124709 em libcrypto3, libssl3 e
+openssl 3.5.9-r1. O Dockerfile exige os três em >=3.5.9-r2, conforme
+[secdb oficial Alpine 3.24](https://secdb.alpinelinux.org/v3.24/main.json).
+A correção mantém os digests Temurin e deve passar por novo scan e pelos dois
+smokes Docker; a aprovação anterior ao ajuste não cobre o novo SHA.
 
 O Dockerfile copia somente src/main no estágio Java; testes seguem no job
 obrigatório do CI. Não reintroduzir COPY src ou skip de testes no job testes.

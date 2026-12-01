@@ -41,7 +41,10 @@ RUN sh /usr/local/bin/verificar-java.sh
 # Correções de segurança para bibliotecas já herdadas da imagem base.
 RUN apk add --no-cache --upgrade \
     'brotli-libs>=1.2.1-r0' \
-    'libexpat>=2.10.0-r0'
+    'libexpat>=2.10.0-r0' \
+    'libcrypto3>=3.5.9-r2' \
+    'libssl3>=3.5.9-r2' \
+    'openssl>=3.5.9-r2'
 
 # Copia o JAR compilado
 COPY --from=build /app/target/*.jar app.jar
