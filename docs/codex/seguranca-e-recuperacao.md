@@ -565,3 +565,44 @@ desfaz schema. O diário operacional não é backup nem auditoria imutável.
 DAST/Nikto/Gobuster/injeções só em alvo explicitamente autorizado, ambiente
 isolado, dados sintéticos, taxa limitada e critério de parada. Cada achado vira
 regressão. Executar JavaScript no console do próprio navegador não demonstra XSS.
+
+## Engajamento — candidata 0.5.4
+
+Coleta autorizada para sessões autenticadas e visualizações públicas agregadas.
+Sem eventos identificáveis de visitantes públicos, IP, User-Agent, e-mail,
+formulários, tokens, buscas ou caminhos com IDs. Catálogo fechado limita
+cardinalidade; endpoint de consulta retorna somente agregados ao administrador
+global. Cargo administrativo local não concede acesso. POST de atividade exige
+sessão válida, CSRF e a conta esperada da página; contexto de navegação existente
+continua protegido. O corpo não escolhe usuário, segundos, etapas ou biblioteca.
+Antes da desserialização, o JSON de atividade aceita até 1 KiB, incluindo
+fluxos sem Content-Length. O leitor limitado é compartilhado com suporte,
+que mantém 32 KiB. A recusa usa 400/CORPO_INVALIDO, sem refletir o corpo.
+Conta desativada perde consulta global e não continua creditando atividade.
+Sinais repetidos evitam nova transação de coleta, mas não pulam a validação
+da conta, da sessão e do CSRF. Logout simultâneo não deve virar 500.
+
+Sessões vinculadas à conta expiram em 30 dias; agregados em 90. Exclusão global
+da conta remove sessões identificáveis por FK cascade; totais sem identidade
+permanecem até expirar. Não há coleta de consentimento por meio deste recurso
+nem alegação de conformidade jurídica; o protótipo de Termos permanece separado.
+
+A rotina limpa em lotes e sinaliza atraso (também em
+`biblioteca.engajamento.limpeza.atrasada`). Exclusão física pode aguardar o
+próximo ciclo ou o escoamento de backlog; monitorar essa condição. O painel
+consulta sete dias, abaixo da retenção das sessões. Backups seguem sua política
+própria: a expiração no banco ativo não apaga retroativamente backups.
+
+Métricas são indicativas, não trilha de auditoria de atos jurídicos: heartbeat
+pode ser suspenso/forjado pelo próprio titular e quedas podem perder medições.
+Falhas de coleta têm contador `biblioteca.engajamento.falhas` por instância e
+aviso sem dados pessoais; preservar a observabilidade externa. Falhas de
+SQL ou de transação suspendem tentativas de gravação por 30 segundos, com
+retomada automática e sem fila. Não há promessa de recuperar medições
+perdidas. Consultas administrativas e expiração permanecem independentes.
+A coleta ainda usa o pool do sistema: a pausa reduz novas tentativas depois
+da falha, mas não remove a espera da primeira conexão nem substitui limites
+de infraestrutura. Monitorar saturação e medir latência no ambiente real.
+O interruptor
+`ENGAJAMENTO_HABILITADO=false` impede nova coleta após reinício, mas mantém
+limpeza. Nenhum segredo, serviço externo ou exposição adicional de Actuator.
