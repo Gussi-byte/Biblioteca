@@ -39,7 +39,7 @@
 .admin-hub__tab[aria-disabled="true"] > span { opacity: .75; }
 .admin-hub .admin-hub__tab:hover:not([aria-disabled="true"]) { background: #d9d1e3; border-color: #beb0cc; color: #443551; }
 .admin-hub .admin-hub__tab[aria-selected="true"] { background: linear-gradient(125deg, #303843, #493d59); color: #fff; border-color: #51465f; box-shadow: 0 4px 12px rgb(var(--portal-shadow) / 16%); }
-.admin-hub .admin-hub__tab[aria-selected="true"]:hover { background: linear-gradient(125deg, #3c4653, #59496a); }
+.admin-hub .admin-hub__tab[aria-selected="true"]:is(:hover, :focus-visible) { background: linear-gradient(125deg, #3c4653, #59496a); color: #fff; }
 .admin-hub__tab[aria-selected="true"] > i { color: #fff; background: rgb(255 255 255 / 12%); border-color: rgb(255 255 255 / 25%); }
 .admin-hub [data-admin-panel] { display: grid; gap: 2rem; min-width: 0; outline-offset: .4rem; }
 .admin-hub [data-admin-panel][hidden] { display: none; }

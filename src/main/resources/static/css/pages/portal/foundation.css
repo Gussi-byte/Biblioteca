@@ -1,4 +1,5 @@
 :root {
+  --portal-font-family: "Google Sans Flex", "Segoe UI", sans-serif;
   --portal-page-color: #f2f3f4;
   --portal-button-color: #3d4752;
   --portal-text-color: #20272f;
@@ -46,7 +47,7 @@ body.portal-page {
   min-width: 320px;
   color: var(--portal-ink);
   background: var(--portal-canvas);
-  font-family: "Google Sans Flex", "Segoe UI", sans-serif;
+  font-family: var(--portal-font-family);
   -webkit-font-smoothing: antialiased;
 }
 

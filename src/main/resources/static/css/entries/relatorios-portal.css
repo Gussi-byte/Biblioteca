@@ -11,8 +11,11 @@
 @import "../pages/portal/administracao/relatorios.css";
 @import "../pages/portal/administracao/central.css";
 @import "../pages/portal/administracao/hero-effects.css";
+@import "../components/portal/chart-navigation.css";
 @import "../pages/portal/administracao/logs.css";
 @import "../pages/portal/administracao/logs-responsive.css";
+@import "../components/portal/admin-banner.css";
+@import "../components/portal/admin-metrics.css";
 
 @import "../components/portal-theme.css";
 @import "../components/portal-theme/shared.css";

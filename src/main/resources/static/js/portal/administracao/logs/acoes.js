@@ -1,3 +1,5 @@
+import { imprimirSecao } from '../../componentes/impressao-secao.js';
+
 export function resumoImpressao(dados, parametros) {
   const nomes = { de: 'Início', ate: 'Fim', nivel: 'Nível', metodo: 'Método HTTP', codigo: 'Código', evento: 'ID', origem: 'Origem', busca: 'Busca' };
   const filtros = [...parametros.entries()].filter(([nome, valor]) => nomes[nome] && valor)
@@ -13,14 +15,5 @@ export function alternarMetricas(grupos, botao) {
 }
 
 export function imprimirLogs(raiz, ambiente = window) {
-  const corpo = raiz.ownerDocument.body;
-  const limpar = () => {
-    corpo.classList.remove('ops-logs-print');
-    raiz.classList.remove('ops-logs--printing');
-    ambiente.removeEventListener('afterprint', limpar);
-  };
-  corpo.classList.add('ops-logs-print');
-  raiz.classList.add('ops-logs--printing');
-  ambiente.addEventListener('afterprint', limpar, { once: true });
-  try { ambiente.print(); } catch (erro) { limpar(); throw erro; }
+  imprimirSecao(raiz, { classePagina: 'ops-logs-print', classeSecao: 'ops-logs--printing' }, ambiente);
 }

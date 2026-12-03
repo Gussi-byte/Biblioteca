@@ -5,6 +5,7 @@ import { iniciarGrafico } from './grafico.js';
 import { iniciarDetalhesLogs } from './detalhes.js';
 import { renderizarRecorrencias } from './recorrencias.js';
 import { resumirArmazenamento } from './armazenamento.js';
+import { animarEntradaPainel } from '../../componentes/animacao-abas.js';
 
 const NIVEIS = ['DEBUG', 'INFO', 'WARN', 'ERROR'];
 const CLASSIFICACAO = {
@@ -126,7 +127,11 @@ export function iniciarLogs(raiz) {
       const dados = await lerRespostaHttp(resposta, { mensagemPadrao: 'Não foi possível consultar os logs.', redirecionarParaLogin: true });
       if (requisicao === atual) {
         await renderizar(dados, parametros, sincronizar);
-        if (requisicao === atual) { iniciou = true; buscar('[data-ops-print]').disabled = false; }
+        if (requisicao === atual) {
+          iniciou = true;
+          buscar('[data-ops-print]').disabled = false;
+          if (sincronizar && visivel()) animarEntradaPainel(painelAba ?? raiz);
+        }
       }
     } catch (erro) {
       if (erro.name !== 'AbortError' && requisicao === atual) {

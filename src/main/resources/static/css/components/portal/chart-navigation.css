@@ -1,0 +1,7 @@
+/* Aparência de navegação compartilhada pelos gráficos de Logs e Engajamento. */
+.admin-chart-nav button.admin-chart-arrow { display: grid; place-items: center; width: 2.2rem; min-height: 2.75rem; padding: .25rem; border: 1px solid var(--portal-border, #dfd8e7); border-radius: .5rem; font-family: inherit; font-size: 1.7rem; color: var(--portal-accent-strong, #655277); background: var(--portal-control, #f2eff6); cursor: pointer; }
+.admin-chart-nav button.admin-chart-arrow[hidden] { display: none; }
+.admin-chart-nav button.admin-chart-arrow:hover:not(:disabled) { background: var(--portal-accent-strong, #655277); color: var(--portal-surface, #fff); border-color: var(--portal-accent-strong, #655277); }
+.admin-chart-nav button.admin-chart-arrow:disabled { opacity: .45; cursor: default; }
+.admin-chart-nav button.admin-chart-arrow:focus-visible { outline: 2px solid var(--portal-focus-ring, #9785a6); outline-offset: 3px; }
+.admin-hub .admin-chart-period { display: flex; align-items: center; justify-content: center; min-height: 2.25rem; width: fit-content; max-width: 100%; margin: 1rem auto .6rem; padding: .4rem .85rem; text-align: center; font-size: .72rem; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; border: 1px solid #9785a6; border-radius: .5rem; background: linear-gradient(135deg, #494050, #2c2d37); color: #f7f3fc; box-shadow: inset 0 1px 0 #ffffff12; }
