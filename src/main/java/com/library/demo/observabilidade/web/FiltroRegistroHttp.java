@@ -62,7 +62,9 @@ public class FiltroRegistroHttp extends OncePerRequestFilter {
             int status = statusFalha == 0 ? resposta.getStatus() : statusFalha;
             // Consultar o painel não deve alimentar sua própria taxa de sucesso.
             boolean consultaSilenciosa = requisicao.getRequestURI().startsWith("/portal/administracao/logs")
-                    || requisicao.getRequestURI().equals("/favicon.ico");
+                    || requisicao.getRequestURI().equals("/favicon.ico")
+                    || requisicao.getRequestURI().equals("/api/engajamento/atividade")
+                    || requisicao.getRequestURI().equals("/portal/administracao/engajamento/dados");
             if (!consultaSilenciosa || status >= 400) {
                 String metodo = METODOS.contains(requisicao.getMethod()) ? requisicao.getMethod() : "OUTRO";
                 String rota = rotaSegura(requisicao);

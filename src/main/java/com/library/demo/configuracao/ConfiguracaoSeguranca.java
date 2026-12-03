@@ -259,6 +259,8 @@ public class ConfiguracaoSeguranca {
                         .authenticated()
                         .requestMatchers("/api/reservas/**")
                         .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
+                        .requestMatchers("/api/engajamento/**")
+                        .authenticated()
                         .anyRequest()
                         .authenticated())
                 .formLogin(formulario -> formulario

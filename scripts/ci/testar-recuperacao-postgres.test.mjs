@@ -2,7 +2,7 @@ import { concederRuntime } from './papeis-postgres.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { argumentosValidos, migrationsPublicadas } from './testar-recuperacao-postgres.mjs';
@@ -18,9 +18,12 @@ function temporario(t) {
 }
 
 // O inventário usa SQL real do projeto e a variante certa de V15, sem alterar migrations.
-test('ensaio seleciona as 16 migrations PostgreSQL publicadas em ordem', () => {
+test('ensaio seleciona todas as migrations PostgreSQL previstas pelo deploy em ordem', () => {
   const migrations = migrationsPublicadas();
-  assert.deepEqual(migrations.map(item => item.versao), Array.from({ length: 16 }, (_, i) => i + 1));
+  const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const ultimaVersao = Number(workflow.match(/EXPECTED_FLYWAY_VERSION: "([0-9]+)"/)?.[1]);
+  assert.ok(Number.isInteger(ultimaVersao) && ultimaVersao > 0);
+  assert.deepEqual(migrations.map(item => item.versao), Array.from({ length: ultimaVersao }, (_, i) => i + 1));
   assert.match(migrations[14].caminho.replaceAll('\\', '/'), /migration-postgresql\/V15__/);
   assert.equal(migrations.some(item => item.caminho.includes('migration-h2')), false);
 });
