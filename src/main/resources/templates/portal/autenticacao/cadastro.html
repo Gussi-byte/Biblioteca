@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Cadastro | Portal de Bibliotecas</title>
-    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <th:block th:replace="~{fragments/head :: favicon-portal}"></th:block>
     <link rel="stylesheet" th:href="@{/css/components/page-loader.css}" />
     <script
       type="module"
@@ -294,6 +294,20 @@
               </div>
             </div>
 
+            <div class="portal-terms-check">
+              <div class="portal-terms-check__choice">
+                <input type="checkbox" id="termsPreview"
+                       aria-labelledby="termsPreviewLabel termsPreviewLink"
+                       aria-describedby="termsPreviewHint" />
+                <div>
+                  <label id="termsPreviewLabel" for="termsPreview">Aceitar</label>
+                  <a id="termsPreviewLink" class="portal-terms-link" href="#portal-termos"
+                     data-terms-open>Termos de Uso</a>
+                </div>
+              </div>
+              <p id="termsPreviewHint">Conheça as condições de utilização da plataforma.</p>
+            </div>
+
             <!-- BOTÃO -->
 
             <button class="submit-button" type="submit">
@@ -325,6 +339,8 @@
         </div>
       </section>
     </main>
+    <th:block th:replace="~{fragments/portal/termos-uso :: documento}"></th:block>
+    <script type="module" th:src="@{/js/portal/componentes/termos-uso.js}"></script>
     <script type="module" th:src="@{/js/usuario/cadastro.js}"></script>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
