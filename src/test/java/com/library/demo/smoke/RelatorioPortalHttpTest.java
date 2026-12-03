@@ -122,6 +122,13 @@ class RelatorioPortalHttpTest {
                 assertTrue(html.contains("Áreas da administração"));
                 assertTrue(html.contains("data-admin-tab=\"usuarios\""));
                 assertTrue(html.contains("data-admin-tab=\"bibliotecas\""));
+                assertTrue(html.contains("data-admin-tab=\"engajamento\""));
+                assertTrue(html.contains("id=\"admin-panel-engajamento\""));
+                assertTrue(html.contains("data-engagement-refresh"));
+                assertTrue(html.contains("data-engagement-print"));
+                assertFalse(html.contains("data-engagement-period"));
+                assertTrue(html.contains("data-engagement-heat"));
+                assertFalse(html.contains("data-admin-tab=\"feedback\""));
                 assertTrue(html.contains("data-admin-open=\"relatorios\""));
                 assertTrue(html.contains("aria-controls=\"admin-panel-relatorios\""));
                 assertTrue(html.contains("/img/portal-administracao.png"));
