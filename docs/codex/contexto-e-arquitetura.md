@@ -2,18 +2,19 @@
 
 ## Checkpoint
 
-**03/12/2026 — produção 0.5.3; incrementos da candidata 0.5.4 consolidados em commits locais.**
+**04/12/2026 — produção 0.5.3; incrementos da candidata 0.5.4 em preparação para PR de develop.**
 A liberação anterior foi concluída. A coleta real de Engajamento foi autorizada
 para desenvolvimento local. Termos de Uso continuam como protótipo visual,
 sem persistência/validação do aceite ou notificação automática de versão.
-Nenhuma publicação deste incremento foi autorizada.
+Push da feature e PR para develop autorizados em 04/12; integração em main,
+release e deploy permanecem para uma etapa posterior.
 
 ### Git, versão e publicação
 
 | Estado | Referência conferida |
 | --- | --- |
 | Clone ativo | `C:\Pasta_programador\Biblioteca` |
-| Base do novo trabalho | `feature/multibiblioteca`, base `540e37c5b3a9c72267f6e9d46dde8d8c1d54c164`; commits locais de termos e engajamento, sem push |
+| Base do novo trabalho | `feature/multibiblioteca`, base `540e37c5b3a9c72267f6e9d46dde8d8c1d54c164`; commits de termos e engajamento; preparação de envio e PR para develop autorizada |
 | Branches após a liberação | main, develop e feature/multibiblioteca sincronizadas no SHA acima; consultar refs antes de operar |
 | Produção e release | 0.5.3, PR #68 integrada; tag/release `v0.5.3` no mesmo commit |
 | Runtime | Spring Boot 4.1.3; bytecode Java 26; imagem/CI Temurin 27.0.1.1+4 |
@@ -108,8 +109,8 @@ os seus procedimentos já são executados pelo sistema.
   no contrato/dica acessível. Início/fuso não aparecem como aviso permanente.
 - ENGAJAMENTO_HABILITADO, padrão true, desliga coleta após reinício, mantendo
   descarte. Workflow local preparado para V18 e backup pré-migration.
-  pom permanece 0.5.3; candidata futura 0.5.4. Nenhum workflow remoto,
-  migration operacional, push, PR ou deploy realizado neste lote.
+  pom permanece 0.5.3; candidata futura 0.5.4. CI remoto será disparado pela PR para develop; nenhum
+  acesso/migration operacional ou deploy é parte desta preparação.
 
 Validação local do refinamento:
 
@@ -143,8 +144,15 @@ deste checkpoint em commit documental próprio. Hooks de integridade ativos.
 Edições manuais de README.md, .gitattributes, package-info.java da raiz e
 exclusão de CHANGELOG.md preservadas fora dos commits; não são parte do lote.
 
-Próximo checkpoint: revisão dos commits locais e push quando autorizado;
-CI/runtime no PostgreSQL 16 e revisão antes da integração/publicação.
+Correção de 04/12: 02980b5 troca Long::sum por computeIfPresent na soma de
+páginas, removendo a origem dos dois avisos de nulabilidade do editor.
+Compilação e dez testes HTTP aprovados em cópia isolada, sem alterar o JaCoCo
+acadêmico. Evidência: warning-null-safety-20261204.log na pasta do refinamento.
+
+Próximo checkpoint: inspeção do SHA final em clone limpo pelo adaptador Verifly,
+sem backup nem alteração de gates; depois push e PR para develop. CI deve
+validar PostgreSQL 16/Linux e scanners. A inspeção local não substitui esses
+gates. Main, versão do POM, tag e deploy continuam inalterados nesta etapa.
 Persistência de aceite dos Termos de Uso permanece em lote futuro separado.
 
 ### Validação do protótipo de Termos de Uso
@@ -171,8 +179,8 @@ em `%LOCALAPPDATA%\Biblioteca\Evidencias\release-053-20261201-849a49fc`.
 ### Próximo passo e riscos preservados
 
 Revisão humana da integração de Engajamento; persistência/validação dos aceites
-somente em lote posterior definido. Commits locais autorizados e separados por função; push, PR e deploy deste
-incremento ainda não solicitados. Preservar stash e arquivos acadêmicos.
+somente em lote posterior definido. Commits locais, push e PR para develop autorizados, sem autorização de merge
+nesta etapa; main, release e deploy ficam para aprovação posterior. Preservar stash e arquivos acadêmicos.
 
 A auditoria anterior concluiu os lotes locais principais e duas extras:
 barreira Java corrigida; reconstrução histórica bare independente verificada,

@@ -642,5 +642,5 @@ Isso não equivale a uma sessão E2E de produção ou teste de carga operacional
 Revisão humana: abrir Engajamento com contas sintéticas, navegar nas páginas,
 aguardar sinais ativos e sincronizar; comparar totais e resposta do endpoint.
 Commits locais separados por função; testes acompanham cada mudança e os
-contratos ficam no commit documental. Push, publicação e release dependem
-de autorização. O checkpoint registra os SHAs e as validações pendentes.
+contratos ficam no commit documental. Push e PR para develop autorizados em 04/12; publicação e release dependem
+de autorização posterior. O checkpoint registra os SHAs e as validações pendentes.
