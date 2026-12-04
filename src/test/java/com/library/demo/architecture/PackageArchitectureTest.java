@@ -86,6 +86,13 @@ class PackageArchitectureTest {
                         "com.library.demo.acervo.compatibilidade.persistencia");
 
         private static final Map<String, Set<String>> PACOTES_POR_MODULO = Map.ofEntries(
+                        Map.entry("engajamento", Set.of(
+                                        "com.library.demo.engajamento",
+                                        "com.library.demo.engajamento.dominio",
+                                        "com.library.demo.engajamento.aplicacao",
+                                        "com.library.demo.engajamento.persistencia",
+                                        "com.library.demo.engajamento.web",
+                                        "com.library.demo.engajamento.configuracao")),
                         Map.entry("suporte", Set.of(
                                         "com.library.demo.suporte",
                                         "com.library.demo.suporte.aplicacao",
@@ -269,11 +276,33 @@ class PackageArchitectureTest {
                                                 + String.join("\n", violacoes));
         }
 
+        /** Telemetria observa a circulação; a circulação não depende da disponibilidade da telemetria. */
+        @Test
+        void engajamentoMantemFronteirasDeHttpEPersistencia() throws IOException {
+                List<String> violacoes = new ArrayList<>();
+                for (Path arquivo : arquivosJava()) {
+                        String conteudo = Files.readString(arquivo, StandardCharsets.UTF_8);
+                        String pacote = extrairPackage(conteudo);
+                        if (pacote == null) continue;
+                        boolean httpColeta = pacote.startsWith("com.library.demo.engajamento.web");
+                        boolean circulacao = pacote.startsWith("com.library.demo.reserva")
+                                        || pacote.startsWith("com.library.demo.emprestimo");
+                        if (httpColeta && conteudo.contains("import com.library.demo.engajamento.persistencia.")) {
+                                violacoes.add(relativo(arquivo) + " -> HTTP usa persistência diretamente");
+                        }
+                        if (circulacao && conteudo.contains("import com.library.demo.engajamento.")) {
+                                violacoes.add(relativo(arquivo) + " -> circulação depende de telemetria");
+                        }
+                }
+                assertTrue(violacoes.isEmpty(), () -> String.join("\n", violacoes));
+        }
+
         @Test
         void compartilhadoNaoDeveDependerDeModulosDeNegocio()
                         throws IOException {
                 Set<String> modulosDeNegocio = Set.of(
                                 "observabilidade",
+                                "engajamento",
                                 "acervo",
                                 "biblioteca",
                                 "suporte",

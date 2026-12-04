@@ -24,6 +24,13 @@ if [ "${#REMEMBER_ME_KEY}" -lt 32 ]; then
   false
 fi
 
+# Chave operacional sem segredo: não aceitar valores ambíguos no interruptor de coleta.
+export ENGAJAMENTO_HABILITADO="${ENGAJAMENTO_HABILITADO:-true}"
+case "$ENGAJAMENTO_HABILITADO" in
+  true|false) ;;
+  *) echo "ENGAJAMENTO_HABILITADO deve ser true ou false." >&2; exit 1 ;;
+esac
+
 # Validar o canal antes de interromper a versão atual. Nunca imprimir valores.
 SUPORTE_EMAIL_HABILITADO="${SUPORTE_EMAIL_HABILITADO:-false}"
 SUPORTE_SMTP_PORT="${SUPORTE_SMTP_PORT:-587}"
@@ -258,6 +265,7 @@ iniciar_aplicacao() {
     -e DEBUG=false \
     -e REMEMBER_ME_KEY="$REMEMBER_ME_KEY" \
     -e PORTAL_ADMIN_IDS="${PORTAL_ADMIN_IDS:-}" \
+    -e ENGAJAMENTO_HABILITADO \
     -e SUPORTE_EMAIL_HABILITADO \
     -e SUPORTE_EMAIL_REMETENTE \
     -e SUPORTE_EMAIL_DESTINATARIO \

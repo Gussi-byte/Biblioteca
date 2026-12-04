@@ -35,6 +35,7 @@
     & .portal-faq__item summary > i,
     & .portal-feedback__icon,
     & .portal-feedback__status { color: #e0d2f1; background: #393149; }
+    & .portal-feedback__status:is(:hover, :focus-visible) { color: #f4edff; background: #51435f; border-color: #ac94c5; }
     & .portal-faq__item[open] { border-color: #9281a7; }
     & .library-card__details,
     & .library-card__details-mark,

@@ -4,9 +4,10 @@ Para preparar o ambiente local, siga [Instalar e executar](Guia_Dev.md).
 
 ## Banco e portas
 
-PostgreSQL 16 é o banco operacional. O schema esperado é **V16**, que inclui
-`preferencias_portal_usuario` para salvar o tema da conta. A candidata 0.5.3
-não acrescenta migrations; confirme o estado remoto no deploy. Hibernate usa `ddl-auto=validate`.
+PostgreSQL 16 é o banco operacional. Produção 0.5.3 usa **V16**.
+A candidata 0.5.4 acrescenta **V17** (engajamento) e **V18** (índice dos cadastros).
+O deploy candidato exige V18 e preserva o backup anterior à migration.
+Hibernate permanece com `ddl-auto=validate`. Não editar migrations aplicadas.
 
 - Comuns: [db/migration](../../src/main/resources/db/migration).
 - Específicas: [db/migration-postgresql](../../src/main/resources/db/migration-postgresql).
@@ -158,3 +159,25 @@ A aplicação já limita os logs Docker a três arquivos de 10 MB. O arquivo opc
 `docker-compose-db-logs.yml` prepara esse limite para o PostgreSQL, mas não é
 ativado pelo deploy. Aplicá-lo pode reiniciar o banco: combinar com a infraestrutura,
 validar backup/restore e planejar a parada antes. Ele não limita dados/WAL do banco.
+
+## Engajamento: operação e retenção
+
+`ENGAJAMENTO_HABILITADO` é um booleano operacional, sem segredo; padrão
+`true`. O workflow preparado aceita a variável de repositório de mesmo nome.
+`false` desliga a coleta após reinício, mantendo a limpeza dos dados antigos.
+Não é necessário cadastrar nova senha/token para essa funcionalidade.
+
+A limpeza roda na inicialização e a cada cinco minutos: detalhes com 30 dias
+ou mais e totais com 90 dias ou mais. Cada passagem é limitada; pendências
+são retomadas e sinalizadas. A consulta administrativa usa só sete dias e
+não carrega históricos individuais. Os logs técnicos mantêm sua política
+separada de sete dias.
+
+Se a coleta falhar, novas gravações aguardam 30 segundos e depois podem
+ser tentadas novamente. Consulta e limpeza continuam independentes. Não há
+fila de reenvio: o painel informa quando os totais podem estar incompletos.
+A primeira tentativa ainda depende do tempo de resposta do banco.
+
+Antes da publicação: backup, validação de V16→V18 no PostgreSQL 16 operacional,
+revisão humana e CI. A verificação local em PostgreSQL efêmero 18 não substitui
+a validação da versão/volume/papel usados na infraestrutura real.

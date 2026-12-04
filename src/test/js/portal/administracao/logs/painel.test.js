@@ -20,7 +20,12 @@ test('painel carrega ao abrir a aba e sincroniza diário/gráfico sem aceitar re
   const raiz = no();
   raiz.dataset = { endpoint: '/portal/administracao/logs/dados', serieEndpoint: '/portal/administracao/logs/serie' };
   raiz.querySelectorAll = () => [];
-  const aba = { hidden: true };
+  const animacoes = [];
+  raiz.classList.contains = classe => classe === 'ops-logs';
+  raiz.children = Array.from({ length: 3 }, () => ({
+    animate(quadros) { animacoes.push(quadros); return { cancel() {} }; },
+  }));
+  const aba = { hidden: true, children: [raiz] };
   raiz.closest = () => aba;
   const formulario = raiz.querySelector('[data-ops-filters]');
   formulario.elements = Object.fromEntries(['de', 'ate', 'nivel', 'metodo', 'busca'].map(nome => [nome, { value: '' }]));
@@ -64,6 +69,7 @@ test('painel carrega ao abrir a aba e sincroniza diário/gráfico sem aceitar re
   assert.equal(raiz.querySelector('[data-ops-refresh]').disabled, false);
   iniciarLogs(raiz);
   assert.equal(chamadas.length, 2, 'Inicialização repetida não duplica listeners/consultas');
+  assert.equal(animacoes.length, 0, 'Carregamento inicial não repete a entrada da aba');
 
   // Trocar os filtros durante a paginação deve cancelar a consulta anterior.
   raiz.querySelector('[data-ops-next]').listeners.click();
@@ -87,8 +93,33 @@ test('painel carrega ao abrir a aba e sincroniza diário/gráfico sem aceitar re
   assert.equal(chamadas[4].url.searchParams.has('metodo'), false);
   const intervalo = chamadas[4].url.searchParams;
   assert.equal(Date.parse(intervalo.get('ate')) - Date.parse(intervalo.get('de')), 3_600_000);
+  assert.equal(animacoes.length, 0, 'A entrada aguarda o gráfico e o diário terminarem');
   await responder(chamadas[4], { requisicoes: 1, serie: [] });
+  assert.equal(animacoes.length, 3, 'Sincronizar repete a entrada de todos os blocos visíveis');
   assert.equal(raiz.querySelector('[data-ops-count]').textContent, '1 registros encontrados');
   assert.equal(raiz.querySelector('[data-ops-refresh]').attrs['aria-busy'], 'false');
   assert.equal(raiz.querySelector('[data-ops-print]').disabled, false);
+
+  // Paginar atualiza o conteúdo sem repetir o efeito reservado à sincronização.
+  raiz.querySelector('[data-ops-next]').listeners.click();
+  await responder(chamadas[5], resposta(7, 1));
+  await responder(chamadas[6], { requisicoes: 7, serie: [] });
+  assert.equal(animacoes.length, 3);
+
+  // Se a pessoa sair da aba antes da resposta, os dados atualizam sem animar a área oculta.
+  formulario.listeners.submit({ preventDefault() {} });
+  aba.hidden = true;
+  await responder(chamadas[7], resposta(9));
+  await responder(chamadas[8], { requisicoes: 9, serie: [] });
+  assert.equal(raiz.querySelector('[data-ops-metric="requisicoes"]').textContent, '9');
+  assert.equal(animacoes.length, 3);
+
+  // Erros da rede preservam a leitura anterior e não simulam uma entrada bem-sucedida.
+  aba.hidden = false;
+  formulario.listeners.submit({ preventDefault() {} });
+  chamadas[9].resolve(new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(raiz.querySelector('[data-ops-metric="requisicoes"]').textContent, '9');
+  assert.equal(animacoes.length, 3);
+  assert.equal(raiz.querySelector('[data-ops-state]').hidden, false);
 });

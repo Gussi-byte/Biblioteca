@@ -9,7 +9,7 @@ import { iniciarAbasAdministracao } from "../../../main/resources/static/js/port
 
 
 test("abas administrativas alternam painéis locais com ARIA, foco e teclado", () => {
-  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'feedback'];
+  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'engajamento'];
   const abas = nomes.map(nome => {
     const atributos = { 'aria-selected': nome === nomes[0] ? 'true' : 'false' };
     return { dataset: { adminTab: nome }, eventos: {}, focos: 0,
@@ -51,8 +51,8 @@ test("abas administrativas alternam painéis locais com ARIA, foco e teclado", (
 });
 
 test("abas em preparação recebem foco explicativo sem abrir painéis por clique, teclado ou atalho", () => {
-  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'logs', 'feedback'];
-  const indisponiveis = new Set(['usuarios', 'bibliotecas', 'feedback']);
+  const nomes = ['visao-geral', 'usuarios', 'bibliotecas', 'relatorios', 'logs', 'engajamento'];
+  const indisponiveis = new Set(['usuarios', 'bibliotecas']);
   const abas = nomes.map(nome => {
     const atributos = { 'aria-selected': nome === 'usuarios' ? 'true' : 'false',
       'aria-disabled': String(indisponiveis.has(nome)) };
@@ -92,6 +92,8 @@ test("abas em preparação recebem foco explicativo sem abrir painéis por cliqu
   assert.equal(abas[3].getAttribute('aria-selected'), 'true');
   abas[4].eventos.click();
   assert.deepEqual(painelAtivo(), ['logs']);
+  abas[5].eventos.click();
+  assert.deepEqual(painelAtivo(), ['engajamento']);
 });
 
 test("menu mobile mantém foco, ARIA e rolagem consistentes ao fechar ou mudar para desktop", () => {

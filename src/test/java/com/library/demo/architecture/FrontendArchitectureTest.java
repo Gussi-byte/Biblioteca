@@ -139,7 +139,8 @@ class FrontendArchitectureTest {
                         "css/pages/cadastro/registration.css",
                         "css/pages/cadastro/responsive.css",
                         "css/components/portal-theme.css",
-                        "css/components/portal-theme/auth.css");
+                        "css/components/portal-theme/auth.css",
+                        "css/components/portal/termos-uso.css");
 
         private static final List<String> MODULOS_CSS_INDEX = List.of(
                         "css/pages/index/foundation.css",

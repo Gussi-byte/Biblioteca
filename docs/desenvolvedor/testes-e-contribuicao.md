@@ -96,3 +96,27 @@ Não versione secrets, dumps, logs, gerados, uploads novos ou `node_modules`.
 Verifly inspeciona o **SHA commitado com árvore limpa**. Doctor não aprova código.
 Use checkout isolado para preservar documentos locais; não oculte arquivos nem
 relaxe gates. PR deve informar mudança, testes, limites e recuperação.
+
+## Engajamento (candidata 0.5.4)
+
+`EngajamentoHttpTest` cobre permissões globais, CSRF, registros próprios e
+falha da coleta. `EngajamentoPersistenciaTest` testa upgrade V16→V18,
+concorrência, retenção, limpeza em lotes e fuso. As demais classes da pasta
+`engajamento` verificam regras de visita e troca de conta entre abas.
+`ColetaEngajamentoServiceTest` cobre pausa e retomada após falhas.
+`RegistroNavegacaoEngajamentoTest` cobre sinais repetidos e logout simultâneo.
+`CorpoHttpLimitadoTest` valida a leitura limitada usada pelo sinal de atividade
+(1 KiB) e pelo suporte (32 KiB). A arquitetura impede HTTP de acessar
+persistência diretamente e impede a circulação de depender da telemetria.
+
+A matriz usa H2 por padrão. PostgreSQL é opcional e só aceita um banco
+sintético exclusivo em localhost chamado `engajamento_testes`, usuário
+`engajamento_teste`; requer porta definida pelo ensaio. Passe a propriedade
+`-Dengajamento.teste.postgres=jdbc:postgresql://127.0.0.1:<porta>/engajamento_testes`.
+Não apontar para o banco local de trabalho ou importar Auth.env. Sem essa
+opção, os casos PostgreSQL são ignorados explicitamente; H2 sozinho não prova
+compatibilidade operacional. Os dados e schemas do teste são sintéticos.
+
+Preserve o JaCoCo acadêmico: nesta etapa os testes usaram `-Djacoco.skip=true`
+em cópia temporária de fontes, sem compartilhar target com o IDE. Essa suíte
+não atualiza os percentuais de cobertura publicados anteriormente.
