@@ -2,19 +2,21 @@
 
 ## Checkpoint
 
-**04/12/2026 — produção 0.5.3; incrementos da candidata 0.5.4 em preparação para PR de develop.**
+**04/12/2026 — produção 0.5.3; PR #69 integrada em develop; pacote candidato 0.5.4 em preparação para main.**
 A liberação anterior foi concluída. A coleta real de Engajamento foi autorizada
 para desenvolvimento local. Termos de Uso continuam como protótipo visual,
 sem persistência/validação do aceite ou notificação automática de versão.
-Push da feature e PR para develop autorizados em 04/12; integração em main,
-release e deploy permanecem para uma etapa posterior.
+PR #69 revisada pelo usuário e integrada em develop em 04/12. Preparação da
+release 0.5.4 autorizada; main exige uma aprovação registrada de colaborador
+na PR de release, além do CI. Tag e GitHub Release só após deploy aprovado.
 
 ### Git, versão e publicação
 
 | Estado | Referência conferida |
 | --- | --- |
 | Clone ativo | `C:\Pasta_programador\Biblioteca` |
-| Base do novo trabalho | `feature/multibiblioteca`, base `540e37c5b3a9c72267f6e9d46dde8d8c1d54c164`; commits de termos e engajamento; preparação de envio e PR para develop autorizada |
+| Integração atual | PR #69, oito commits da feature; merge em develop `b9ebe35c053b222a02eb98d9efcecc9810b41b71` |
+| Preparação da release | Branch `release/0.5.4` a partir de develop; POM 0.5.4, Flyway V18; main/produção ainda na 0.5.3 |
 | Branches após a liberação | main, develop e feature/multibiblioteca sincronizadas no SHA acima; consultar refs antes de operar |
 | Produção e release | 0.5.3, PR #68 integrada; tag/release `v0.5.3` no mesmo commit |
 | Runtime | Spring Boot 4.1.3; bytecode Java 26; imagem/CI Temurin 27.0.1.1+4 |
@@ -109,8 +111,8 @@ os seus procedimentos já são executados pelo sistema.
   no contrato/dica acessível. Início/fuso não aparecem como aviso permanente.
 - ENGAJAMENTO_HABILITADO, padrão true, desliga coleta após reinício, mantendo
   descarte. Workflow local preparado para V18 e backup pré-migration.
-  pom permanece 0.5.3; candidata futura 0.5.4. CI remoto será disparado pela PR para develop; nenhum
-  acesso/migration operacional ou deploy é parte desta preparação.
+  POM da candidata atualizado para 0.5.4. CI da PR #69 aprovado; nenhum
+  acesso/migration operacional ou deploy foi realizado neste incremento.
 
 Validação local do refinamento:
 
@@ -141,18 +143,29 @@ Consolidação local autorizada em 03/12: commits separados de Termos/identidade
 (fc5c0b4), componentes administrativos (4c9e39a), coleta e schema (898525e),
 painel real (adea951) e controle operacional de deploy (8af038c), seguidos
 deste checkpoint em commit documental próprio. Hooks de integridade ativos.
-Edições manuais de README.md, .gitattributes, package-info.java da raiz e
-exclusão de CHANGELOG.md preservadas fora dos commits; não são parte do lote.
+Edições manuais de README.md e package-info.java da raiz e exclusão local de
+CHANGELOG.md preservadas no clone original; não são parte do lote. O erro
+local de .gitattributes foi corrigido para voltar ao conteúdo já versionado.
+Versão e changelog da release são preparados em clone separado.
 
 Correção de 04/12: 02980b5 troca Long::sum por computeIfPresent na soma de
 páginas, removendo a origem dos dois avisos de nulabilidade do editor.
 Compilação e dez testes HTTP aprovados em cópia isolada, sem alterar o JaCoCo
 acadêmico. Evidência: warning-null-safety-20261204.log na pasta do refinamento.
 
-Próximo checkpoint: inspeção do SHA final em clone limpo pelo adaptador Verifly,
-sem backup nem alteração de gates; depois push e PR para develop. CI deve
-validar PostgreSQL 16/Linux e scanners. A inspeção local não substitui esses
-gates. Main, versão do POM, tag e deploy continuam inalterados nesta etapa.
+Validação final da PR #69 no SHA b799315: adaptador oficial Verifly aprovado
+em clone limpo, sem backup; 597 casos Java, 586 aprovados e 11 condicionais
+ignorados (nove variantes PostgreSQL de Engajamento, um PostgreSQL opt-in e
+um teste de retenção condicionado ao ambiente). JavaScript: 256 aprovados.
+CI [47374916768](https://github.com/Gussi-byte/Biblioteca/actions/runs/47374916768)
+aprovado, incluindo PostgreSQL 16/Linux, proteções, npm e scan do JAR.
+Evidência local: %TEMP%\biblioteca-pr-054-b14488ff/verifly-result.json.
+
+Próximo checkpoint: PR da release para main com CI, scan e smokes Docker
+novo/legado. A proteção de main exige uma revisão registrada; a aprovação da
+PR #69 não dispensa esse gate. Depois do merge aprovado, acompanhar deploy e
+promoção do digest. Criar v0.5.4 e GitHub Release somente no SHA implantado;
+preservar v0.5.3 e evitar publicar antecipadamente como versão estável.
 Persistência de aceite dos Termos de Uso permanece em lote futuro separado.
 
 ### Validação do protótipo de Termos de Uso
@@ -179,8 +192,8 @@ em `%LOCALAPPDATA%\Biblioteca\Evidencias\release-053-20261201-849a49fc`.
 ### Próximo passo e riscos preservados
 
 Revisão humana da integração de Engajamento; persistência/validação dos aceites
-somente em lote posterior definido. Commits locais, push e PR para develop autorizados, sem autorização de merge
-nesta etapa; main, release e deploy ficam para aprovação posterior. Preservar stash e arquivos acadêmicos.
+somente em lote posterior definido. PR #69 aprovada e integrada; preparação da release autorizada. A PR de main
+ainda exige revisão registrada e todos os gates de publicação. Preservar stash e arquivos acadêmicos.
 
 A auditoria anterior concluiu os lotes locais principais e duas extras:
 barreira Java corrigida; reconstrução histórica bare independente verificada,

@@ -620,8 +620,8 @@ adaptação H2 fica no mesmo adaptador. Nenhuma dependência foi adicionada.
   falhas HTTP continuam registradas. Nenhum endpoint Actuator novo foi exposto.
 
 O interruptor operacional é `ENGAJAMENTO_HABILITADO`, padrão true. Desligar
-não suspende o descarte. Não requer secret novo. A versão do pom permanece
-0.5.3 até a preparação autorizada da release 0.5.4. Não executar migration,
+não suspende o descarte. Não requer secret novo. A preparação autorizada da release
+0.5.4 atualiza o POM; a versão em produção depende do deploy aprovado. Não executar migration,
 publicação ou carga na base real como parte de testes.
 
 ### Verificação e próximo checkpoint

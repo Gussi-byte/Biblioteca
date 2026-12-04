@@ -1,6 +1,6 @@
 # Documentação do projeto
 
-Referência do código: **0.5.3**. Fluxo principal de integridade consolidado
+Referência do código candidato: **0.5.4**. Fluxo principal de integridade consolidado
 localmente em 30/11/2026; produção, testes e pendências constam do
 [checkpoint](codex/contexto-e-arquitetura.md#checkpoint).
 

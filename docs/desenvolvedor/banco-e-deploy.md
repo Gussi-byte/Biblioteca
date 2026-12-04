@@ -144,8 +144,9 @@ atual, mas não envia e-mail. A prontidão inclui HTML completo de suporte.
 Após deploy aprovado, faça um envio de teste autorizado e confira a caixa
 de destino. O teste local não garante credenciais/rede do servidor remoto.
 
-A tag Git e a GitHub Release `v0.5.3` devem apontar para o SHA de main aprovado
-e implantado. Preservar `v0.5.2`; preparação/PR não equivale a nova release.
+A tag Git e a GitHub Release `v0.5.4` devem apontar para o SHA de main aprovado
+e implantado. Preservar as versões anteriores, inclusive `v0.5.3`.
+Preparação/PR não equivale a nova release; a imagem também deve usar 0.5.4.
 
 ## Limites dos logs
 
