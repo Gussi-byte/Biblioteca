@@ -4,6 +4,9 @@ Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
 ## [0.5.4 Experimental] - Em preparação
 
+### Segurança da imagem
+- Atualização dos pacotes OpenSSL e BusyBox para corrigir os alertas encontrados na análise da imagem candidata.
+
 ### Novidades
 
 - Quem administra o portal pode acompanhar acessos, tempo de uso, retornos e

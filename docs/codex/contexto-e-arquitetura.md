@@ -20,7 +20,7 @@ na PR de release, além do CI. Tag e GitHub Release só após deploy aprovado.
 | Branches após a liberação | main, develop e feature/multibiblioteca sincronizadas no SHA acima; consultar refs antes de operar |
 | Produção e release | 0.5.3, PR #68 integrada; tag/release `v0.5.3` no mesmo commit |
 | Runtime | Spring Boot 4.1.3; bytecode Java 26; imagem/CI Temurin 27.0.1.1+4 |
-| Correção de OpenSSL | `a31303a`: libcrypto3, libssl3 e openssl no mínimo 3.5.9-r2, conforme gate Docker documentado no workflow |
+| Correção de OpenSSL | `a31303a`: libcrypto3, libssl3 e openssl no mínimo 3.5.9-r2, conforme gate Docker documentado no workflow; a candidata 0.5.4 eleva OpenSSL para 3.5.10-r0 e BusyBox para 1.37.0-r32 após o scan da PR #70 |
 | CI e deploy anteriores | CI `46689738821`, diagnóstico SSH `46686697027`, implantação `46692033005` aprovados |
 | Imagem liberada | `ghcr.io/gussi-byte/biblioteca@sha256:0da598e0a46956d307d0c7e0e5ebdd50798bea97350c2976c728b72a05f8bd40` |
 

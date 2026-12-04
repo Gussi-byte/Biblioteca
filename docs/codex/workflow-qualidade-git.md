@@ -172,10 +172,18 @@ o mesmo contêiner esperando substituir a JVM embutida na imagem.
 Ajustes mínimos apk de brotli/expat/OpenSSL corrigem CVEs de pacotes já herdados;
 não removê-los sem provar que a base nova contém as versões corrigidas.
 Em 01/12, o Trivy da candidata bloqueou CVE-2026-124709 em libcrypto3, libssl3 e
-openssl 3.5.9-r1. O Dockerfile exige os três em >=3.5.9-r2, conforme
+openssl 3.5.9-r1. O Dockerfile passou a exigir os três em >=3.5.9-r2, conforme
 [secdb oficial Alpine 3.24](https://secdb.alpinelinux.org/v3.24/main.json).
 A correção mantém os digests Temurin e deve passar por novo scan e pelos dois
 smokes Docker; a aprovação anterior ao ajuste não cobre o novo SHA.
+
+Em 04/12, a PR #70 (CI 47379169133) identificou CVE-2026-107494 em
+OpenSSL 3.5.9-r2 e CVE-2026-140044 em BusyBox 1.37.0-r31. A candidata
+0.5.4 exige libcrypto3/libssl3/openssl >=3.5.10-r0 e
+busybox/busybox-binsh/ssl_client >=1.37.0-r32, conforme a mesma base oficial.
+A mudança invalida a camada apk em cache; preservar os digests Temurin, os
+scanners bloqueantes e ambos os smokes. O relatório anterior ao patch não
+aprova a imagem corrigida; conferir a nova execução antes do merge.
 
 O Dockerfile copia somente src/main no estágio Java; testes seguem no job
 obrigatório do CI. Não reintroduzir COPY src ou skip de testes no job testes.
