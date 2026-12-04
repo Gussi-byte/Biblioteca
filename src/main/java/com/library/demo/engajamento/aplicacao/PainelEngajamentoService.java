@@ -43,7 +43,7 @@ public class PainelEngajamentoService {
         for (var registro : dados.paginas()) {
             var dia = registro.hora().atZone(fuso).toLocalDate();
             dias.computeIfPresent(dia, (chave, total) -> total + registro.quantidade());
-            if (paginas.containsKey(registro.codigo())) paginas.merge(registro.codigo(), registro.quantidade(), Long::sum);
+            paginas.computeIfPresent(registro.codigo(), (chave, total) -> total + registro.quantidade());
         }
         var uso = new ArrayList<PainelEngajamento.UsoHora>();
         long base = 0, galeria = 0, biblioteca = 0, reserva = 0, entradas = 0;
