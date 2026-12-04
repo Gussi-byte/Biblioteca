@@ -2,138 +2,217 @@
 
 ## Checkpoint
 
-**30/11/2026 — preparação da PR de integridade para develop; deploy adiado.**
-As nove etapas têm resultado e risco residual registrados. Isso não significa
-que todas estejam concluídas operacionalmente ou que o deploy esteja aprovado.
-Etapa extra 10 corrigida localmente: a barreira distingue generics/literais Java de markup. Etapa 11 mitigada com repositório histórico bare independente e diferença preservada; o HEAD exato da cópia danificada não foi recuperado. Termos de uso permanecem planejados.
+**04/12/2026 — produção 0.5.3; PR #69 integrada em develop; pacote candidato 0.5.4 em preparação para main.**
+A liberação anterior foi concluída. A coleta real de Engajamento foi autorizada
+para desenvolvimento local. Termos de Uso continuam como protótipo visual,
+sem persistência/validação do aceite ou notificação automática de versão.
+PR #69 revisada pelo usuário e integrada em develop em 04/12. Preparação da
+release 0.5.4 autorizada; main exige uma aprovação registrada de colaborador
+na PR de release, além do CI. Tag e GitHub Release só após deploy aprovado.
 
 ### Git, versão e publicação
 
 | Estado | Referência conferida |
 | --- | --- |
-| Clone ativo | `C:\Pasta_programador\Biblioteca`, uma worktree |
-| Patch local | `patch/integridade-2026-11-30`, HEAD `fb68429fb9577f0b58bec850a42b47e55492ba52` |
-| Commits anteriores da patch | `f229e46` gate SQL; `7f2fa89` ensaio de recuperação/papéis; `fb68429` retenção |
-| Mudanças locais ainda não commitadas | Build/imagens, escala/testes e consolidação dos guias; preservar import removido pelo usuário em ReversaoGestaoUsuarioServiceTest |
-| develop e feature/multibiblioteca | Refs locais em `155456af5621d970ad171415da6106576422441e`, PR #65 |
-| main remota | `ae16a491eacbf5668222334d73e2fa58e60dcf62`, PR #63; conferida pelo conector GitHub em 30/11 |
-| Versão do código | POM 0.5.3, Spring Boot 4.1.3, bytecode Java 26; CI/imagem exigem Temurin 27.0.1.1+4 |
-| Produção | Última versão confirmada no histórico: 0.5.2; implantação saudável da 0.5.3 não comprovada nesta auditoria |
+| Clone ativo | `C:\Pasta_programador\Biblioteca` |
+| Integração atual | PR #69, oito commits da feature; merge em develop `b9ebe35c053b222a02eb98d9efcecc9810b41b71` |
+| Preparação da release | Branch `release/0.5.4` a partir de develop; POM 0.5.4, Flyway V18; main/produção ainda na 0.5.3 |
+| Branches após a liberação | main, develop e feature/multibiblioteca sincronizadas no SHA acima; consultar refs antes de operar |
+| Produção e release | 0.5.3, PR #68 integrada; tag/release `v0.5.3` no mesmo commit |
+| Runtime | Spring Boot 4.1.3; bytecode Java 26; imagem/CI Temurin 27.0.1.1+4 |
+| Correção de OpenSSL | `a31303a`: libcrypto3, libssl3 e openssl no mínimo 3.5.9-r2, conforme gate Docker documentado no workflow; a candidata 0.5.4 eleva OpenSSL para 3.5.10-r0 e BusyBox para 1.37.0-r32 após o scan da PR #70 |
+| CI e deploy anteriores | CI `46689738821`, diagnóstico SSH `46686697027`, implantação `46692033005` aprovados |
+| Imagem liberada | `ghcr.io/gussi-byte/biblioteca@sha256:0da598e0a46956d307d0c7e0e5ebdd50798bea97350c2976c728b72a05f8bd40` |
 
-O repositório foi confirmado público em 30/11. Não copiar Auth.env, logs,
-backups, dados pessoais ou evidências privadas para os guias. Main conter a
-PR de release não comprova deploy/tag estável. O workflow remoto ainda não
-contém DOCKER_BUILD_RECORD_UPLOAD=false; a proteção está na patch.
-A retomada autoriza organizar commits, publicar a patch e abrir PR para develop.
-A decisão mais recente adia merge, deploy, tag/release 0.5.3 e limpeza de branches.
-A disponibilidade do SSH foi informada pela infraestrutura; não foi testada nesta retomada.
-Ngrok permanece encerrado conforme o histórico; não foi iniciado para validar.
+Na liberação anterior, scan SO/JAR sem HIGH/CRITICAL e resposta HTTP completa
+em /portal, /portal/bibliotecas e /portal/suporte. Essas evidências não aprovam
+a árvore atual. Último Verifly da release: `20261201T161509Z-69b2d8fa`, para
+a31303a; 548 casos Java, 546 aprovados/dois ignorados, 200 JavaScript.
+Repositório tornado privado pelo usuário. Não mudar visibilidade ou regras.
+Ngrok encerrado. Auth.env não deve ser aberto, analisado ou versionado.
 
-### Retomada para revisão em develop
+### Incremento atual: Termos de Uso
 
-Lote de publicação: build/contexto Docker, cinco imagens sem perda, processamento
-em lotes com regressões de escala, correção da barreira Java e guias consolidados.
-O import sem uso removido pelo usuário e a exclusão do relatório histórico são
-preservados. O documento de acompanhamento continua local/ignorado.
+- Cadastro: checkbox demonstrativo desmarcado entre confirmar senha e criar
+  conta; não obrigatório, sem name e sem envio no payload.
+- FAQ: acesso à mesma minuta na pergunta sobre proteção de dados.
+- Metadados: fontes de 1rem; UEG somente como vínculo acadêmico; vigência
+  “Em análise para 2027”. Demais dados indefinidos marcados “Em análise”.
+  Box de rascunho removido pelo usuário; descrição acessível ligada à versão.
+- Fragmento compartilhado com vinte tópicos do texto fornecido; versão 0.1,
+  data da minuta e pendências visíveis. Revisão textual: 90 cláusulas principais, treze definições e nove referências com
+  numeração 1.1, 1.2 etc., sem marcadores entre chaves. A introdução explica
+  a manifestação de aceite e distingue a demonstração de assinatura contratual.
+  Não é termo oficial nem certificação.
+- Dialog nativo com foco, Escape, leitura por tópicos e temas claro/escuro.
+  Sem JS, o documento continua na página. Nenhuma biblioteca recebe white label
+  novo ou alteração de permissões.
+- Nenhuma migration, rota/API ou dependência adicionada. Cadastro Google e
+  local preservados; nenhum aceite é persistido em banco ou navegador.
+- Futuro: revisão institucional/jurídica, dados do responsável, canais,
+  privacidade/retenção, publicação versionada, aceites local/OAuth/contas
+  existentes e distinção entre aviso editorial e novo aceite material.
 
-GitHub autenticado; main/develop/feature e patch remotas conferidas. Na abertura
-desta retomada não havia PR aberta nem tag/release v0.5.3. A versão pública mais
-recente continuava v0.5.2. Integridade Repository: 900 arquivos; 15 bundles CSS
-conferidos. A inspeção Verifly deve identificar o SHA consolidado; resultados
-anteriores não equivalem a aprovação deste commit. CI e revisão da PR devem ser
-conferidos antes de qualquer integração. Nenhuma permissão SSH ou gate foi reduzido.
+Contrato completo no [guia frontend](frontend-e-pipeline.md#termos-de-uso-escopo-visual-de-01122026).
+O plano de validação fornecido é referência de evolução, não prova de recursos
+já entregues. A minuta descreve condições propostas; não afirmar que todos
+os seus procedimentos já são executados pelo sistema.
 
-Próximo passo: revisar a PR para develop; depois retomar main/deploy com CI,
-scanners, runtime Docker, prontidão e rollback. Somente após comprovar a entrega,
-publicar v0.5.3 e sincronizar/limpar branches temporárias já integradas.
+### Incremento atual: Engajamento — refinamento de 03/12/2026
 
-### Resultado das etapas e pendências
+- Escopo: contas autenticadas, com ou sem vínculo institucional; visualizações
+  públicas somente agregadas. Detalhes por 30 dias, totais por 90 dias;
+  logs técnicos permanecem separados, com retenção de sete dias.
+- Pacote próprio por feature, com domínio, aplicação, persistência, web e
+  configuração. ColetaEngajamentoService concentra habilitação, pausa e
+  tratamento de indisponibilidade; o adaptador HTTP mantém identidade e
+  deduplicação, sem importar persistência. Reserva/empréstimo não importam
+  Engajamento. O interceptor observa a reserva própria concluída; essa
+  integração unilateral permanece explícita e coberta por teste de arquitetura.
+- V17/V18 aditivas e imutáveis neste refinamento. JDBC com escrita atômica,
+  índices, seis SELECTs por consulta de sete dias e descarte em lotes de até
+  mil visitas e mil agregados por tabela a cada cinco minutos/inicialização.
+  Atrasos têm indicador; o lote limita trabalho, não garante teto absoluto de
+  espaço quando a entrada supera a capacidade de limpeza.
+- Fuso America/Sao_Paulo; semana de cadastros domingo–sábado. Abas da mesma
+  sessão compartilham visita; sinais aceitos em menos de 25 segundos não
+  repetem a transação de atividade. Conta esperada, autenticação e CSRF
+  continuam validados. Duração usa relógio do servidor e atividade com foco,
+  sem somar abas inativas; o mapa usa picos amostrados a cada 30 segundos.
+- Funil começa em visita autenticada, inclusive sessão existente/remember-me,
+  e exige galeria → biblioteca → reserva própria concluída em ordem. Não
+  apresenta recarregamento como login novo. Entradas gerais independem da
+  galeria; retorno mede contas com mais de uma visita, não pessoas únicas ou
+  satisfação. Faixas de referência continuam provisórias.
+- Painel exige autorização global e no-store; atividade exige conta ativa,
+  CSRF e conta esperada. Corpo de atividade limitado a 1 KiB antes do JSON,
+  inclusive sem Content-Length. CorpoHttpLimitado também é usado pelo suporte,
+  preservando seus 32 KiB e resposta 400. Sem IP, e-mail, conteúdo de formulário,
+  token, query string ou URL livre nos agregados; catálogo de páginas fechado.
+- Falhas DAO/transacionais pausam novas gravações por 30 segundos, sem quebrar
+  página ou reserva já concluída. Atividade indisponível responde 503 sanitizado
+  para o backoff do cliente; desativação/conflito responde 409. Logout simultâneo
+  não gera 500. Não há fila durável: medições podem ser perdidas. Consulta e
+  limpeza não dependem dessa pausa. Amostragem recria controle ausente sem
+  sobrescrever o início original nem executar INSERT em cada ciclo saudável.
+- JDBC tem timeout de três segundos; gravações, quatro segundos. Isso não
+  limita a primeira espera por conexão nem isola o pool compartilhado. Há
+  redução de tentativas repetidas, não garantia de latência sob indisponibilidade
+  ou carga. Pausa/deduplicação em memória são locais à instância/sessão;
+  expansão para múltiplas réplicas exige avaliação específica.
+- Removido accessor sem consumidores e substituídos SELECTs integrais por
+  colunas explícitas. Nenhuma dependência Maven/npm adicionada; regras de negócio,
+  migrations e visual aprovado preservados neste refinamento.
+- UI consulta dados reais; exemplos ficam em fixtures. Sincronizar atualiza a
+  seção ativa, preserva janela/rolagem e repete a animação compartilhada;
+  filtros/setas não repetem o efeito. Respeita movimento reduzido. Mobile até
+  40rem usa textos curtos e mapa rolável com coluna Dia fixa. Sem medições:
+  aviso claro centralizado e células visuais zero; null continua distinguível
+  no contrato/dica acessível. Início/fuso não aparecem como aviso permanente.
+- ENGAJAMENTO_HABILITADO, padrão true, desliga coleta após reinício, mantendo
+  descarte. Workflow local preparado para V18 e backup pré-migration.
+  POM da candidata atualizado para 0.5.4. CI da PR #69 aprovado; nenhum
+  acesso/migration operacional ou deploy foi realizado neste incremento.
 
-| Etapa / achado | Resultado local | O que falta |
-| --- | --- | --- |
-| 1 · L01/L13 | Gate SQL falha de forma segura; valida saída, timeout, schema e prontidão, com rollback único | CI e prova operacional antes de publicar |
-| 2 · L02/L03 | Dump/restore sintético PostgreSQL 18.6/Windows: 25 tabelas, 17 sequências, constraints e dados conferidos | SSH, backup periódico externo, alertas e restore representativo PostgreSQL 16/Linux + uploads/configuração |
-| 3 · L04 | Modelo de migrador/runtime/backup testado em cluster próprio; dez recusas SQLSTATE 42501 | Inventário real e execução Flyway separada do Java; não trocar papéis antes de recuperação validada |
-| 4 · L05/L09 | Expiração do diário após sete dias, limites e falhas visíveis; override de logs Docker do banco opt-in | Operação real, políticas remotas/cache/GHCR e janela para eventual recriação do DB |
-| 5 · L06 | Target 253,32 → 122,84 MiB, com evidências preservadas e build limpo | Manter procedência; resultado antigo da raiz não é a suíte nova |
-| 6 · L07 | Cinco PNGs sem perda: −299.131 bytes; pixels/chunks/URLs e 14 uploads legados preservados | Conferir referências no banco e revisão visual final antes de deduplicar |
-| 7 · L08/L09 | Contexto CSS reduzido 98,84%; COPY Java produtivo; Maven sem falha mascarada; JARs equivalentes | Docker/Trivy, smokes novo/legado e três pares frios/quentes por revisão; não há ganho de tempo demonstrado |
-| 8 · L11/L12 | Jobs com Top100, cursor por biblioteca; listagens ampliadas sem N+1; candidatos grandes/dependências avaliados e mantidos | Paginação conjunta API/interface, EXPLAIN/carga PostgreSQL e concorrência multirréplica |
-| 9 · L10 | Guias e referências consolidados; verificação final do lote e decisão de estabilidade local | Integração e liberação condicionadas aos gates abaixo; não aceitar risco em nome do responsável |
+Validação local do refinamento:
 
-Expiração do diário depende de processo ativo e I/O: falha/parada pode atrasar
-exclusão; rotação por tamanho pode encurtar histórico. Não é backup nem trilha
-imutável. Retenção de dumps não cria backup. O ensaio usa SQL publicado,
-**não o motor Flyway/JPA**; a separação real de credenciais segue pendente.
-A instalação nova do Compose compartilha identidade com poderes elevados;
-atributos do banco já existente só podem ser afirmados após inventário.
-
-Os oito arquivos maiores têm consumidores e responsabilidades avaliados; não
-foram divididos por tamanho. Actuator tem auto-configuração/health/métricas e
-rotas restritas a ROLE_ADMINISTRADOR; não foi desativado. Devtools está ausente
-no JAR inspecionado. Nenhuma dependência foi adicionada/removida neste fluxo.
-
-### Evidências de teste e comparação
-
-| Evidência | Resultado / alcance |
+| Verificação | Evidência e limite |
 | --- | --- |
-| Java completo, etapa 8 | clean verify isolado: 548 casos/100 suítes; 546 aprovados, zero falhas/erros; dois ignorados (PostgreSQL opt-in e symlink Windows); parede 242,143 s |
-| Fontes finais | 878 arquivos comparados por SHA-256 com a cópia validada; zero divergências ao iniciar a etapa 9; import/Javadoc finais recompilados |
-| Lembretes, 250 por tipo | Primeiro ciclo: SQL 1.002 → 402, entidades 1.250 → 500; restante confirmado nos ciclos seguintes; não é redução do trabalho total |
-| Expiração | 225 reservas de uma biblioteca + uma de outra: 101/201/226 expiradas por ciclo; rollback por unidade preservado |
-| Listagens | Galeria 128 instituições/2 SQL; fila 127 empréstimos/3 SQL; opções 126 obras/4 SQL; históricos com limite SQL de 20 |
-| Assets | Cinco pares ImageIO e quatro capturas sintéticas Edge (claro/escuro, 1366/390 px) sem diferença; não é E2E completo |
-| Build da etapa 7 | 15 bundles iguais em nove compilações; seis empacotamentos; 998 entradas equivalentes; mediana Maven sem ganho demonstrado |
+| Java, consolidação final | 597 casos em 106 classes: 595 aprovados, dois ignorados, zero falhas/erros nos XML finais por classe |
+| Procedimento Java | Suíte completa em cópia isolada; ResourceIntegrityTest repetido (8/8) após copiar o Dockerfile omitido no preparo do ensaio. Não foi uma única execução integral verde |
+| Casos ignorados | FlywayPostgresIntegrationTest e RetencaoDiarioOperacionalTest condicionais; nenhum caso novo de Engajamento ignorado na matriz PostgreSQL dirigida |
+| Ensaios dirigidos | 66 casos de integração/arquitetura/suporte, 17 unitários do refinamento e última execução HTTP com dez casos; sobrepõem a suíte, não somar |
+| JavaScript | 256 testes aprovados; contratos e UI existentes, sem medir navegador ou cobertura acadêmica |
+| Banco | H2 e PostgreSQL 18.6 efêmero: upgrade V16→V18, transações/rollback, concorrência, retenção, lotes e fuso; PostgreSQL 16 operacional ainda depende de CI/runtime |
+| Visual aprovado, etapa anterior | Chrome isolado: nove larguras de 320 a 1366 px nos dois temas, repetição dirigida e impressão; API sintética. Nenhuma nova alteração visual neste refinamento |
+| Integridade | Evidência fora do Git; Auth.env e banco operacional não consultados, JaCoCo acadêmico preservado; PostgreSQL efêmero encerrado |
 
-Java/SQL acima usam H2 e mocks conforme a suíte. O ensaio PostgreSQL é evidência
-separada. Não transformar tempos isolados ou delta de heap sujeito ao GC em
-benchmark de produção, pico RSS ou capacidade suportada. Regressões de
-segurança/HTTP aprovadas não certificam ausência de vulnerabilidades.
-Resultados novos de Node/CSS/objetos Git da etapa 9 constam do workflow técnico;
-a suíte Java não é repetida por alteração exclusivamente documental.
+Evidência atual: %TEMP%\biblioteca-refino-engajamento-b94cf6ae,
+com logs, cópia de fontes, Surefire e resumo-surefire-final.json. O resumo
+explica a consolidação após a repetição de ResourceIntegrityTest.
+Evidência anterior de UI/SQL: %TEMP%\biblioteca-engajamento-real-5779aa32.
 
-`target/` da raiz continua com Surefire/JAR/JaCoCo da etapa 5: 541 casos/99 suítes,
-539 aprovados/dois ignorados. Não sobrescrever relatórios acadêmicos nem somar
-execuções. Seu JAR precisa ser regenerado para incorporar os lotes seguintes;
-não usar esse artefato antigo como release atualizada.
+Ensaio SQL anterior ao refinamento: 100 mil contas sintéticas, dez mil visitas
+e 36.720 linhas agregadas (90 dias); seis SELECTs somaram 3,989 ms em uma
+execução local. Cinco tabelas com índices: 6.438.912 bytes (~6,14 MiB), sem
+índice de usuarios, WAL ou backups. Fonte: medicao-sintetica.sql/log da
+evidência anterior. Não é comparação antes/depois, teste HTTP/carga ou
+validação de capacidade da nova coleta em produção.
 
-Evidências privadas fora do Git, em `%LOCALAPPDATA%\Biblioteca\Evidencias`:
-`limpeza-20261130-4182caae`, `imagens-20261130-e8f27b85`,
-`docker-20261130-f1a18eee`, `escala-20261130-1ca52330` e fechamento da etapa 9.
-Snapshots Maven e fixtures temporárias foram removidos após conferência de
-hashes. Logs reais, uploads, bancos, backups e stash foram preservados.
-As avaliações acadêmicas de 26/11 e a auditoria histórica de 28/11
-são históricas; não atribuir seus totais ao estado atual.
+Consolidação local autorizada em 03/12: commits separados de Termos/identidade
+(fc5c0b4), componentes administrativos (4c9e39a), coleta e schema (898525e),
+painel real (adea951) e controle operacional de deploy (8af038c), seguidos
+deste checkpoint em commit documental próprio. Hooks de integridade ativos.
+Edições manuais de README.md e package-info.java da raiz e exclusão local de
+CHANGELOG.md preservadas no clone original; não são parte do lote. O erro
+local de .gitattributes foi corrigido para voltar ao conteúdo já versionado.
+Versão e changelog da release são preparados em clone separado.
 
-### Decisão e próximo passo
+Correção de 04/12: 02980b5 troca Long::sum por computeIfPresent na soma de
+páginas, removendo a origem dos dois avisos de nulabilidade do editor.
+Compilação e dez testes HTTP aprovados em cópia isolada, sem alterar o JaCoCo
+acadêmico. Evidência: warning-null-safety-20261204.log na pasta do refinamento.
 
-**Lote estável no escopo local verificado; liberação ainda condicionada.**
-Antes de produção: commit autorizado e árvore adequada à inspeção Verifly do
-SHA, CI PostgreSQL 16/Linux, Trivy JAR/imagem com cobertura, smokes Docker
-novo/legado, revisão, recuperação comprovada e gates operacionais atendidos.
-Não disparar main para testar. Verifly anterior/Doctor não aprova esta árvore.
+Validação final da PR #69 no SHA b799315: adaptador oficial Verifly aprovado
+em clone limpo, sem backup; 597 casos Java, 586 aprovados e 11 condicionais
+ignorados (nove variantes PostgreSQL de Engajamento, um PostgreSQL opt-in e
+um teste de retenção condicionado ao ambiente). JavaScript: 256 aprovados.
+CI [47374916768](https://github.com/Gussi-byte/Biblioteca/actions/runs/47374916768)
+aprovado, incluindo PostgreSQL 16/Linux, proteções, npm e scan do JAR.
+Evidência local: %TEMP%\biblioteca-pr-054-b14488ff/verifly-result.json.
 
-| Pendência | Responsável / confirmação necessária |
+Próximo checkpoint: PR da release para main com CI, scan e smokes Docker
+novo/legado. A proteção de main exige uma revisão registrada; a aprovação da
+PR #69 não dispensa esse gate. Depois do merge aprovado, acompanhar deploy e
+promoção do digest. Criar v0.5.4 e GitHub Release somente no SHA implantado;
+preservar v0.5.3 e evitar publicar antecipadamente como versão estável.
+Persistência de aceite dos Termos de Uso permanece em lote futuro separado.
+
+### Validação do protótipo de Termos de Uso
+
+| Verificação | Resultado e limite |
 | --- | --- |
-| Acesso, backup externo e restauração operacional | Infraestrutura + equipe; ensaio real, duração e alertas de atraso/falha |
-| Papéis PostgreSQL e migração separada | Infraestrutura + backend; inventário/grants, fluxos e restore sem privilégio elevado no Java |
-| Docker/CI/artefatos de publicação | Equipe; digest aprovado, scans e dois smokes; verificar flag Docker na revisão integrada |
-| Compatibilidade de uploads/imagens | Backend + revisão visual; referências do banco antes de excluir qualquer arquivo |
-| L14 · etapa extra 10 | Corrigido localmente: generics/literais Java aceitos, SVG real e JavaScript bloqueados nos dois modos, com compilação das fixtures válidas |
-| L15 · etapa extra 11 | Mitigado: repositório bare c77e506 independente com fsck aprovado em LOCALAPPDATA/Biblioteca/Recuperacao/historico-c77e506-20261130; package.json divergente preservado separado; original intocado |
+| Lightning CSS | build e check dos quinze bundles aprovados; somente portal/cadastro incorporam o componente |
+| JavaScript | 205 testes aprovados, incluindo cinco novos do componente de leitura; Node não é navegador |
+| Java | 50 testes aprovados em PortalRenderingHttpTest, FrontendArchitectureTest, ResourceIntegrityTest e PackageArchitectureTest; H2 isolado, sem importar Auth.env; não é a suíte Java completa |
+| Navegador | Chrome headless, 320/375/390/768/1024/1366 px, claro/escuro; 12 combinações sem corte lateral; fechar/Escape e retorno do foco conferidos |
+| Limite visual | Página sintética com fragmento/CSS/JS reais; não certifica leitor de tela, Safari/iOS ou cadastro E2E; revisão visual do usuário pendente |
 
-A auditoria detalhada de acompanhamento continua **local e ignorada** neste
-clone; os guias versionados contêm os contratos e pendências para quem clonar.
-Novos achados ordinários recebem etapa posterior; risco significativo deve ser
-registrado e priorizado no lote corrente. Próximo ID L16; nove etapas principais
-e duas extras. L14 foi corrigido com regressões; L15 tem reconstrução histórica alternativa verificada, sem recuperar o HEAD exato ou aplicar a diferença local. Termo de uso não iniciado.
+Revisão de metadados em 02/12: seis testes HTTP e cinco JS do modal aprovados;
+CSS recompilado/verificado e doze combinações no Chrome conferidas, incluindo
+fontes de 16px e referência ARIA existente. Evidência em
+`%TEMP%\biblioteca-termos-metadados-7de48ac4`, fora do Git.
+
+Os relatórios acadêmicos anteriores não devem ser substituídos nem somados
+a esta execução dirigida. Evidência temporária desta etapa em
+`%TEMP%\biblioteca-termos-redacao-4250c6a0` (revisão textual) e
+`%TEMP%\biblioteca-termos-da90ca1a` (protótipo inicial), fora do Git. Evidências da release anterior
+em `%LOCALAPPDATA%\Biblioteca\Evidencias\release-053-20261201-849a49fc`.
+
+### Próximo passo e riscos preservados
+
+Revisão humana da integração de Engajamento; persistência/validação dos aceites
+somente em lote posterior definido. PR #69 aprovada e integrada; preparação da release autorizada. A PR de main
+ainda exige revisão registrada e todos os gates de publicação. Preservar stash e arquivos acadêmicos.
+
+A auditoria anterior concluiu os lotes locais principais e duas extras:
+barreira Java corrigida; reconstrução histórica bare independente verificada,
+sem recuperar o HEAD exato da cópia danificada nem aplicar sua diferença local.
+O original permanece intocado. Auditoria de acompanhamento continua local e
+ignorada, não adicionar ao índice.
+
+Backup externo/restore operacional e papéis PostgreSQL separados ainda exigem
+infraestrutura e evidência real; deploy aprovado não encerra essas pendências.
+Os ensaios anteriores de escala, SQL, imagens e build são evidências históricas
+de 30/11, não medições de capacidade ou benchmark de produção deste incremento.
+
 ## Produto e limites de entrega
 
 | Contexto | Implementado | Em planejamento |
 | --- | --- | --- |
 | Portal público | Início, FAQ, acesso recente, galeria pública, perfil, edição de foto, suporte por e-mail e autenticação central | Transparência completa, convites e criação/aprovação de bibliotecas |
 | Galeria | Busca local por nome/cidade/endereço, ordenação, 12 cards/página, modal de detalhes | Distância, agenda de funcionamento e aberto/fechado calculado |
-| Administração global | Visão geral, relatórios e logs | Gestão nas abas Usuários, Bibliotecas e Feedback; são placeholders |
+| Administração global | Visão geral, relatórios e logs; Engajamento real em validação local | Gestão nas abas Usuários/Bibliotecas |
 | Biblioteca | Catálogo, acervo, circulação, gestão de vínculos, notificações e white label | Evolução da separação institucional e eliminação dos fallbacks legados |
 
 A aba privada não enumera bibliotecas privadas reais. Recursos indisponíveis
@@ -158,6 +237,7 @@ Organização por feature; camadas usuais `dominio/aplicacao/persistencia/web`.
 | `integracao` | Referências externas |
 | `suporte` | Contato público do portal, validação, limites e adaptador SMTP |
 | `observabilidade` | Metadados HTTP, diário privado e consulta |
+| `engajamento` | Coleta limitada, agregados de uso, retenção e painel global |
 | `compartilhado` | Exceções e contratos sem importar negócio |
 | `configuracao` | Segurança, propriedades, relógio e recursos web |
 

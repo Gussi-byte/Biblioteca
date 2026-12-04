@@ -1,0 +1,31 @@
+/* Cards de métricas compartilhados por Logs e Engajamento. */
+.admin-metrics { --metric-line: #dfe1e8; --metric-muted: #69717d; --metric-ink: #252b32; font-family: var(--portal-font-family); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.admin-metrics article { min-width: 0; color: var(--metric-ink); position: relative; display: grid; grid-template-rows: minmax(2.25rem, auto) auto 1fr auto; gap: .65rem; min-height: 12rem; padding: 1.3rem; background: linear-gradient(145deg, #fff, #f7f5fa); border: 1px solid var(--metric-line); border-radius: 1rem; box-shadow: 0 .4rem 1rem #252b3204; }
+.admin-metrics .admin-metric__title { font-size: .9rem; color: #535c69; }
+.admin-metrics strong { font-size: clamp(2.25rem, 3.5vw, 3.4rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-metrics small { font-size: .75rem; color: var(--metric-muted); line-height: 1.5; }
+.admin-metric__title { display: flex; align-items: center; padding-right: 2.8rem; line-height: 1.4; }
+.admin-metric__icon { position: absolute; top: 1.15rem; right: 1.15rem; width: 2.35rem; height: 2.35rem; padding: .3rem; color: #766287; background: linear-gradient(145deg, #f0ebf6, #e9e5ef); border: 1px solid #e2dbe9; border-radius: .7rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.admin-metric__icon--error { color: #9d5f6b; background: linear-gradient(145deg, #faf0f2, #f2e5e9); border-color: #eedde3; }
+.admin-metric__icon--success { color: #587266; background: linear-gradient(145deg, #eff5f1, #e4eee8); border-color: #dae6df; }
+.admin-metric__icon--blue { color: #4f6f98; background: linear-gradient(145deg, #edf3fc, #e2ebf8); border-color: #d4e0f0; }
+.admin-metric__icon--amber { color: #8d6b2f; background: linear-gradient(145deg, #fbf4e6, #f1e5cb); border-color: #e9dabe; }
+.admin-metrics .admin-metric__period { justify-self: center; align-self: end; padding: .35rem .85rem; margin-top: .35rem; border: 1px solid #cdbfdd; border-radius: 2rem; color: #f7f3fc; background: linear-gradient(135deg, #494050, #2c2d37); box-shadow: inset 0 1px 0 #ffffff12, 0 2px 6px #30283e14; font-size: .7rem; font-weight: 650; line-height: 1.3; text-align: center; }
+@media screen {
+  :root[data-portal-theme="dark"] .admin-metrics { --metric-line: var(--portal-border); --metric-muted: #b1bbcb; --metric-ink: var(--portal-ink); }
+  :root[data-portal-theme="dark"] .admin-metrics article { background: var(--portal-surface); }
+  :root[data-portal-theme="dark"] .admin-metrics .admin-metric__title { color: #c3cbd7; }
+  :root[data-portal-theme="dark"] .admin-metric__icon { background: #322e44; color: #dfcfef; border-color: var(--portal-border); }
+  :root[data-portal-theme="dark"] .admin-metric__icon--error { background: #402a33; color: #ffc3cc; border-color: #975665; }
+  :root[data-portal-theme="dark"] .admin-metric__icon--success { background: #1e352f; color: #b9e5d4; border-color: #527d6d; }
+  :root[data-portal-theme="dark"] .admin-metric__icon--blue { background: #25354c; color: #b9d7ff; border-color: #526f94; }
+  :root[data-portal-theme="dark"] .admin-metric__icon--amber { background: #3c3326; color: #f2d6a2; border-color: #8a744d; }
+}
+@media screen and (max-width: 100rem) { .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 44rem) {
+  .admin-metrics article { padding: 1.125rem; min-height: 11rem; }
+  .admin-metrics strong { font-size: clamp(2rem, 5vw, 2.75rem); }
+  .admin-metric__icon { width: 2.125rem; height: 2.125rem; top: 1rem; right: 1rem; }
+  .admin-metric__title { padding-right: 2.5rem; }
+}
+@media screen and (max-width: 36rem) { .admin-metrics small { font-size: .8rem; } }

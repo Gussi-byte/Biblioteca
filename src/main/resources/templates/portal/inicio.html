@@ -9,7 +9,7 @@
       content="Encontre e acesse bibliotecas públicas disponíveis no portal."
     />
     <title>Portal de Bibliotecas</title>
-    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <th:block th:replace="~{fragments/head :: favicon-portal}"></th:block>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -513,10 +513,9 @@
                 <p>
                   Usamos seus dados para manter sua conta e oferecer os serviços
                   das bibliotecas. Sua senha é armazenada de forma protegida.
-                  Saiba mais sobre o uso dos dados na futura
-                  <a class="portal-faq__link" href="#transparencia">
-                    seção de transparência
-                  </a>.
+                  Consulte a <a class="portal-faq__link portal-terms-link" href="#portal-termos"
+                    data-terms-open>minuta dos Termos de Uso</a> para conhecer a proposta
+                  de direitos e responsabilidades.
                 </p>
               </div>
             </details>
@@ -546,6 +545,8 @@
 
     <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
     <th:block th:replace="~{fragments/changelog :: component}"></th:block>
+    <th:block th:replace="~{fragments/portal/termos-uso :: documento}"></th:block>
+    <script type="module" th:src="@{/js/portal/componentes/termos-uso.js}"></script>
 
     <script type="module" th:src="@{/js/portal/portal.js}"></script>
     <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>

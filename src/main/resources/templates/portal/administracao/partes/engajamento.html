@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="engajamento">
+  <header class="engagement__hero admin-banner">
+    <svg class="engagement__art" viewBox="0 0 960 240" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M120 0v25h95l25 25h130l35-35h105M290 0v18h100l30 30h145M960 20H830l-28 28H660l-30 30H512M960 52H865l-35 35H715l-25 25h-95M960 178H840l-28-28h-70" />
+        <path d="M500 0v22m22 24h40m-62 24v22m-22-46h-40" opacity=".65" />
+        <rect x="478" y="24" width="44" height="44" rx="9" /><rect x="489" y="35" width="22" height="22" rx="4" />
+        <path d="m775 10 17 10v20l-17 10-17-10V20Z" opacity=".7" />
+        <circle cx="512" cy="78" r="4" /><circle cx="595" cy="112" r="4" /><circle cx="742" cy="150" r="4" />
+      </g>
+      <g fill="currentColor" opacity=".55"><circle cx="120" cy="25" r="2.5" /><circle cx="565" cy="48" r="2.5" /><rect x="900" y="110" width="7" height="7" rx="2" /><rect x="875" y="122" width="4" height="4" rx="1" /></g>
+    </svg>
+    <svg class="engagement__art engagement__art--copy" viewBox="0 0 840 220" preserveAspectRatio="none" width="840" height="220" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 18h72l18 18h98l20-20h112M0 6h135l15 15h80M18 0v55l-9 9v66" />
+        <path d="M0 198h125l22-22h94l22 22h150l20-20h92M0 212h92l18-18h52M565 0v20l20 20h112l24-24h100" />
+        <circle cx="320" cy="16" r="3" /><circle cx="9" cy="130" r="3" /><circle cx="525" cy="178" r="3" />
+        <rect x="379" y="185" width="24" height="24" rx="5" /><path d="M385 197h12m-6-6v12" opacity=".6" />
+      </g>
+    </svg>
+    <div class="engagement__hero-copy">
+      <span class="portal-eyebrow admin-banner-eyebrow">Usabilidade</span>
+      <h2>Como as pessoas usam o portal</h2>
+      <p>Explore os acessos e os caminhos percorridos até uma reserva.</p>
+    </div>
+    <div class="admin-banner-actions engagement__actions" role="group" aria-label="Ações do engajamento">
+      <button type="button" class="admin-banner-action admin-banner-action--primary" data-engagement-refresh title="Consulta os totais mais recentes."><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Sincronizar dados</button>
+      <button type="button" class="admin-banner-action admin-banner-action--print" data-engagement-print title="Imprime o relatório exibido. Escolha Salvar como PDF no navegador."><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Imprimir relatório</button>
+    </div>
+  </header>
+
+  <p class="engagement__collection-status" data-engagement-sync-status role="status" aria-live="polite" hidden></p>
+
+  <div class="engagement__metrics admin-metrics" aria-label="Indicadores de engajamento em sete dias">
+    <article class="engagement__metric"><svg class="engagement__metric-icon admin-metric__icon admin-metric__icon--success" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="20" cy="17" r="7"/><path d="M7 39v-5c0-6 6-10 13-10 4 0 7 1 10 4m7-7v16m-8-8h16"/></svg><span class="admin-metric__title"><span class="engagement__copy-full">Contas criadas na semana</span><span class="engagement__copy-compact">Novas contas</span></span><strong data-engagement-value="cadastros">—</strong><small><span class="engagement__copy-full" data-engagement-value="semana-cadastros">De domingo a sábado</span><span class="engagement__copy-compact" data-engagement-value="semana-curta">Domingo a sábado</span></small><span class="admin-metric__period">Na semana</span></article>
+    <article class="engagement__metric"><svg class="engagement__metric-icon admin-metric__icon admin-metric__icon--blue" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="14" width="25" height="25" rx="4"/><path d="M15 14v-4a3 3 0 0 1 3-3h19a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3h-4M14 22h13m-13 6h9"/></svg><span class="admin-metric__title"><span class="engagement__copy-full">Páginas visualizadas</span><span class="engagement__copy-compact">Visualizações</span></span><strong data-engagement-value="visualizacoes">—</strong><small><span class="engagement__copy-full">Páginas abertas nos 7 dias, incluindo repetições</span><span class="engagement__copy-compact">Inclui páginas repetidas.</span></small><span class="admin-metric__period">Últimos 7 dias</span></article>
+    <article class="engagement__metric"><svg class="engagement__metric-icon admin-metric__icon admin-metric__icon--amber" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 20a14 14 0 1 1 1 14M11 9v12h12"/><circle cx="26" cy="25" r="5"/><path d="M18 36c2-3 5-4 8-4s6 1 8 4"/></svg><span class="admin-metric__title"><span class="engagement__copy-full">Contas que retornaram</span><span class="engagement__copy-compact">Retornos</span></span><strong data-engagement-value="retorno">—</strong><small><span class="engagement__copy-full" data-engagement-value="retornos-base">Contas que fizeram uma nova visita nos 7 dias</span><span class="engagement__copy-compact" data-engagement-value="retornos-curto">Contas que voltaram</span></small><span class="admin-metric__period">Últimos 7 dias</span></article>
+    <article class="engagement__metric"><svg class="engagement__metric-icon admin-metric__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m7 18 17-10 17 10M9 19h30M9 39h30M14 23v11m10-11v11m10-11v11"/></svg><span class="admin-metric__title"><span class="engagement__copy-full">Entradas nas bibliotecas</span><span class="engagement__copy-compact">Entradas</span></span><strong data-engagement-value="entradas">—</strong><small><span class="engagement__copy-full">Visitas que chegaram a uma biblioteca nos 7 dias</span><span class="engagement__copy-compact">Visitas que entraram em bibliotecas.</span></small><span class="admin-metric__period">Últimos 7 dias</span></article>
+  </div>
+
+  <div class="engagement__empty" data-engagement-no-data hidden>
+    <i class="fa-solid fa-chart-column" aria-hidden="true"></i><h3>Nenhum acesso registrado no período</h3>
+    <p>Os gráficos aparecerão quando houver acessos registrados.</p>
+  </div>
+
+  <div class="engagement__primary-grid" data-engagement-chart-content>
+    <section class="engagement__card engagement__activity" aria-labelledby="engagement-activity-title">
+      <div class="engagement__card-heading"><div><span class="engagement__eyebrow">Tempo de uso</span><h3 id="engagement-activity-title"><span class="engagement__copy-full">Tempo médio de uso por sessão</span><span class="engagement__copy-compact">Tempo médio por sessão</span></h3></div><span class="engagement__unit">Minutos</span></div>
+      <p><span class="engagement__copy-full">Tempo estimado de atividade, por dia ou por hora. Abas sem foco ou inativas não continuam somando.</span><span class="engagement__copy-compact">Tempo ativo com a página em foco.</span></p>
+      <div class="engagement__chart-toolbar">
+        <div class="engagement__chart-modes" role="group" aria-label="Agrupamento do tempo médio de uso">
+          <button type="button" data-engagement-frequency="dia" aria-pressed="true">Por dia</button>
+          <button type="button" data-engagement-frequency="hora" aria-pressed="false">Por hora</button>
+        </div>
+        <span class="engagement__chart-total"><strong data-engagement-value="grafico-total">—</strong> <span data-engagement-time-scope>de uso médio nos 7 dias</span></span>
+      </div>
+      <nav class="engagement__chart-navigation admin-chart-nav" aria-label="Período do gráfico de tempo de uso">
+        <button type="button" class="admin-chart-arrow" data-engagement-chart-prev aria-label="Ver as seis horas anteriores" title="Intervalo anterior" hidden disabled><span aria-hidden="true">‹</span></button>
+        <span class="admin-chart-period" data-engagement-chart-period role="status" aria-live="polite" tabindex="-1">Aguardando período</span>
+        <button type="button" class="admin-chart-arrow" data-engagement-chart-next aria-label="Ver as seis horas seguintes" title="Intervalo seguinte" hidden disabled><span aria-hidden="true">›</span></button>
+      </nav>
+      <div class="engagement__chart">
+        <div class="engagement__plot">
+          <div class="engagement__y" data-engagement-y aria-hidden="true"></div>
+          <div class="engagement__plot-area">
+          <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g class="engagement__chart-grid"><path d="M0 0H600M0 50H600M0 100H600M0 150H600M0 200H600" /></g>
+          </svg>
+          <div class="engagement__columns" data-engagement-columns role="group" aria-label="Tempo médio de uso por período"></div>
+          <p class="engagement__chart-empty" data-engagement-chart-empty role="status" hidden>Sem sessões no intervalo</p>
+          <div class="engagement__tooltip" id="engagement-chart-tooltip" role="tooltip" hidden><strong data-chart-tooltip-label></strong><span data-chart-tooltip-value></span></div>
+          </div>
+        </div>
+        <div class="engagement__x" data-engagement-x aria-hidden="true"></div>
+      </div>
+      <p class="engagement__chart-caption"><span aria-hidden="true"></span><span data-engagement-chart-caption>Média das sessões iniciadas em cada dia. Consulte as colunas.</span></p>
+    </section>
+
+    <section class="engagement__card engagement__flow" aria-labelledby="engagement-funnel-title">
+      <div class="engagement__card-heading"><div><span class="engagement__eyebrow">Fluxo de uso</span><h3 id="engagement-funnel-title">Da conta à reserva</h3></div></div>
+      <p><span class="engagement__copy-full">Visitas autenticadas nos últimos 7 dias, com etapas percorridas em ordem. Uma nova visita começa após 30 minutos sem atividade.</span><span class="engagement__copy-compact">Etapas percorridas em ordem nos últimos 7 dias.</span></p>
+      <ol class="engagement__funnel" data-engagement-funnel></ol>
+      <div class="engagement__flow-summary">
+        <div class="engagement__flow-heading">
+          <div class="engagement__flow-copy"><strong>Resumo do fluxo</strong><p><span class="engagement__copy-full">Resumo das sessões que avançaram por cada etapa.</span><span class="engagement__copy-compact">Avanços por etapa.</span></p></div>
+          <div class="engagement__conversion-tag"><span><strong data-engagement-value="conversao">—</strong> das sessões concluíram o fluxo</span><span class="engagement__flow-state"><span>Faixa de referência:</span><strong data-engagement-flow-state>—</strong></span></div>
+        </div>
+        <dl>
+          <div><dt>Iniciaram visita</dt><dd data-engagement-value="fluxo-base">—</dd></div>
+          <div><dt>Entraram na biblioteca</dt><dd data-engagement-value="fluxo-entradas">—</dd></div>
+          <div><dt>Solicitaram reserva</dt><dd data-engagement-value="fluxo-reservas">—</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="engagement__secondary-grid" data-engagement-chart-content>
+    <section class="engagement__card" aria-labelledby="engagement-heat-title">
+      <div class="engagement__card-heading"><div><span class="engagement__eyebrow">Mapa de acessos</span><h3 id="engagement-heat-title"><span class="engagement__copy-full">Dias e horários com picos de acesso</span><span class="engagement__copy-compact">Picos de acesso</span></h3></div></div>
+      <p><span class="engagement__copy-full">Veja em quais momentos do dia ocorrem os maiores picos de acessos simultâneos.</span><span class="engagement__copy-compact">Veja os horários com mais acessos simultâneos.</span></p>
+      <p class="engagement__heat-hint engagement__copy-compact">Deslize para ver todos os horários →</p>
+      <div class="engagement__heat-wrap" role="region" aria-label="Mapa de acessos por dia e horário" tabindex="0">
+        <table class="engagement__heat">
+          <caption>Pico de sessões com atividade recente.</caption>
+          <thead><tr><th scope="col">Dia</th><th scope="col">00–04h</th><th scope="col">04–08h</th><th scope="col">08–12h</th><th scope="col">12–16h</th><th scope="col">16–20h</th><th scope="col">20–24h</th></tr></thead>
+          <tbody data-engagement-heat></tbody>
+        </table>
+      </div>
+      <div class="engagement__heat-legend" aria-hidden="true"><span>Menor pico</span><i class="engagement__heat-cell--0"></i><i class="engagement__heat-cell--1"></i><i class="engagement__heat-cell--2"></i><i class="engagement__heat-cell--3"></i><i class="engagement__heat-cell--4"></i><span>Maior pico</span></div>
+    </section>
+
+    <section class="engagement__card" aria-labelledby="engagement-pages-title">
+      <div class="engagement__card-heading"><div><span class="engagement__eyebrow">Áreas mais acessadas</span><h3 id="engagement-pages-title"><span class="engagement__copy-full">Onde os usuários costumam navegar com frequência</span><span class="engagement__copy-compact">Páginas mais visitadas</span></h3></div><span class="engagement__unit" data-engagement-value="paginas-mapeadas">—</span></div>
+      <p><span class="engagement__copy-full">Compare as páginas mais visualizadas nos últimos 7 dias.</span><span class="engagement__copy-compact">Visualizações nos últimos 7 dias.</span></p>
+      <div class="engagement__pages-wrap" role="region" aria-labelledby="engagement-pages-title" tabindex="0"><ol class="engagement__pages" data-engagement-pages></ol></div>
+    </section>
+  </div>
+
+  <p class="engagement__print-summary" data-engagement-print-summary></p>
+  <noscript><p>Ative o JavaScript para consultar os indicadores de engajamento.</p></noscript>
+</th:block>
+</body></html>

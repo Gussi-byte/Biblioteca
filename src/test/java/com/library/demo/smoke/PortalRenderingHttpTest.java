@@ -126,6 +126,44 @@ class PortalRenderingHttpTest {
                 assertEquals("biblioteca=biblioteca-municipal&origem=portal", destino.getRawQuery());
         }
 
+        /** A minuta deve ser pública, completa e consultável sem exigir manifestação de aceite. */
+        @Test
+        void cadastroEFaqDevemPermitirLeituraDaMinutaSemExigirAceite() throws Exception {
+                for (String caminho : new String[] { "/cadastro", "/portal" }) {
+                        var resposta = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + caminho))
+                                        .timeout(Duration.ofSeconds(10)).GET().build(),
+                                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                        assertEquals(200, resposta.statusCode());
+                        String html = resposta.body();
+                        assertTrue(html.contains("</html>"), "Não truncar páginas com sessão/CSRF.");
+                        assertTrue(html.contains("id=\"portal-termos\""));
+                        assertTrue(html.contains("id=\"portal-terms-version\""));
+                        assertTrue(html.contains("class=\"portal-terms__footer\""));
+                        assertTrue(html.contains("20. Referências normativas e de transparência"));
+                        assertTrue(!html.contains("{{"), "Não exibir marcadores de preenchimento na minuta.");
+                        assertTrue(html.contains("termos-clausula-1-1"));
+                        assertTrue(html.contains("termos-clausula-20-1"));
+                        assertTrue(html.contains("não constituem assinatura nem registro de aceite contratual"));
+                        assertEquals(20, html.split("class=\"portal-terms__section\"", -1).length - 1);
+                        assertTrue(html.contains("/js/portal/componentes/termos-uso.js"));
+                        assertTrue(html.contains("data-terms-open"));
+                }
+        }
+
+        /** O controle visual fica no lugar planejado, sem enviar ou cobrar aceite ainda. */
+        @Test
+        void checkboxDemonstrativoDeveComecarDesmarcadoEAbaixoDaConfirmacaoDaSenha() throws Exception {
+                String html = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + "/cadastro"))
+                                .timeout(Duration.ofSeconds(10)).GET().build(),
+                                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).body();
+                var checkbox = Pattern.compile("<input[^>]*id=\"termsPreview\"[^>]*>").matcher(html);
+                assertTrue(checkbox.find());
+                assertTrue(!Pattern.compile("\\b(?:checked|required|name)\\s*(?:=|/?>)").matcher(checkbox.group()).find());
+                int posicao = html.indexOf("id=\"termsPreview\"");
+                assertTrue(html.indexOf("id=\"confirmPassword\"") < posicao);
+                assertTrue(posicao < html.indexOf("class=\"submit-button\""));
+        }
+
         private HttpClient novoCliente() {
                 return HttpClient.newBuilder()
                                 .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))

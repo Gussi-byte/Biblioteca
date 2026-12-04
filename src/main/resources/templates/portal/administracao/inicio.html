@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Administração | Portal de Bibliotecas</title>
-    <link rel="icon" th:href="@{/img/logo_generica.png}" />
+    <th:block th:replace="~{fragments/head :: favicon-portal}"></th:block>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" th:href="@{/css/bundles/relatorios-portal.min.css}" />
@@ -58,7 +58,7 @@
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-bibliotecas" aria-selected="false" aria-controls="admin-panel-bibliotecas" tabindex="-1" aria-disabled="true" aria-describedby="admin-status-bibliotecas" data-admin-tab="bibliotecas"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Bibliotecas</span><small id="admin-status-bibliotecas">Em breve</small></button>
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-relatorios" aria-selected="false" aria-controls="admin-panel-relatorios" tabindex="-1" data-admin-tab="relatorios"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Relatórios</span></button>
         <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-logs" aria-selected="false" aria-controls="admin-panel-logs" tabindex="-1" data-admin-tab="logs"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span>Logs</span></button>
-        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-feedback" aria-selected="false" aria-controls="admin-panel-feedback" tabindex="-1" aria-disabled="true" aria-describedby="admin-status-feedback" data-admin-tab="feedback"><i class="fa-regular fa-comments" aria-hidden="true"></i><span>Feedback</span><small id="admin-status-feedback">Em breve</small></button>
+        <button class="admin-hub__tab" type="button" role="tab" id="admin-tab-engajamento" aria-selected="false" aria-controls="admin-panel-engajamento" tabindex="-1" data-admin-tab="engajamento"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Engajamento</span></button>
       </nav>
       </section>
 
@@ -100,8 +100,8 @@
         <div class="portal-report__rates"><div><h3>Contas ativas globalmente</h3><strong th:text="${graficos.contasAtivasPercentual + '%'}">0%</strong><p>Contas ativas ÷ total de contas × 100.</p><small th:if="${relatorio.contas == 0}">Sem contas: percentual apresentado como zero.</small></div><div><h3>Empréstimos em atraso</h3><strong th:text="${graficos.atrasosPercentual + '%'}">0%</strong><p>Empréstimos ativos com prazo vencido ÷ empréstimos ativos × 100.</p><small th:if="${relatorio.emprestimosAtivos == 0}">Sem empréstimos ativos: percentual apresentado como zero.</small></div></div>
       </section>
       <section id="admin-panel-logs" role="tabpanel" aria-labelledby="admin-tab-logs" tabindex="0" data-admin-panel="logs" hidden><div th:replace="~{portal/administracao/partes/logs :: logs}"></div></section>
-      <section class="admin-hub__placeholder" id="admin-panel-feedback" role="tabpanel" aria-labelledby="admin-tab-feedback" tabindex="0" data-admin-panel="feedback" hidden>
-        <span class="admin-hub__placeholder-icon"><i class="fa-regular fa-comments" aria-hidden="true"></i></span><span class="portal-eyebrow">Feedback</span><h2>Um espaço para ouvir e melhorar</h2><p>As mensagens e sugestões recebidas pelo portal serão organizadas aqui.</p><span class="admin-hub__badge">Em preparação</span>
+      <section class="engagement" id="admin-panel-engajamento" role="tabpanel" aria-labelledby="admin-tab-engajamento" tabindex="0" data-admin-panel="engajamento" data-engagement hidden>
+        <th:block th:replace="~{portal/administracao/partes/engajamento :: engajamento}"></th:block>
       </section>
       <noscript><p>Ative o JavaScript para alternar as áreas da central. O <a th:href="@{/portal/administracao/relatorios}">relatório completo</a> também está disponível em uma página própria.</p></noscript>
     </main>

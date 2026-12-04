@@ -28,14 +28,12 @@
     & .report-pie__public { stroke: #bda2db; }
     & .report-pie__private { stroke: #687c9c; }
     & .ops-logs { --ops-ink: #f0f3f8; --ops-muted: #b1bbcb; --ops-line: #465063; --ops-accent: #cbb4e5; }
-    & .ops-logs__metrics article > span,
     & .ops-logs__filters label { color: #c3cbd7; }
     & .ops-logs__section-divider,
     & .ops-logs__copy-status,
     & .ops-logs__event > span:last-child { color: #d0bfe5; }
     & .ops-logs .ops-logs__chart-state { color: #e0d5f0; background: #303349; border-color: #746886; }
     & .ops-logs__codes-empty strong { color: #e0d5f0; }
-    & .ops-logs__metrics article,
     & .ops-logs__filters,
     & .ops-logs__chart,
     & .ops-logs__recurrences,
@@ -49,8 +47,8 @@
     & .ops-logs :is(input:not([type="checkbox"]), select),
     & .ops-logs .ops-logs__filters :is(input, select) { color: var(--portal-ink); background: var(--portal-control); border-color: #69758a; }
     & .ops-logs input::placeholder { color: #b1bac9; }
-    & .ops-logs button:not(.ops-logs__primary):not(.ops-logs__copy):not(.ops-logs__event) { color: #e4d8f2; background: #303349; border-color: #746886; }
-    & .ops-logs button:hover:not(:disabled):not(.ops-logs__primary):not(.ops-logs__copy) { background: #45405a; }
+    & .ops-logs button:not(.ops-logs__primary):not(.ops-logs__copy):not(.ops-logs__event):not(.admin-banner-action) { color: #e4d8f2; background: #303349; border-color: #746886; }
+    & .ops-logs button:hover:not(:disabled):not(.ops-logs__primary):not(.ops-logs__copy):not(.admin-banner-action) { background: #45405a; }
     & .ops-logs button.ops-logs__event { background: #222c3b; border-color: var(--portal-border); }
     & .ops-logs button.ops-logs__event:is(:hover, :focus-visible) { background: #33354b; }
     & .ops-logs__event-info strong,
@@ -62,10 +60,7 @@
     & .ops-logs__failure-data .ops-logs__failure-trace { color: #d6bfee; }
     & .ops-logs__failure-count,
     & .ops-logs__codes-empty,
-    & .ops-logs__metric-icon,
     & .ops-logs__codes-icon { background: #322e44; color: #dfcfef; border-color: var(--portal-border); }
-    & .ops-logs__metric-icon--error { background: #402a33; color: #ffc3cc; border-color: #975665; }
-    & .ops-logs__metric-icon--success { background: #1e352f; color: #b9e5d4; border-color: #527d6d; }
     & .ops-logs__level { color: #d6deef; background: #364158; }
     & .ops-logs__level--info { color: #b9e5d4; background: #244a3d; }
     & .ops-logs__level--warn { color: #f4d598; background: #503e21; }

@@ -17,6 +17,23 @@
         src="/js/compartilhado/componentes/page-loader.js"
         th:src="@{/js/compartilhado/componentes/page-loader.js}"
       ></script>
+      <th:block th:replace="~{fragments/head :: atividade}"></th:block>
+    </th:block>
+    <th:block th:fragment="favicon-portal">
+      <link
+        rel="icon"
+        type="image/png"
+        href="/img/icone-portal-bibliotecas-3d.png"
+        th:href="@{/img/icone-portal-bibliotecas-3d.png}"
+      />
+      <th:block th:replace="~{fragments/head :: atividade}"></th:block>
+    </th:block>
+    <th:block th:fragment="atividade">
+      <th:block th:if="${engajamentoConta != null}">
+        <meta name="engajamento-pagina" th:content="${engajamentoPagina}" />
+        <meta name="engajamento-conta" th:content="${engajamentoConta}" />
+        <script type="module" th:src="@{/js/portal/engajamento/atividade.js}"></script>
+      </th:block>
     </th:block>
   </head>
 </html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body>
 <section th:fragment="logs" class="ops-logs" data-ops-logs th:data-endpoint="@{/portal/administracao/logs/dados}" th:data-serie-endpoint="@{/portal/administracao/logs/serie}" aria-label="Logs e estado da aplicação">
-  <header class="ops-logs__hero">
+  <header class="ops-logs__hero admin-banner">
     <svg class="ops-logs__hero-art" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
         <g opacity=".4"><path d="M0 28h100l24 24h92M0 8h58l22 22h44M28 0v16l24 24h70"/><circle cx="216" cy="52" r="3"/><path d="m15 3 12 7v14l-12 7-12-7V10Z"/></g>
@@ -17,19 +17,19 @@
       </g>
       <g fill="currentColor" opacity=".4"><rect x="1410" y="4" width="12" height="12" rx="3"/><rect x="918" y="9" width="7" height="7" rx="2"/></g>
     </svg>
-    <div><span class="portal-eyebrow">Observabilidade</span><h2>O que acontece no sistema</h2><p>Consulte requisições e falhas do portal e das bibliotecas.</p></div>
-    <div class="ops-logs__actions" aria-label="Ações dos logs">
-      <button type="submit" form="ops-log-filters" class="ops-logs__primary" data-ops-refresh><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Sincronizar dados</button>
-      <button type="button" data-ops-print disabled title="Imprime a página atual e as métricas visíveis. Escolha Salvar como PDF no navegador."><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Imprimir logs em PDF</button>
-      <button type="button" data-ops-toggle-metrics aria-expanded="true" aria-controls="ops-metrics ops-summary ops-charts ops-recurring"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> <span>Ocultar métricas</span></button>
+    <div><span class="portal-eyebrow admin-banner-eyebrow">Observabilidade</span><h2>O que acontece no sistema</h2><p>Consulte requisições e falhas do portal e das bibliotecas.</p></div>
+    <div class="ops-logs__actions admin-banner-actions" aria-label="Ações dos logs">
+      <button type="submit" form="ops-log-filters" class="ops-logs__primary admin-banner-action admin-banner-action--primary" data-ops-refresh><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Sincronizar dados</button>
+      <button type="button" class="admin-banner-action admin-banner-action--print" data-ops-print disabled title="Imprime a página atual e as métricas visíveis. Escolha Salvar como PDF no navegador."><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Imprimir logs em PDF</button>
+      <button type="button" class="admin-banner-action" data-ops-toggle-metrics aria-expanded="true" aria-controls="ops-metrics ops-summary ops-charts ops-recurring"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> <span>Ocultar métricas</span></button>
     </div>
   </header>
   <p class="ops-logs__notice" data-ops-state role="status" aria-live="polite" hidden></p><div class="ops-logs__alert" data-ops-alert role="alert" hidden></div>
-  <div class="ops-logs__metrics" id="ops-metrics" data-ops-dashboard>
-    <article><svg class="ops-logs__metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="9" width="34" height="29" rx="5"/><path d="M7 17h34m-25 7-4 4 4 4m16-8 4 4-4 4m-6-10-4 12"/><circle cx="12" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg><span class="ops-logs__metric-title">Requisições recebidas</span><strong data-ops-metric="requisicoes">—</strong><small>Acessos e ações registrados nas datas escolhidas</small><span class="ops-logs__period" data-ops-period>Do dia</span></article>
-    <article><svg class="ops-logs__metric-icon ops-logs__metric-icon--error" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m24 6 17 10v17L24 43 7 33V16Z"/><path d="M24 15v13m-12 6 4-3m20 3-4-3"/><circle cx="24" cy="34" r="1"/></svg><span class="ops-logs__metric-title">Falhas do servidor</span><strong data-ops-metric="erros">—</strong><small data-ops-rate>Sem medições no período</small><span class="ops-logs__period" data-ops-period>Do dia</span></article>
-    <article><svg class="ops-logs__metric-icon ops-logs__metric-icon--success" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 6 39 12v13c0 9-15 17-15 17S9 34 9 25V12Z"/><path d="m16 24 6 6 11-12M5 22H2m44 0h-3"/></svg><span class="ops-logs__metric-title">Respostas sem erro HTTP</span><strong data-ops-metric="sucesso">—</strong><small>Concluídas ou redirecionadas (2xx e 3xx)</small><span class="ops-logs__period" data-ops-period>Do dia</span></article>
-    <article><svg class="ops-logs__metric-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="26" r="16"/><path d="M20 5h8m-4 0v5m-12 4-3-3m27 3 3-3M24 14v3m-12 9h3m18 0h3M24 26l8-7"/><circle cx="24" cy="26" r="2"/></svg><span class="ops-logs__metric-title">Respostas mais lentas (p95)</span><strong data-ops-metric="p95">—</strong><small data-ops-samples>Sem medições</small><span class="ops-logs__period" data-ops-period>Do dia</span></article>
+  <div class="ops-logs__metrics admin-metrics" id="ops-metrics" data-ops-dashboard>
+    <article><svg class="ops-logs__metric-icon admin-metric__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="9" width="34" height="29" rx="5"/><path d="M7 17h34m-25 7-4 4 4 4m16-8 4 4-4 4m-6-10-4 12"/><circle cx="12" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg><span class="ops-logs__metric-title admin-metric__title">Requisições recebidas</span><strong data-ops-metric="requisicoes">—</strong><small>Acessos e ações registrados nas datas escolhidas</small><span class="ops-logs__period admin-metric__period" data-ops-period>Do dia</span></article>
+    <article><svg class="ops-logs__metric-icon ops-logs__metric-icon--error admin-metric__icon admin-metric__icon--error" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m24 6 17 10v17L24 43 7 33V16Z"/><path d="M24 15v13m-12 6 4-3m20 3-4-3"/><circle cx="24" cy="34" r="1"/></svg><span class="ops-logs__metric-title admin-metric__title">Falhas do servidor</span><strong data-ops-metric="erros">—</strong><small data-ops-rate>Sem medições no período</small><span class="ops-logs__period admin-metric__period" data-ops-period>Do dia</span></article>
+    <article><svg class="ops-logs__metric-icon ops-logs__metric-icon--success admin-metric__icon admin-metric__icon--success" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 6 39 12v13c0 9-15 17-15 17S9 34 9 25V12Z"/><path d="m16 24 6 6 11-12M5 22H2m44 0h-3"/></svg><span class="ops-logs__metric-title admin-metric__title">Respostas sem erro HTTP</span><strong data-ops-metric="sucesso">—</strong><small>Concluídas ou redirecionadas (2xx e 3xx)</small><span class="ops-logs__period admin-metric__period" data-ops-period>Do dia</span></article>
+    <article><svg class="ops-logs__metric-icon admin-metric__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="26" r="16"/><path d="M20 5h8m-4 0v5m-12 4-3-3m27 3 3-3M24 14v3m-12 9h3m18 0h3M24 26l8-7"/><circle cx="24" cy="26" r="2"/></svg><span class="ops-logs__metric-title admin-metric__title">Respostas mais lentas (p95)</span><strong data-ops-metric="p95">—</strong><small data-ops-samples>Sem medições</small><span class="ops-logs__period admin-metric__period" data-ops-period>Do dia</span></article>
   </div>
   <form class="ops-logs__filters" id="ops-log-filters" data-ops-filters>
     <div class="ops-logs__filter-heading"><h3>Filtrar registros</h3><button type="button" data-ops-reset><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpar</button></div>
@@ -47,11 +47,11 @@
     <article class="ops-logs__chart">
       <span class="portal-eyebrow">Linha do tempo</span><h3>Requisições e falhas</h3>
       <p class="ops-logs__chart-intro">Quantidade de requisições e falhas do servidor em cada intervalo.</p>
-      <p class="ops-logs__chart-period" data-ops-chart-period>Aguardando consulta</p>
-      <div class="ops-logs__timeline-row">
-        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-prev aria-label="Ver intervalo anterior, até uma hora" title="Intervalo anterior" disabled><span aria-hidden="true">‹</span><span class="ops-logs__chart-arrow-label">Anterior</span></button>
+      <p class="ops-logs__chart-period admin-chart-period" data-ops-chart-period>Aguardando consulta</p>
+      <div class="ops-logs__timeline-row admin-chart-nav">
+        <button type="button" class="ops-logs__chart-arrow admin-chart-arrow" data-ops-chart-prev aria-label="Ver intervalo anterior, até uma hora" title="Intervalo anterior" disabled><span aria-hidden="true">‹</span><span class="ops-logs__chart-arrow-label">Anterior</span></button>
         <div class="ops-logs__plot"><svg class="ops-logs__timeline" viewBox="0 0 640 240" role="img" aria-label="Requisições e falhas por horário" data-ops-chart></svg><p class="ops-logs__chart-state" data-ops-chart-state role="status" aria-live="polite" hidden></p></div>
-        <button type="button" class="ops-logs__chart-arrow" data-ops-chart-next aria-label="Ver intervalo seguinte, até uma hora" title="Intervalo seguinte" disabled><span class="ops-logs__chart-arrow-label">Próximo</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="ops-logs__chart-arrow admin-chart-arrow" data-ops-chart-next aria-label="Ver intervalo seguinte, até uma hora" title="Intervalo seguinte" disabled><span class="ops-logs__chart-arrow-label">Próximo</span><span aria-hidden="true">›</span></button>
       </div>
       <div class="ops-logs__legend"><span><i aria-hidden="true"></i> Todas as requisições</span><span><i aria-hidden="true"></i> Falhas HTTP 5xx</span></div>
     </article>

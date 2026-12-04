@@ -42,9 +42,12 @@ RUN sh /usr/local/bin/verificar-java.sh
 RUN apk add --no-cache --upgrade \
     'brotli-libs>=1.2.1-r0' \
     'libexpat>=2.10.0-r0' \
-    'libcrypto3>=3.5.9-r2' \
-    'libssl3>=3.5.9-r2' \
-    'openssl>=3.5.9-r2'
+    'busybox>=1.37.0-r32' \
+    'busybox-binsh>=1.37.0-r32' \
+    'ssl_client>=1.37.0-r32' \
+    'libcrypto3>=3.5.10-r0' \
+    'libssl3>=3.5.10-r0' \
+    'openssl>=3.5.10-r0'
 
 # Copia o JAR compilado
 COPY --from=build /app/target/*.jar app.jar

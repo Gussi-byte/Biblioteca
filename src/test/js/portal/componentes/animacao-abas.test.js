@@ -18,3 +18,28 @@ test('entrada das abas respeita movimento reduzido e cancela transições antiga
   cancelarEntradaPainel(painel);
   assert.equal(canceladas, 3);
 });
+
+// Sincronizar reutiliza a entrada; animações antigas precisam ser canceladas sem esconder o conteúdo.
+test('repetir a entrada cancela a anterior e ignora blocos ocultos de Logs', () => {
+  let iniciadas = 0, canceladas = 0;
+  const bloco = () => ({ animate() { iniciadas++; return { cancel() { canceladas++; } }; } });
+  const raiz = { classList: { contains: nome => nome === 'ops-logs' },
+    children: [bloco(), { ...bloco(), hidden: true }, bloco()] };
+  const painel = { children: [raiz] };
+  animarEntradaPainel(painel);
+  assert.equal(iniciadas, 2);
+  animarEntradaPainel(painel);
+  assert.equal(iniciadas, 4);
+  assert.equal(canceladas, 2);
+  cancelarEntradaPainel(painel);
+  assert.equal(canceladas, 4);
+});
+
+test('resposta tardia não anima uma aba oculta nem uma página em segundo plano', () => {
+  let iniciadas = 0;
+  const painel = { hidden: true, children: [{ animate() { iniciadas++; } }] };
+  animarEntradaPainel(painel);
+  painel.hidden = false;
+  animarEntradaPainel(painel, { document: { hidden: true } });
+  assert.equal(iniciadas, 0);
+});

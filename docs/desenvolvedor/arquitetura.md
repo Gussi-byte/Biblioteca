@@ -24,6 +24,7 @@ Pacotes em [com.library.demo](../../src/main/java/com/library/demo):
 | `preferencia` / `integracao` | White label e referências externas |
 | `suporte` | Contato com a equipe do portal por SMTP; sem gravar mensagens no banco |
 | `observabilidade` | Registro HTTP, diário privado e painel técnico |
+| `engajamento` | Visitas autenticadas, totais públicos e indicadores de uso com expiração |
 | `compartilhado` / `configuracao` | Contratos transversais e configuração |
 
 Dentro da funcionalidade, `web` recebe HTTP, `aplicacao` coordena o caso de
@@ -47,6 +48,9 @@ Não crie uma camada apenas para preencher essa estrutura.
 | [AtendimentoReservaService](../../src/main/java/com/library/demo/emprestimo/aplicacao/AtendimentoReservaService.java) | Atendimento de reserva como empréstimo |
 | [ServicoSuporte](../../src/main/java/com/library/demo/suporte/aplicacao/ServicoSuporte.java) | Valida e limita envios de contato |
 | [EmailSmtpSuporte](../../src/main/java/com/library/demo/suporte/infraestrutura/EmailSmtpSuporte.java) | Envia texto ao destino fixo, com credenciais externas |
+| [PainelEngajamentoService](../../src/main/java/com/library/demo/engajamento/aplicacao/PainelEngajamentoService.java) | Reúne sete dias de totais e calcula a semana civil dos cadastros |
+| [ColetaEngajamentoService](../../src/main/java/com/library/demo/engajamento/aplicacao/ColetaEngajamentoService.java) | Coordena a coleta e pausa novas tentativas após falhas |
+| [CorpoHttpLimitado](../../src/main/java/com/library/demo/compartilhado/web/CorpoHttpLimitado.java) | Limita o JSON do suporte e do sinal de atividade antes da conversão |
 | [PainelLogsService](../../src/main/java/com/library/demo/observabilidade/aplicacao/PainelLogsService.java) | Filtros e indicadores técnicos |
 | [DiarioOperacional](../../src/main/java/com/library/demo/observabilidade/persistencia/DiarioOperacional.java) | Janela em memória e gravação JSONL |
 
@@ -94,8 +98,12 @@ todos os vínculos da biblioteca, independentemente da página consultada.
 | --- | --- |
 | Portal, galeria pública, login central, perfil, foto e suporte por e-mail | Convites privados e confirmação do e-mail local |
 | Acervo, circulação e gestão local de vínculos | Solicitação/aprovação de novas bibliotecas no portal |
-| Central global, relatórios e logs internos | Gestão global nas abas Usuários, Bibliotecas e Feedback |
+| Central global, relatórios e logs internos | Gestão global de usuários e bibliotecas |
 | Filtros locais e detalhes da galeria | Distância, horários e status aberto/fechado calculados |
+
+Engajamento real é uma candidata local para 0.5.4. O código HTTP valida conta
+e sessão; o serviço coordena a coleta; os repositórios fazem a gravação.
+Reservas e empréstimos não dependem desse serviço para funcionar.
 
 Google OIDC e Open Library são integrações externas. Libphonenumber verifica
 estrutura do telefone, não sua existência ou posse. Segurança e mudanças ainda

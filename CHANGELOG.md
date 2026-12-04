@@ -2,6 +2,29 @@
 
 Este arquivo registra as mudanças relevantes de cada versão da aplicação.
 
+## [0.5.4 Experimental] - Em preparação
+
+### Segurança da imagem
+- Atualização dos pacotes OpenSSL e BusyBox para corrigir os alertas encontrados na análise da imagem candidata.
+
+### Novidades
+
+- Quem administra o portal pode acompanhar acessos, tempo de uso, retornos e
+  o caminho percorrido até uma solicitação de reserva no painel de engajamento.
+- A proposta dos Termos de Uso pode ser consultada pelo cadastro e pelo FAQ.
+  A marcação é demonstrativa e ainda não registra aceite contratual.
+
+### Melhorias
+
+- Indicadores, gráficos e mapa de acessos adaptados para celular e computador.
+- Sincronização e impressão dos painéis, com componentes compartilhados com Logs.
+- Favicon do portal atualizado e correção dos avisos de nulabilidade no engajamento.
+- Coleta com proteção de acesso, limite dos sinais enviados e pausa após falhas.
+- Limpeza dos detalhes de uso após 30 dias e dos totais após 90 dias, em lotes.
+
+A candidata acrescenta as migrations V17/V18. Versão do pacote: 0.5.4;
+tag/release e publicação somente após aprovação e deploy concluído.
+
 ## [0.5.2 Experimental] - 2026-11-22
 
 ### Corrigido

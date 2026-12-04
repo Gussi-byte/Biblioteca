@@ -83,3 +83,31 @@ movimento reduzido. Navbar, rodapé, tema, toast e cliente HTTP são reutilizado
 O tema é único entre as páginas. O ícone é desenhado desde o bootstrap e fica
 inerte até o módulo estar pronto; sem JS permanece oculto. Confira navegação,
 recarregamento e histórico, inclusive com o módulo carregando lentamente.
+
+## Termos de Uso — protótipo
+
+Cadastro e FAQ consultam a mesma minuta v0.1, com suporte aos temas claro e
+escuro. O checkbox começa desmarcado e é demonstrativo: não bloqueia o cadastro,
+não é enviado à API e não registra aceite. Sem JavaScript, o texto continua
+na página. A publicação oficial e o aviso automático por atualização ficam
+para uma próxima etapa, após revisão do texto e implementação no servidor.
+
+## Engajamento — candidata 0.5.4
+
+A aba de administração consulta dados reais em
+`/portal/administracao/engajamento/dados`. Apenas administradores globais
+podem consultar o painel; cargos de bibliotecas não concedem esse acesso.
+
+- Páginas públicas: somente totais, sem identificar visitantes.
+- Tempo e fluxo: visitas autenticadas, mesmo sem vínculo com biblioteca. Abas da mesma sessão não duplicam o tempo;
+  outra visita começa após 30 minutos sem sinais ou em outra sessão/dispositivo.
+- Tempo: estimativa de atividade com aba visível, foco e interação recente.
+  Visitas sem medição são identificadas e não entram na média. O mapa mostra picos amostrados.
+- Sincronizar consulta todos os indicadores; as setas usam os dados já recebidos.
+  Erro de rede mantém valores anteriores com aviso; perda de permissão limpa a tela. Sem amostras fictícias.
+- Sessões identificáveis: 30 dias. Totais: 90 dias. Limpeza automática em lotes,
+  com sinalização de atraso. Não são guardados cliques ou textos digitados.
+
+CSS, navegação do gráfico, teclado, temas e impressão preservam o modelo
+revisado. Os exemplos foram movidos para fixtures em `src/test/js/`.
+A origem e a definição técnica dos cálculos estão no guia do Codex.

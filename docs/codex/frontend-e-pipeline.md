@@ -237,10 +237,12 @@ recebe foco nem substitui informação textual.
 Central `portal/administracao/inicio.html` e relatório completo permanecem
 rotas válidas. O fragmento de gráficos é compartilhado, sem IDs duplicados.
 Abas locais alternam hidden/aria-selected/foco roving com setas/Home/End;
-não buscam HTML nem redirecionam. Usuários/Bibliotecas/Feedback são placeholders.
+não buscam HTML nem redirecionam. Usuários/Bibliotecas são placeholders;
+Engajamento substitui Feedback na candidata local.
 
 Estilos admin-hub/admin-page são específicos, no entry relatorios-portal.
-Animação de entrada ocorre ao mudar de aba, não ao filtrar logs:
+Animação de entrada ocorre ao mudar de aba e após sincronização manual
+bem-sucedida de Logs/Engajamento; não ao filtrar, paginar ou navegar nos gráficos:
 Web Animations, cancelamento ao ocultar, movimento reduzido e sem salto de altura.
 Imagem administrativa preserva sombras/transparência; não usar screen que
 apague relevo. SVG tecnológico fica ao fundo sem sobrepor o conteúdo.
@@ -287,7 +289,9 @@ teclado/change/reset preservados e movimento reduzido.
 
 Diário vem antes de “Resumo dos logs”, gráficos e recorrências.
 Manter SVG anterior durante consulta, área estável e aviso sobreposto;
-não reiniciar animação da aba nem provocar tremor. ResizeObserver adapta
+não reiniciar animação ao filtrar/paginar ou usar setas. Sincronização manual
+repete a entrada compartilhada após atualizar os blocos e aguardar o gráfico,
+somente se a seção ainda estiver visível. ResizeObserver adapta
 largura sem buscar novamente. Escala vertical mínima 20, ampliada conforme
 dados; não truncar picos. Horários locais e intervalo realmente desenhado.
 
@@ -334,7 +338,9 @@ O título do banner usa escala fluida única, sem
 saltos de tamanho nos antigos breakpoints. Medidas em rem acompanham tamanho
 de texto; preservar semântica e navegação por teclado. Cores de fundo, borda,
 hover e foco escuros ficam em `portal-theme/admin.css`; hover não altera
-`aria-selected`. Testar antes/no/depois de cada breakpoint, não apenas
+`aria-selected`. A aba selecionada preserva texto claro no hover/foco; a
+regra de texto escuro das abas claras não pode vencer seu gradiente escuro.
+Testar antes/no/depois de cada breakpoint, não apenas
 resoluções isoladas associadas a nomes de dispositivos.
 
 Até 40rem, metadados do banner ficam na mesma linha: última consulta à esquerda
@@ -424,3 +430,217 @@ final, sem aceitar interação. O módulo liga handlers antes de remover hidden
 e inert. Preservar estado não interativo, ícone correto por tema e estabilidade
 dos vizinhos; testar módulo atrasado, mobile e login/cadastro, além do caminho
 normal. Não usar timeout ou JS inline para mascarar o carregamento.
+
+## Termos de Uso: escopo visual de 01/12/2026
+
+Decisão explícita do usuário: somente protótipo; persistência e validação no
+servidor depois. Fonte da minuta: TERMOS_DE_USO_v0.1.md fornecida em Downloads.
+O fragmento compartilhado `fragments/portal/termos-uso.html` conserva os vinte
+tópicos e registra o hash da fonte normalizada. A revisão textual de 01/12
+organiza a minuta em 90 cláusulas principais, treze definições em subitens de 2.1–2.7 e nove
+referências em subitens de 20.1, com redação formal e objetiva. Cada grupo
+de definições tem uma explicação breve e reutiliza o recuo responsivo.
+Não há marcadores entre chaves: pendências são descritas em texto e os
+links de contato geral usam suporte/galeria existentes, sem inventar canais
+especializados. Em 02/12, UEG identificada somente como vínculo acadêmico;
+vigência indicada como “Em análise para 2027”, sem data efetiva aprovada.
+Responsável legal/contato, privacidade e histórico seguem “Em análise”.
+Metadados usam 1rem em títulos e valores. A descrição acessível do dialog
+aponta para a identificação da versão, preservada após remover o box de rascunho.
+A introdução distingue proposta normativa de capacidade já implementada.
+
+`portal/componentes/termos-uso.js` transforma o documento em dialog nativo;
+sem JS/suporte, o link ancora no texto da página. Fechar/Escape preservam
+retorno de foco; modal tem rolagem própria, temas e dimensões fluidas.
+Parágrafos mantêm alinhamento inicial em todas as larguras, sem justificação
+ou hifenização automática. Quebras priorizam palavras inteiras; somente
+sequências indivisíveis maiores que a coluna usam quebra de emergência.
+text-wrap: pretty melhora o equilíbrio das linhas nos navegadores compatíveis.
+Os avisos curtos não prometem notificação automática antes da implementação.
+O CSS BEM fica em `components/portal/termos-uso.css`, importado pelas entradas
+portal/cadastro e compilado pelo Lightning CSS. Não carregar white label.
+
+O checkbox `termsPreview` é desmarcado, não obrigatório e não possui name.
+Não acrescentar aceite ao payload de cadastro, OAuth, localStorage ou banco
+neste lote. Leitura, marcação demonstrativa e consentimento LGPD não são o
+mesmo evento. Nenhum popup automático por versão está ativo nesta etapa.
+Não extrapolar o texto da minuta como certificação LGPD/eMAG/ECA.
+
+Próximo lote, mediante definição: responsável legal, canais, privacidade,
+retenção, publicação imutável/versionada e aceite explícito no servidor
+(local, Google e contas existentes). O servidor deve escolher usuário,
+versão/hash e instante; aviso editorial e novo aceite material são separados.
+Não coletar IP/user-agent só para produzir comprovante. Não retirar acesso
+público ou a canais de direitos para obrigar adesão. Testar versões antigas,
+concorrência, adulteração, transação, isolamento e acessibilidade.
+
+Favicon do portal: as sete telas completas reutilizam fragments/head :: favicon-portal,
+com o PNG existente icone-portal-bibliotecas-3d.png. Não modificar o fragmento
+favicon institucional, que resolve a marca da biblioteca no servidor.
+
+## Engajamento — integração local de 03/12/2026
+
+### Fronteiras e transporte
+
+A interface aprovada permanece em `administracao/partes/engajamento.html`,
+CSS BEM local e ES Modules da funcionalidade. Não conectar APIs de Logs para
+preencher Engajamento: só limites de janela, navegação, cards, banner e impressão
+são compartilhados. As amostras e o gerador artificial foram movidos para
+`src/test/js/portal/administracao/fixtures/`; não entram no caminho de produção.
+
+`painel.js` consulta `api.js`, que recebe o contrato tipado
+`PainelEngajamento` em GET `/portal/administracao/engajamento/dados`.
+O controller exige `AcessoAdministrativoPortal` e retorna `no-store`.
+Uma consulta por abertura/sincronização, sem polling do relatório. A resposta
+contém sete dias de agregados, sem IDs de conta ou sessão; as setas recortam
+localmente faixas de seis horas. Atualizar preserva modo e intervalo e não
+recarrega nem rola a página. Sincronização manual repete a entrada dos blocos
+visíveis após receber e renderizar os dados, respeitando movimento reduzido;
+erro não reproduz a entrada. O aviso anterior permanece durante a consulta
+para evitar mudança transitória de altura no celular. Pedidos sobrepostos são bloqueados. Falha de rede mantém
+a leitura anterior com aviso; 401/403 limpam os indicadores e bloqueiam impressão; nunca há fallback para exemplos.
+Não exibir início da coleta e fuso como aviso permanente; o status só ocupa
+espaço em carregamento inicial ou em alerta real (coleta desativada, atraso
+da limpeza, perda de amostras, erro de rede ou acesso negado). A impressão
+usa somente o painel consultado, com fuso e indicação de estimativa.
+
+### Definições e limites das métricas
+
+| Indicador | Unidade, população e cálculo |
+| --- | --- |
+| Cadastros | Contas globais ainda existentes criadas na semana civil domingo–sábado em America/Sao_Paulo; consulta em usuarios.criado_em, não contagem de logins |
+| Páginas | GET de página completa mapeada, renderizado com sucesso; inclui repetições, robôs, público e autenticados; exclui API, assets, erros, redirects, modais e troca de aba administrativa |
+| Retorno | Contas com duas ou mais visitas autenticadas iniciadas nos sete dias ÷ contas com visita iniciada no mesmo período; dispositivos diferentes podem formar visitas diferentes; não são pessoas únicas |
+| Entradas | Visitas que abriram alguma página de biblioteca, uma vez por visita, independentemente de ter vindo da galeria |
+| Funil | Visita autenticada iniciada → galeria → página de biblioteca → POST próprio de reserva concluído; ordem e mesma visita obrigatórias |
+| Conversão | Visitas na etapa final ÷ visitas iniciadas; sem base: —. Reserva administrativa, recusa ou rollback não avançam a etapa |
+| Tempo | Soma de segundos ativos creditados ÷ visitas com pelo menos uma medição ÷ 60; coorte pelo início da visita, inclusive quando o crédito ocorre em outro dia |
+| Simultaneidade | Máximo de visitas com sinal de atividade nos últimos 90 segundos, amostrado a cada 30 segundos; pico por faixa de quatro horas, sem somar máximos |
+
+Os sete dias incluem o dia corrente e os seis anteriores. A referência civil
+vem do servidor; as datas ISO já são rótulos no fuso de negócio. O uso de UTC
+nos formatadores JS mantém esses rótulos, sem reconverter o dia pelo fuso do
+navegador. criado_em legado é LocalDateTime da JVM; os limites da semana são
+convertidos do fuso de negócio para o fuso da JVM. Histórico importado de JVM
+com outro fuso exige validação própria, sem backfill silencioso.
+
+A visita é ligada à sessão HTTP existente e ao ID global da conta; vínculo
+com biblioteca não é requisito para tempo, retorno ou picos. Não é
+criado identificador/cookie analítico para visitantes anônimos. Abas compartilham
+a visita. Outro dispositivo é outra sessão. Trinta minutos sem sinais ou
+24 horas de duração máxima iniciam outra visita. O primeiro passo descreve
+uma visita autenticada, incluindo sessão já aberta/remember-me; não afirma
+que cada carregamento executou novo login. Abrir aba ou atualizar dentro da
+mesma visita não cria retorno. Cadastro sozinho não avança o fluxo.
+
+`portal/engajamento/atividade.js` é incluído pelo fragmento head somente
+em página mapeada e autenticada. A cada 30 segundos, com aba visível, foco
+e interação confiável recente (até 60 segundos), envia o código da página,
+sem ler texto de eventos. O servidor valida a conta esperada, CSRF e contexto
+de navegação. Não confia em duração enviada pelo cliente: créditos a partir
+do relógio do servidor, no máximo 30 segundos; sinais com menos de 25 segundos
+não somam; intervalo superior a 90 segundos quebra a continuidade. Visitas
+curtas sem sinal não têm média. O contrato distingue visitas totais de sessões
+medidas: sem sinal válido aparece Sem medição, sem converter ausência em zero
+ou incluir essas visitas no denominador. Há subestimação, suspensão de timers e sinais
+forjáveis pelo titular: não usar essa estimativa para sanção, autenticação,
+avaliação individual ou garantia de atenção humana. Falhas usam espera
+crescente até cinco minutos; 401/403/409 encerram o temporizador.
+
+Picos não são conexões TCP nem medida contínua: intervalos menores que a
+cadência podem passar despercebidos e um sinal ainda recente pode sobreviver
+ao fechamento por até 90 segundos. Por decisão visual, células sem amostra
+exibem 0; dica e aria-label distinguem ausência de coleta de zero
+medido. O dado original permanece null e não entra em cálculos. Sem amostras
+do mapa, os dias consultados conservam seis células com esse padrão. O aviso
+Sem medições no intervalo fica no mesmo eixo central do período, com fundo
+claro, texto escuro e sem ícone nos dois temas.
+Até 40rem, rótulos/descrições usam versões curtas; não alterar os cálculos
+nem o período de referência. Semana continua domingo–sábado, com datas
+abreviadas apenas na leitura mobile. Textos completos permanecem no desktop
+e na impressão. O mapa conserva as seis faixas de quatro horas, com largura
+mínima de 32rem e rolagem horizontal dentro de região focável; coluna Dia
+fixa, dica de gesto e cabeçalhos sem quebra. Não comprimir os horários ou
+somar os picos para reduzir o número de colunas.
+Faixas do fluxo continuam provisórias (<10%, <25%, ≥25%),
+rotuladas como referência, sem meta validada ou conclusão de usabilidade.
+
+### Armazenamento e trabalho limitado
+
+Backend próprio `engajamento/{dominio,aplicacao,persistencia,web,configuracao}`.
+`InterceptorEngajamento` reconhece view names fechados e a criação própria
+em `ReservaRestController` após conclusão HTTP. A regra de reserva não depende
+da telemetria. A primeira página inclui metadados apenas para a própria conta.
+`RegistroNavegacaoEngajamento` trata identidade, sessão HTTP e deduplicação,
+sem importar persistência nem enviar ID da visita ao cliente.
+`ColetaEngajamentoService` concentra o interruptor e a política de falha/retomada;
+repositórios mantêm as transações e comandos SQL. `SessaoEngajamento` mantém
+expiração, crédito e avanço de etapa. Não criar interfaces/camadas sem consumidor.
+O adaptador de reserva continua unidirecional e depende do handler criar: testar
+essa integração ao renomear o controller. Não adicionar dependência inversa
+da circulação para a telemetria.
+Persistência JDBC usa transações isoladas, timeout e upsert atômico PostgreSQL;
+adaptação H2 fica no mesmo adaptador. Nenhuma dependência foi adicionada.
+
+- V17: sessões temporárias, páginas/hora, uso/hora, picos/hora e controle.
+- V18: índice do cadastro semanal. Migrations anteriores preservadas.
+- Sessões: 30 dias, ID aleatório separado do ID HTTP e FK de conta com cascade.
+- Agregados: 90 dias; por hora e catálogo fechado de quinze páginas. Aproximadamente
+  37 mil linhas agregadas em 90 dias no catálogo atual, além das visitas retidas.
+- Sem diário por clique, fila ilimitada ou cardinalidade de URL/IP/agent.
+- Limpeza no início e a cada cinco minutos, até mil visitas e mil horas por
+  tabela por passagem (uma hora pode conter até quinze páginas). Recomeça no
+  próximo ciclo. Atraso é exposto, não apresentado como exclusão instantânea.
+- Amostragem tem uma consulta COUNT por ciclo, não por heartbeat. Consulta do
+  relatório: seis SELECTs limitados a sete dias; até 168 horas de uso/picos
+  e 2.520 linhas de páginas antes da compactação. Sem SELECT de eventos individuais.
+- Sinais da mesma visita aceitos com menos de 25 segundos de diferença não
+  abrem outra transação de coleta; a identidade/conta ativa continuam sendo
+  verificadas. Recarregar a página preserva esse limite. A persistência também
+  conserva sua deduplicação e trava de linha, como segunda barreira.
+- O JSON de atividade é limitado a 1 KiB antes da conversão, inclusive sem
+  Content-Length. `CorpoHttpLimitado` é compartilhado com suporte, que mantém
+  32 KiB e o mesmo retorno 400 de corpo inválido. Nenhuma dependência nova.
+- Falha da coleta desfaz sua própria transação e os contadores parciais; não
+  reverte circulação nem derruba página. Há contador
+  Micrometer e aviso genérico limitado a um por minuto. Sem fila durável,
+  quedas/saturação podem perder medições; o painel sinaliza falhas desta instância.
+  Consultas indisponíveis retornam erro, sem inventar números.
+  DataAccessException e TransactionException abrem uma pausa de 30 segundos
+  para novas gravações, sem fila de reenvio. Heartbeat com falha/pausa retorna
+  503 padronizado para permitir o backoff do cliente; desativação continua 409.
+  Logout simultâneo retorna 409 no heartbeat, sem crédito; na coleta de página
+  ou reserva, preserva a resposta já concluída, sem 500.
+  A amostragem recria o controle somente quando ele está ausente, sem alterar
+  o início original ou fazer INSERT em todo ciclo saudável.
+  JDBC usa timeout de três segundos e gravações transacionais de quatro;
+  isso não limita a espera inicial por conexão no pool compartilhado nem
+  transforma a coleta síncrona em processamento assíncrono. Medir sob carga.
+- Sucessos do heartbeat/consulta não alimentam o próprio diário técnico;
+  falhas HTTP continuam registradas. Nenhum endpoint Actuator novo foi exposto.
+
+O interruptor operacional é `ENGAJAMENTO_HABILITADO`, padrão true. Desligar
+não suspende o descarte. Não requer secret novo. A preparação autorizada da release
+0.5.4 atualiza o POM; a versão em produção depende do deploy aprovado. Não executar migration,
+publicação ou carga na base real como parte de testes.
+
+### Verificação e próximo checkpoint
+
+Regras, upgrade, isolamento e retenção têm testes novos em
+`src/test/java/com/library/demo/engajamento/`. A matriz JDBC usa H2 e,
+quando solicitado explicitamente, PostgreSQL efêmero exclusivo. Testes HTTP
+cobrem autorização global, CSRF, troca/inativação de conta, reservas, limite
+  do corpo e falhas de conexão/transação. Testes unitários verificam pausa,
+  retomada, deduplicação e logout simultâneo; arquitetura impede import de
+  persistência pela camada web e dependência da circulação em Engajamento.
+JS valida os agregados, ausência de medições, catálogo Java/JS, foco/inatividade
+e espera após erro. Chrome isolado já cobriu nove larguras nos dois temas, mais casos dirigidos
+de sincronização, erro, vazio e impressão, com API sintética no contrato real.
+Resultados e limites da rodada atual ficam no checkpoint único.
+Isso não equivale a uma sessão E2E de produção ou teste de carga operacional.
+
+Revisão humana: abrir Engajamento com contas sintéticas, navegar nas páginas,
+aguardar sinais ativos e sincronizar; comparar totais e resposta do endpoint.
+Commits locais separados por função; testes acompanham cada mudança e os
+contratos ficam no commit documental. Push e PR para develop autorizados em 04/12; publicação e release dependem
+de autorização posterior. O checkpoint registra os SHAs e as validações pendentes.
