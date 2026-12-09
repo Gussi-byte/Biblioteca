@@ -4,6 +4,8 @@ export function iniciarFiltrosResponsivos(raiz, janela = window) {
   const dialogo = raiz.querySelector("[data-gallery-filter-dialog]");
   const abrir = raiz.querySelector("[data-gallery-filter-open]");
   if (!campos || !dialogo || !abrir) return;
+  const busca = raiz.querySelector("[data-gallery-term]");
+  const placeholder = busca?.getAttribute("placeholder") ?? "";
   const origem = campos.parentElement;
   const destino = dialogo.querySelector("[data-gallery-filter-content]");
   const mobile = janela.matchMedia("(max-width: 40rem)");
@@ -11,7 +13,10 @@ export function iniciarFiltrosResponsivos(raiz, janela = window) {
   const ajustar = () => {
     if (!mobile.matches) fechar();
     (mobile.matches ? destino : origem).append(campos);
+    origem.hidden = mobile.matches;
     abrir.hidden = !mobile.matches;
+    if (busca) busca.placeholder = mobile.matches
+      ? busca.dataset.galleryMobilePlaceholder || placeholder : placeholder;
   };
   abrir.addEventListener("click", () => {
     if (!mobile.matches) return;

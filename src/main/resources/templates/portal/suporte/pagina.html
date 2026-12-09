@@ -44,7 +44,7 @@
         <path d="M0 1710Q390 1600 780 1710T1600 1700V1800H0Z" fill="currentColor" fill-opacity=".11"/>
         <path d="M0 1740Q390 1630 780 1740T1600 1730" fill="none" stroke="currentColor" stroke-width="1"/>
       </svg>
-      <section class="support-hero" aria-labelledby="support-title">
+      <section class="support-hero portal-intro-banner" aria-labelledby="support-title">
         <svg class="support-hero__geometry" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <defs>
             <pattern id="support-hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
@@ -66,9 +66,9 @@
           </g>
           <path d="M0 440Q420 350 820 470T1440 415V520H0Z" fill="currentColor" fill-opacity=".05"/>
         </svg>
-        <div class="support-hero__content">
+        <div class="support-hero__content portal-intro-banner__content">
           <a class="support-back" th:href="@{/portal}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar ao portal</span></a>
-          <span class="support-eyebrow"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Estamos por aqui</span>
+          <span class="support-eyebrow portal-intro-banner__tag"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Estamos por aqui</span>
           <h1 id="support-title">Como podemos <span>ajudar?</span></h1>
           <p>Uma dúvida, uma ideia ou algo que não funcionou? Converse com a equipe e ajude a melhorar o portal.</p>
         </div>
@@ -101,11 +101,11 @@
       <section class="support-layout" aria-label="Contato com a equipe">
         <div class="support-form-card" id="mensagem">
           <header class="support-section-heading">
-            <h2 class="portal-eyebrow support-form-title">Suporte e sugestões</h2>
+            <h2 class="portal-eyebrow support-form-title portal-form-title">Suporte e sugestões</h2>
             <p>Converse com a equipe responsável pelo Portal de Bibliotecas. Tire dúvidas, sugira melhorias ou relate problemas usando o formulário abaixo.</p>
           </header>
           <div class="support-availability" role="note">
-            <span class="support-availability__icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+            <span class="support-availability__icon portal-form-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
             <p><strong>Qual e o tempo de resposta?</strong><span>O prazo de resposta para um email é de 1 a 2 dias úteis após o envio. Agradecemos sua paciência enquanto a equipe analisa sua mensagem.</span></p>
           </div>
           <form class="support-form" data-support-form th:attr="data-support-enabled=${suporteDisponivel}" action="/api/portal/suporte" method="post">
@@ -133,8 +133,8 @@
               <span class="support-message-meta"><small id="support-message-hint">Escreva pelo menos 40 caracteres.</small><small class="support-counter" id="support-counter"><span data-support-count>0</span> / 3.000</small></span>
             </label>
             <div class="support-form__bottom support-field--wide">
-              <p class="support-form__notice"><span class="support-form__notice-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span><span>Ao enviar, seus dados de contato e sua mensagem serão encaminhados por e-mail à equipe do portal. Não inclua dados sensíveis sobre sua conta ou de outra pessoa.</span></p>
-              <button class="support-submit" type="submit" disabled><span data-support-submit-label>Enviar mensagem</span><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
+              <p class="support-form__notice"><span class="support-form__notice-icon portal-form-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span><span>Ao enviar, seus dados de contato e sua mensagem serão encaminhados por e-mail à equipe do portal. Não inclua dados sensíveis sobre sua conta ou de outra pessoa.</span></p>
+              <button class="support-submit portal-form-action" type="submit" disabled><span data-support-submit-label>Enviar mensagem</span><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
             </div>
             <p class="support-result support-field--wide" data-support-result role="status" aria-live="polite" tabindex="-1" hidden></p>
           </form>

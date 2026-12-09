@@ -10,7 +10,6 @@ function iniciarGaleria(raiz) {
   const grade = obter("[data-gallery-grid]");
   const busca = obter("[data-gallery-term]");
   const cidade = obter("[data-gallery-city]");
-  const bairro = obter("[data-gallery-neighborhood]");
   const ordem = obter("[data-gallery-sort]");
   const contador = obter("[data-gallery-count]");
   const totalEncontradas = obter("[data-gallery-total]");
@@ -44,13 +43,8 @@ function iniciarGaleria(raiz) {
   }
 
   function renderizar() {
-    const indicador = obter("[data-gallery-filter-count]");
-    if (indicador) {
-      indicador.textContent = bairro.value.trim() ? "1" : "0";
-      indicador.hidden = !bairro.value.trim();
-    }
     const filtradas = filtrarBibliotecas(bibliotecas, {
-      termo: busca.value, cidade: cidade.value, bairro: bairro.value, ordem: ordem.value,
+      termo: busca.value, cidade: cidade.value, ordem: ordem.value,
     });
     const resultado = paginarBibliotecas(filtradas, pagina);
     atualizarTotal(filtradas.length);
@@ -76,7 +70,6 @@ function iniciarGaleria(raiz) {
   function limpar() {
     busca.value = "";
     cidade.value = "";
-    bairro.value = "";
     ordem.value = "nome";
     buscar();
   }
@@ -86,7 +79,6 @@ function iniciarGaleria(raiz) {
   });
   // A busca acompanha a digitação sem consultar novamente o servidor.
   busca.addEventListener("input", buscar);
-  bairro.addEventListener("input", buscar);
   [cidade, ordem].forEach((controle) => controle.addEventListener("change", buscar));
   raiz.querySelectorAll("[data-gallery-clear], [data-gallery-reset]")
     .forEach((botao) => botao.addEventListener("click", limpar));

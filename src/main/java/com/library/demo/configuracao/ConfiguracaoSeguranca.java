@@ -153,6 +153,7 @@ public class ConfiguracaoSeguranca {
                         .sessionRegistry(registroSessoes)
                         .expiredSessionStrategy(respostaSessaoExpirada))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers(HttpMethod.GET, "/portal/bibliotecas/criar").permitAll()
                         .requestMatchers("/portal/administracao", "/portal/administracao/**")
                         .access((autenticacao, contexto) -> new AuthorizationDecision(
                                 acessoPortal.permitido(autenticacao.get(), contexto.getRequest())))

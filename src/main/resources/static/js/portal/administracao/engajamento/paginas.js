@@ -2,6 +2,7 @@
 export const PAGINAS = [
   { id: 'portal-inicio', nome: 'Início do portal', grupo: 'Portal', rota: '/portal', template: 'portal/inicio.html' },
   { id: 'portal-galeria', nome: 'Galeria de bibliotecas', grupo: 'Portal', rota: '/portal/bibliotecas', template: 'portal/bibliotecas/galeria.html' },
+  { id: 'portal-criar-biblioteca', nome: 'Criar biblioteca', grupo: 'Portal', rota: '/portal/bibliotecas/criar', template: 'portal/bibliotecas/criar.html' },
   { id: 'portal-suporte', nome: 'Suporte', grupo: 'Portal', rota: '/portal/suporte', template: 'portal/suporte/pagina.html' },
   { id: 'portal-login', nome: 'Login', grupo: 'Portal', rota: '/login', template: 'portal/autenticacao/login.html' },
   { id: 'portal-cadastro', nome: 'Cadastro', grupo: 'Portal', rota: '/cadastro', template: 'portal/autenticacao/cadastro.html' },

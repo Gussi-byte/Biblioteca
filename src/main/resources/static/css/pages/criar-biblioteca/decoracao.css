@@ -1,0 +1,86 @@
+/* A cena ocupa somente o espaço entre cabeçalho e rodapé. Nada intercepta cliques. */
+.library-create-stage { position: relative; isolation: isolate; display: flow-root; overflow: clip; }
+.library-create-stage__scenery { position: absolute; z-index: -1; inset: 0; overflow: clip; color: var(--portal-accent-color); pointer-events: none; background: radial-gradient(ellipse 30rem 36rem at 0 12%, color-mix(in srgb, var(--portal-accent-soft) 75%, transparent), transparent 80%), radial-gradient(ellipse 32rem 42rem at 100% 58%, color-mix(in srgb, var(--portal-accent-soft) 65%, transparent), transparent 80%), radial-gradient(ellipse 40rem 20rem at 30% 100%, color-mix(in srgb, var(--portal-accent-soft) 70%, transparent), transparent 80%); }
+.library-create-stage__pattern { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, #000, #000 max(0px, calc((100% - 82rem) / 2)), #0001 max(1rem, calc((100% - 76rem) / 2)), #0001 min(calc(100% - 1rem), calc((100% + 76rem) / 2)), #000 min(100%, calc((100% + 82rem) / 2))); }
+.library-create-stage__dots { opacity: .18; }
+.library-create-stage__paths { opacity: .25; }
+.library-create-stage__folio, .library-create-stage__shelf { position: absolute; display: block; fill: none; stroke: currentColor; stroke-width: 1.25; opacity: .3; }
+.library-create-stage__folio { width: clamp(12rem, 18vw, 24rem); height: auto; }
+.library-create-stage__folio--left { top: 6rem; left: -3rem; }
+.library-create-stage__folio--right { top: 45%; right: -3rem; }
+.library-create-stage__ribbon { stroke-width: 7; stroke-opacity: .35; stroke-linecap: round; }
+.library-create-stage__paper { fill: var(--portal-surface); fill-opacity: .5; }
+.library-create-stage__bookmark { fill: currentColor; fill-opacity: .08; }
+.library-create-stage__shelf { right: 2rem; bottom: .5rem; width: clamp(18rem, 32vw, 36rem); height: auto; opacity: .25; }
+.library-create__mobile-ornament { display: none; position: absolute; z-index: -1; width: 6rem; height: 1.25rem; fill: none; stroke: var(--intro-accent); stroke-width: 1; opacity: .3; pointer-events: none; }
+.library-create__mobile-ornament--top { top: .2rem; right: .6rem; }
+.library-create__mobile-ornament--bottom { bottom: .2rem; left: .6rem; }
+
+/* Ornamentos ocupam apenas as margens livres; a grade continua sob o conteúdo. */
+.library-create__ornaments { position: absolute; z-index: -1; inset: 0; overflow: hidden; color: var(--intro-accent); pointer-events: none; --create-ornament-band: calc(var(--create-hero-gutter) - .5rem); }
+.library-create__ornament { position: absolute; display: block; overflow: hidden; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .28; }
+.library-create__ornament :is(rect, path, circle) { vector-effect: non-scaling-stroke; }
+.library-create__ornament--top-left, .library-create__ornament--top-right, .library-create__ornament--bottom-left, .library-create__ornament--bottom-right { width: clamp(7rem, 14vw, 12rem); height: var(--create-ornament-band); }
+.library-create__ornament--top-left { top: 0; left: 0; }
+.library-create__ornament--top-right { top: 0; right: 0; }
+.library-create__ornament--bottom-left { bottom: 0; left: 0; }
+.library-create__ornament--bottom-right { bottom: 0; right: 0; }
+.library-create__ornament--top-center, .library-create__ornament--bottom-center { left: 50%; width: clamp(8rem, 22vw, 18rem); height: var(--create-ornament-band); transform: translateX(-50%); }
+.library-create__ornament--top-center { top: 0; }
+.library-create__ornament--bottom-center { bottom: 0; }
+.library-create__ornament--left, .library-create__ornament--right { top: 50%; width: var(--create-ornament-band); height: 7.5rem; transform: translateY(-50%); }
+.library-create__ornament--left { left: .25rem; }
+.library-create__ornament--right { right: .25rem; }
+/* Ilustração decorativa: preenchimento, conferência e reinício em um ciclo local. */
+.library-create-art { --create-art-success: #2c765c; --create-art-success-soft: #e4f4eb; --create-art-cycle: 12s; --create-art-button-hover: color-mix(in srgb, var(--portal-accent-strong) 76%, #fff); --create-art-button-pressed: color-mix(in srgb, var(--portal-accent-strong) 80%, #000); font-family: var(--portal-font-family); }
+.library-create-art__halo { fill: var(--portal-accent-soft); opacity: .6; }
+.library-create-art__paper { stroke: var(--portal-border); filter: drop-shadow(0 12px 10px rgb(var(--portal-shadow) / 12%)); }
+.library-create-art__rule { fill: none; stroke: var(--portal-border); }
+.library-create-art__brand { fill: var(--portal-accent-strong); }
+.library-create-art__heading { fill: var(--portal-ink); font-size: 13px; font-weight: 750; }
+.library-create-art__label { fill: var(--portal-muted); font-size: 11px; font-weight: 550; }
+.library-create-art__field { fill: var(--portal-control); stroke: var(--portal-border); }
+.library-create-art__value { fill: var(--portal-ink); font-size: 12px; font-weight: 600; transform-box: fill-box; }
+.library-create-art__checkbox { fill: var(--portal-accent-soft); stroke: var(--portal-border); }
+.library-create-art__check { fill: none; stroke: var(--portal-accent-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.library-create-art__button-group { transform-box: fill-box; transform-origin: center; }
+.library-create-art__button-highlight { opacity: 0; fill: none; stroke: var(--portal-accent-strong); stroke-width: 1; pointer-events: none; }
+.library-create-art__button { fill: var(--portal-accent-strong); }
+.library-create-art__button-label { fill: var(--portal-surface); font-size: 12px; font-weight: 650; }
+.library-create-art__approved { color: var(--create-art-success); transform-box: fill-box; transform-origin: center; }
+.library-create-art__seal { fill: var(--create-art-success-soft); stroke: currentColor; }
+.library-create-art__reset { opacity: 0; color: var(--portal-accent-strong); transform-box: fill-box; transform-origin: center; }
+.library-create-art__reset-disc { fill: var(--portal-surface); stroke: var(--portal-border); }
+.library-create-art__cursor { opacity: 0; stroke-linejoin: round; transform-box: fill-box; transform-origin: 0 0; pointer-events: none; filter: drop-shadow(1px 2px 2px rgb(var(--portal-shadow) / 25%)); }
+@media screen { :root[data-portal][data-portal-theme="dark"] .library-create-art { --create-art-success: #a5d8c0; --create-art-success-soft: #25453d; } }
+@media (prefers-reduced-motion: no-preference) {
+  .library-create-art__sheet { animation: create-form-float var(--create-art-cycle) ease-in-out infinite; }
+  .library-create-art__value--name { animation: create-fill-name var(--create-art-cycle) linear infinite; }
+  .library-create-art__value--city { animation: create-fill-city var(--create-art-cycle) linear infinite; }
+  .library-create-art__example { animation: create-example calc(var(--create-art-cycle) * 3) step-end infinite; }
+  .library-create-art__example--goiania { animation-delay: calc(var(--create-art-cycle) * -2); }
+  .library-create-art__example--brasilia { animation-delay: calc(var(--create-art-cycle) * -1); }
+  .library-create-art__check { animation: create-confirm var(--create-art-cycle) ease infinite; }
+  .library-create-art__approved { animation: create-approved var(--create-art-cycle) ease infinite; }
+  .library-create-art__reset { animation: create-reset var(--create-art-cycle) ease infinite; }
+  .library-create-art__cursor { animation: create-cursor-click var(--create-art-cycle) ease-in-out infinite; }
+  .library-create-art__button-group { animation: create-button-press var(--create-art-cycle) ease-in-out infinite; }
+  .library-create-art__button { animation: create-button-color var(--create-art-cycle) ease-in-out infinite; }
+  .library-create-art__button-highlight { animation: create-button-highlight var(--create-art-cycle) ease-in-out infinite; }
+}
+@keyframes create-form-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes create-fill-name { 0%, 8% { clip-path: inset(0 100% 0 0); } 26%, 85% { clip-path: inset(0); } 93%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes create-fill-city { 0%, 30% { clip-path: inset(0 100% 0 0); } 46%, 85% { clip-path: inset(0); } 93%, 100% { clip-path: inset(0 100% 0 0); } }
+@keyframes create-confirm { 0%, 51% { stroke-dashoffset: 1; opacity: 0; } 58%, 85% { stroke-dashoffset: 0; opacity: 1; } 90%, 100% { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes create-approved { 0%, 70% { opacity: 0; transform: scale(.85); } 74%, 84% { opacity: 1; transform: scale(1); } 89%, 100% { opacity: 0; transform: scale(.85); } }
+@keyframes create-reset { 0%, 84% { opacity: 0; transform: rotate(-30deg) scale(.85); } 90% { opacity: 1; transform: rotate(0) scale(1); } 98%, 100% { opacity: 0; transform: rotate(90deg) scale(.85); } }
+
+@keyframes create-cursor-click { 0%, 59% { opacity: 0; transform: translate(48px, 35px); } 61% { opacity: 1; transform: translate(35px, 25px); } 67% { opacity: 1; transform: translate(0); } 68.5% { opacity: 1; transform: scale(.88); } 70%, 71% { opacity: 1; transform: scale(1); } 75%, 100% { opacity: 0; transform: translate(0); } }
+
+/* A troca de exemplo acontece no reinício, quando os campos estão vazios. */
+@keyframes create-example { 0% { opacity: 1; } 33.333333%, 100% { opacity: 0; } }
+
+/* A reação acompanha a chegada do cursor (65%) e a pressão do clique (68,5%). */
+@keyframes create-button-press { 0%, 63%, 77%, 100% { transform: translateY(0) scale(1); } 65%, 67% { transform: translateY(-1px) scale(1.025); } 68.5% { transform: translateY(1.5px) scale(.975); } 70%, 73% { transform: translateY(-1px) scale(1.015); } }
+@keyframes create-button-color { 0%, 63%, 77%, 100% { fill: var(--portal-accent-strong); } 65%, 67%, 70%, 73% { fill: var(--create-art-button-hover); } 68.5% { fill: var(--create-art-button-pressed); } }
+@keyframes create-button-highlight { 0%, 63%, 77%, 100% { opacity: 0; } 65%, 67%, 70%, 73% { opacity: .7; } 68.5% { opacity: .3; } }

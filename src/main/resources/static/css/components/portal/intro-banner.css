@@ -1,0 +1,12 @@
+/* Tipografia e identificação compartilhadas pelos banners públicos do portal. */
+.portal-intro-banner { --intro-accent: var(--portal-accent-color); }
+.portal-intro-banner__content { min-width: 0; }
+.portal-intro-banner h1 { margin: 1.2rem 0; font-size: clamp(2.5rem, 4.7vw, 4.6rem); letter-spacing: -.055em; line-height: 1.12; font-weight: 780; text-wrap: balance; }
+.portal-intro-banner h1 span { color: var(--intro-accent); background: linear-gradient(115deg, var(--portal-muted), var(--intro-accent) 75%); background-clip: text; -webkit-text-fill-color: transparent; }
+.portal-intro-banner__content > p { max-width: 36rem; margin: 0; color: var(--portal-text); line-height: 1.75; font-size: 1.1rem; }
+.portal-intro-banner__tag { display: flex; align-items: center; gap: .6rem; width: fit-content; max-width: 100%; padding: .5rem .8rem; border: 1px solid var(--portal-border); border-radius: 999px; background: var(--portal-surface); color: var(--intro-accent); text-transform: uppercase; font-size: .75rem; letter-spacing: .12em; font-weight: 750; }
+.portal-intro-banner__tag i { flex-shrink: 0; }
+@media (max-width: 48rem) {
+  .portal-intro-banner h1 { font-size: clamp(2.35rem, 8vw, 3.6rem); }
+  .portal-intro-banner__content > p { font-size: 1rem; }
+}

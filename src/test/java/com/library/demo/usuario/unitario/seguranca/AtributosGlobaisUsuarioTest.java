@@ -82,6 +82,24 @@ class AtributosGlobaisUsuarioTest {
         assertEquals(false, modelo.get("administradorPortal"));
     }
 
+    /** A página nova acompanha a aparência da conta nas demais telas do portal. */
+    @Test
+    void formularioDeBibliotecaDeveReceberTemaDaContaAtiva() {
+        var identidade = mock(FachadaUsuarioAutenticado.class);
+        var temas = mock(PreferenciaTemaPortalService.class);
+        var auth = new TestingAuthenticationToken("conta", null, "ROLE_PORTAL");
+        var conta = new Usuario();
+        conta.setId(7L);
+        conta.setAtivo(true);
+        when(identidade.localizar(auth)).thenReturn(Optional.of(conta));
+        when(temas.consultar(conta)).thenReturn("dark");
+        var modelo = new ExtendedModelMap();
+        new AtributosGlobaisUsuario(identidade, new AcessoAdministrativoPortal(identidade, ""), temas)
+                .adicionarAtributos(auth, modelo, new MockHttpServletRequest("GET", "/portal/bibliotecas/criar"));
+        assertEquals("dark", modelo.get("temaPortalConta"));
+        verify(temas).consultar(conta);
+    }
+
     @Test
     void visitanteNaoDeveReceberAcessoAdministrativo() {
         var identidade = mock(FachadaUsuarioAutenticado.class);

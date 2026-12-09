@@ -168,6 +168,31 @@ class PortalRenderingHttpTest {
                 assertTrue(posicao < html.indexOf("class=\"submit-button\""));
         }
 
+        /** A prévia é pública e completa, sem depender de banco real ou iniciar uma solicitação. */
+        @Test
+        void formularioDeBibliotecaDeveSerPublicoComPreviaELinksDeEntrada() throws Exception {
+                var resposta = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + "/portal/bibliotecas/criar"))
+                                .timeout(Duration.ofSeconds(10)).GET().build(),
+                                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                assertEquals(200, resposta.statusCode());
+                String html = resposta.body();
+                assertTrue(html.contains("</html>"));
+                assertTrue(html.contains("data-library-create"));
+                assertTrue(html.contains("data-create-form"));
+                assertTrue(html.contains("data-preview-name"));
+                assertTrue(html.contains("/css/bundles/criar-biblioteca.min.css"));
+                assertTrue(html.contains("/js/portal/criar-biblioteca.js"));
+                assertTrue(html.contains("data-portal"));
+                assertTrue(html.contains("name=\"_csrf\""));
+                assertTrue(html.contains("Revisão local: nenhuma biblioteca ou solicitação foi criada."));
+                for (String rota : new String[] { "/portal", "/portal/bibliotecas" }) {
+                        String origem = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + rota))
+                                        .timeout(Duration.ofSeconds(10)).GET().build(),
+                                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).body();
+                        assertTrue(origem.contains("href=\"/portal/bibliotecas/criar\""));
+                }
+        }
+
         private HttpClient novoCliente() {
                 return HttpClient.newBuilder()
                                 .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
