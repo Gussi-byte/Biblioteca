@@ -168,7 +168,7 @@
                FORMULÁRIO
           ================================================== -->
 
-          <form class="login-form" id="registerForm">
+          <form class="login-form" id="registerForm" method="post" th:action="@{/api/usuarios}">
             <!-- NOME -->
 
             <div class="form-group">
@@ -326,6 +326,7 @@
               > Entrar </a>
             </div>
           </form>
+          <noscript><p class="auth-message">Ative o JavaScript para criar sua conta com segurança.</p></noscript>
 
           <!-- =================================================
                RODAPÉ

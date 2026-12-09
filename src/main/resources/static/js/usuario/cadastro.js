@@ -4,7 +4,7 @@
  * o retorno da API e configura os controles auxiliares de senha e telefone.
  */
 import { configurarBotoesSenha } from "../compartilhado/componentes/campo-senha.js";
-import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
+import { cadastrarConta } from "./api/cadastro.js";
 import { notificar } from "../compartilhado/componentes/toast.js";
 import { destinoLoginDepoisDoCadastro } from "./regras/navegacao-portal.js";
 
@@ -66,25 +66,7 @@ async function cadastrarUsuario(evento) {
   try {
     alterarEstadoBotao(botao, true);
 
-    const resposta = await requisicaoComCsrf("/api/usuarios", {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-
-      body: JSON.stringify(dados),
-    });
-
-    const corpo = await resposta.json().catch(() => null);
-
-    if (!resposta.ok) {
-      throw new Error(
-        corpo?.mensagem ||
-          `Não foi possível concluir o cadastro. Status: ${resposta.status}`,
-      );
-    }
+    await cadastrarConta(dados);
 
     cadastroConcluido = true;
 
