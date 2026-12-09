@@ -75,4 +75,23 @@ class FiltroRegistroHttpTest {
             diario.fechar();
         }
     }
+    /** Uma descrição técnica é produzida pelo servidor, sem copiar a mensagem SQL. */
+    @Test void conflitoPrivadoRegistraSomenteClassificacaoPermitida() throws Exception {
+        var diario = new DiarioOperacional("ignorado", false);
+        try {
+            var req = new MockHttpServletRequest("POST", "/api/gestao/usuarios/123/notificacoes");
+            req.setAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, "/api/gestao/usuarios/{id}/notificacoes");
+            new FiltroRegistroHttp(diario, Clock.systemUTC()).doFilter(req, new MockHttpServletResponse(), (r, res) -> {
+                com.library.demo.compartilhado.web.ContextoErroHttp.classificar(req, "CONFLITO_DADOS",
+                    new org.springframework.dao.DataIntegrityViolationException("password=segredo",
+                        new java.sql.SQLException("SELECT segredo", "23505")));
+                ((jakarta.servlet.http.HttpServletResponse) res).setStatus(409);
+            });
+            var evento = diario.consultarJanela().getFirst();
+            assertTrue(evento.descricao().contains("SQLState 23505"));
+            assertFalse(evento.toString().contains("segredo"));
+            assertEquals("/api/gestao/usuarios/{id}/notificacoes", evento.rota());
+            assertTrue(evento.pilha().size() <= 10);
+        } finally { diario.fechar(); }
+    }
 }

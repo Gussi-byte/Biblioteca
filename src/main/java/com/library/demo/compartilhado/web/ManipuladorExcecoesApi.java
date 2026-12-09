@@ -81,7 +81,7 @@ public class ManipuladorExcecoesApi {
     })
     public ResponseEntity<ProblemDetail> tratarConflitoDePersistencia(RuntimeException erro) {
         return problema(HttpStatus.CONFLICT, "CONFLITO_DADOS",
-                "A operação não pôde ser concluída devido a um conflito de dados.", null);
+                "A operação não pôde ser concluída devido a um conflito de dados.", erro);
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
