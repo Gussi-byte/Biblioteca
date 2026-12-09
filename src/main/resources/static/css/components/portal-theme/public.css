@@ -42,7 +42,6 @@
     & .library-card__facts > div,
     & .portal-button--details { background: var(--portal-control); color: var(--portal-ink); border-color: var(--portal-border); }
     & .portal-page .portal-button--primary { background: linear-gradient(125deg, #46556d, #354258); color: #fff; }
-    & .portal-button--details:is(:hover, :focus-visible),
     & .library-card__facts dd strong { color: var(--portal-ink); }
     & .gallery-page { background: var(--portal-canvas); }
     & .gallery-hero__image { background: #1e2835; }

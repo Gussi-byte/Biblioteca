@@ -339,6 +339,29 @@ class RelatorioPortalHttpTest {
                                                 .isNotEmpty());
         }
 
+        /** A resposta pública permanece genérica; somente o diário privado recebe o SQLState permitido. */
+        @Test
+        void conflitoDeDadosTemDiagnosticoPrivadoSemExporSqlOuDadosNaResposta() throws Exception {
+                var global = sessao("global@teste.local", "PORTAL");
+                var resposta = mvc.perform(get("/api/teste-observabilidade/conflito-dados").session(global))
+                        .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("CONFLITO_DADOS"))
+                        .andReturn();
+                String publico = resposta.getResponse().getContentAsString();
+                assertFalse(publico.contains("23514"));
+                assertFalse(publico.contains("password"));
+                assertFalse(publico.contains("SELECT"));
+                var id = resposta.getResponse().getHeader("X-Request-Id");
+                var evento = diario.consultarJanela().stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow();
+                assertTrue(evento.descricao().contains("SQLState 23514"));
+                assertEquals("CONFLITO_DADOS", evento.codigo());
+                assertEquals("org.springframework.dao.DataIntegrityViolationException", evento.origem());
+                assertFalse(evento.toString().contains("segredo-sintetico"));
+                mvc.perform(get("/portal/administracao/logs/dados").session(global).param("busca", "SQLState 23514"))
+                        .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                        .andExpect(jsonPath("$.itens[0].descricao").value(evento.descricao()));
+                mvc.perform(get("/portal/administracao/logs/dados").session(sessao("local@teste.local", "ADMINISTRADOR")))
+                        .andExpect(status().isForbidden());
+        }
         /** Simula falhas apenas no contexto importado por esta suíte de testes. */
         @org.springframework.boot.test.context.TestComponent
         @org.springframework.web.bind.annotation.RestController
@@ -355,6 +378,12 @@ class RelatorioPortalHttpTest {
                         throw new com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio("Conflito de teste.");
                 }
 
+                @org.springframework.web.bind.annotation.GetMapping("/conflito-dados")
+                public void conflitoDados() {
+                        throw new org.springframework.dao.DataIntegrityViolationException(
+                                "password=segredo-sintetico SELECT usuarios",
+                                new java.sql.SQLException("email=segredo-sintetico", "23514"));
+                }
                 @org.springframework.web.bind.annotation.GetMapping("/banco")
                 public void banco() {
                         throw new org.springframework.dao.DataAccessResourceFailureException(

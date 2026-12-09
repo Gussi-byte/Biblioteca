@@ -14,7 +14,9 @@ test("filtros mobile movem os mesmos campos e preservam valores ao voltar ao des
   const mobile = { matches: true, addEventListener: (_, acao) => { mudarViewport = acao; } };
   const origem = { append: (campos) => { campos.parentElement = origem; } };
   const destino = { append: (campos) => { campos.parentElement = destino; } };
-  const campos = { parentElement: origem, bairro: "Centro" };
+  const campos = { parentElement: origem, cidade: "Pires do Rio", periodo: "noturno" };
+  const busca = { placeholder: "Nome, cidade ou endereço", dataset: { galleryMobilePlaceholder: "Busque aqui..." },
+    getAttribute: () => "Nome, cidade ou endereço" };
   const abrir = { hidden: true, expanded: "false", focus: () => { focos += 1; },
     setAttribute: (_, valor) => { abrir.expanded = valor; },
     addEventListener: (_, acao) => { cliqueAbrir = acao; } };
@@ -24,9 +26,12 @@ test("filtros mobile movem os mesmos campos e preservam valores ao voltar ao des
     showModal: () => { dialogo.open = true; },
     close: () => { dialogo.open = false; eventos.close(); } };
   iniciarFiltrosResponsivos({ querySelector: (seletor) => seletor === "[data-gallery-advanced]" ? campos
-    : seletor === "[data-gallery-filter-dialog]" ? dialogo : abrir }, { matchMedia: () => mobile });
+    : seletor === "[data-gallery-filter-dialog]" ? dialogo
+    : seletor === "[data-gallery-term]" ? busca : abrir }, { matchMedia: () => mobile });
   assert.equal(campos.parentElement, destino);
   assert.equal(abrir.hidden, false);
+  assert.equal(origem.hidden, true);
+  assert.equal(busca.placeholder, "Busque aqui...");
   cliqueAbrir();
   assert.equal(dialogo.open, true);
   assert.equal(abrir.expanded, "true");
@@ -37,14 +42,18 @@ test("filtros mobile movem os mesmos campos e preservam valores ao voltar ao des
   mobile.matches = false;
   mudarViewport();
   assert.equal(campos.parentElement, origem);
-  assert.equal(campos.bairro, "Centro");
+  assert.equal(campos.periodo, "noturno");
+  assert.equal(campos.cidade, "Pires do Rio");
   assert.equal(dialogo.open, false);
   assert.equal(abrir.hidden, true);
+  assert.equal(origem.hidden, false);
+  assert.equal(busca.placeholder, "Nome, cidade ou endereço");
   assert.equal(focos, 1);
   mobile.matches = true;
   mudarViewport();
   assert.equal(campos.parentElement, destino);
-  assert.equal(campos.bairro, "Centro");
+  assert.equal(campos.periodo, "noturno");
+  assert.equal(campos.cidade, "Pires do Rio");
 });
 
 test("interruptor alterna layout, estado acessível e dica da próxima ação", () => {
@@ -78,10 +87,10 @@ test("busca nome e localização sem diferenciar acentos ou caixa", () => {
   assert.equal(filtrarBibliotecas(bibliotecas, { termo: "pires cultura" })[0].nome, "Municipal");
   assert.equal(filtrarBibliotecas(bibliotecas, { termo: "centro" })[0].cidade, "Orizona");
 });
-test("combina cidade e bairro ou endereço sem alterar a coleção", () => {
-  assert.equal(filtrarBibliotecas(bibliotecas, { cidade: "Pires do Rio", bairro: "CENTRO" }).length, 1);
-  assert.equal(filtrarBibliotecas(bibliotecas, { bairro: "sao jose" })[0].cidade, "Orizona");
-  assert.equal(filtrarBibliotecas(bibliotecas, { cidade: "Pires do Rio", bairro: "Inexistente" }).length, 0);
+test("combina cidade com endereço na busca principal sem alterar a coleção", () => {
+  assert.equal(filtrarBibliotecas(bibliotecas, { cidade: "Pires do Rio", termo: "CENTRO" }).length, 1);
+  assert.equal(filtrarBibliotecas(bibliotecas, { termo: "sao jose" })[0].cidade, "Orizona");
+  assert.equal(filtrarBibliotecas(bibliotecas, { cidade: "Pires do Rio", termo: "Inexistente" }).length, 0);
   assert.equal(filtrarBibliotecas(bibliotecas, { cidade: "Cidade inexistente" }).length, 0);
   assert.equal(bibliotecas.length, 3);
   assert.equal(bibliotecas[0].nome, "Municipal");
@@ -90,7 +99,7 @@ test("ordena por nome nos dois sentidos e aceita dados opcionais ausentes", () =
   assert.deepEqual(filtrarBibliotecas(bibliotecas).map((item) => item.nome), ["Acervo São José", "Biblioteca Cultural", "Municipal"]);
   assert.deepEqual(filtrarBibliotecas(bibliotecas, { ordem: "nome-desc" }).map((item) => item.nome), ["Municipal", "Biblioteca Cultural", "Acervo São José"]);
   assert.equal(filtrarBibliotecas(bibliotecas, { termo: "cultural" }).length, 1);
-  assert.equal(filtrarBibliotecas(bibliotecas, { bairro: "Centro" }).length, 2);
+  assert.equal(filtrarBibliotecas(bibliotecas, { termo: "Centro" }).length, 2);
 });
 test("pagina os resultados e corrige páginas fora do intervalo", () => {
   assert.equal(paginarBibliotecas(bibliotecas, 2, 2).itens.length, 1);

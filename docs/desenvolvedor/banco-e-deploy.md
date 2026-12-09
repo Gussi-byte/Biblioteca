@@ -45,6 +45,29 @@ falhas de disco/paradas podem atrasar a exclusão. Rotação: 5 MiB por arquivo 
 até 25 MiB rotacionados, além do ativo. A consulta usa até 10 mil eventos;
 não é histórico completo ou imutável.
 
+## Limites de cadastro e diagnóstico de espaço
+
+CADASTRO_MAX_SIMULTANEOS é uma configuração opcional, não um secret: padrão 4,
+entre 1 e 16 cadastros simultâneos por instância. Excesso retorna 429 e pede
+nova tentativa após dois segundos. Não limita a quantidade total de usuários.
+JSON de cadastro/perfil aceita até 16 KiB; o limite de foto é separado.
+
+O diário privado, stdout do Docker, volume PostgreSQL, dumps e imagens usam
+armazenamentos distintos. A retenção de um não limpa os demais. DELETE no banco
+normalmente libera espaço para reutilização, sem reduzir imediatamente o volume.
+
+O Compose base do PostgreSQL ainda não define rotação. O override
+[docker-compose-db-logs.yml](../../docker-compose-db-logs.yml) configura driver local,
+10 MiB por arquivo e três arquivos, mas é opt-in e não aplicado pelo deploy automático.
+Conferir a configuração real antes de recriar o banco; isso requer janela e backup.
+Não apagar pg_wal, pg_logical ou o volume para liberar espaço.
+
+Em 09/12/2026, a infraestrutura confirmou disco sem espaço; PostgreSQL falhou ao
+gravar checkpoint e o serviço voltou após ampliação. O consumidor do espaço ainda
+precisa ser identificado no servidor. Não atribuir a causa à retenção sem medir
+volumes, logs de containers, dumps, imagens e demais serviços do host.
+
+
 ## Secrets de publicação
 
 | Secret no GitHub Actions | Função |
@@ -119,6 +142,14 @@ No servidor usamos PostgreSQL 16: repetir com ferramentas dessa versão antes
 de concluir a validação do ambiente produtivo. Pendências operacionais no
 [checkpoint](../codex/contexto-e-arquitetura.md#checkpoint).
 
+## Diagnóstico de notificações
+
+Para HTTP 409 com código CONFLITO_DADOS, comparar colunas, restrições, maior
+ID e sequência entre ambientes antes de corrigir o schema. O diagnóstico
+somente de leitura foi encaminhado à infraestrutura como artefato local;
+ele não faz parte do repositório e não consulta mensagens ou contas.
+Não remover restrições nem reajustar sequências sem confirmar a causa e revisar a correção.
+
 ## Permissões do banco
 
 O ensaio também testa três usuários: migrations alteram o schema, a aplicação
@@ -148,6 +179,12 @@ A tag Git e a GitHub Release `v0.5.3` devem apontar para o SHA de main aprovado
 e implantado. Preservar `v0.5.2`; preparação/PR não equivale a nova release.
 
 ## Limites dos logs
+
+Novos conflitos de dados mostram uma causa técnica segura no painel privado,
+como “restrição de verificação (SQLState 23514)”. A resposta da API continua
+sem detalhes internos. Mensagens, SQL e dados enviados não são registrados.
+Isso ajuda a investigar; não corrige o banco nem altera eventos antigos.
+A mudança só entra em uso após atualizar/reiniciar o backend.
 
 O diário técnico passa a expirar eventos com mais de sete dias, incluindo o
 arquivo ativo e a memória. A limpeza roda ao iniciar e, havendo vencimentos,

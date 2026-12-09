@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @ControllerAdvice
 public class AtributosGlobaisUsuario {
     private static final java.util.Set<String> PAGINAS_PORTAL = java.util.Set.of(
-            "/", "/portal", "/portal/bibliotecas", "/portal/suporte", "/login", "/cadastro",
+            "/", "/portal", "/portal/bibliotecas", "/portal/bibliotecas/criar", "/portal/suporte", "/login", "/cadastro",
             "/portal/administracao", "/portal/administracao/relatorios", "/portal/administracao/logs");
 
     private final FachadaUsuarioAutenticado usuarioAutenticado;

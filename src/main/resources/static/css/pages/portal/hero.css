@@ -93,16 +93,6 @@
   border-radius: 15px;
   box-shadow: 0 10px 24px rgb(var(--portal-shadow) / 25%);
   font-weight: 750;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.portal-page .portal-hero__primary-action:hover,
-.portal-page .portal-hero__primary-action:focus-visible {
-  color: #ffffff;
-  box-shadow: 0 14px 30px rgb(var(--portal-shadow) / 32%);
-  outline: 3px solid rgb(95 75 120 / 16%);
-  outline-offset: 2px;
-  transform: translateY(-1px);
 }
 
 .portal-benefits {

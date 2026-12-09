@@ -16,6 +16,11 @@ const staticRoot = path.dirname(cssRoot);
 
 const entries = [
   {
+    name: "criar-biblioteca",
+    input: path.join(cssRoot, "entries", "criar-biblioteca.css"),
+    output: path.join(cssRoot, "bundles", "criar-biblioteca.min.css"),
+  },
+  {
     name: "suporte",
     input: path.join(cssRoot, "entries", "suporte.css"),
     output: path.join(cssRoot, "bundles", "suporte.min.css"),

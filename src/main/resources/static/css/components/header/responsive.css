@@ -386,6 +386,9 @@
    (tablets, netbooks estreitos e celulares)
    ========================================================= */
 @media (max-width: 1100px) {
+  /* Cobre a borda de pintura sem deslocar o sticky ou os controles. */
+  .site-header { box-shadow: 0 -1px 0 var(--header-green); }
+
   .navbar {
     min-height: 72px;
     padding: 8px clamp(14px, 3vw, 22px);

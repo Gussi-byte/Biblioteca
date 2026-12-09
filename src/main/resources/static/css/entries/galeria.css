@@ -6,7 +6,9 @@
 @import "../pages/portal/footer.css";
 @import "../pages/portal/responsive.css";
 @import "../pages/galeria/foundation.css";
+@import "../components/portal/gallery-button.css";
 @import "../pages/galeria/controls.css";
+@import "../components/portal/directory-card.css";
 @import "../pages/galeria/cards.css";
 @import "../pages/galeria/responsive.css";
 @import "../pages/galeria/presentation.css";

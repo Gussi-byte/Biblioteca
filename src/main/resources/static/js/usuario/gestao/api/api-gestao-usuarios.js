@@ -24,11 +24,18 @@ async function enviarMensagemUsuario(usuarioId, mensagem) {
     `${ENDPOINT}/${usuarioId}/notificacoes`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ mensagem }),
     },
   );
-  return lerRespostaHttp(resposta);
+  const dados = await lerRespostaHttp(resposta, {
+    exigirJson: true, mensagemPadrao: "Não foi possível enviar a mensagem. Tente novamente mais tarde.",
+  });
+  if (resposta.status !== 201 || !Number.isSafeInteger(dados?.id) || dados.id <= 0) {
+    throw new Error("O servidor retornou uma resposta inesperada e não confirmou o envio.");
+  }
+  return dados;
 }
 
 async function reverterAlteracaoUsuario(usuarioId, alteracaoId) {

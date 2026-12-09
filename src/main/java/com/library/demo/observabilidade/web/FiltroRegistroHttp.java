@@ -15,6 +15,7 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
 import com.library.demo.compartilhado.web.ContextoErroHttp;
+import com.library.demo.compartilhado.web.DiagnosticoConflitoDados;
 import com.library.demo.observabilidade.dominio.EventoOperacional;
 import com.library.demo.observabilidade.dominio.NivelLog;
 import com.library.demo.observabilidade.persistencia.DiarioOperacional;
@@ -78,14 +79,21 @@ public class FiltroRegistroHttp extends OncePerRequestFilter {
                 String trace = MDC.get("trace_id");
                 if (trace == null || !trace.matches("[a-fA-F0-9]{32}")) trace = null;
                 diario.registrar(new EventoOperacional(id, relogio.instant(), nivel, codigo,
-                        codigo.equals("RECURSO_ESTATICO_NAO_ENCONTRADO") ? "Recurso estático não encontrado."
-                                : status >= 500 ? "Falha técnica no processamento HTTP."
-                                : status >= 400 ? "Requisição recusada ou recurso indisponível."
-                                : "Requisição HTTP concluída.",
+                        descricao(requisicao, codigo, status),
                         origem, metodo, rota, status, (System.nanoTime() - inicio) / 1_000_000.0,
                         trace, pilha(requisicao)));
             }
         }
+    }
+
+    private String descricao(HttpServletRequest requisicao, String codigo, int status) {
+        if ("CONFLITO_DADOS".equals(codigo)
+                && requisicao.getAttribute(ContextoErroHttp.DIAGNOSTICO_DADOS) instanceof DiagnosticoConflitoDados diagnostico) {
+            return diagnostico.descricao();
+        }
+        if ("RECURSO_ESTATICO_NAO_ENCONTRADO".equals(codigo)) return "Recurso estático não encontrado.";
+        return status >= 500 ? "Falha técnica no processamento HTTP."
+                : status >= 400 ? "Requisição recusada ou recurso indisponível." : "Requisição HTTP concluída.";
     }
 
     private String rotaSegura(HttpServletRequest requisicao) {

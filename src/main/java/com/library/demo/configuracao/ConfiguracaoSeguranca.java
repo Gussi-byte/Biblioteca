@@ -50,13 +50,13 @@ import com.library.demo.biblioteca.web.sessao.FiltroContextoNavegacao;
 @Configuration
 public class ConfiguracaoSeguranca {
 
-    // Primeira etapa aplicada: scripts locais e formulários com destino conhecido.
+    // Scripts locais, beacon Cloudflare (arquivo/versões) e formulários com destino conhecido.
     // O formulário OAuth local redireciona para accounts.google.com no navegador.
     private static final String POLITICA_CSP_APLICADA = String.join("; ",
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'none'",
-            "script-src 'self'",
+            "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/",
             "script-src-attr 'none'",
             "form-action 'self' https://accounts.google.com");
 
@@ -153,6 +153,7 @@ public class ConfiguracaoSeguranca {
                         .sessionRegistry(registroSessoes)
                         .expiredSessionStrategy(respostaSessaoExpirada))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers(HttpMethod.GET, "/portal/bibliotecas/criar").permitAll()
                         .requestMatchers("/portal/administracao", "/portal/administracao/**")
                         .access((autenticacao, contexto) -> new AuthorizationDecision(
                                 acessoPortal.permitido(autenticacao.get(), contexto.getRequest())))

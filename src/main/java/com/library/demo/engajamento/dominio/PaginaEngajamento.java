@@ -7,6 +7,7 @@ import java.util.Optional;
 public enum PaginaEngajamento {
     PORTAL_INICIO("portal-inicio", "portal/inicio"),
     PORTAL_GALERIA("portal-galeria", "portal/bibliotecas/galeria"),
+    PORTAL_CRIAR_BIBLIOTECA("portal-criar-biblioteca", "portal/bibliotecas/criar"),
     PORTAL_SUPORTE("portal-suporte", "portal/suporte/pagina"),
     PORTAL_LOGIN("portal-login", "portal/autenticacao/login"),
     PORTAL_CADASTRO("portal-cadastro", "portal/autenticacao/cadastro"),

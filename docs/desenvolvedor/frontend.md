@@ -59,7 +59,7 @@ npm.cmd run test:js
 ```
 
 Maven sozinho não produz bundles. Docker e CI executam o build CSS.
-São 15 bundles, incluindo suporte. Ao mover CSS, confira url(), cascata e aparência.
+São 16 bundles, incluindo suporte e criação de bibliotecas. Ao mover CSS, confira url(), cascata e aparência.
 Se adicionar recurso local em url(), atualize a cópia do estágio frontend no
 [Dockerfile](../../Dockerfile). Imagens do HTML continuam incluídas no JAR.
 
@@ -84,6 +84,50 @@ O tema é único entre as páginas. O ícone é desenhado desde o bootstrap e fi
 inerte até o módulo estar pronto; sem JS permanece oculto. Confira navegação,
 recarregamento e histórico, inclusive com o módulo carregando lentamente.
 
+## Cadastro e recursos externos
+
+O cadastro só confirma sucesso com JSON, HTTP 201 e ID válido. Em timeout,
+orienta tentar login antes de reenviar; não repete o pedido automaticamente.
+O formulário declara POST para impedir senha/e-mail na URL se o JavaScript falhar.
+Sem JavaScript, o cadastro não é concluído e a página orienta sua ativação.
+
+Font Awesome usa SRI: o navegador confere o hash do CSS de versão fixa.
+Ao trocar a versão, atualizar o hash integrity e manter crossorigin="anonymous".
+Google Fonts usa CSS dinâmico e não recebe esse hash fixo.
+
+A CSP permite somente o arquivo beacon Cloudflare e seu caminho de versões.
+A injeção automática continua configurada na Cloudflare; não adicionar outro
+script nos templates. A coleta usa /cdn-cgi/rum no próprio domínio. Outros
+produtos Cloudflare precisam de avaliação separada.
+
+No cabeçalho institucional, o contêiner sticky tem o mesmo fundo da navbar;
+a borda superior recebe cobertura de 1px no breakpoint compacto para evitar fresta.
+
+
+## Mensagens na gestão de usuários
+
+Falhas aparecem dentro da janela de mensagem e preservam o texto digitado.
+O envio só é confirmado com a resposta de criação da notificação. Sessão
+expirada, conflito ou falha de rede não viram sucesso; não há reenvio automático.
+Respostas malformadas usam um aviso padrão, sem mostrar o corpo bruto.
+
+## Criação de bibliotecas — protótipo
+
+A rota /portal/bibliotecas/criar permite preencher e revisar o card localmente.
+Não envia pedidos, imagens ou e-mails. A criação e a aprovação dependem de
+uma próxima etapa de backend.
+
+Nome, país e cidade exigem conteúdo além de espaços. A imagem local aceita
+JPEG, PNG ou WebP, até 5 MiB e 4096 pixels por lado; é recodificada para a
+prévia e descartada ao remover/substituir. Ao trocar rapidamente, apenas uma
+imagem é preparada por vez e somente a última escolha fica aguardando.
+Nenhum arquivo é enviado.
+
+No celular, “Ver prévia” fica em Apresentação; a mesma prévia volta à lateral
+no desktop. As seções abrem suavemente e os campos incompletos usam o toast
+compartilhado com validação nativa. Manter foco por teclado, os dois temas e
+movimento reduzido ao alterar essa tela.
+
 ## Termos de Uso — protótipo
 
 Cadastro e FAQ consultam a mesma minuta v0.1, com suporte aos temas claro e
@@ -92,17 +136,21 @@ não é enviado à API e não registra aceite. Sem JavaScript, o texto continua
 na página. A publicação oficial e o aviso automático por atualização ficam
 para uma próxima etapa, após revisão do texto e implementação no servidor.
 
-## Engajamento — candidata 0.5.4
+## Engajamento
 
 A aba de administração consulta dados reais em
 `/portal/administracao/engajamento/dados`. Apenas administradores globais
 podem consultar o painel; cargos de bibliotecas não concedem esse acesso.
 
-- Páginas públicas: somente totais, sem identificar visitantes.
+- Páginas públicas: somente totais, sem identificar visitantes; contagem inteira sem separador de milhares.
+- Retorno: contas novas ou antigas com mais de uma visita entre as contas que tiveram visitas medidas nos sete dias. Não usa o total cadastrado. O mobile tem texto curto.
 - Tempo e fluxo: visitas autenticadas, mesmo sem vínculo com biblioteca. Abas da mesma sessão não duplicam o tempo;
   outra visita começa após 30 minutos sem sinais ou em outra sessão/dispositivo.
 - Tempo: estimativa de atividade com aba visível, foco e interação recente.
-  Visitas sem medição são identificadas e não entram na média. O mapa mostra picos amostrados.
+  Visitas sem medição são identificadas e não entram na média.
+- Mapa: picos amostrados na semana da referência recebida, de domingo a sábado,
+  com datas contínuas. Dias futuros mostram zero com indicação de data futura;
+  ausência de medição continua distinta de pico medido igual a zero.
 - Sincronizar consulta todos os indicadores; as setas usam os dados já recebidos.
   Erro de rede mantém valores anteriores com aviso; perda de permissão limpa a tela. Sem amostras fictícias.
 - Sessões identificáveis: 30 dias. Totais: 90 dias. Limpeza automática em lotes,

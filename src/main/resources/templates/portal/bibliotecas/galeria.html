@@ -2,15 +2,26 @@
 <html data-portal lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
+    <th:block
+      th:replace="~{fragments/portal/aparencia :: inicializacao}"
+    ></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Encontre bibliotecas, conheça seus acervos e escolha onde continuar sua leitura." />
+    <meta
+      name="description"
+      content="Encontre bibliotecas, conheça seus acervos e escolha onde continuar sua leitura."
+    />
     <title>Encontre sua biblioteca | Portal de Bibliotecas</title>
     <th:block th:replace="~{fragments/head :: favicon-portal}"></th:block>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
     <link rel="stylesheet" th:href="@{/css/bundles/galeria.min.css}" />
   </head>
   <body class="portal-page gallery-page">
@@ -18,18 +29,41 @@
     <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
     <main>
       <section class="gallery-hero" aria-labelledby="gallery-title">
-        <svg class="gallery-hero__architecture" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          class="gallery-hero__architecture"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <defs>
-            <pattern id="gallery-banner-tiles" width="34" height="34" patternUnits="userSpaceOnUse">
-              <path d="M34 0H0V34" fill="none" stroke="#5f4b78" stroke-opacity="0.065" />
+            <pattern
+              id="gallery-banner-tiles"
+              width="34"
+              height="34"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M34 0H0V34"
+                fill="none"
+                stroke="#5f4b78"
+                stroke-opacity="0.065"
+              />
             </pattern>
             <clipPath id="gallery-banner-tetris" clipPathUnits="userSpaceOnUse">
               <path d="M612 0H714V34H680V68H646V34H612Z" />
             </clipPath>
-            <clipPath id="gallery-banner-tetris-lower" clipPathUnits="userSpaceOnUse">
+            <clipPath
+              id="gallery-banner-tetris-lower"
+              clipPathUnits="userSpaceOnUse"
+            >
               <path d="M646 408H748V442H714V476H680V442H646Z" />
             </clipPath>
-            <radialGradient id="gallery-banner-margin" cx="0" cy="0.48" r="0.68">
+            <radialGradient
+              id="gallery-banner-margin"
+              cx="0"
+              cy="0.48"
+              r="0.68"
+            >
               <stop stop-color="#d9d4e1" stop-opacity="0.38" />
               <stop offset="0.6" stop-color="#e9e6ee" stop-opacity="0.12" />
               <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
@@ -38,7 +72,13 @@
               <stop stop-color="#ddd7e7" stop-opacity="0.32" />
               <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
             </radialGradient>
-            <linearGradient id="gallery-banner-tile-depth" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient
+              id="gallery-banner-tile-depth"
+              x1="0"
+              y1="0"
+              x2="1"
+              y2="1"
+            >
               <stop stop-color="#ffffff" stop-opacity=".42" />
               <stop offset=".5" stop-color="#b8aebf" stop-opacity=".1" />
               <stop offset="1" stop-color="#5f4b78" stop-opacity=".16" />
@@ -50,10 +90,24 @@
           <g id="gallery-banner-tile-clusters">
             <g fill="#8b7a9b" fill-opacity="0.07">
               <rect x="0" y="102" width="34" height="34" />
-              <rect x="34" y="136" width="34" height="34" fill="url(#gallery-banner-tile-depth)" fill-opacity="1" />
+              <rect
+                x="34"
+                y="136"
+                width="34"
+                height="34"
+                fill="url(#gallery-banner-tile-depth)"
+                fill-opacity="1"
+              />
               <rect x="68" y="102" width="34" height="34" />
               <rect x="34" y="442" width="34" height="34" />
-              <rect x="68" y="476" width="34" height="34" fill="url(#gallery-banner-tile-depth)" fill-opacity="1" />
+              <rect
+                x="68"
+                y="476"
+                width="34"
+                height="34"
+                fill="url(#gallery-banner-tile-depth)"
+                fill-opacity="1"
+              />
               <rect x="102" y="442" width="34" height="34" />
             </g>
             <g fill="none" stroke="#8b7a9b" stroke-opacity="0.13">
@@ -62,144 +116,559 @@
             </g>
           </g>
           <g clip-path="url(#gallery-banner-tetris)">
-            <use href="#gallery-banner-tile-clusters" transform="translate(612 -102)" />
-            <path d="M612 0H714V34H680V68H646V34H612Z"
-              fill="none" stroke="#8b7a9b" stroke-opacity="0.13" />
+            <use
+              href="#gallery-banner-tile-clusters"
+              transform="translate(612 -102)"
+            />
+            <path
+              d="M612 0H714V34H680V68H646V34H612Z"
+              fill="none"
+              stroke="#8b7a9b"
+              stroke-opacity="0.13"
+            />
           </g>
           <g clip-path="url(#gallery-banner-tetris-lower)">
-            <use href="#gallery-banner-tile-clusters" transform="translate(612 -34)" />
-            <path d="M646 408H748V442H714V476H680V442H646Z"
-              fill="none" stroke="#8b7a9b" stroke-opacity="0.13" />
+            <use
+              href="#gallery-banner-tile-clusters"
+              transform="translate(612 -34)"
+            />
+            <path
+              d="M646 408H748V442H714V476H680V442H646Z"
+              fill="none"
+              stroke="#8b7a9b"
+              stroke-opacity="0.13"
+            />
           </g>
         </svg>
         <div class="gallery-container gallery-hero__inner">
           <div class="gallery-hero__content">
-            <a class="gallery-back" th:href="@{/portal}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Voltar ao portal</span></a>
-            <span class="portal-eyebrow"><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> Cada biblioteca, uma nova descoberta</span>
-            <h1 id="gallery-title">Seu próximo capítulo<span>pode começar aqui.</span></h1>
-            <p>Encontre uma biblioteca, conheça seu acervo e escolha onde continuar sua leitura.</p>
+            <a class="gallery-back" th:href="@{/portal}"
+              ><i class="fa-solid fa-arrow-left" aria-hidden="true"></i
+              ><span>Voltar ao portal</span></a
+            >
+            <span class="portal-eyebrow"
+              ><i class="fa-solid fa-circle-nodes" aria-hidden="true"></i> Cada
+              biblioteca, uma nova descoberta</span
+            >
+            <h1 id="gallery-title">
+              Seu próximo capítulo<span>pode começar aqui.</span>
+            </h1>
+            <p>
+              Encontre uma biblioteca, conheça seu acervo e escolha onde
+              continuar sua leitura.
+            </p>
           </div>
         </div>
         <div class="gallery-hero__image" aria-hidden="true">
-          <img th:src="@{/img/galeria-banner-biblioteca.jpg}" alt="" decoding="async" fetchpriority="high" width="1600" height="1395" />
+          <img
+            th:src="@{/img/galeria-banner-biblioteca.jpg}"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+            width="1600"
+            height="1395"
+          />
         </div>
       </section>
 
       <div class="gallery-directory-surface">
-      <section class="gallery-container gallery-directory" id="galeria" aria-labelledby="directory-title" data-gallery>
-        <div class="gallery-heading">
-          <div><span class="portal-eyebrow">Explore a rede</span><h2 id="directory-title">Encontre sua biblioteca</h2><p>Busque pelo nome ou escolha uma região para encontrar sua próxima biblioteca.</p></div>
-          <span class="gallery-heading__count" data-gallery-total role="status" aria-live="polite" aria-atomic="true"><strong th:text="${#lists.size(bibliotecas)}">0</strong> <span th:text="${#lists.size(bibliotecas) == 1 ? 'biblioteca encontrada' : 'bibliotecas encontradas'}">bibliotecas encontradas</span></span>
-        </div>
-        <div class="gallery-switch" role="group" aria-label="Tipo de acesso à biblioteca">
-          <button type="button" class="is-active" aria-pressed="true" aria-controls="public-libraries" data-gallery-view="publicas"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Públicas</button>
-          <button type="button" aria-pressed="false" aria-controls="private-libraries" data-gallery-view="privadas"><i class="fa-solid fa-lock" aria-hidden="true"></i> Privadas</button>
-        </div>
-
-        <div id="public-libraries" data-gallery-public>
-          <section class="gallery-filters" aria-labelledby="gallery-filters-title">
-            <div class="gallery-filters__heading">
-              <div><h3 id="gallery-filters-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Busca e filtros</h3><p>Combine as opções para encontrar bibliotecas na região que você procura.</p></div>
-              <button type="button" class="gallery-clear" data-gallery-clear><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> Limpar filtros</button>
-            </div>
-            <form class="gallery-search" role="search" data-gallery-search>
-              <label class="gallery-search__field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="portal-visually-hidden">Buscar por nome, cidade ou descrição</span><input name="busca" type="search" placeholder="Nome, cidade ou palavra-chave" autocomplete="off" data-gallery-term /></label>
-              <button type="submit" class="gallery-button gallery-button--primary">Buscar</button>
-            </form>
-            <div class="gallery-filters__grid">
-              <label><span class="gallery-filters__label"><i class="fa-solid fa-city" aria-hidden="true"></i> Cidade</span><select data-gallery-city><option value="">Todas as cidades</option></select></label>
-              <button type="button" class="gallery-button gallery-filters__more" data-gallery-filter-open
-                      aria-controls="galleryFilterDialog" aria-haspopup="dialog" aria-expanded="false" hidden>
-                <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
-                <span data-gallery-filter-count hidden>0</span>
-              </button>
-              <div class="gallery-filters__advanced" data-gallery-advanced>
-              <label><span class="gallery-filters__label"><i class="fa-solid fa-map-pin" aria-hidden="true"></i> Bairro ou endereço</span><input type="search" placeholder="Digite parte do endereço" data-gallery-neighborhood /></label>
-              <label><span class="gallery-filters__label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Distância <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Qualquer distância</option><option>Até 2 km</option><option>Até 5 km</option><option>Até 10 km</option></select></label>
-              <label><span class="gallery-filters__label"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Dia de funcionamento <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Todos os dias</option><option>Segunda-feira</option><option>Terça-feira</option><option>Quarta-feira</option><option>Quinta-feira</option><option>Sexta-feira</option><option>Sábado</option><option>Domingo</option></select></label>
-              <label><span class="gallery-filters__label"><i class="fa-regular fa-sun" aria-hidden="true"></i> Período <small>Em breve</small></span><select disabled aria-describedby="gallery-filters-unavailable"><option>Todos os períodos</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></label>
-              <label><span class="gallery-filters__label"><i class="fa-regular fa-clock" aria-hidden="true"></i> Aberta agora <small>Em breve</small></span><span class="gallery-filters__toggle"><input type="checkbox" disabled aria-describedby="gallery-filters-unavailable" /><span>Somente bibliotecas abertas</span></span></label>
-            <p class="gallery-filters__note" id="gallery-filters-unavailable">Horários e distância estarão disponíveis após o cadastro dessas informações pelas bibliotecas. Sua localização só será usada com sua permissão.</p>
+        <section
+          class="gallery-container gallery-directory"
+          id="galeria"
+          aria-labelledby="directory-title"
+          data-gallery
+        >
+          <div class="gallery-heading">
+            <div class="gallery-heading__content">
+              <span class="portal-eyebrow">Explore a rede</span>
+              <h2 id="directory-title">Encontre sua biblioteca</h2>
+              <div class="gallery-heading__invitation">
+                <p><span>Ou</span> crie a sua</p>
+                <a
+                  class="gallery-heading__create"
+                  th:href="@{/portal/bibliotecas/criar}"
+                >
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                  <span>Criar biblioteca</span>
+                </a>
               </div>
             </div>
-            <dialog id="galleryFilterDialog" class="gallery-filter-dialog" aria-labelledby="galleryFilterDialogTitle" data-gallery-filter-dialog>
-              <header class="gallery-filter-dialog__heading">
-                <div><h3 id="galleryFilterDialogTitle">Filtros de busca</h3><p>Refine a região que você procura.</p></div>
-                <button type="button" class="gallery-button" aria-label="Fechar filtros" data-gallery-filter-close autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-              </header>
-              <div data-gallery-filter-content></div>
-              <footer class="gallery-filter-dialog__actions">
-                <button type="button" class="gallery-button" data-gallery-clear>Limpar filtros</button>
-                <button type="button" class="gallery-button gallery-button--primary" data-gallery-filter-close>Ver resultados</button>
-              </footer>
-            </dialog>
-          </section>
+            <span
+              class="gallery-heading__count"
+              data-gallery-total
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              ><strong th:text="${#lists.size(bibliotecas)}">0</strong>
+              <span
+                th:text="${#lists.size(bibliotecas) == 1 ? 'biblioteca encontrada' : 'bibliotecas encontradas'}"
+                >bibliotecas encontradas</span
+              ></span
+            >
+          </div>
+          <p class="gallery-introduction">
+            Explore diferentes bibliotecas virtuais em um só lugar. Crie e
+            personalize a sua para organizar seu acervo e materiais.
+          </p>
+          <div
+            class="gallery-switch"
+            role="group"
+            aria-label="Tipo de acesso à biblioteca"
+          >
+            <button
+              type="button"
+              class="is-active"
+              aria-pressed="true"
+              aria-controls="public-libraries"
+              data-gallery-view="publicas"
+            >
+              <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
+              Públicas
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              aria-controls="private-libraries"
+              data-gallery-view="privadas"
+            >
+              <i class="fa-solid fa-lock" aria-hidden="true"></i> Privadas
+            </button>
+          </div>
 
-          <div class="gallery-results-bar"><p class="gallery-results" role="status" aria-live="polite" aria-atomic="true" data-gallery-count th:text="|${#lists.size(bibliotecas)} bibliotecas públicas disponíveis|">Carregando bibliotecas</p>
-            <div class="gallery-display">
-              <button type="button" role="switch" aria-label="Exibição compacta" aria-checked="false" title="Usar exibição compacta" data-gallery-layout-toggle>
-                <span class="gallery-display__complete" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i> Card</span>
-                <span class="gallery-display__compact" aria-hidden="true"><i class="fa-solid fa-list"></i> Lista</span>
-              </button>
-            </div>
-            <label class="gallery-order">Ordenar por <select data-gallery-sort><option value="nome">Nome: A a Z</option><option value="nome-desc">Nome: Z a A</option></select></label></div>
-          <div class="gallery-grid" data-gallery-grid>
-            <article class="directory-card" th:each="biblioteca : ${bibliotecas}" data-gallery-card
-              th:attr="data-name=${biblioteca.nome},data-city=${biblioteca.cidade},data-description=${biblioteca.descricao},data-location=${biblioteca.localizacao}">
-              <div class="directory-card__cover">
-                <img th:if="${biblioteca.slug == 'biblioteca-municipal'}" th:src="@{/img/biblioteca.png}" th:alt="|Fachada de ${biblioteca.nome}|" loading="lazy" />
-                <div class="directory-card__placeholder" th:unless="${biblioteca.slug == 'biblioteca-municipal'}" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div>
-                <span class="directory-card__badge"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Pública</span>
-              </div>
-              <div class="directory-card__body">
-                <p class="directory-card__location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span th:text="${biblioteca.cidade != null ? biblioteca.cidade : 'Cidade não informada'}">Cidade</span></p>
-                <h3 th:text="${biblioteca.nome}">Nome da biblioteca</h3>
-                <p class="directory-card__description" th:text="${biblioteca.descricao != null ? biblioteca.descricao : 'Um espaço para descobrir novas leituras. Conheça o acervo e os serviços desta instituição.'}">Descrição</p>
-                <div class="directory-card__schedule"><span class="directory-card__schedule-tag"><i class="fa-regular fa-clock" aria-hidden="true"></i> Horário não informado</span></div>
-                <button type="button" class="gallery-button directory-card__details-button" data-gallery-details
-                  th:attr="aria-controls=|gallery-details-${biblioteca.slug}|,aria-label=|Informações de ${biblioteca.nome}|" aria-haspopup="dialog">Informações da biblioteca <i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
-                <form method="post" th:action="@{/bibliotecas/{slug}/acessar(slug=${biblioteca.slug})}" class="directory-card__access">
-                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                  <button type="submit" class="gallery-button gallery-button--primary" th:attr="aria-label=|Entrar em ${biblioteca.nome}|">Entrar na biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <div id="public-libraries" data-gallery-public>
+            <section
+              class="gallery-filters"
+              aria-label="Buscar e filtrar bibliotecas"
+            >
+              <div class="gallery-filters__toolbar">
+                <form class="gallery-search" role="search" data-gallery-search>
+                  <label class="gallery-search__field"
+                    ><i
+                      class="fa-solid fa-magnifying-glass"
+                      aria-hidden="true"
+                    ></i
+                    ><span class="portal-visually-hidden"
+                      >Buscar por nome, cidade, endereço ou descrição</span
+                    ><input
+                      name="busca"
+                      type="search"
+                      placeholder="Nome, cidade ou endereço"
+                      autocomplete="off"
+                      data-gallery-mobile-placeholder="Busque aqui..."
+                      data-gallery-term
+                  /></label>
+                  <button
+                    type="submit"
+                    class="gallery-button gallery-button--primary"
+                  >
+                    Buscar
+                  </button>
                 </form>
+                <div class="gallery-filters__actions">
+                  <button
+                    type="button"
+                    class="gallery-button gallery-filters__more"
+                    data-gallery-filter-open
+                    aria-controls="galleryFilterDialog"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    hidden
+                  >
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    Filtros
+                  </button>
+                  <button
+                    type="button"
+                    class="gallery-clear"
+                    data-gallery-clear
+                  >
+                    <i
+                      class="fa-solid fa-arrow-rotate-left"
+                      aria-hidden="true"
+                    ></i>
+                    Limpar filtros
+                  </button>
+                </div>
               </div>
-              <dialog class="gallery-dialog" th:id="|gallery-details-${biblioteca.slug}|" th:attr="aria-labelledby=|gallery-title-${biblioteca.slug}|">
-                <div class="gallery-dialog__heading"><span class="portal-eyebrow">Detalhes da biblioteca</span><form method="dialog"><button class="gallery-dialog__close" aria-label="Fechar detalhes" autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form></div>
-                <h2 th:id="|gallery-title-${biblioteca.slug}|" th:text="${biblioteca.nome}">Biblioteca</h2>
-                <span class="gallery-dialog__badge">Pública · Acesso pela sua conta do portal</span>
-                <p th:text="${biblioteca.descricao != null ? biblioteca.descricao : 'A descrição desta biblioteca ainda não foi informada.'}">Descrição completa</p>
-                <dl class="gallery-dialog__facts">
-                  <div><dt>Endereço</dt><dd th:text="${biblioteca.localizacao != null ? biblioteca.localizacao : 'Não informado'}">Endereço</dd></div>
-                  <div><dt>Cidade</dt><dd th:text="${biblioteca.cidade != null ? biblioteca.cidade : 'Não informada'}">Cidade</dd></div>
-                  <div><dt>País</dt><dd th:text="${biblioteca.pais != null ? biblioteca.pais : 'Não informado'}">País</dd></div>
-                  <div><dt>Status de funcionamento</dt><dd>Não informado</dd></div>
-                </dl>
-                <section class="gallery-dialog__hours"><h3><i class="fa-regular fa-clock" aria-hidden="true"></i> Horários</h3><p>Horários e dias de funcionamento ainda não informados. Confirme com a equipe da biblioteca antes da visita.</p></section>
-                <p class="gallery-dialog__note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Para entrar no acervo, use o botão “Entrar na biblioteca” no card.</p>
+              <div class="gallery-filters__grid">
+                <div class="gallery-filters__advanced" data-gallery-advanced>
+                  <label
+                    ><span class="gallery-filters__label"
+                      ><i class="fa-solid fa-city" aria-hidden="true"></i>
+                      Cidade</span
+                    ><select data-gallery-city>
+                      <option value="">Todas as cidades</option>
+                    </select></label
+                  >
+                  <label
+                    ><span class="gallery-filters__label"
+                      ><i
+                        class="fa-solid fa-location-dot"
+                        aria-hidden="true"
+                      ></i>
+                      Distância <small>Em breve</small></span
+                    ><select
+                      disabled
+                      aria-describedby="gallery-filters-unavailable"
+                    >
+                      <option>Qualquer distância</option>
+                      <option>Até 2 km</option>
+                      <option>Até 5 km</option>
+                      <option>Até 10 km</option>
+                    </select></label
+                  >
+                  <label
+                    ><span class="gallery-filters__label"
+                      ><i class="fa-regular fa-sun" aria-hidden="true"></i>
+                      Período <small>Em breve</small></span
+                    ><select
+                      disabled
+                      aria-describedby="gallery-filters-unavailable"
+                    >
+                      <option>Todos os períodos</option>
+                      <option>Matutino</option>
+                      <option>Vespertino</option>
+                      <option>Noturno</option>
+                    </select></label
+                  >
+                  <label
+                    ><span class="gallery-filters__label"
+                      ><i class="fa-regular fa-clock" aria-hidden="true"></i>
+                      Aberta agora <small>Em breve</small></span
+                    ><span class="gallery-filters__toggle"
+                      ><input
+                        type="checkbox"
+                        disabled
+                        aria-describedby="gallery-filters-unavailable"
+                      /><span>Somente bibliotecas abertas</span></span
+                    ></label
+                  >
+                  <p
+                    class="gallery-filters__note"
+                    id="gallery-filters-unavailable"
+                  >
+                    Explore a galeria de bibliotecas pelo seu ambiente de
+                    leitura ideal.
+                  </p>
+                </div>
+              </div>
+              <dialog
+                id="galleryFilterDialog"
+                class="gallery-filter-dialog"
+                aria-labelledby="galleryFilterDialogTitle"
+                data-gallery-filter-dialog
+              >
+                <header class="gallery-filter-dialog__heading">
+                  <div>
+                    <h3 id="galleryFilterDialogTitle">Filtros de busca</h3>
+                    <p>Opções adicionais para encontrar bibliotecas.</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="gallery-button"
+                    aria-label="Fechar filtros"
+                    data-gallery-filter-close
+                    autofocus
+                  >
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </header>
+                <div data-gallery-filter-content></div>
+                <footer class="gallery-filter-dialog__actions">
+                  <button
+                    type="button"
+                    class="gallery-button"
+                    data-gallery-clear
+                  >
+                    Limpar filtros
+                  </button>
+                  <button
+                    type="button"
+                    class="gallery-button gallery-button--primary"
+                    data-gallery-filter-close
+                  >
+                    Ver resultados
+                  </button>
+                </footer>
               </dialog>
-            </article>
-          </div>
-          <div class="gallery-empty" data-gallery-empty th:hidden="${!#lists.isEmpty(bibliotecas)}">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><h3>Nenhuma biblioteca por aqui ainda</h3><p>Tente outra palavra ou remova os filtros para ampliar a busca.</p><button type="button" class="gallery-button" data-gallery-reset>Limpar busca</button>
-          </div>
-          <nav class="gallery-pagination" aria-label="Páginas de bibliotecas" data-gallery-pagination hidden>
-            <button type="button" class="gallery-button" data-gallery-previous aria-label="Página anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><span data-gallery-page role="status" aria-live="polite" aria-atomic="true"></span><button type="button" class="gallery-button" data-gallery-next aria-label="Próxima página"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-          </nav>
-        </div>
+            </section>
 
-        <div class="gallery-private" id="private-libraries" data-gallery-private hidden>
-          <span class="gallery-private__icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
-          <span class="portal-eyebrow">Acesso privado</span>
-          <h2>Lista de bibliotecas privadas</h2>
-          <p>Nenhuma biblioteca privada tem detalhes publicados aqui por enquanto.</p>
-          <p>Quando uma instituição permitir essa exibição, você poderá ver seus detalhes. A entrada continuará restrita a convidados. Bibliotecas ocultas não aparecem nesta lista.</p>
-        </div>
-        <noscript><p class="gallery-noscript">As bibliotecas públicas estão disponíveis abaixo. Ative o JavaScript para usar busca, filtros e a aba de acesso privado.</p></noscript>
-      </section>
+            <div class="gallery-results-bar">
+              <p
+                class="gallery-results"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                data-gallery-count
+                th:text="|${#lists.size(bibliotecas)} bibliotecas públicas disponíveis|"
+              >
+                Carregando bibliotecas
+              </p>
+              <div class="gallery-display">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Exibição compacta"
+                  aria-checked="false"
+                  title="Usar exibição compacta"
+                  data-gallery-layout-toggle
+                >
+                  <span class="gallery-display__complete" aria-hidden="true"
+                    ><i class="fa-solid fa-table-cells-large"></i> Card</span
+                  >
+                  <span class="gallery-display__compact" aria-hidden="true"
+                    ><i class="fa-solid fa-list"></i> Lista</span
+                  >
+                </button>
+              </div>
+              <label class="gallery-order"
+                >Ordenar por
+                <select data-gallery-sort>
+                  <option value="nome">Nome: A a Z</option>
+                  <option value="nome-desc">Nome: Z a A</option>
+                </select></label
+              >
+            </div>
+            <div class="gallery-grid" data-gallery-grid>
+              <article
+                class="directory-card"
+                th:each="biblioteca : ${bibliotecas}"
+                data-gallery-card
+                th:attr="data-name=${biblioteca.nome},data-city=${biblioteca.cidade},data-description=${biblioteca.descricao},data-location=${biblioteca.localizacao}"
+              >
+                <div class="directory-card__cover">
+                  <img
+                    th:if="${biblioteca.slug == 'biblioteca-municipal'}"
+                    th:src="@{/img/biblioteca.png}"
+                    th:alt="|Fachada de ${biblioteca.nome}|"
+                    loading="lazy"
+                  />
+                  <div
+                    class="directory-card__placeholder"
+                    th:unless="${biblioteca.slug == 'biblioteca-municipal'}"
+                    aria-hidden="true"
+                  >
+                    <i class="fa-solid fa-building-columns"></i>
+                  </div>
+                  <span class="directory-card__badge"
+                    ><i
+                      class="fa-solid fa-earth-americas"
+                      aria-hidden="true"
+                    ></i>
+                    Pública</span
+                  >
+                </div>
+                <div class="directory-card__body">
+                  <p class="directory-card__location">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i
+                    ><span
+                      th:text="${biblioteca.cidade != null ? biblioteca.cidade : 'Cidade não informada'}"
+                      >Cidade</span
+                    >
+                  </p>
+                  <h3 th:text="${biblioteca.nome}">Nome da biblioteca</h3>
+                  <p
+                    class="directory-card__description"
+                    th:text="${biblioteca.descricao != null ? biblioteca.descricao : 'Um espaço para descobrir novas leituras. Conheça o acervo e os serviços desta instituição.'}"
+                  >
+                    Descrição
+                  </p>
+                  <div class="directory-card__schedule">
+                    <span class="directory-card__schedule-tag"
+                      ><i class="fa-regular fa-clock" aria-hidden="true"></i>
+                      Horário não informado</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="gallery-button directory-card__details-button"
+                    data-gallery-details
+                    th:attr="aria-controls=|gallery-details-${biblioteca.slug}|,aria-label=|Informações de ${biblioteca.nome}|"
+                    aria-haspopup="dialog"
+                  >
+                    Informações da biblioteca
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                  </button>
+                  <form
+                    method="post"
+                    th:action="@{/bibliotecas/{slug}/acessar(slug=${biblioteca.slug})}"
+                    class="directory-card__access"
+                  >
+                    <input
+                      type="hidden"
+                      th:name="${_csrf.parameterName}"
+                      th:value="${_csrf.token}"
+                    />
+                    <button
+                      type="submit"
+                      class="gallery-button gallery-button--primary"
+                      th:attr="aria-label=|Entrar em ${biblioteca.nome}|"
+                    >
+                      Entrar na biblioteca
+                      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                  </form>
+                </div>
+                <dialog
+                  class="gallery-dialog"
+                  th:id="|gallery-details-${biblioteca.slug}|"
+                  th:attr="aria-labelledby=|gallery-title-${biblioteca.slug}|"
+                >
+                  <div class="gallery-dialog__heading">
+                    <span class="portal-eyebrow">Detalhes da biblioteca</span>
+                    <form method="dialog">
+                      <button
+                        class="gallery-dialog__close"
+                        aria-label="Fechar detalhes"
+                        autofocus
+                      >
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                      </button>
+                    </form>
+                  </div>
+                  <h2
+                    th:id="|gallery-title-${biblioteca.slug}|"
+                    th:text="${biblioteca.nome}"
+                  >
+                    Biblioteca
+                  </h2>
+                  <span class="gallery-dialog__badge"
+                    >Pública · Acesso pela sua conta do portal</span
+                  >
+                  <p
+                    th:text="${biblioteca.descricao != null ? biblioteca.descricao : 'A descrição desta biblioteca ainda não foi informada.'}"
+                  >
+                    Descrição completa
+                  </p>
+                  <dl class="gallery-dialog__facts">
+                    <div>
+                      <dt>Endereço</dt>
+                      <dd
+                        th:text="${biblioteca.localizacao != null ? biblioteca.localizacao : 'Não informado'}"
+                      >
+                        Endereço
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Cidade</dt>
+                      <dd
+                        th:text="${biblioteca.cidade != null ? biblioteca.cidade : 'Não informada'}"
+                      >
+                        Cidade
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>País</dt>
+                      <dd
+                        th:text="${biblioteca.pais != null ? biblioteca.pais : 'Não informado'}"
+                      >
+                        País
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Status de funcionamento</dt>
+                      <dd>Não informado</dd>
+                    </div>
+                  </dl>
+                  <section class="gallery-dialog__hours">
+                    <h3>
+                      <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                      Horários
+                    </h3>
+                    <p>
+                      Horários e dias de funcionamento ainda não informados.
+                      Confirme com a equipe da biblioteca antes da visita.
+                    </p>
+                  </section>
+                  <p class="gallery-dialog__note">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    Para entrar no acervo, use o botão “Entrar na biblioteca” no
+                    card.
+                  </p>
+                </dialog>
+              </article>
+            </div>
+            <div
+              class="gallery-empty"
+              data-gallery-empty
+              th:hidden="${!#lists.isEmpty(bibliotecas)}"
+            >
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <h3>Nenhuma biblioteca por aqui ainda</h3>
+              <p>
+                Tente outra palavra ou remova os filtros para ampliar a busca.
+              </p>
+              <button type="button" class="gallery-button" data-gallery-reset>
+                Limpar busca
+              </button>
+            </div>
+            <nav
+              class="gallery-pagination"
+              aria-label="Páginas de bibliotecas"
+              data-gallery-pagination
+              hidden
+            >
+              <button
+                type="button"
+                class="gallery-button"
+                data-gallery-previous
+                aria-label="Página anterior"
+              >
+                <i
+                  class="fa-solid fa-chevron-left"
+                  aria-hidden="true"
+                ></i></button
+              ><span
+                data-gallery-page
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></span
+              ><button
+                type="button"
+                class="gallery-button"
+                data-gallery-next
+                aria-label="Próxima página"
+              >
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </nav>
+          </div>
+
+          <div
+            class="gallery-private"
+            id="private-libraries"
+            data-gallery-private
+            hidden
+          >
+            <span class="gallery-private__icon"
+              ><i class="fa-solid fa-key" aria-hidden="true"></i
+            ></span>
+            <span class="portal-eyebrow">Acesso privado</span>
+            <h2>Lista de bibliotecas privadas</h2>
+            <p>
+              Nenhuma biblioteca privada tem detalhes publicados aqui por
+              enquanto.
+            </p>
+            <p>
+              Quando uma instituição permitir essa exibição, você poderá ver
+              seus detalhes. A entrada continuará restrita a convidados.
+              Bibliotecas ocultas não aparecem nesta lista.
+            </p>
+          </div>
+          <noscript
+            ><p class="gallery-noscript">
+              As bibliotecas públicas estão disponíveis abaixo. Ative o
+              JavaScript para usar busca, filtros e a aba de acesso privado.
+            </p></noscript
+          >
+        </section>
       </div>
     </main>
     <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
     <script type="module" th:src="@{/js/portal/galeria.js}"></script>
-    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
+    <th:block
+      th:replace="~{fragments/portal/editor-avatar :: scripts}"
+    ></th:block>
   </body>
 </html>

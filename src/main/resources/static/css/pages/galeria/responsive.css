@@ -41,6 +41,9 @@
   .gallery-directory { padding-top: 1.875rem; }
   .gallery-heading { flex-direction: column; gap: .875rem; }
   .gallery-heading__count { max-width: 100%; white-space: normal; }
+  .gallery-heading__content { width: 100%; }
+  .gallery-heading__invitation { flex-direction: column; align-items: flex-start; gap: .375rem; padding: .375rem .625rem; }
+  .gallery-heading__create { min-height: 2.75rem; box-sizing: border-box; }
   .gallery-switch { width: 100%; }
   .gallery-switch button { flex: 1; justify-content: center; min-height: 2.75rem; padding-inline: .625rem; }
   .gallery-search { gap: .25rem; }
@@ -49,9 +52,11 @@
   .gallery-search > button { min-height: 2.75rem; padding-inline: .75rem; }
   .gallery-filters__grid { grid-template-columns: 1fr; }
   .gallery-filters { padding: 1.25rem 1rem; }
-  .gallery-filters__heading { flex-direction: column; gap: .875rem; }
-  .gallery-filters__grid select, .gallery-filters__grid input[type="search"], .gallery-filters__toggle { max-width: none; min-height: 2.75rem; }
-  .gallery-filters__grid select, .gallery-filters__grid input[type="search"], .gallery-order select { font-size: 1rem; }
+  .gallery-filters__toolbar { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 0; }
+  .gallery-filters__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  .gallery-filters__actions > button { width: 100%; min-width: 0; min-height: 2.75rem; padding-inline: .625rem; justify-content: center; font-size: .82rem; }
+  .gallery-filters__grid select, .gallery-filters__toggle { max-width: none; min-height: 2.75rem; }
+  .gallery-filters__grid select, .gallery-order select { font-size: 1rem; }
   .gallery-clear { min-height: 2.75rem; }
   .gallery-grid { grid-template-columns: 1fr; gap: 1.25rem; }
   .directory-card__cover { height: clamp(10rem, 48vw, 14rem); }
@@ -69,10 +74,6 @@
 @media (max-width: 30rem) {
   .gallery-page .portal-header__actions { margin-left: auto; }
   .gallery-directory { scroll-margin-top: 10rem; }
-}
-@media (max-width: 23rem) {
-  .gallery-search { flex-wrap: wrap; }
-  .gallery-search__field, .gallery-search > button { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-page *, .gallery-page *::before, .gallery-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

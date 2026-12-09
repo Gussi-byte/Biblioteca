@@ -19,7 +19,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
     <link rel="stylesheet" th:href="@{/css/components/page-loader.css}" />
     <link rel="stylesheet" th:href="@{/css/bundles/portal.min.css}" />
@@ -97,7 +97,7 @@
           </p>
 
           <div class="portal-hero__actions">
-            <a class="portal-hero__primary-action" th:href="@{/portal/bibliotecas}">
+            <a class="portal-hero__primary-action portal-action portal-action--primary" th:href="@{/portal/bibliotecas}">
               Encontrar bibliotecas
               <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             </a>
@@ -314,7 +314,7 @@
                 <div class="library-card__actions">
                   <button
                     type="button"
-                    class="portal-button portal-button--details"
+                    class="portal-button portal-button--details portal-action portal-action--secondary"
                     data-library-expand
                     aria-expanded="false"
                     th:attr="aria-controls=|library-details-${biblioteca.slug}|"
@@ -334,7 +334,7 @@
                     />
                     <button
                       type="submit"
-                      class="portal-button portal-button--primary"
+                      class="portal-button portal-button--primary portal-action portal-action--primary"
                     >
                       Acessar novamente
                       <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -469,7 +469,7 @@
               <div class="portal-faq__answer">
                 <p>
                   Entre na sua conta, escolha uma biblioteca e toque em
-                  <strong>Entrar</strong>. Ainda não tem conta? Faça o cadastro e
+                  <strong class="portal-faq__action-label">Entrar</strong>. Ainda não tem conta? Faça o cadastro e
                   volte ao portal para escolher.
                 </p>
               </div>
@@ -483,8 +483,9 @@
               </summary>
               <div class="portal-faq__answer">
                 <p>
-                  Ainda estamos preparando essa opção. No futuro, você poderá
-                  pedir a criação de uma biblioteca e administrá-la após a aprovação.
+                  Acesse <a class="portal-faq__link" th:href="@{/portal/bibliotecas/criar}">Criar minha biblioteca</a>
+                  para apresentar seu espaço e visualizar como ele aparecerá na galeria.
+                  O cadastro depende da análise da equipe do portal.
                 </p>
               </div>
             </details>
@@ -535,7 +536,7 @@
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Acessibilidade do portal</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Correção de informações</li>
             </ul>
-            <a class="portal-feedback__status" th:href="@{/portal/suporte}">
+            <a class="portal-feedback__status portal-action portal-action--primary" th:href="@{/portal/suporte}">
               Fale com a equipe <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
           </aside>

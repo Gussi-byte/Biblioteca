@@ -1,16 +1,14 @@
 import { normalizarTexto } from "../../compartilhado/utilitarios/textos.js";
 
-function filtrarBibliotecas(bibliotecas, { termo = "", cidade = "", bairro = "", ordem = "nome" } = {}) {
+function filtrarBibliotecas(bibliotecas, { termo = "", cidade = "", ordem = "nome" } = {}) {
   const busca = normalizarTexto(termo).split(/\s+/).filter(Boolean);
   const cidadeNormalizada = normalizarTexto(cidade);
-  const endereco = normalizarTexto(bairro);
   return bibliotecas.filter((biblioteca) => {
     const texto = normalizarTexto([
       biblioteca.nome, biblioteca.cidade, biblioteca.descricao, biblioteca.localizacao,
     ].filter(Boolean).join(" "));
     return busca.every((palavra) => texto.includes(palavra))
-      && (!cidadeNormalizada || normalizarTexto(biblioteca.cidade) === cidadeNormalizada)
-      && (!endereco || normalizarTexto(biblioteca.localizacao).includes(endereco));
+      && (!cidadeNormalizada || normalizarTexto(biblioteca.cidade) === cidadeNormalizada);
   }).sort((a, b) => {
     const comparacao = String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" });
     return ordem === "nome-desc" ? -comparacao : comparacao;

@@ -2,14 +2,216 @@
 
 ## Checkpoint
 
-**04/12/2026 — produção 0.5.3; incrementos da candidata 0.5.4 em preparação para PR de develop.**
-A liberação anterior foi concluída. A coleta real de Engajamento foi autorizada
-para desenvolvimento local. Termos de Uso continuam como protótipo visual,
-sem persistência/validação do aceite ou notificação automática de versão.
-Push da feature e PR para develop autorizados em 04/12; integração em main,
-release e deploy permanecem para uma etapa posterior.
+**09/12/2026 — diagnóstico local retomado após recuperação de produção; cadastro endurecido e quatro scans classificados. Alterações locais aguardam revisão humana.**
 
-### Git, versão e publicação
+Na conferência de 08/12, a main remota informava pacote 0.5.4. O clone local permanece em
+feature/multibiblioteca, partindo da base b799315, com pom 0.5.3. O lote foi
+consolidado em commits locais por função, com autorização do usuário. Não houve
+pull, push, PR, migration ou deploy nesta avaliação. A versão efetivamente instalada no servidor não foi inspecionada.
+Termos de Uso e criação de bibliotecas continuam no escopo de protótipo.
+
+### Resultado da retomada local
+
+- Cadastro público: JSON limitado a 16 KiB, concorrência de cadastros limitada
+  a quatro por instância (configurável 1–16), sem fila e com 429/Retry-After.
+  Regressão concorrente: quatro vagas ocupadas, 46 recusas em 50 tentativas;
+  capacidade liberada após conclusão/falha. Não é limite de usuários ou quota temporal.
+- Cliente de cadastro confirma JSON/201/ID, com prazo de 20 s e sem retry.
+  Corrigida falsa confirmação ao receber HTML/200. Timeout também durante leitura
+  do corpo recebe orientação de resultado incerto. Módulo de API separado do DOM.
+- ZAP identificou fallback GET do cadastro: method=post e destino explícito
+  impedem campos de senha/e-mail na URL sem JS. Fallback de formulário é recusado
+  pela API, sem conta criada; envio JSON normal e CSRF preservados.
+- SRI em 16 links Font Awesome, sem trocar versões. Navegador confirmou três
+  versões corretas e bloqueou hash adulterado. Google Fonts permanece pendente
+  de estratégia própria, por entregar CSS dinâmico.
+- CSP: exceção autorizada para beacon Cloudflare, somente arquivo e caminho
+  de versões em ambas as políticas. Sem novas origens de conexão ou snippet
+  duplicado. Mais 47 testes Java direcionados aprovados (contexto, injeção e
+  renderização); não somar às rodadas sobrepostas. Navegador sintético preserva
+  bloqueios de outros scripts, inline e eval; configuração efetiva de produção
+  depende de futura publicação.
+- Navbar institucional: fundo opaco e cobertura superior de 1px; 60 posições
+  locais verificadas. O fixture não reproduziu margem geométrica anterior;
+  conferir a fresta de pintura em dispositivo real.
+- [Triagem dos scans](seguranca-e-recuperacao.md#triagem-dos-quatro-scans--09122026):
+  CSRF dos forms revisados e dois indícios XSS sem exploração confirmada;
+  HTTP 200 e TLS antigo dependem da borda; CSP completa exige etapa própria.
+  Nmap/OpenVAS atingiram IPs da Cloudflare, não demonstram portas da origem.
+- Incidente: log PostgreSQL de 09/12 registra No space left on device no
+  checkpoint de pg_logical, com reinícios. Infra confirmou zero espaço e ampliou
+  armazenamento; usuário informou recuperação. Logs HTTP com espera de ~30 s
+  mostram consequência. Não indicam qual diretório ocupava o disco.
+  A investigação do consumo ficou com infraestrutura. Nenhum deploy foi disparado
+  nem houve nova carga em produção nesta retomada.
+
+Validação da retomada:
+
+- Maven verify integral na cópia isolada: 639 casos, 628 aprovados e 11 ignorados,
+  sem falhas/erros. Dez ignorados dependem de PostgreSQL sintético não configurado;
+  um exige permissão de symlink no Windows. Não foi clean na árvore original;
+  relatórios acadêmicos preservados.
+  Depois do último ajuste de templates/fallback: 23 casos direcionados aprovados
+  (cadastro público, suporte/CSRF e renderização), com um novo caso. Rodadas se
+  sobrepõem: não somar os totais como testes únicos.
+- JavaScript completo: 288 aprovados. Build/check dos 16 bundles aprovado;
+  npm audit anterior deste lote sem vulnerabilidades nas dependências npm.
+  Não equivale a scan atualizado de todas as dependências Java ou da imagem.
+- HTTP local com H2: 50 leituras anônimas concorrentes concluídas; na última
+  rodada p50=501 ms, p95=663 ms, máximo=686 ms. Outras rodadas variaram com
+  aquecimento/carga local. Não mede login/reserva concorrente nem capacidade
+  de 50 pessoas no servidor real.
+- Navegador isolado com template/assets reais: falso sucesso recusado,
+  fallback sem JS usa POST sem credenciais na URL, CSS/fontes SRI carregam,
+  hash inválido é bloqueado, sem exceções JavaScript. Servidor do fixture é
+  sintético; não houve cadastro ou e-mail em produção.
+- Integridade: 104 arquivos de texto alterados verificados em UTF-8, sem NUL,
+  marcadores de conflito ou indícios de mojibake; sintaxe de 25 módulos JS
+  conferida. Diff sem novos erros de whitespace; README manual preservado.
+- Auth.env não foi lido nem copiado. Sem migration, alteração de versão, push ou
+  alteração de infraestrutura. Sincronização local de recursos derivados não
+  substitui recompilação/reinício para aplicar as mudanças Java.
+
+Pendências: diagnóstico SQL de notificações ainda com infraestrutura; identificar
+consumidores de disco e configuração efetiva dos logs Docker; HTTPS/TLS na borda;
+planejar CSP completa e validar PostgreSQL/CI/imagem antes de futura liberação.
+
+### Consolidação Git local — 09/12/2026
+
+- c4a5d6e fix(seguranca): permitir beacon Cloudflare e verificar recursos externos
+- fe24dc8 feat(portal): adicionar criacao com previa e compactar galeria
+- 061cccc fix(engajamento): esclarecer retornos e contagem de paginas
+- 57dd033 fix(usuarios): corrigir confirmacao e avisos de mensagens
+- 6fe5b03 fix(logs): registrar conflitos sem expor dados sensiveis
+- 9a6c497 fix(cadastro): limitar requisicoes e confirmar criacao de contas
+- 9b778b8 fix(interface): padronizar acoes e ajustar cabecalho movel
+
+Documentação consolidada em commit próprio após esses lotes. Hooks de integridade
+aprovaram os arquivos selecionados; git fsck --full --no-reflogs terminou sem
+erros de integridade (objetos dangling não foram removidos).
+
+Fora dos commits, preservados localmente: scripts/banco/diagnosticar-notificacoes.sql,
+a edição de scripts/banco/diagnosticar-privilegios.sql, README.md, comentário
+package-info.java da raiz e exclusão manual de CHANGELOG.md. Nenhum relatório
+bruto, credencial, dump, log ou recurso gerado foi incluído.
+
+O próximo envio exige revisão do SHA final, Verifly/CI e alinhamento da base/versão
+para a liberação. Os testes anteriores continuam válidos para o conteúdo funcional;
+a divisão em commits não altera o fonte. Não houve push nem contato com produção.
+
+### Ajuste de avisos após revisão da PR #71
+
+As quatro opções de ocultação de detalhes usam spring.web.error.include-*
+no Spring Boot 4.1.3. Metadados adicionais documentam o limite de cadastro
+para o editor. O ensaio concorrente exige duração não nula antes de converter
+Long para long; nenhuma supressão de warning foi adicionada. O teste de contexto
+confere os quatro valores efetivos de ocultação de erros. Correção incremental
+na mesma feature; o SHA novo requer nova validação antes de integrar a PR.
+
+### Mapa de acessos — correção após revisão da PR #71
+
+A ordenação anterior combinava o recorte móvel de sete dias com ordenação
+por dia da semana: quarta 09/12 era seguida de quinta 03/12. O mapa agora usa
+a semana civil da referência da resposta, de domingo a sábado. Em 09/12,
+a sequência é 06/12–12/12. A associação de picos continua por data ISO; dias
+de outra semana são descartados da apresentação, e datas futuras conservam
+null nos dados e zero visual com tooltip/ARIA de data futura. A sincronização
+usa a nova referência recebida, sem depender do relógio/fuso do navegador.
+Os outros indicadores mantêm seus intervalos próprios. Regressões cobrem
+09/12→10/12, avanço no domingo, virada de ano, zero real e ausência de medição.
+
+### Resultado da revisão atual
+
+- 09/12: Encontrar bibliotecas, Expandir, Acessar novamente e Fale com a equipe
+  compartilham portal-action (components/portal/action.css), com estados de hover,
+  foco e clique e respeito ao movimento reduzido. Regras repetidas removidas de
+  hero/catalog/guidance; cores e dimensões próprias preservadas. Build/check dos
+  16 bundles aprovados. Navegador com markup real em 360/768/1366px: 24 combinações
+  botão/tema/largura, sem mudança de dimensões, erros JS ou rolagem lateral.
+  Fixture valida os estados visuais e não executa navegação ou POST real.
+
+- Retorno: teste HTTP confirma inclusão de conta antiga sem vínculo, exclusão
+  de conta sem visita e contagem de nova visita após inatividade. O denominador
+  não é o total cadastrado. UI agora explicita a base e tem texto curto no mobile.
+- Páginas: 25.919 era agrupamento de milhares pt-BR; agora exibe 25919, sem
+  alterar o contador inteiro do banco.
+- Mensagens: reproduzidos no navegador erro escondido atrás do dialog e falsa
+  confirmação após redirecionamento para login. Corrigidos com role=alert interno,
+  preservação do texto, confirmação JSON/201/ID, limite de espera e proteção
+  contra submissão paralela/resposta antiga. Nenhum reenvio automático. Recusas
+  malformadas, inclusive HTML rotulado como JSON e texto JSON isolado, passam
+  a usar aviso padrão no cliente estrito, sem expor o corpo bruto.
+- Fonte remota: componentes de mensagem, API, consulta de engajamento e V1
+  coincidem com a base local anterior às correções. Comparação por conteúdo,
+  não evidência de que o runtime ou o schema de produção coincidem.
+- Produção: JSON fornecido pelo usuário confirma CONFLITO_DADOS/409 no envio.
+  O evento histórico está sanitizado, sem causa SQL; não é enriquecido retroativamente.
+  Não confundir com CSRF, NAVIGATION_CONTEXT_CHANGED ou beacon Cloudflare bloqueado pela CSP.
+- Logs: novos conflitos recebem descrição fixa com categoria e SQLState permitido,
+  apenas no diário privado. Resposta pública genérica preservada; sem copiar SQL,
+  mensagens, dados pessoais ou nomes de restrições. Formato JSONL, fila e retenção
+  permanecem compatíveis; requer backend recompilado/reiniciado para aplicar.
+  Reclassificação limpa origem, pilha e diagnóstico anteriores, preservando o UUID;
+  dois cenários reproduziram a herança indevida antes da correção.
+- Criação de bibliotecas: confirmada fronteira de protótipo GET público, sem
+  endpoint de criação/upload ou concessão de cargo. Campos obrigatórios recusam
+  espaços; cancelamento de imagem impede trabalho/resultado assíncrono antigo.
+  Prévia usa textContent; tipo, assinatura, tamanho e dimensões foram exercitados.
+  Trocas rápidas reproduziram decodificações paralelas. Preparação agora serial,
+  com apenas a última imagem pendente; remoção/reset/saída descartam a pendência.
+  Seis regressões automatizadas do componente cobrem descarte, falhas e URLs.
+- Pendente: confirmar restrição/estado da sequência em produção antes de
+  propor migration. Diagnóstico somente de leitura, com metadados e maior ID,
+  preparado como artefato local e encaminhado à infraestrutura; não versionado.
+- Banco local atual: autenticação autorizada via PGPASSFILE temporário, sem ler
+  seu conteúdo ou Auth.env. Metadados sem CHECK legado de tipos; gravação SQL
+  de AVISO_ADMINISTRATIVO validada com conta/mensagem sintéticas, IDs explícitos
+  e ROLLBACK. Ausência dos dois registros conferida após a reversão; sequências
+  não são usadas pelo ensaio. O fluxo HTTP completo foi validado em H2, não
+  por login/entrega em conta real no PostgreSQL local. Não generalizar para produção.
+
+Validações anteriores desta revisão (histórico; rodadas sobrepostas):
+
+- Lote de correções atual: 93 testes Java direcionados em dez classes, sem falhas,
+  erros ou ignorados; 279 testes JavaScript aprovados na suíte completa. Casos
+  novos reproduziram falhas antes do ajuste. Navegador revalidou formatos de imagem,
+  cancelamento, texto literal, reset e BFCache; nenhuma exceção JS ou POST.
+  Ensaios Java continuam em cópia isolada, preservando relatórios originais.
+
+- Rodada anterior de integridade/criação: 48 testes Java direcionados aprovados.
+  Rodada de logs: 76 aprovados e um ignorado porque o Windows não permitiu
+  criar symlink; zero falhas/erros. Rodadas têm sobreposição e não devem ser somadas
+  como total único. Testes cobrem classificação fechada, cadeias limitadas/cíclicas,
+  resposta pública sem dados internos e acesso restrito aos registros técnicos.
+- Oito testes de integridade de recursos também passaram. XML consolidados desta
+  rodada: 120 casos em doze classes, 119 aprovados e um ignorado, sem falhas/erros.
+  74 arquivos de texto alterados passaram na inspeção de UTF-8, NUL, marcadores de
+  conflito e mojibake; sintaxe de 21 módulos JS e os 16 bundles CSS validados.
+- Navegador com template/assets reais e API sintética: bloqueio de espaços e
+  injeção HTML, PNG/JPEG/WebP, rejeição de assinatura/tipo/tamanho/dimensões inválidos,
+  cancelamento antes da recodificação, reset, BFCache e liberação de URLs locais.
+  Sem POST, exceções JavaScript ou envio de arquivos. Não equivale a E2E de produção.
+- Na rodada funcional anterior deste dia: 133 casos Java únicos direcionados,
+  em onze classes, com zero falhas/erros/ignorados.
+  Consolidação dos XML após rodadas sobrepostas, não uma suíte integral única.
+  Inclui seis casos de mensagem com caixa do destinatário, titularidade,
+  CSRF, papel, outra biblioteca, limite de texto e conflitos 409.
+- Na rodada funcional anterior: 269 testes JavaScript aprovados; a execução
+  completa atual tem 279 e está registrada acima.
+- Navegador isolado com API sintética: falhas visíveis, login/HTML recusados,
+  sucesso confirmado, concorrência e resposta tardia; oito layouts do modal
+  e catorze combinações dos indicadores nos dois temas, sem erros JS.
+- PostgreSQL 18.6 efêmero: a restrição de tipos anterior a AVISO_ADMINISTRATIVO
+  reproduz SQLState 23514. Consulta de diagnóstico validada. Isso demonstra
+  compatibilidade do cenário, sem confirmar que ele existe em produção.
+- Ensaios Java em cópia isolada, sem copiar Auth.env; relatórios acadêmicos
+  e banco operacional preservados. Sem nova dependência ou edição de Flyway.
+
+### Referências da liberação anterior
+
+Os dados abaixo registram a liberação 0.5.3 conferida anteriormente; não
+substituem a leitura atual das refs, da imagem ou do servidor.
+
 
 | Estado | Referência conferida |
 | --- | --- |

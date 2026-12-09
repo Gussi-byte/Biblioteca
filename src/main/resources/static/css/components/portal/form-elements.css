@@ -1,0 +1,11 @@
+/* Título e ícones usados nos formulários de suporte e criação de bibliotecas. */
+.portal-form-title { display: inline-flex; margin: 0 0 .65rem; color: var(--portal-form-accent, var(--portal-accent-color)); font-size: clamp(1.2rem, 1.8vw, 1.45rem); line-height: 1.35; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; }
+.portal-form-icon { display: grid; place-items: center; flex: 0 0 2.25rem; width: 2.25rem; height: 2.25rem; border: 1px solid var(--portal-border); border-radius: 50%; background: var(--portal-accent-soft); color: var(--portal-form-accent, var(--portal-accent-color)); font-size: 1rem; }
+@media (max-width: 32rem) { .portal-form-title { font-size: 1.15rem; } }
+
+/* Reação compartilhada dos botões de ação; a paleta pertence a cada página. */
+.portal-form-action { box-shadow: 0 6px 14px rgb(var(--portal-shadow) / 12%); transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease; }
+.portal-form-action:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgb(var(--portal-shadow) / 20%); }
+.portal-form-action:not(:disabled):active { transform: translateY(0); }
+.portal-form-action:disabled { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .portal-form-action { transition: none; } .portal-form-action:not(:disabled):is(:hover, :active) { transform: none; } }

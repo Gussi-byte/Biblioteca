@@ -44,6 +44,12 @@
       "name": "biblioteca.suporte.destinatario",
       "type": "java.lang.String",
       "description": "Endereço fixo da equipe que recebe as mensagens de suporte."
+    },
+    {
+      "name": "biblioteca.cadastro.max-simultaneos",
+      "type": "java.lang.Integer",
+      "defaultValue": 4,
+      "description": "Limite de cadastros simultâneos por instância, entre 1 e 16. Excedentes recebem HTTP 429, sem fila."
     }
   ]
 }

@@ -28,14 +28,18 @@ async function lerRespostaHttp(resposta, opcoes = {}) {
     mensagemPadrao = `Não foi possível concluir a operação. HTTP ${resposta.status}`,
     mensagemAcessoNegado,
     redirecionarParaLogin = false,
+    exigirJson = false,
   } = opcoes;
   const tipoConteudo = resposta.headers.get("content-type") || "";
   const texto = resposta.status === 204 ? "" : await resposta.text();
   let corpo = texto;
+  const ehJson = tipoConteudo.includes("application/json") || tipoConteudo.includes("+json");
+  let jsonValido = false;
 
-  if (texto && (tipoConteudo.includes("application/json") || tipoConteudo.includes("+json"))) {
+  if (texto && ehJson) {
     try {
       corpo = JSON.parse(texto);
+      jsonValido = true;
     } catch {
       corpo = texto;
     }
@@ -45,22 +49,26 @@ async function lerRespostaHttp(resposta, opcoes = {}) {
     && new URL(resposta.url, window.location.origin).pathname === "/login";
 
   if (
-    redirecionarParaLogin
-    && (resposta.status === 401 || redirecionadoParaLogin)
+    redirecionadoParaLogin || (redirecionarParaLogin && resposta.status === 401)
   ) {
-    window.location.assign("/login");
+    if (redirecionarParaLogin) window.location.assign("/login");
     throw new Error("Sessão expirada.");
   }
 
   if (!resposta.ok) {
+    // No modo estrito, texto bruto e JSON fora do contrato não viram mensagens de erro.
+    const objetoJson = jsonValido && corpo && typeof corpo === "object" && !Array.isArray(corpo);
     throw new Error(resolverMensagemErro(
       resposta.status,
-      corpo,
+      exigirJson && !objetoJson ? null : corpo,
       mensagemPadrao,
       mensagemAcessoNegado,
     ));
   }
 
+  if (exigirJson && (!ehJson || !jsonValido)) {
+    throw new Error("O servidor retornou uma resposta inesperada. Atualize a página e tente novamente.");
+  }
   return corpo;
 }
 

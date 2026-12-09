@@ -6,6 +6,8 @@
 @import "../pages/portal/footer.css";
 @import "../pages/portal/responsive.css";
 @import "../pages/portal/navigation.css";
+@import "../components/portal/intro-banner.css";
+@import "../components/portal/form-elements.css";
 @import "../pages/suporte/layout.css";
 @import "../pages/suporte/decoracao.css";
 @import "../pages/suporte/orientacoes.css";

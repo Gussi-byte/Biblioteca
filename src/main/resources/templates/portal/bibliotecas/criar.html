@@ -1,0 +1,272 @@
+<!doctype html>
+<html data-portal lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <th:block th:replace="~{fragments/portal/aparencia :: inicializacao}"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Apresente sua biblioteca e visualize como ela aparecerá no Portal de Bibliotecas." />
+    <title>Criar biblioteca | Portal de Bibliotecas</title>
+    <th:block th:replace="~{fragments/head :: favicon-portal}"></th:block>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/bundles/criar-biblioteca.min.css}" />
+  </head>
+  <body class="portal-page library-create-page">
+    <a class="library-create__skip" href="#dados-biblioteca">Ir para o formulário</a>
+    <header th:replace="~{fragments/portal/cabecalho :: cabecalho}"></header>
+    <div class="library-create-stage">
+      <div class="library-create-stage__scenery" aria-hidden="true">
+        <svg class="library-create-stage__pattern" width="100%" height="100%" focusable="false">
+          <defs>
+            <pattern id="create-reading-dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" /></pattern>
+            <pattern id="create-reading-paths" width="560" height="640" patternUnits="userSpaceOnUse">
+              <g fill="none" stroke="currentColor" stroke-width="1">
+                <path d="M0 98H74Q98 98 98 122V228Q98 250 120 250H198M338 250H428Q452 250 452 274V396Q452 420 476 420H560M0 532H58Q82 532 82 556V640" />
+                <rect x="184" y="214" width="124" height="76" rx="12" transform="rotate(-8 246 252)" /><rect x="202" y="224" width="124" height="76" rx="12" /><path d="M218 244H278M218 256H298M218 268H260" />
+                <path d="M410 62H444V116L427 106L410 116Z" /><path d="M386 142H468M402 154H452" />
+                <path d="M186 472Q216 458 246 472V522Q216 508 186 522ZM246 472Q276 458 306 472V522Q276 508 246 522ZM246 472V522" /><path d="M198 482Q216 476 234 482M198 494Q216 488 234 494M258 482Q276 476 294 482" />
+                <circle cx="98" cy="154" r="5" /><circle cx="452" cy="350" r="5" /><path d="M42 360H58M50 352V368M354 558H370M362 550V566" />
+              </g>
+            </pattern>
+          </defs>
+          <rect class="library-create-stage__dots" width="100%" height="100%" fill="url(#create-reading-dots)" />
+          <rect class="library-create-stage__paths" width="100%" height="100%" fill="url(#create-reading-paths)" />
+        </svg>
+        <svg class="library-create-stage__folio library-create-stage__folio--left" viewBox="0 0 300 600" focusable="false">
+          <path class="library-create-stage__ribbon" d="M-30 48H172Q224 48 224 100V262Q224 308 178 308H84Q38 308 38 354V466Q38 518 90 518H330" />
+          <g transform="rotate(-9 143 270)"><rect class="library-create-stage__paper" x="50" y="136" width="184" height="256" rx="22" /><rect x="66" y="152" width="184" height="256" rx="22" /><path d="M94 194H174M94 212H218M94 230H204M94 330H204M94 348H164" /><path class="library-create-stage__bookmark" d="M180 152H214V215L197 203L180 215Z" /><path d="M99 265Q122 254 145 265V306Q122 295 99 306ZM145 265Q168 254 191 265V306Q168 295 145 306Z" /></g>
+          <circle cx="224" cy="98" r="8" /><circle cx="38" cy="464" r="7" /><path d="M252 440H272M262 430V450" />
+        </svg>
+        <svg class="library-create-stage__folio library-create-stage__folio--right" viewBox="0 0 320 620" focusable="false">
+          <path class="library-create-stage__ribbon" d="M350 28H130Q78 28 78 80V176Q78 224 126 224H242Q286 224 286 268V432Q286 482 236 482H-30" />
+          <g transform="rotate(8 178 320)"><rect class="library-create-stage__paper" x="78" y="194" width="182" height="240" rx="22" /><rect x="62" y="210" width="182" height="240" rx="22" /><path d="M88 246H168M88 264H218M88 282H192" /><path class="library-create-stage__bookmark" d="M99 309H127V404L113 394L99 404ZM139 298H168V404L153 394L139 404ZM178 318H206V404L192 394L178 404Z" /></g>
+          <circle cx="78" cy="80" r="8" /><circle cx="286" cy="432" r="7" /><path d="M20 528H40M30 518V538" />
+        </svg>
+        <svg class="library-create-stage__shelf" viewBox="0 0 600 210" focusable="false">
+          <path class="library-create-stage__ribbon" d="M0 170H600" /><rect x="94" y="40" width="42" height="130" rx="6" /><rect x="146" y="16" width="52" height="154" rx="7" /><path d="M106 58H124M106 144H124M158 36H186M158 148H186" /><rect x="214" y="61" width="42" height="113" rx="6" transform="rotate(-12 235 118)" /><path d="M310 106Q350 86 390 106V160Q350 140 310 160ZM390 106Q430 86 470 106V160Q430 140 390 160ZM390 106V160M326 116Q350 108 374 116M406 116Q430 108 454 116" /><path d="M522 42H546V90L534 80L522 90Z" />
+        </svg>
+      </div>
+      <main class="library-create" data-library-create>
+        <section class="library-create__hero portal-intro-banner" aria-labelledby="create-title">
+          <svg class="library-create__geometry" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs><pattern id="create-tiles" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width=".65" stroke-opacity=".2" /></pattern></defs>
+            <rect width="1440" height="520" fill="url(#create-tiles)" />
+          </svg>
+          <div class="library-create__ornaments" aria-hidden="true">
+            <svg class="library-create__ornament library-create__ornament--top-left" viewBox="0 0 180 48" preserveAspectRatio="xMinYMin slice" focusable="false">
+              <rect x="-30" y="-24" width="130" height="62" rx="15" stroke-width="5" /><rect x="18" y="-36" width="118" height="62" rx="11" stroke-width="3" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--top-right" viewBox="0 0 180 48" preserveAspectRatio="xMaxYMin slice" focusable="false">
+              <path d="M35 -12V12Q35 25 48 25H156M78 -24V7H190" stroke-width="3" /><rect x="9" y="9" width="8" height="8" rx="2" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--top-center" viewBox="0 0 240 40" preserveAspectRatio="xMidYMin slice" focusable="false">
+              <path d="M18 -4V10Q18 18 26 18H70M90 2H144L159 17H210" /><rect x="181" y="8" width="18" height="18" rx="4" transform="rotate(18 190 17)" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--left" viewBox="0 0 32 120" focusable="false">
+              <path d="M16 0V24M16 96V120" /><rect x="7" y="37" width="18" height="18" rx="5" /><rect x="11" y="65" width="10" height="10" rx="3" fill="currentColor" fill-opacity=".12" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--right" viewBox="0 0 32 120" focusable="false">
+              <path d="M16 0V24M16 96V120" /><rect x="9" y="39" width="14" height="14" rx="3" transform="rotate(45 16 46)" /><circle cx="16" cy="72" r="4" fill="currentColor" fill-opacity=".12" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--bottom-left" viewBox="0 0 180 48" preserveAspectRatio="xMinYMax slice" focusable="false">
+              <rect x="-30" y="22" width="132" height="62" rx="15" stroke-width="4" /><rect x="16" y="36" width="142" height="58" rx="12" stroke-width="2" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--bottom-right" viewBox="0 0 180 48" preserveAspectRatio="xMaxYMax slice" focusable="false">
+              <rect x="84" y="18" width="110" height="64" rx="15" stroke-width="4" /><path d="M32 38H60Q70 38 70 48V72" stroke-width="2" /><rect x="46" y="15" width="9" height="9" rx="2" />
+            </svg>
+            <svg class="library-create__ornament library-create__ornament--bottom-center" viewBox="0 0 240 40" preserveAspectRatio="xMidYMax slice" focusable="false">
+              <path d="M10 25H72M168 25H230" /><rect x="111" y="16" width="18" height="18" rx="4" transform="rotate(45 120 25)" /><rect x="91" y="22" width="6" height="6" rx="2" /><rect x="143" y="22" width="6" height="6" rx="2" />
+            </svg>
+          </div>
+          <svg class="library-create__mobile-ornament library-create__mobile-ornament--top" viewBox="0 0 96 20" aria-hidden="true" focusable="false"><path d="M2 4H52Q60 4 60 12H94" /><rect x="74" y="1" width="14" height="14" rx="4" /></svg>
+          <svg class="library-create__mobile-ornament library-create__mobile-ornament--bottom" viewBox="0 0 96 20" aria-hidden="true" focusable="false"><path d="M2 14H42M64 14H94" /><path d="M47 3H59V17L53 13L47 17Z" /></svg>
+          <div class="library-create__hero-copy portal-intro-banner__content">
+            <a class="library-create__back" th:href="@{/portal/bibliotecas}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar às bibliotecas</a>
+            <span class="portal-intro-banner__tag"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Um espaço para o seu acervo</span>
+            <h1 id="create-title">Seu próprio<br /><span>espaço de leitura.</span></h1>
+            <p>Apresente seu espaço, escolha como ele será encontrado e acompanhe a prévia enquanto preenche os dados.</p>
+          </div>
+          <svg class="library-create__illustration library-create-art" viewBox="0 0 440 360" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="create-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--portal-surface)" /><stop offset="1" stop-color="var(--portal-control)" /></linearGradient>
+              <linearGradient id="create-stack" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--portal-accent-soft)" /><stop offset="1" stop-color="var(--portal-primary-soft)" /></linearGradient>
+            </defs>
+            <ellipse class="library-create-art__halo" cx="230" cy="178" rx="175" ry="145" />
+            <g fill="none" stroke="currentColor" stroke-opacity=".2"><rect x="27" y="110" width="38" height="38" rx="10" transform="rotate(-16 46 129)" /><path d="M43 122H51M47 118V126" stroke-linecap="round" /><rect x="362" y="244" width="28" height="28" rx="8" transform="rotate(16 376 258)" /><circle cx="361" cy="64" r="5" /><path d="M31 222H45M38 215V229M388 168H402M395 161V175" stroke-linecap="round" /></g>
+            <rect x="101" y="36" width="254" height="296" rx="23" fill="url(#create-stack)" stroke="var(--portal-border)" transform="rotate(7 228 184)" />
+            <g transform="rotate(-5 220 180)">
+              <g class="library-create-art__sheet">
+                <rect class="library-create-art__paper" x="79" y="24" width="274" height="306" rx="22" fill="url(#create-paper)" /><path d="M102 70H330" class="library-create-art__rule" />
+                <rect x="101" y="41" width="19" height="19" rx="6" class="library-create-art__brand" /><path d="M106 47V54L111 52L116 54V47L111 45Z" fill="none" stroke="var(--portal-surface)" stroke-width="1.3" stroke-linejoin="round" />
+                <text x="129" y="54" class="library-create-art__heading">Nova biblioteca</text>
+                <g fill="currentColor" fill-opacity=".35"><circle cx="309" cy="50" r="2" /><circle cx="317" cy="50" r="2" /><circle cx="325" cy="50" r="2" /></g>
+                <text x="102" y="96" class="library-create-art__label">Nome da biblioteca</text><rect x="101" y="105" width="230" height="37" rx="9" class="library-create-art__field" />
+                <g class="library-create-art__value library-create-art__value--name">
+                  <text class="library-create-art__example library-create-art__example--recife" x="113" y="129">Biblioteca Horizonte</text>
+                  <text class="library-create-art__example library-create-art__example--goiania" x="113" y="129" opacity="0">Biblioteca Municipal</text>
+                  <text class="library-create-art__example library-create-art__example--brasilia" x="113" y="129" opacity="0">Biblioteca Central</text>
+                </g>
+                <text x="102" y="168" class="library-create-art__label">Cidade</text><rect x="101" y="177" width="230" height="37" rx="9" class="library-create-art__field" />
+                <g class="library-create-art__value library-create-art__value--city">
+                  <text class="library-create-art__example library-create-art__example--recife" x="113" y="201">Recife</text>
+                  <text class="library-create-art__example library-create-art__example--goiania" x="113" y="201" opacity="0">Goiânia</text>
+                  <text class="library-create-art__example library-create-art__example--brasilia" x="113" y="201" opacity="0">Brasília</text>
+                </g>
+                <rect x="103" y="234" width="16" height="16" rx="5" class="library-create-art__checkbox" /><path class="library-create-art__check" d="M107 242L110 245L115 239" pathLength="1" />
+                <text x="129" y="246" class="library-create-art__label">Conferi os dados</text>
+                <g class="library-create-art__button-group">
+                  <rect x="98" y="266" width="236" height="44" rx="14" class="library-create-art__button-highlight" fill="none" opacity="0" />
+                  <rect x="101" y="269" width="230" height="38" rx="11" class="library-create-art__button" />
+                  <text x="197" y="293" class="library-create-art__button-label" text-anchor="middle">Revisar dados</text>
+                  <path d="M270 288H284M280 284L284 288L280 292" fill="none" stroke="var(--portal-surface)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <g transform="translate(280 288)">
+                  <g class="library-create-art__cursor" opacity="0"><path d="M0 0L2 25L8 18L13 29L18 27L13 16L23 16Z" fill="#ffffff" stroke="#49385f" stroke-width="1.2" stroke-linejoin="round" /></g>
+                </g>
+              </g>
+            </g>
+            <g class="library-create-art__approved"><circle cx="376" cy="274" r="29" class="library-create-art__seal" /><circle cx="376" cy="274" r="21" fill="none" stroke="currentColor" stroke-opacity=".2" /><path d="M365 274L373 282L388 265" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <g class="library-create-art__reset"><circle cx="341" cy="74" r="23" class="library-create-art__reset-disc" /><path d="M349 71A9 9 0 1 0 349 79M349 64V71H342" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+          </svg>
+        </section>
+        <div class="library-create__layout">
+          <section class="library-create__form-card" id="dados-biblioteca" aria-labelledby="form-title">
+            <header class="library-create__form-heading"><h2 class="portal-form-title" id="form-title">Crie sua biblioteca</h2><p>Todas as solicitações são avaliadas pela equipe do portal. As bibliotecas aprovadas são disponibilizadas no sistema; as recusadas não são criadas.</p></header>
+            <form method="post" th:action="@{/portal/bibliotecas/criar}" data-create-form>
+              <fieldset class="library-create__group">
+                <legend><span class="portal-form-icon library-create__step">01</span> Identificação</legend>
+                <label class="library-create__field" for="libraryName">Nome da biblioteca<input id="libraryName" name="nome" maxlength="150" required pattern=".*\S.*" title="Informe um valor que não contenha apenas espaços." placeholder="Como sua biblioteca se chama?" autocomplete="organization" data-create-name /></label>
+                <fieldset class="library-create__visibility"><legend>Tipo de acesso</legend>
+                  <label><input type="radio" name="visibilidade" value="PUBLICA" checked /><span><i class="fa-solid fa-earth-americas" aria-hidden="true"></i><strong>Pública</strong><small>Aberta à comunidade do portal.</small></span></label>
+                  <label><input type="radio" name="visibilidade" value="PRIVADA" /><span><i class="fa-solid fa-lock" aria-hidden="true"></i><strong>Privada</strong><small>Entrada restrita a pessoas autorizadas.</small></span></label>
+                </fieldset>
+                <label class="library-create__field" for="libraryDescription">Sobre a biblioteca <small>(opcional)</small><textarea id="libraryDescription" name="descricao" rows="3" maxlength="600" placeholder="Conte um pouco sobre seu espaço e o que as pessoas podem encontrar." data-create-description></textarea><span class="library-create__hint">Até 600 caracteres. A prévia exibe um resumo.</span></label>
+              </fieldset>
+              <fieldset class="library-create__group"><legend><span class="portal-form-icon library-create__step">02</span> Localização</legend>
+                <div class="library-create__fields">
+                  <label class="library-create__field" for="libraryCountry">País<input id="libraryCountry" name="pais" value="Brasil" maxlength="100" required pattern=".*\S.*" title="Informe um valor que não contenha apenas espaços." autocomplete="country-name" data-create-country /></label>
+                  <label class="library-create__field" for="libraryCity">Cidade<input id="libraryCity" name="cidade" maxlength="120" required pattern=".*\S.*" title="Informe um valor que não contenha apenas espaços." placeholder="Nome da cidade" autocomplete="address-level2" data-create-city /></label>
+                  <label class="library-create__field" for="libraryRegion">Estado ou região <small>(opcional)</small><input id="libraryRegion" name="regiao" maxlength="60" placeholder="Ex.: Goiás" autocomplete="address-level1" data-create-region /></label>
+                  <label class="library-create__field" for="libraryAddress">Endereço <small>(opcional)</small><input id="libraryAddress" name="endereco" maxlength="180" placeholder="Rua, número e bairro" autocomplete="street-address" data-create-address /></label>
+                </div>
+                <p class="library-create__hint">Se a biblioteca não possui um espaço físico, deixe o endereço em branco.</p>
+              </fieldset>
+              <fieldset class="library-create__group"><legend><span class="portal-form-icon library-create__step">03</span> Apresentação</legend>
+                <details class="library-create__disclosure" data-create-disclosure data-create-image-section>
+                  <summary><span><span class="portal-form-icon" aria-hidden="true"><i class="fa-regular fa-image"></i></span><span id="libraryImageLabel">Escolha uma imagem para o card <small>(opcional)</small></span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="library-create__disclosure-content" data-disclosure-content>
+                    <ul class="library-create__image-rules" id="libraryImageHint">
+                      <li><strong>Formatos:</strong> JPEG, PNG ou WebP.</li>
+                      <li><strong>Arquivo:</strong> até 5 MB.</li>
+                      <li><strong>Dimensões máximas:</strong> 4096 × 4096 px.</li>
+                      <li><strong>Recomendado:</strong> 1200 × 800 px, na horizontal.</li>
+                    </ul>
+                    <div class="library-create__file-picker">
+                      <input class="portal-visually-hidden" id="libraryImage" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="libraryImageLabel" aria-describedby="libraryImageHint libraryImageName libraryImageStatus" data-create-image />
+                      <label class="library-create__file-action library-create__file-choose portal-form-action" for="libraryImage"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i><span>Escolher imagem</span></label>
+                      <button type="button" class="library-create__file-action portal-form-action" data-create-image-remove disabled><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Remover imagem</span></button>
+                    </div>
+                    <div class="library-create__file-description"><i class="fa-regular fa-file-image" aria-hidden="true"></i><span class="library-create__file-name" id="libraryImageName" data-create-image-name title="Nenhuma imagem selecionada" dir="ltr">Nenhuma imagem selecionada</span></div>
+                    <div class="library-create__image-feedback"><p id="libraryImageStatus" role="status" aria-live="polite" aria-atomic="true" data-create-image-status></p></div>
+                  </div>
+                </details>
+                <details class="library-create__disclosure library-create__mobile-preview" data-create-disclosure data-create-preview-section hidden>
+                  <summary><span><span class="portal-form-icon" aria-hidden="true"><i class="fa-regular fa-eye"></i></span><span>Ver prévia</span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="library-create__disclosure-content" data-disclosure-content data-preview-mobile></div>
+                </details>
+              </fieldset>
+              <details class="library-create__disclosure library-create__hours" data-create-disclosure data-create-hours><summary><span><span class="portal-form-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span><span>Horários de funcionamento <small>(opcional)</small></span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="library-create__disclosure-content library-create__hours-content" data-disclosure-content><p>Marque os dias de atendimento e informe a abertura e o fechamento no mesmo dia.</p><div class="library-create__week">
+                    <div class="library-create__day" data-create-day="0">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Domingo</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Domingo</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Domingo</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="1">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Segunda-feira</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Segunda-feira</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Segunda-feira</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="2">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Terça-feira</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Terça-feira</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Terça-feira</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="3">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Quarta-feira</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Quarta-feira</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Quarta-feira</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="4">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Quinta-feira</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Quinta-feira</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Quinta-feira</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="5">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Sexta-feira</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Sexta-feira</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Sexta-feira</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                    <div class="library-create__day" data-create-day="6">
+                      <label class="library-create__day-label"><input type="checkbox" data-day-enabled /> Sábado</label>
+                      <div class="library-create__day-times">
+                        <label><span class="portal-visually-hidden">Abertura — Sábado</span><input type="time" value="09:00" data-day-start disabled /></label>
+                        <span aria-hidden="true">até</span>
+                        <label><span class="portal-visually-hidden">Fechamento — Sábado</span><input type="time" value="18:00" data-day-end disabled /></label>
+                      </div>
+                    </div>
+                  </div></div></details>
+              <div class="library-create__notice"><span class="portal-form-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span><p>O prazo de avaliação é de 2 a 3 dias úteis. O resultado será enviado ao e-mail da sua conta.</p></div>
+              <div class="library-create__actions"><button type="reset" class="gallery-button portal-form-action">Limpar formulário</button><button type="button" class="gallery-button gallery-button--primary portal-form-action" data-create-review aria-haspopup="dialog" aria-controls="libraryPreviewDialog">Submeter pedido <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+              <noscript><p class="library-create__hint">Ative o JavaScript para atualizar a prévia, selecionar a imagem e revisar o formulário.</p></noscript>
+            </form>
+          </section>
+          <aside class="library-create__preview" aria-labelledby="preview-title" data-create-preview>
+            <div class="library-create__preview-heading"><h2 class="portal-intro-banner__tag" id="preview-title" tabindex="-1"><i class="fa-regular fa-eye" aria-hidden="true"></i> Acompanhe a prévia</h2><p>Nome, imagem e informações mudam conforme o preenchimento.</p></div>
+            <article class="directory-card" aria-label="Prévia do card da biblioteca">
+              <div class="directory-card__cover"><img alt="" data-preview-image hidden /><div class="directory-card__placeholder" data-preview-placeholder aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div><span class="directory-card__badge"><i class="fa-solid fa-earth-americas" data-preview-visibility-icon aria-hidden="true"></i><span data-preview-visibility>Pública</span></span></div>
+              <div class="directory-card__body">
+                <p class="directory-card__location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span data-preview-location>Cidade e região</span></p>
+                <h3 data-preview-name>Nome da sua biblioteca</h3>
+                <p class="directory-card__description" data-preview-description>Uma breve apresentação do seu espaço aparecerá aqui.</p>
+                <div class="directory-card__schedule"><span class="directory-card__schedule-tag"><i class="fa-regular fa-clock" aria-hidden="true"></i><span data-preview-hours>Horário não informado</span></span></div>
+                <button type="button" class="gallery-button directory-card__details-button" data-create-details aria-haspopup="dialog" aria-controls="libraryPreviewDialog">Informações da biblioteca <i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
+                <div class="directory-card__access" data-preview-access><button type="button" class="gallery-button gallery-button--primary" disabled>Entrar na biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+              </div>
+            </article>
+            <p class="library-create__preview-note">Prévia da apresentação na galeria.</p>
+          </aside>
+        </div>
+        <dialog class="library-create__dialog" id="libraryPreviewDialog" aria-labelledby="previewDialogTitle" data-create-dialog>
+          <div class="library-create__section-heading"><span class="library-create__eyebrow">Confira os dados</span><h2 id="previewDialogTitle" data-review-name>Nome da sua biblioteca</h2><p data-review-description>A apresentação da biblioteca aparecerá aqui.</p></div>
+          <dl class="library-create__facts"><div><dt>Acesso</dt><dd data-review-visibility>Pública</dd></div><div><dt>Cidade e região</dt><dd data-review-location>Não informado</dd></div><div><dt>País</dt><dd data-review-country>Brasil</dd></div><div><dt>Endereço</dt><dd data-review-address>Não informado</dd></div></dl>
+          <section aria-labelledby="reviewHoursTitle"><h3 id="reviewHoursTitle">Horários de funcionamento</h3><ul class="library-create__review-hours" data-review-hours></ul></section>
+          <p class="library-create__hint">Revisão local: nenhuma biblioteca ou solicitação foi criada.</p>
+          <form method="dialog"><button class="gallery-button gallery-button--primary" autofocus>Voltar ao formulário</button></form>
+        </dialog>
+      </main>
+    </div>
+    <footer th:replace="~{fragments/portal/rodape :: rodape}"></footer>
+    <script type="module" th:src="@{/js/portal/criar-biblioteca.js}"></script>
+    <th:block th:replace="~{fragments/portal/editor-avatar :: scripts}"></th:block>
+  </body>
+</html>
