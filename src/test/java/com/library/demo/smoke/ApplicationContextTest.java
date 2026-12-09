@@ -242,7 +242,7 @@ class ApplicationContextTest {
                                                                                 "https://*.googleusercontent.com"))))
                                 .andExpect(header().string("Content-Security-Policy",
                                                 "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
-                                                                + "script-src 'self'; script-src-attr 'none'; "
+                                                                + "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; script-src-attr 'none'; "
                                                                 + "form-action 'self' https://accounts.google.com"))
                                 .andExpect(header().doesNotExist("Strict-Transport-Security"));
 

@@ -82,7 +82,11 @@ class PortalRenderingHttpTest {
                         var politicas = resposta.headers().allValues("Content-Security-Policy");
                         assertEquals(1, politicas.size(), "Evitar políticas conflitantes na mesma resposta.");
                         String aplicada = politicas.getFirst();
-                        assertTrue(aplicada.contains("script-src 'self';"));
+                        assertTrue(aplicada.contains("script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/;"));
+                        assertTrue(!aplicada.contains("*.cloudflare"));
+                        String observada = resposta.headers().firstValue("Content-Security-Policy-Report-Only").orElse("");
+                        assertTrue(observada.contains("script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/;"));
+                        assertTrue(observada.contains("connect-src 'self'"));
                         assertTrue(aplicada.contains("script-src-attr 'none';"));
                         assertTrue(aplicada.contains("form-action 'self' https://accounts.google.com"));
                         assertTrue(!aplicada.contains("'unsafe-inline'"));
