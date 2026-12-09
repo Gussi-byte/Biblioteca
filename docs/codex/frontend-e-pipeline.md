@@ -26,6 +26,26 @@ cadastro. Não duplicar essas metas. A criação tardia da sessão, durante um f
 após o envio parcial de HTML, pode truncar a resposta. Preservar esse início
 antecipado e o teste HTTP real de primeira visita sem cookies.
 
+## Contratos de cadastro e assets — revisão de 09/12/2026
+
+O form registerForm declara method=post e destino /api/usuarios. O módulo ES
+intercepta submit e envia somente o DTO JSON com CSRF; não mover credenciais
+para query string nem tratar resposta HTML/200 como cadastro criado. O fallback
+sem JS é recusado por formato na API, sem criar conta, e tem orientação noscript.
+O aceite dos Termos continua demonstrativo, sem nova validação de servidor.
+
+Font Awesome mantém versões existentes, com hashes SHA-512 por arquivo e CORS
+anônimo em 16 links. Hash adulterado foi bloqueado no navegador; três versões
+corretas carregaram CSS e fontes. SRI não fixa recursos transitivos nem serve
+como hash estável para o CSS dinâmico do Google Fonts. Nenhuma biblioteca nova.
+
+O cabeçalho de biblioteca usa var(--header-green) no contêiner sticky e cobertura
+superior de 1px até 1100px. Ensaio em três páginas, quatro pares largura/DPR e
+cinco posições de scroll: 60 posições com top=0 e fundo igual ao da navbar.
+O fixture anterior já tinha top=0: a mudança mitiga uma fresta de pintura,
+sem alegar reprodução de uma margem real. Conferir dispositivo/paletas reais.
+
+
 ## ES Modules e erros
 
 Separar transporte (`api`), regras determinísticas sem DOM/rede (`regras`),
@@ -35,7 +55,12 @@ Evitar handlers inline, globais e dependência de compartilhado para feature con
 
 Cliente HTTP deve aceitar `application/problem+json`, ler detail e preservar
 prioridade da extensão legada mensagem. Usar CSRF para mutações; não interpretar
-401/403 como sucesso. Dados dinâmicos entram por textContent/DOM seguro.
+401/403 ou redirecionamento para login como sucesso. Dados dinâmicos entram
+por textContent/DOM seguro. exigirJson valida MIME e parsing nos consumidores
+que exigem confirmação JSON. Em recusas desses consumidores, somente objetos
+JSON válidos alimentam a mensagem humana: HTML, JSON truncado, texto ou lista
+usam a orientação padrão, mesmo com Content-Type JSON. Outros clientes preservam
+seu contrato anterior; não exibir corpos brutos no fluxo de mensagens.
 
 ### Central de notificações
 
@@ -113,6 +138,13 @@ Versão vem de biblioteca.versao filtrada pelo Maven e de
 AtributosGlobaisAplicacao; não fixar versão em JS/HTML.
 
 ### Gestão institucional de usuários
+
+Mensagens: dialogo-mensagem.js apresenta recusas em região role=alert dentro
+do dialog nativo; toast externo fica atrás da camada modal. Preservar o texto
+em falhas e impedir submissões paralelas. A revisão de abertura impede uma
+resposta atrasada de limpar ou fechar outro diálogo. A API exige CSRF, contexto
+da página, Accept JSON e confirmação HTTP 201 com ID válido. O prazo de cliente
+é 15 segundos, sem reenvio automático; aborto não garante rollback do servidor.
 
 `users-workspace` é o contêiner nomeado `users-directory`. Na faixa intermediária,
 `user-row__header` agrupa identidade e ações; `user-row__details` alinha perfil,
@@ -506,6 +538,12 @@ usa somente o painel consultado, com fuso e indicação de estimativa.
 
 ### Definições e limites das métricas
 
+A base de retorno inclui contas novas e antigas com visitas medidas, não
+todos os cadastros nem só contas da biblioteca. Rótulo completo e curto são
+produzidos por rotulosRetorno; sem base há aviso específico. O contador de
+páginas é inteiro e agora aparece sem agrupamento de milhares: 25919.
+O ponto de 25.919 no formato pt-BR era agrupamento, não casa decimal.
+
 | Indicador | Unidade, população e cálculo |
 | --- | --- |
 | Cadastros | Contas globais ainda existentes criadas na semana civil domingo–sábado em America/Sao_Paulo; consulta em usuarios.criado_em, não contagem de logins |
@@ -644,3 +682,157 @@ aguardar sinais ativos e sincronizar; comparar totais e resposta do endpoint.
 Commits locais separados por função; testes acompanham cada mudança e os
 contratos ficam no commit documental. Push e PR para develop autorizados em 04/12; publicação e release dependem
 de autorização posterior. O checkpoint registra os SHAs e as validações pendentes.
+
+
+## Botões de conteúdo no início do portal
+
+Encontrar bibliotecas, Expandir, Acessar novamente e Fale com a equipe usam
+portal-action em components/portal/action.css, importado ao final da entrada
+portal. O componente reúne transição, elevação/sombra, foco visível, pressão,
+reação do ícone e movimento reduzido. Os modificadores primary/secondary
+preservam as cores de cada contexto; medidas continuam nos arquivos de página.
+Não repetir esses efeitos em hero/catalog/guidance nem aumentar especificidade
+no tema escuro para competir com o componente. A redução de movimento própria
+do card/imagem permanece em catalog.css. Preservar a rotação do chevron conforme
+aria-expanded e não alterar destinos, POST ou CSRF para estilizar.
+
+## Criação de bibliotecas: checkpoint visual de 07/12/2026
+
+A rota pública GET `/portal/bibliotecas/criar` renderiza um protótipo, com
+atalhos na galeria e no FAQ inicial. O controlador apenas entrega a página;
+não há POST de criação, solicitação, envio de e-mail, vínculo de dono ou migration.
+O formulário informa esse limite e revisa os dados em um diálogo local.
+
+- A entrada CSS `criar-biblioteca` integra o pipeline, agora com 16 bundles.
+- `components/portal/directory-card.css` e `gallery-button.css` são compartilhados
+  com a galeria; ajustes exclusivos ficam em `pages/criar-biblioteca/`.
+- Os banners de suporte e criação compartilham título, descrição e tag em
+  components/portal/intro-banner.css; geometria e ilustração continuam
+  específicas de cada página. As fontes adaptam-se ao mesmo breakpoint.
+  Na criação, os ornamentos SVG são ancorados separadamente nas margens,
+  com largura/altura limitadas pelo recuo do banner. A grade fica independente;
+  as geometrias não ocupam a área dos textos ou da ilustração. No mobile,
+  as geometrias laterais são substituídas por dois ornamentos compactos nas
+  margens superior e inferior, sem deformação ou sobreposição ao conteúdo.
+- A ilustração do banner é SVG decorativo, sem receber dados do formulário.
+  pages/criar-biblioteca/decoracao.css alterna três exemplos de nome/cidade
+  em 36 segundos, com ciclos de 12 segundos de preenchimento, conferência,
+  cursor com clique, reação do botão e reinício. O botão recebe destaque,
+  pressão e retorno sincronizados ao cursor. A troca de exemplo ocorre com
+  os campos vazios, sem JavaScript ou dependências novas;
+  movimento reduzido apresenta a versão estática preenchida. A arte principal
+  permanece oculta em telas de até 48rem para preservar a leitura.
+- A entrada ES Module delega regras de prévia, imagem e formulário para
+  `portal/biblioteca/`. Conteúdo informado usa textContent, sem HTML dinâmico.
+- Os formulários de suporte e criação compartilham o título e os ícones
+  circulares em components/portal/form-elements.css. O seletor de imagem
+  mantém o input nativo acessível por teclado, com nome próprio em textContent,
+  reticências no final e nome completo no atributo title. O estado vazio é único;
+  preparo/erro/sucesso usam região viva separada, sem repetir o nome do arquivo.
+- Imagem opcional JPEG/PNG/WebP, até 5 MiB e 4096 pixels por lado, validada
+  por tipo e assinatura, decodificada e recodificada em miniatura de até
+  1200 × 800. URLs locais são revogadas ao substituir/remover a imagem ou
+  sair sem cache de navegação; resultados assíncronos antigos são ignorados.
+- A reação dos botões (elevação, sombra, pressão e movimento reduzido) é
+  compartilhada por suporte e criação em portal-form-action. O rótulo
+  “Submeter pedido” ainda abre a revisão local, via data-create-review;
+  permanece type=button, sem disparar POST ou anunciar criação concluída.
+  No reset, a prévia lê os valores na tarefa seguinte ao evento nativo:
+  uma microtarefa pode executar antes de o navegador restaurar os campos
+  quando o reset nasce de um clique real. Preservar essa ordem.
+- Apresentação e horários usam details fechados inicialmente. O módulo
+  secoes-expansiveis.js anima a altura em 380 ms, trata inversão rápida e
+  redimensionamento e mantém o conteúdo recolhido inerte. A validação aguarda
+  a abertura antes de focar um campo inválido; pagehide cancela a revisão
+  pendente e movimento reduzido finaliza sem animação.
+- Escolher/remover ficam lado a lado; remover permanece visível e desativado
+  no estado vazio. O nome fica em caixa própria abaixo, com corte só no fim.
+  O cabeçalho da prévia é centralizado e a imagem usa object-fit: contain,
+  preservando a proporção e o conteúdo, com fundo neutro nas áreas restantes.
+- Nome, país e cidade combinam required com pattern que exige conteúdo além de
+  espaços. A revisão nativa/toast continua responsável pelo foco e erro acessível.
+- O módulo de imagem verifica a revisão após a leitura da assinatura e após
+  createImageBitmap; operações canceladas não iniciam recodificação nem publicam
+  resultado. finally fecha o bitmap mesmo ao sair antecipadamente. A preparação
+  é serial: no máximo uma operação ativa e a última escolha pendente, substituída
+  a cada troca. Não enfileirar todas as imagens nem iniciar decoders em paralelo.
+  Remoção/reset/saída definitiva descartam a pendência; BFCache mantém o documento.
+  Os testes do componente simulam leitura/decoder/toBlob atrasados e verificam
+  descarte, recuperação após falha e revogação de URLs sem nova dependência.
+- Não há upload, fetch de submissão nem armazenamento do formulário. Essa
+  validação no navegador não substitui validação de upload no futuro servidor.
+- O catálogo fechado de páginas Java/JS passa a 16 entradas, com a nova rota.
+  A coleta existente não recebe campos do formulário nem a imagem local.
+
+Rodada inicial do protótipo: 261 testes JavaScript e 67 testes Java direcionados passaram.
+Os testes HTTP usam Spring/H2 isolado; o navegador usa o template e assets
+reais com servidor estático sintético, em 12 larguras nos dois temas.
+Não representa E2E contra uma aplicação com autenticação e banco de produção.
+
+No refinamento do formulário, os 261 testes JavaScript passaram novamente.
+A página Spring local também foi verificada em navegador isolado, com 19
+larguras nos dois temas: nome longo com reticências no fim, seletor acionado
+por teclado, imagem válida, assinatura/tamanho/dimensões inválidos, remoção e
+reset durante preparo. Título e círculos foram comparados com o suporte.
+Nenhuma solicitação de criação ou mensagem de suporte foi enviada.
+
+O acabamento dos botões passou em 12 larguras nos dois temas, incluindo
+hover, pressão, foco por teclado, movimento reduzido, revisão local e reset
+por clique real. As distâncias antes de Localização e Imagem ficaram iguais
+(28 px). A suíte de 261 testes JavaScript e o teste HTTP específico de
+renderização da criação passaram; o teste Java foi executado em cópia isolada.
+
+Na etapa Apresentação, passaram novamente os 261 testes JavaScript. O
+navegador verificou os dois painéis inicialmente fechados, quadros de altura
+intermediária e final, inversão rápida, redimensionamento durante a abertura,
+movimento reduzido e cancelamento ao sair da página. A validação abre a seção
+recolhida antes do foco; remoção, reset e revisão local foram conferidos.
+A matriz visual cobre 12 larguras nos dois temas e imagens horizontais,
+verticais e quadradas, com os quatro cantos preservados na prévia.
+
+
+No acabamento mobile de criação de bibliotecas:
+
+- previa-responsiva.js move uma única prévia entre a lateral e o painel
+  “Ver prévia”, dentro de Apresentação, em até 40rem. Mantém os mesmos nós,
+  IDs, imagem local e dados. A seção começa recolhida e usa a animação
+  existente de secoes-expansiveis.js, inclusive com movimento reduzido.
+- A visibilidade do painel usa hidden, coordenado com matchMedia. Capturar
+  o foco antes de ocultar o resumo evita perdê-lo na troca para desktop;
+  se o foco estava na prévia ao entrar no mobile, abrir antes de restaurá-lo.
+  Não substituir por display:none no breakpoint antes dessa coordenação.
+- O toast compartilhado orienta sobre campos obrigatórios ou inválidos.
+  A validação nativa continua responsável por indicar o campo, após abrir
+  sua seção. Os campos de texto e horário mantêm pelo menos 16px no mobile.
+- A prévia privada conserva o botão de entrada visível e desativado, como
+  demonstração visual. Não há autorização de acesso implementada por esse botão.
+- Cabeçalho e rodapé da prévia ficam centralizados; a identificação usa
+  a cápsula compartilhada do banner. Livros e marcadores SVG estáticos,
+  decorativos e não interativos, ocupam o fundo externo das caixas.
+- Os textos descrevem o processo planejado de avaliação e retorno por e-mail
+  em 2 a 3 dias úteis. A revisão local continua explicitando que nada foi
+  enviado; os textos não implementam submissão, aprovação nem entrega de e-mail.
+
+Validação desse acabamento: 261 testes JavaScript aprovados; 16 bundles
+compilados e conferidos; teste HTTP específico de renderização aprovado em
+cópia isolada com Spring/H2. A matriz de navegador usa template e assets reais
+com servidor estático de teste: 16 larguras, de 320 a 1920px, nos dois temas
+(32 combinações). Conferidos teclado, expansão gradual, foco entre breakpoints,
+prévia única, imagem local e assinatura inválida, texto literal, reset por
+clique real e movimento reduzido. Sem POST de criação ou suporte.
+UTF-8, sintaxe e caminhos de importação dos módulos foram conferidos.
+A aplicação local estava desligada; essa matriz não é um E2E autenticado.
+
+No refinamento do fundo, library-create-stage envolve somente o conteúdo
+entre cabeçalho e rodapé. A cena SVG fica atrás do main, ocupa a largura
+disponível e é limitada por overflow:clip; não usar overflow:hidden, que
+pode alterar o comportamento sticky da prévia. O padrão de fichas, livros
+e marcadores é atenuado no centro por máscara e distribuído nas margens.
+É estático, aria-hidden e pointer-events:none. Não recebe dados do formulário.
+O aviso final usa círculo de 24px, alinhamento vertical ao centro e recuo compacto.
+Conferência na aplicação local: 16 larguras entre 320 e 2560px nos dois temas
+(32 combinações), mais oito combinações com os painéis abertos. Sem erros JS
+ou rolagem lateral adicional; prévia sticky, botões e limites do rodapé preservados.
+
+Próximo checkpoint: revisão humana do protótipo. Persistência, aprovação,
+perfil gestor e validação de upload no servidor exigem etapa própria.
