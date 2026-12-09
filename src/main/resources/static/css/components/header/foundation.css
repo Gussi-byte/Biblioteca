@@ -24,6 +24,7 @@
   top: 0;
   z-index: 1000;
   width: 100%;
+  background-color: var(--header-green);
 
   /* Mantém o componente no topo durante o scroll sem retirá-lo
      do fluxo da página, evitando a necessidade de padding compensatório. */

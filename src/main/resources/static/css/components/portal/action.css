@@ -1,0 +1,51 @@
+/* Interação compartilhada das ações de conteúdo do portal; cada contexto define tamanho e cor. */
+.portal-page .portal-action {
+  cursor: pointer;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease,
+    color .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.portal-page .portal-action:not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: 0 10px 22px rgb(var(--portal-shadow) / 24%);
+  transform: translateY(-2px);
+}
+
+.portal-page .portal-action:focus-visible {
+  outline: 2px solid var(--portal-focus-ring);
+  outline-offset: 3px;
+}
+
+.portal-page .portal-action--secondary:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--portal-control-text);
+  background: var(--portal-control-hover);
+  border-color: var(--portal-focus-ring);
+}
+
+.portal-page .portal-action--primary:not(:disabled):is(:hover, :focus-visible) {
+  filter: brightness(1.12);
+}
+
+.portal-page .portal-action--primary > i {
+  transition: transform .18s ease;
+}
+
+.portal-page .portal-action--primary:not(:disabled):is(:hover, :focus-visible) > i {
+  transform: translateX(3px);
+}
+
+.portal-page .portal-action:not(:disabled):active {
+  box-shadow: 0 3px 8px rgb(var(--portal-shadow) / 16%);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-page .portal-action,
+  .portal-page .portal-action--primary > i {
+    transition: none;
+  }
+
+  .portal-page .portal-action:not(:disabled):is(:hover, :focus-visible, :active),
+  .portal-page .portal-action--primary:not(:disabled):is(:hover, :focus-visible) > i {
+    transform: none;
+  }
+}

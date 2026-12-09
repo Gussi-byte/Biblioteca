@@ -190,13 +190,6 @@
   border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 750;
-  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-}
-
-.portal-button:hover,
-.portal-button:focus-visible {
-  outline: none;
-  transform: translateY(-1px);
 }
 
 .portal-page .portal-button--primary {
@@ -214,13 +207,6 @@
   color: var(--portal-ink);
   background: #f4f5f6;
   border-color: var(--portal-border);
-}
-
-.portal-button--details:hover,
-.portal-button--details:focus-visible {
-  color: var(--portal-primary-strong);
-  background: var(--portal-primary-soft);
-  border-color: #bbc2c8;
 }
 
 .portal-button--details i {
@@ -364,4 +350,12 @@
 
 .portal-empty p {
   margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-card,
+  .library-card__media img { transition: none; }
+
+  .library-card:hover,
+  .library-card:hover .library-card__media img { transform: none; }
 }

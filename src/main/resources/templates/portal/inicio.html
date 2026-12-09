@@ -97,7 +97,7 @@
           </p>
 
           <div class="portal-hero__actions">
-            <a class="portal-hero__primary-action" th:href="@{/portal/bibliotecas}">
+            <a class="portal-hero__primary-action portal-action portal-action--primary" th:href="@{/portal/bibliotecas}">
               Encontrar bibliotecas
               <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             </a>
@@ -314,7 +314,7 @@
                 <div class="library-card__actions">
                   <button
                     type="button"
-                    class="portal-button portal-button--details"
+                    class="portal-button portal-button--details portal-action portal-action--secondary"
                     data-library-expand
                     aria-expanded="false"
                     th:attr="aria-controls=|library-details-${biblioteca.slug}|"
@@ -334,7 +334,7 @@
                     />
                     <button
                       type="submit"
-                      class="portal-button portal-button--primary"
+                      class="portal-button portal-button--primary portal-action portal-action--primary"
                     >
                       Acessar novamente
                       <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -536,7 +536,7 @@
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Acessibilidade do portal</li>
               <li><i class="fa-solid fa-check" aria-hidden="true"></i> Correção de informações</li>
             </ul>
-            <a class="portal-feedback__status" th:href="@{/portal/suporte}">
+            <a class="portal-feedback__status portal-action portal-action--primary" th:href="@{/portal/suporte}">
               Fale com a equipe <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
           </aside>
