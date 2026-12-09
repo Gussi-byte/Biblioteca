@@ -42,6 +42,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.boot.autoconfigure.web.ErrorProperties;
+import org.springframework.boot.autoconfigure.web.WebProperties;
 import org.springframework.boot.web.server.servlet.Session.SessionTrackingMode;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -129,6 +131,9 @@ class ApplicationContextTest {
         @Autowired
         private ServerProperties propriedadesServidor;
 
+        @Autowired
+        private WebProperties propriedadesWeb;
+
         @PersistenceContext
         private EntityManager entityManager;
 
@@ -205,6 +210,11 @@ class ApplicationContextTest {
 
         @Test
         void configuracaoBaseDeveRestringirCookieESessao() {
+                var propriedadesErro = propriedadesWeb.getError();
+                assertEquals(ErrorProperties.IncludeAttribute.NEVER, propriedadesErro.getIncludeMessage());
+                assertEquals(ErrorProperties.IncludeAttribute.NEVER, propriedadesErro.getIncludeStacktrace());
+                assertEquals(ErrorProperties.IncludeAttribute.NEVER, propriedadesErro.getIncludeBindingErrors());
+                assertFalse(propriedadesErro.isIncludeException());
                 var sessao = propriedadesServidor.getServlet().getSession();
                 var cookie = sessao.getCookie();
 

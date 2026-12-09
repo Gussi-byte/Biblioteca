@@ -99,6 +99,15 @@ O próximo envio exige revisão do SHA final, Verifly/CI e alinhamento da base/v
 para a liberação. Os testes anteriores continuam válidos para o conteúdo funcional;
 a divisão em commits não altera o fonte. Não houve push nem contato com produção.
 
+### Ajuste de avisos após revisão da PR #71
+
+As quatro opções de ocultação de detalhes usam spring.web.error.include-*
+no Spring Boot 4.1.3. Metadados adicionais documentam o limite de cadastro
+para o editor. O ensaio concorrente exige duração não nula antes de converter
+Long para long; nenhuma supressão de warning foi adicionada. O teste de contexto
+confere os quatro valores efetivos de ocultação de erros. Correção incremental
+na mesma feature; o SHA novo requer nova validação antes de integrar a PR.
+
 ### Resultado da revisão atual
 
 - 09/12: Encontrar bibliotecas, Expandir, Acessar novamente e Fale com a equipe

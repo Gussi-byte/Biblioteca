@@ -148,7 +148,8 @@ class PublicoSegurancaHttpTest {
                         }));
             }
             CompletableFuture.allOf(tarefas.toArray(CompletableFuture[]::new)).get(45, TimeUnit.SECONDS);
-            long[] tempos = tarefas.stream().mapToLong(CompletableFuture::join).sorted().toArray();
+            long[] tempos = tarefas.stream().mapToLong(tarefa -> Objects.requireNonNull(
+                    tarefa.join(), "Duração da requisição não registrada").longValue()).sorted().toArray();
             System.out.printf("PUBLICO_50 requisicoes=%d p50Ms=%d p95Ms=%d maxMs=%d%n",
                     tempos.length, tempos[24], tempos[47], tempos[49]);
         }
