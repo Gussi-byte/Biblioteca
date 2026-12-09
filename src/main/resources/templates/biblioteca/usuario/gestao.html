@@ -199,6 +199,7 @@
             name="mensagem"
             maxlength="240"
             rows="5"
+            aria-describedby="messageUserHelp messageUserFeedback"
             placeholder="Escreva uma orientação breve para este usuário."
             required
           ></textarea>
@@ -209,6 +210,8 @@
           </small>
           <output id="messageUserCount" for="messageUserText">0/240</output>
         </div>
+
+        <p id="messageUserFeedback" class="message-dialog__feedback" role="alert" hidden></p>
 
         <footer class="message-dialog__actions">
           <button class="message-button message-button--secondary" id="cancelMessageUser" type="button">

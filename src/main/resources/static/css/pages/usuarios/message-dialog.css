@@ -51,3 +51,6 @@
   color: #b42318;
   background: #fef3f2;
 }
+
+/* O erro fica na camada do próprio modal e o texto digitado é preservado. */
+.message-dialog__feedback { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--users-red); border-radius: 10px; background: var(--users-red-soft); color: var(--users-red); font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
