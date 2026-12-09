@@ -40,3 +40,13 @@ export function resumirFluxo(etapas) {
     : { chave: 'elevado', nome: 'Elevado' };
   return { base, entradas, reservas, taxa, estado };
 }
+
+/** A base são contas com visitas medidas no período, independentemente da data de cadastro. */
+export function rotulosRetorno(retornos, contas) {
+  const verbo = retornos === 1 ? "retornou" : "retornaram";
+  return {
+    completo: contas === 0 ? "Nenhuma conta com acesso medido nos últimos 7 dias." : retornos + " de " + contas + " contas com acesso no período " + verbo + " ao sistema nos últimos 7 dias.",
+    curto: contas === 0 ? "Sem contas medidas em 7 dias." : retornos + " de " + contas + " contas " + verbo + " em 7 dias.",
+    criterio: "Inclui contas novas e antigas com visitas autenticadas medidas. Uma nova visita começa após 30 minutos sem atividade ou ao iniciar outra sessão, com duração máxima de 24 horas por visita; recarregar a página não conta como retorno.",
+  };
+}

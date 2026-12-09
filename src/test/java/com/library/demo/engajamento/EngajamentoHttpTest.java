@@ -59,7 +59,7 @@ class EngajamentoHttpTest {
         // O relógio não volta para dentro da pausa provocada por um teste anterior.
         relogio.avancar(120);
         for (String tabela : List.of("engajamento_sessoes", "engajamento_paginas_hora", "engajamento_uso_hora", "engajamento_picos_hora", "engajamento_controle")) jdbc.update("DELETE FROM " + tabela);
-        jdbc.update("DELETE FROM usuarios WHERE id IN (810001,810002)");
+        jdbc.update("DELETE FROM usuarios WHERE id IN (810001,810002,810003)");
         for (int i = 1; i <= 2; i++) jdbc.update("INSERT INTO usuarios(id,nome_usuario,email,senha,perfil,ativo,criado_em,atualizado_em) VALUES (?,?,?,'hash-sintetico',?,true,?,?)",
                 810000 + i, "Conta sintética " + i, "sintetico" + i + "@biblioteca.test", i == 1 ? "LEITOR" : "ADMINISTRADOR",
                 java.sql.Timestamp.from(relogio.instant()), java.sql.Timestamp.from(relogio.instant()));
@@ -89,7 +89,7 @@ class EngajamentoHttpTest {
                 .andExpect(jsonPath("$.referencia").value("2026-12-03"))
                 .andExpect(jsonPath("$.cadastrosSemana").value(2))
                 .andExpect(jsonPath("$.contas").value(0))
-                .andExpect(jsonPath("$.paginas.length()").value(15)).andReturn();
+                .andExpect(jsonPath("$.paginas.length()").value(16)).andReturn();
         assertFalse(retorno.getResponse().getContentAsString().contains("sintetico1@"));
     }
     @Test void paginaPublicaSoAgregaERecursosApiErroNaoSaoPaginas() throws Exception {
@@ -126,6 +126,27 @@ class EngajamentoHttpTest {
         relogio.avancar(1801);
         mvc.perform(get("/portal").session(sessao)).andExpect(status().isOk());
         mvc.perform(get(PAINEL).session(sessao)).andExpect(jsonPath("$.retornos").value(1));
+    }
+    /** Cadastro antigo não exclui a conta; só visitas medidas entram na base de retorno. */
+    @Test void retornoIncluiContasAntigasSemVinculoEIgnoraCadastrosSemVisita() throws Exception {
+        var antiga = java.sql.Timestamp.from(relogio.instant().minus(Duration.ofDays(365)));
+        jdbc.update("UPDATE usuarios SET criado_em=? WHERE id=810001", antiga);
+        jdbc.update("INSERT INTO usuarios(id,nome_usuario,email,senha,perfil,ativo,criado_em,atualizado_em) VALUES (810003,'Conta sem visita','sem-visita@biblioteca.test','hash-sintetico','LEITOR',true,?,?)", antiga, antiga);
+        var antigaSemVinculo = sessao(1);
+        mvc.perform(get("/portal").session(antigaSemVinculo)).andExpect(status().isOk());
+        mvc.perform(get("/portal").session(antigaSemVinculo)).andExpect(status().isOk());
+        mvc.perform(get("/portal").session(sessao(2))).andExpect(status().isOk());
+        mvc.perform(get(PAINEL).session(antigaSemVinculo))
+                .andExpect(jsonPath("$.contas").value(2))
+                .andExpect(jsonPath("$.retornos").value(0))
+                .andExpect(jsonPath("$.cadastrosSemana").value(1));
+        relogio.avancar(1801);
+        mvc.perform(get("/portal").session(antigaSemVinculo)).andExpect(status().isOk());
+        mvc.perform(get(PAINEL).session(antigaSemVinculo))
+                .andExpect(jsonPath("$.contas").value(2))
+                .andExpect(jsonPath("$.retornos").value(1));
+        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM usuarios WHERE id IN (810001,810002,810003)", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM usuario_biblioteca WHERE usuario_id IN (810001,810002,810003)", Integer.class));
     }
     @Test void soReservaPropriaConcluidaNoFluxoIncrementaEtapaFinal() throws Exception {
         var sessao = sessao(1);

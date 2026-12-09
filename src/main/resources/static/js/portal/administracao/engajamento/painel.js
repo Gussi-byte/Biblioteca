@@ -5,11 +5,12 @@ import { consultarEngajamento } from './api.js';
 import { semanaCivil } from './periodos.js';
 import { resumirTempoUso, formatarTempo } from './frequencia.js';
 import { criarJanelaHoras, moverIntervalo, amostraDoIntervalo, rotuloJanela } from './navegacao-tempo.js';
-import { resumir, resumirFluxo } from './indicadores.js';
+import { resumir, resumirFluxo, rotulosRetorno } from './indicadores.js';
 import { desenharColunas } from './colunas.js';
 import { desenharFunil, desenharCalor, desenharPaginas } from './graficos.js';
 const iniciados = new WeakSet();
 const numero = new Intl.NumberFormat('pt-BR');
+const totalPaginas = new Intl.NumberFormat('pt-BR', { useGrouping: false, maximumFractionDigits: 0 });
 const dataCurta = data => new Date(data + 'T12:00:00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 const percentual = valor => valor == null ? '—' : `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(valor)}%`;
 
@@ -45,7 +46,7 @@ export function iniciarEngajamento(raiz) {
     const fluxo = resumirFluxo(amostra.funil);
     const semanaCadastros = semanaCivil(amostra.referencia);
     const possuiDados = resumo.visualizacoes > 0;
-    escrever('visualizacoes', numero.format(resumo.visualizacoes));
+    escrever('visualizacoes', totalPaginas.format(resumo.visualizacoes));
     escrever('fluxo-base', numero.format(fluxo.base));
     escrever('fluxo-entradas', numero.format(fluxo.entradas));
     escrever('fluxo-reservas', numero.format(fluxo.reservas));
@@ -57,8 +58,10 @@ export function iniciarEngajamento(raiz) {
     escrever('semana-curta', `Dom ${dataCurta(semanaCadastros.inicio)} a sáb ${dataCurta(semanaCadastros.fim)}`);
     escrever('retorno', percentual(resumo.taxaRetorno));
     escrever('entradas', numero.format(resumo.entradas));
-    escrever('retornos-base', `${numero.format(resumo.retornos)} de ${numero.format(resumo.contas)} contas fizeram uma nova visita nos 7 dias`);
-    escrever('retornos-curto', `${numero.format(resumo.retornos)} de ${numero.format(resumo.contas)} contas voltaram.`);
+    const retorno = rotulosRetorno(resumo.retornos, resumo.contas);
+    escrever("retornos-base", retorno.completo);
+    escrever("retornos-curto", retorno.curto);
+    raiz.querySelector('[data-engagement-value="retornos-base"]').parentElement.title = retorno.criterio;
     escrever('conversao', percentual(resumo.conversao));
     raiz.querySelector('[data-engagement-print-summary]').textContent = 'Relatório de engajamento. Acessos: ' + amostra.periodo + '. Cadastros: ' + semanaCadastros.descricao + '. Fuso: ' + amostra.fuso + '. Tempo estimado de atividade.';
     raiz.querySelector('[data-engagement-no-data]').hidden = possuiDados;
