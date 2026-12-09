@@ -24,10 +24,11 @@ test('lista de páginas preserva visualizações e o funil mantém a ordem de av
 });
 
 test('sem registros apresenta totais zerados e não inventa taxa de retorno ou conversão', () => {
-  const vazio = { contas: 0, cadastrosSemana: 0, retornos: 0, serie: [], picosSimultaneos: [],
+  const vazio = { referencia: "2026-12-02", contas: 0, cadastrosSemana: 0, retornos: 0, serie: [], picosSimultaneos: [],
     funil: [{ quantidade: 0 }, { quantidade: 0 }, { quantidade: 0 }, { quantidade: 0 }] };
   assert.deepEqual(resumir(vazio), { visualizacoes: 0, contas: 0, cadastrosSemana: 0, retornos: 0, taxaRetorno: null, entradas: 0, conversao: null });
-  assert.deepEqual(linhasCalor(vazio), []);
+  assert.equal(linhasCalor(vazio).length, 7);
+  assert.ok(linhasCalor(vazio).every(linha => linha.valores.every(valor => valor === null)));
 });
 
 test('percentual distingue falta de base, zero real e entradas inválidas', () => {

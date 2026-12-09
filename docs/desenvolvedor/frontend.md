@@ -147,7 +147,10 @@ podem consultar o painel; cargos de bibliotecas não concedem esse acesso.
 - Tempo e fluxo: visitas autenticadas, mesmo sem vínculo com biblioteca. Abas da mesma sessão não duplicam o tempo;
   outra visita começa após 30 minutos sem sinais ou em outra sessão/dispositivo.
 - Tempo: estimativa de atividade com aba visível, foco e interação recente.
-  Visitas sem medição são identificadas e não entram na média. O mapa mostra picos amostrados.
+  Visitas sem medição são identificadas e não entram na média.
+- Mapa: picos amostrados na semana da referência recebida, de domingo a sábado,
+  com datas contínuas. Dias futuros mostram zero com indicação de data futura;
+  ausência de medição continua distinta de pico medido igual a zero.
 - Sincronizar consulta todos os indicadores; as setas usam os dados já recebidos.
   Erro de rede mantém valores anteriores com aviso; perda de permissão limpa a tela. Sem amostras fictícias.
 - Sessões identificáveis: 30 dias. Totais: 90 dias. Limpeza automática em lotes,

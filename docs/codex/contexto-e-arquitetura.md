@@ -108,6 +108,18 @@ Long para long; nenhuma supressão de warning foi adicionada. O teste de context
 confere os quatro valores efetivos de ocultação de erros. Correção incremental
 na mesma feature; o SHA novo requer nova validação antes de integrar a PR.
 
+### Mapa de acessos — correção após revisão da PR #71
+
+A ordenação anterior combinava o recorte móvel de sete dias com ordenação
+por dia da semana: quarta 09/12 era seguida de quinta 03/12. O mapa agora usa
+a semana civil da referência da resposta, de domingo a sábado. Em 09/12,
+a sequência é 06/12–12/12. A associação de picos continua por data ISO; dias
+de outra semana são descartados da apresentação, e datas futuras conservam
+null nos dados e zero visual com tooltip/ARIA de data futura. A sincronização
+usa a nova referência recebida, sem depender do relógio/fuso do navegador.
+Os outros indicadores mantêm seus intervalos próprios. Regressões cobrem
+09/12→10/12, avanço no domingo, virada de ano, zero real e ausência de medição.
+
 ### Resultado da revisão atual
 
 - 09/12: Encontrar bibliotecas, Expandir, Acessar novamente e Fale com a equipe

@@ -594,8 +594,10 @@ do mapa, os dias consultados conservam seis células com esse padrão. O aviso
 Sem medições no intervalo fica no mesmo eixo central do período, com fundo
 claro, texto escuro e sem ícone nos dois temas.
 Até 40rem, rótulos/descrições usam versões curtas; não alterar os cálculos
-nem o período de referência. Semana continua domingo–sábado, com datas
-abreviadas apenas na leitura mobile. Textos completos permanecem no desktop
+nem o período de referência. O mapa usa a semana civil da referência recebida,
+de domingo a sábado, com datas contínuas e abreviadas apenas na leitura mobile.
+Picos são associados pela data ISO; dados de outra semana não são realocados.
+Datas futuras mantêm null e exibem zero com tooltip/ARIA de data futura. Textos completos permanecem no desktop
 e na impressão. O mapa conserva as seis faixas de quatro horas, com largura
 mínima de 32rem e rolagem horizontal dentro de região focável; coluna Dia
 fixa, dica de gesto e cabeçalhos sem quebra. Não comprimir os horários ou

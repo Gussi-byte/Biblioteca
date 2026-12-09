@@ -29,17 +29,11 @@ export function desenharFunil(raiz, etapas) {
 
 export function desenharCalor(raiz, amostra) {
   // Zero é apenas a apresentação padrão; ausência de coleta continua nula nos dados.
-  const linhas = linhasCalor({ picosSimultaneos: amostra.picosSimultaneos?.length
-    ? amostra.picosSimultaneos
-    : (amostra.serie ?? []).map(([data]) => ({ data, valores: Array(6).fill(null) })) });
+  const linhas = linhasCalor(amostra);
   const maximo = Math.max(1, ...linhas.flatMap(linha => linha.valores).filter(Number.isFinite));
   const faixas = ['00–04h', '04–08h', '08–12h', '12–16h', '16–20h', '20–24h'];
   const corpo = raiz.querySelector('[data-engagement-heat]');
-  if (!linhas.length) {
-    const linha = elemento(raiz, 'tr'), vazio = elemento(raiz, 'td', '', 'Sem medições de acessos simultâneos no período.');
-    vazio.colSpan = 7; linha.append(vazio); corpo.replaceChildren(linha); return;
-  }
-  corpo.replaceChildren(...linhas.map(({ dia, valores }) => {
+  corpo.replaceChildren(...linhas.map(({ dia, valores, futuro }) => {
     const tr = elemento(raiz, 'tr');
     const nome = elemento(raiz, 'th');
     nome.scope = 'row';
@@ -50,7 +44,7 @@ export function desenharCalor(raiz, amostra) {
     tr.append(nome, ...valores.map((valor, i) => {
       const nivel = valor == null ? 0 : valor === 0 ? 0 : Math.min(4, Math.ceil(valor / maximo * 4));
       const celula = elemento(raiz, 'td', `engagement__heat-cell engagement__heat-cell--${nivel}`, numero(valor ?? 0));
-      const detalhe = `${dia}, ${faixas[i]}: ${valor == null ? 'sem medição registrada; zero exibido como padrão' : numero(valor) + ' sessões simultâneas (pico)'}`;
+      const detalhe = `${dia}, ${faixas[i]}: ${futuro ? 'data futura; nenhuma medição disponível' : valor == null ? 'sem medição registrada; zero exibido como padrão' : numero(valor) + ' sessões simultâneas (pico)'}`;
       celula.setAttribute('aria-label', detalhe);
       celula.title = detalhe;
       return celula;
