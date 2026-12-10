@@ -24,13 +24,14 @@
         <button
           class="mobile-profile-avatar mobile-avatar"
           type="button"
-          aria-label="Perfil do usuário"
+          aria-label="Perfil do usuário — Em breve" disabled aria-disabled="true" data-library-upcoming="avatar"
         >
           <span
             th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1)) : 'U'}"
             >G</span
           >
-        </button>
+        <small class="library-soon library-soon--avatar">Em breve</small>
+          </button>
       </header>
 
       <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
@@ -63,12 +64,13 @@
           <button
             class="profile-avatar"
             type="button"
-            aria-label="Perfil do usuário"
+            aria-label="Perfil do usuário — Em breve" disabled aria-disabled="true" data-library-upcoming="avatar"
           >
             <span
               th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? #strings.toUpperCase(#strings.substring(usuarioLogado.nomeUsuario, 0, 1)) : 'U'}"
               >G</span
             >
+          <small class="library-soon library-soon--avatar">Em breve</small>
           </button>
           <div>
             <strong
@@ -102,22 +104,22 @@
             >Usuários</a
           >
           <button
-            class="menu-placeholder"
+            class="menu-placeholder" data-library-upcoming="true"
             type="button"
             disabled
             aria-disabled="true"
             title="Relatórios estarão disponíveis em uma próxima versão"
             th:classappend="${activePage == 'relatorios'} ? ' active'"
-            >Relatórios <small>Em breve</small></button
+            >Relatórios <small class="library-soon">Em breve</small></button
           >
           <button
-            class="menu-placeholder"
+            class="menu-placeholder" data-library-upcoming="true"
             type="button"
             disabled
             aria-disabled="true"
             title="Configurações estarão disponíveis em uma próxima versão"
             th:classappend="${activePage == 'configuracoes'} ? ' active'"
-            >Configurações <small>Em breve</small></button
+            >Configurações <small class="library-soon">Em breve</small></button
           >
         </nav>
 
@@ -133,8 +135,8 @@
             <i class="fa-solid fa-sliders"></i>
             <span>Preferências</span>
           </button>
-          <button type="button" disabled aria-disabled="true" title="Central de ajuda em desenvolvimento">
-            <i class="fa-solid fa-circle-info"></i><span>Ajuda</span>
+          <button type="button" disabled aria-disabled="true" data-library-upcoming="true" title="Central de ajuda em desenvolvimento">
+            <i class="fa-solid fa-circle-info"></i><span>Ajuda</span><small class="library-soon">Em breve</small>
           </button>
           <form th:action="@{/bibliotecas/sair}" method="post">
             <button type="submit">

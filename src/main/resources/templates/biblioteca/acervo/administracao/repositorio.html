@@ -126,8 +126,8 @@
 
           <!-- Botões de visualização, filtro por campo, exportação e filtros avançados -->
           <div class="actions-row">
-            <button class="action-chip">
-              <i class="fa-solid fa-table-cells-large"></i> Prateleira
+            <button class="action-chip" type="button" disabled aria-disabled="true" data-library-upcoming="true">
+              <i class="fa-solid fa-table-cells-large"></i> Prateleira <small class="library-soon">Em breve</small>
             </button>
 
             <button class="action-chip" id="botaoCampoFiltro">
@@ -136,15 +136,16 @@
             </button>
 
             <button
-              class="action-icon"
+              class="action-icon library-upcoming--compact"
+              type="button" disabled aria-disabled="true" data-library-upcoming="true"
               id="botaoExportar"
-              aria-label="Exportar"
+              aria-label="Exportar acervo — Em breve"
             >
-              <i class="fa-solid fa-download"></i>
+              <i class="fa-solid fa-download" aria-hidden="true"></i><small class="library-soon">Em breve</small>
             </button>
 
-            <button class="filter-btn" aria-label="Filtros">
-              <i class="fa-solid fa-filter"></i>
+            <button class="filter-btn library-upcoming--compact" type="button" disabled aria-disabled="true" data-library-upcoming="true" aria-label="Filtros avançados — Em breve">
+              <i class="fa-solid fa-filter" aria-hidden="true"></i><small class="library-soon">Em breve</small>
             </button>
           </div>
         </div>
@@ -255,19 +256,20 @@
           Exibindo <strong>1–10</strong> de <strong>219</strong> obras
         </span>
 
-        <nav class="pagination">
-          <button class="page-btn">
+        <nav class="pagination library-upcoming-pagination" aria-label="Paginação — Em breve">
+          <small class="library-soon">Em breve</small>
+          <button class="page-btn" type="button" disabled aria-disabled="true" data-library-upcoming="pagination">
             <i class="fa-solid fa-chevron-left"></i>
           </button>
 
-          <button class="page-number active">1</button>
-          <button class="page-number">2</button>
+          <button class="page-number active" type="button" disabled aria-disabled="true" data-library-upcoming="pagination">1</button>
+          <button class="page-number" type="button" disabled aria-disabled="true" data-library-upcoming="pagination">2</button>
 
           <span class="dots">...</span>
 
-          <button class="page-number">22</button>
+          <button class="page-number" type="button" disabled aria-disabled="true" data-library-upcoming="pagination">22</button>
 
-          <button class="page-btn">
+          <button class="page-btn" type="button" disabled aria-disabled="true" data-library-upcoming="pagination">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </nav>
