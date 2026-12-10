@@ -1,116 +1,100 @@
 # Guia operacional do Codex
 
-## Papel e fontes de verdade
+## Fontes e limites
 
-Este guia contém os pilares de coordenação. Leia o
-[checkpoint](contexto-e-arquitetura.md#checkpoint) e o especialista da área:
-[frontend](frontend-e-pipeline.md), [segurança](seguranca-e-recuperacao.md) ou
-[workflow](workflow-qualidade-git.md).
+Este documento coordena o trabalho. Consulte o especialista da área:
 
-Respeite a hierarquia das instruções da sessão. Documentos do repositório não
-substituem o pedido atual nem concedem autorização para ações externas.
-Comportamento descrito deve ser conferido no código, configuração e testes.
-Divergência documental é uma lacuna a resolver, não motivo para alterar o
-código sem avaliar o impacto.
+- [Arquitetura e negócio](contexto-e-arquitetura.md).
+- [Frontend e assets](frontend-e-pipeline.md).
+- [Segurança, dados e recuperação](seguranca-e-recuperacao.md).
+- [Testes, Git e pipeline](workflow-qualidade-git.md).
 
-Branch, SHA, worktree, banco, secrets e deploy são voláteis. Um checkpoint
-datado registra evidência; não é garantia de que o ambiente continua igual.
+O pedido atual e as instruções da sessão prevalecem sobre estes guias.
+Documentação descreve contratos; código, configuração e testes permitem
+verificá-los. Git, PRs e CI mantêm histórico de versões, commits e execuções.
 
-## Início de cada tarefa
+## Início da tarefa
 
-1. Confirmar `Get-Location`, raiz Git e `git status --short --branch`.
-2. Nesta instalação, usar **C:\Pasta_programador\Biblioteca**. Não buscar em D:
-   nem criar arquivos na pasta pai por causa de contexto antigo.
-3. Identificar e preservar mudanças preexistentes, inclusive não rastreadas.
-4. Ler os consumidores e os testes antes de mover ou remover componentes.
-5. Delimitar o menor lote verificável e os riscos.
-6. Confirmar o escopo autorizado antes de operação Git, dados ou infraestrutura.
+1. Confirme raiz Git, branch e status; não deduza o clone de um caminho antigo.
+2. Identifique alterações preexistentes e arquivos não rastreados.
+3. Leia o caso de uso, seus consumidores e os testes afetados.
+4. Delimite um incremento verificável e a autorização já existente.
+5. Defina como validar comportamento, integridade e eventual reversão.
 
-Se o ambiente informar D: mas o clone ativo estiver em C:, usar caminhos
-explícitos e os mecanismos de permissão da sessão. Não alterar configuração
-global de shell, Git ou IDE como correção improvisada.
+Nesta instalação o clone ativo está em C:\Pasta_programador\Biblioteca.
+Se o ambiente indicar outra unidade, verifique o caminho real e use diretório
+explícito; não altere configurações globais de Git, shell ou IDE para contornar isso.
 
-## Pilares
+## Padrões de implementação
 
-| Pilar | Regra |
+As orientações abaixo guiam cada mudança; conformidade precisa ser verificada
+no diff e nos testes, sem declarar todo o legado aderente por princípio.
+
+| Padrão | Aplicação esperada |
 | --- | --- |
-| Integridade | Preservar procedência, conteúdo e possibilidade de recuperação |
-| Autorização | Commit, push, PR, merge, release, deploy e exclusões exigem autorização; autorização já dada continua válida no seu escopo |
-| Incrementos | Uma responsabilidade por lote; separar movimentação de alteração funcional |
-| Arquitetura honesta | Monólito organizado por feature; pastas/camadas não provam isolamento ou DDD puro |
-| Multibiblioteca | Conta global; perfil, estado e dados locais vinculados à instituição resolvida no servidor |
-| Portal neutro | Login/cadastro centrais não herdam white label institucional |
-| Segurança | Não enfraquecer autorização, CSRF, validação ou cookies para fazer teste passar |
-| Dados | Flyway publicado é imutável; mudança de dados requer teste e recuperação |
-| Frontend | IDs, names, data-*, ARIA, Thymeleaf, URLs e cascata são contratos |
-| Evidência | Diferenciar teste local, CI, inspeção Verifly, visual e produção |
-| Trabalho existente | Worktree suja não autoriza reset, clean ou descarte |
-| Diagnóstico | Distinguir fato, hipótese e decisão; teste verde não certifica ausência de falhas |
+| Clean Code | Nomes do domínio, funções coesas, efeitos explícitos e comentários que expliquem decisões |
+| KISS | Escolher a solução mais simples que preserve regras, segurança e operação |
+| DRY | Centralizar a mesma regra e reutilizar componentes com consumidores reais |
+| YAGNI | Não antecipar dependências, camadas ou extensões sem requisito |
+| SOLID | Separar razões de mudança e contratos; depender de colaboradores coerentes, sem interface por formalidade |
+| DDD como referência | Linguagem do domínio, limites por funcionalidade e invariantes protegidas pelos casos de uso |
+| Modelo ES | ECMAScript Modules por funcionalidade; separar transporte, regra, DOM e inicialização |
+| BEM | Nomear classes novas por bloco, elemento e modificador |
+| SMACSS | Separar base, layout, módulos/componentes, estados e tema |
+| ITCSS | Ordenar a cascata da base às regras mais específicas e controlar especificidade |
+| CSS Bundle | Entradas explícitas, build Lightning CSS, saída gerada; não editar bundle |
+| Design Thinking | Entender tarefa e restrições, explorar solução, prototipar e validar com revisão humana |
+| Heurísticas de Nielsen | Avaliar feedback, consistência, controle, prevenção e recuperação na interação |
 
-## Convenções
+Os nomes usados neste projeto são SMACSS e ITCSS.
+As heurísticas são critérios de usabilidade, sem relação com algoritmos
+metaheurísticos de otimização.
+Aplicação visual detalhada: [frontend](frontend-e-pipeline.md#design-thinking-e-prototipação).
 
-- **Java:** package-by-feature; `dominio`, `aplicacao`, `persistencia`,
-  `web`, `configuracao` conforme necessidade. Controllers coordenam HTTP;
-  regras ficam na aplicação/domínio. `compartilhado` não importa negócio.
-- **JS:** ES Modules por funcionalidade, transporte em `api`, regras sem DOM,
-  componentes locais e orquestrador fino. Compartilhar somente quando há consumo real.
-- **HTML:** `portal/` e `biblioteca/`; partes exclusivas próximas ao shell;
-  `fragments/` somente para reutilização.
-- **CSS:** Lightning CSS oficial; BEM preferencial em componentes novos,
-  SMACSS para responsabilidade, ITCSS para cascata. CSS Modules desabilitado;
-  não renomear legado em massa.
-- **Persistência:** PostgreSQL operacional, H2 de teste; migrations por versão,
-  sem `ddl-auto=update`, baseline automático ou dados reais em fixtures.
-- **Dependências:** justificar benefício, escopo, transitivas, tamanho e atualização;
-  preferir o que já existe no projeto quando suficiente.
+Conta global e vínculo institucional são distintos; autorização e biblioteca
+pertencem ao servidor. Preserve transações, bloqueios e idempotência existentes.
+Dependências novas exigem benefício e custo de manutenção demonstráveis.
+Não enfraqueça CSRF, autenticação, validação ou testes para obter verde.
 
-## Procedimento seguro
+## Como tratar cada requisito
 
-Investigar → implementar → testar a responsabilidade → revisar diff →
-executar barreiras proporcionais → atualizar documentação → integrar se autorizado.
+1. Descreva ator, tarefa, contexto, entrada, resultado e situações de recusa.
+2. Localize o caso de uso e os consumidores; identifique a regra existente.
+3. Defina critérios observáveis, inclusive isolamento, limites e estados de erro.
+4. Escolha a menor alteração e avalie impacto em dados, contrato HTTP e interface.
+5. Implemente com responsabilidades separadas e testes proporcionais ao risco.
+6. Confira o diff pelos padrões acima e execute os gates da área.
+7. Entregue o lote para revisão humana com evidência e limitações explícitas.
 
-Use UTF-8 explícito em leitura/escrita PowerShell. Prefira patches pequenos;
-não regrave diretórios inteiros para alterar poucas linhas.
-Use `npm.cmd` e `.\mvnw.cmd` no Windows. Não desative a política global
-de execução por causa de `npm.ps1`. Comandos de validação ficam no
-[workflow](workflow-qualidade-git.md#validação).
+Métrica nova requer definição da unidade, população, janela/fuso, fórmula,
+ausência de dados e retenção antes da coleta.
+Alteração de schema exige migration, upgrade testado e plano de recuperação.
 
-Antes de remover algo, procurar imports, templates, configuração, reflexão,
-agendamentos, URLs, banco e integrações. `package-info.java`, metadados Spring,
-uploads legados e telas de fallback não são mortos por terem poucas linhas
-ou poucos consumidores.
+## Execução e revisão
 
-Interromper a operação afetada quando houver alvo destrutivo ambíguo,
-conflito com trabalho existente, credencial no diff, edição de migration
-publicada, ampliação de exposição sem autorização ou corrupção confirmada.
-Preservar evidência e continuar apenas o trabalho independente seguro.
-Não repetir tentativas destrutivas sem hipótese nova.
+Progrida no escopo autorizado sem repetir pedidos de permissão já concedidos.
+Commit, push, PR, merge, release e deploy são ações distintas; uma autorização
+limitada não deve ser ampliada para as demais.
+Mudanças de dados ou infraestrutura exigem conhecer destino, impacto e recuperação.
 
-## Documentação: cinco guias por público
+Entregue lotes pequenos com espaço para revisão humana. Achados novos entram
+em etapa posterior, exceto risco relevante de segurança, desempenho ou usabilidade,
+que deve ser tratado no lote corrente e registrado na evidência da tarefa.
 
-- Desenvolvedor: instalação, arquitetura, frontend, banco/deploy e testes.
-- Codex: este guia, contexto, frontend, segurança e workflow.
-- Instalação existe somente em `desenvolvedor/Guia_Dev.md`.
-- Checkpoint único em `contexto-e-arquitetura.md`: produção, local, testes,
-  pendências e próximo passo. Atualizar a seção em vez de acrescentar cronologia.
-- Especialistas guardam contratos, razões e limites; não duplicam tutoriais.
-- Evidências úteis da auditoria ficam no workflow/segurança, com data e fonte.
-- Não criar links versionados para relatório local ignorado. Publicar contratos
-  e pendências nos guias; manter o acompanhamento privado fora do índice.
-- Não criar novo MD para cada ajuste. Exceção: entrega solicitada explicitamente;
-  definir audiência e ciclo de vida, depois consolidar quando autorizado.
-- Nunca incluir credenciais, logs privados, dados pessoais ou artefatos gerados.
+Preserve trabalho manual: nada de reset, clean, staging amplo ou exclusões
+recursivas para “organizar” a árvore. Antes de remover componente, procure seus
+consumidores. Artefatos de diagnóstico temporários não entram no Git por padrão.
 
-## Candidata 0.5.3 e ciclo de integridade
+Diferencie fato, hipótese e decisão; teste local, CI, inspeção Verifly, revisão
+visual e produção são evidências distintas. Não declare uma delas pela outra.
 
-Os contratos novos de suporte/SMTP estão nos guias de frontend e segurança.
-`Auth.env` não deve ser aberto, analisado ou exibido nesta sessão. Não copiar
-credenciais locais para worktrees, testes, commits ou PRs. Conferir secrets
-apenas pelo nome; qualquer teste externo exige autorização e identificação.
+## Manutenção dos guias
 
-No fechamento de 30/11, etapas principais 1–9 têm disposição registrada;
-dependências de infraestrutura permanecem abertas. Etapas extras e termos de
-uso não são iniciados automaticamente. A consolidação não autoriza
-commit/merge/deploy/tag estável; usar a autorização vigente de cada operação.
-Preservar arquivos acadêmicos locais não versionados e a árvore original.
-Worktree isolada não altera a aplicação que o usuário já está executando.
+Cada público tem cinco guias especializados com nomes estáveis.
+Desenvolvedor: explicação curta de arquitetura, frontend, instalação, banco/deploy
+e testes. Codex: regras, contratos, limites e procedimentos técnicos.
+
+Atualize somente os guias afetados. Evite duplicar regras: use links para o
+especialista. Não acrescente recaps de versões, SHAs, totais de testes, caminhos
+de evidências temporárias ou narrativas de incidentes. Use Git, PR e CI para isso.
+Planos locais de auditoria permanecem locais quando assim definidos pelo usuário.
