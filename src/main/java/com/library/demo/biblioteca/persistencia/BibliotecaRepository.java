@@ -3,7 +3,11 @@ package com.library.demo.biblioteca.persistencia;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca;
@@ -21,6 +25,15 @@ public interface BibliotecaRepository extends JpaRepository<Biblioteca, Long> {
 
     List<Biblioteca> findAllByAtivaTrueAndVisibilidadeOrderByNomeAsc(
             VisibilidadeBiblioteca visibilidade);
+
+    /** Filtros parametrizados e paginação no banco, incluindo instituições privadas/inativas. */
+    @Query("""
+            select b from Biblioteca b
+            where (:visibilidade is null or b.visibilidade = :visibilidade)
+              and (:ativa is null or b.ativa = :ativa)
+            """)
+    Page<Biblioteca> consultarAdministracao(@Param("visibilidade") VisibilidadeBiblioteca visibilidade,
+            @Param("ativa") Boolean ativa, Pageable pagina);
 
     boolean existsBySlug(String slug);
 }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="bibliotecas">
+  <header class="admin-libraries__banner admin-banner">
+    <svg class="admin-libraries__art" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 12h112l20 20h150l18-18h132M0 29h76l16 16h92M34 0v17h92m156 15h67l17 17h94" />
+        <path d="M458 0v17h95l20 20h143l24-24h100M592 0v11h77l16 16h38M798 0v28h100l21-21h106" />
+        <path d="M1440 16h-125l-21 21h-144l-22-22h-91M1440 35h-76l-24 24h-138M1440 76h-49l-20-20h-91" />
+        <path d="M0 64h18l12 12v40M990 0v29l20 20h89l24-24h87M720 37v23h63l17 17h86" />
+        <circle cx="184" cy="45" r="3" /><circle cx="432" cy="14" r="3" /><circle cx="460" cy="49" r="3" />
+        <circle cx="840" cy="13" r="3" /><circle cx="1025" cy="7" r="3" /><circle cx="1202" cy="59" r="3" /><circle cx="886" cy="77" r="3" />
+        <rect x="1103" y="19" width="10" height="10" rx="2" />
+      </g>
+    </svg>
+    <svg class="admin-libraries__art admin-libraries__art--base" viewBox="0 0 1440 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 90h140l20-20h123l20 20h159M0 73h84l16-16h67M210 100V88l25-25h95l17 17h154" />
+        <path d="M510 100V86h123l23-23h109l23 23h125M638 100v-9h74l16-16h76M914 100V80h128l19-19h87" />
+        <path d="M1440 86h-128l-22-22h-118M1440 66h-70l-16-16h-87M1120 100V88l20-20h60" />
+        <circle cx="167" cy="57" r="3" /><circle cx="462" cy="90" r="3" /><circle cx="501" cy="80" r="3" />
+        <circle cx="913" cy="86" r="3" /><circle cx="1148" cy="61" r="3" /><circle cx="1267" cy="50" r="3" />
+      </g>
+    </svg>
+    <div class="admin-libraries__copy"><span class="admin-banner-eyebrow">Gestão da rede</span><h2>As bibliotecas do portal</h2><p>Consulte as instituições públicas e privadas cadastradas.</p></div>
+    <div class="admin-banner-actions admin-libraries__actions" role="group" aria-label="Ações das bibliotecas"><button class="admin-banner-action admin-banner-action--primary" type="button" data-libraries-refresh><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>Sincronizar dados</button><button class="admin-banner-action admin-banner-action--print" type="button" data-libraries-print disabled title="Imprime a página exibida com os filtros atuais. Escolha Salvar como PDF no navegador."><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>Imprimir relatório</button></div>
+  </header>
+  <p class="admin-libraries__print-summary" data-libraries-print-summary></p>
+  <section class="admin-libraries__content" aria-labelledby="libraries-heading">
+    <div class="admin-libraries__heading"><h3 id="libraries-heading">Bibliotecas cadastradas</h3><span data-libraries-total></span></div>
+    <form class="admin-libraries__filters" data-libraries-filters>
+      <label for="libraries-visibility">Visibilidade<select id="libraries-visibility" name="visibilidade"><option value="">Todas</option><option value="PUBLICA">Públicas</option><option value="PRIVADA">Privadas</option></select></label>
+      <label for="libraries-active">Situação<select id="libraries-active" name="ativa"><option value="">Todas</option><option value="true">Ativas</option><option value="false">Inativas</option></select></label>
+    </form>
+    <p class="admin-libraries__status" role="status" aria-live="polite" data-libraries-status>Abra esta seção para consultar as bibliotecas.</p>
+    <div class="admin-libraries__list" data-libraries-list></div>
+    <nav class="admin-libraries__pagination" aria-label="Páginas de bibliotecas" data-libraries-pagination hidden>
+      <button type="button" data-libraries-prev>Anterior</button><span data-libraries-page></span><button type="button" data-libraries-next>Próxima</button>
+    </nav>
+  </section>
+</th:block>
+</body>
+</html>
