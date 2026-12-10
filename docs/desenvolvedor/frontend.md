@@ -159,3 +159,12 @@ podem consultar o painel; cargos de bibliotecas não concedem esse acesso.
 CSS, navegação do gráfico, teclado, temas e impressão preservam o modelo
 revisado. Os exemplos foram movidos para fixtures em `src/test/js/`.
 A origem e a definição técnica dos cálculos estão no guia do Codex.
+
+## Recursos em preparação na biblioteca
+
+As tags “Em breve” identificam ações ainda sem implementação. O estilo fica em
+`components/library-upcoming.css`, compartilhado pelos bundles de header e sidebar.
+Ao implementar uma ação, remova a tag e os atributos de indisponibilidade do item.
+Desabilitação temporária por carregamento ou permissão não significa “Em breve”.
+O atalho de empréstimos do leitor usa `/perfil#emprestimos`; `/emprestimos` é a gestão
+institucional. A biblioteca selecionada continua no contexto da sessão.

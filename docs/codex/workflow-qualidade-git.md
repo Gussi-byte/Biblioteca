@@ -34,6 +34,15 @@ conferir links, referências, encoding e integridade da documentação.
 Resultados atuais ficam no [checkpoint](contexto-e-arquitetura.md#checkpoint).
 Aprovação antiga não cobre diff posterior.
 
+Para checkpoints locais com alterações manuais fora do lote: usar lista explícita
+de arquivos, preservar o índice preexistente e separar entregas funcionais que
+possam ser revertidas. Não usar git add . nem incluir diagnósticos/prints/backups.
+Validar o conteúdo autorizado em cópia isolada, sem Auth.env ou credenciais; o
+clean pertence à cópia, preservando relatórios/checkpoints do workspace.
+Conferir diff e barreira Staged em cada commit e inspecionar os blobs gravados
+depois. Distinguir testes locais de CI/Verifly/produção no checkpoint. Commit
+local não autoriza push, PR, merge, tag ou deploy.
+
 ## Git, revisão e Verifly
 
 Fluxo normal: feature/fix/refactor → develop → main.
@@ -61,7 +70,7 @@ Backup continua sujeito à política de destino/armazenamento; não relaxar gate
 ou produzir backup no mesmo volume para obter aprovação artificial.
 
 Última aprovação histórica registrada: head 6c1f4da, execução
-20261113T201807Z-c868ab08. É evidência histórica; não cobre a candidata 0.5.3.
+20261113T201807Z-c868ab08. É evidência histórica; não cobre os incrementos locais de 10/12/2026.
 Revalidar estado/configuração do Verifly; checkpoints antigos sobre AGENTS.md
 sujo ou wrapper defeituoso não são diagnóstico atual.
 

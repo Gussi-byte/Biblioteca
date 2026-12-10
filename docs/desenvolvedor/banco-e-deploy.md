@@ -161,7 +161,14 @@ Não troque apenas o nome do usuário no Compose: um volume existente mantém su
 configuração. O plano prevê migrations fora do processo Java, que receberá
 somente a credencial da aplicação.
 
-## SMTP na publicação 0.5.3
+## SMTP na publicação
+
+O destinatário definido para suporte e futuros pedidos de criação de biblioteca
+é suporteportalbd@gmail.com, pela variável SUPORTE_EMAIL_DESTINATARIO.
+Os contatos de suporte já usam essa configuração; o envio de pedidos de
+biblioteca será conectado a ela na implementação. O remetente e a credencial
+SMTP continuam separados do destino. Atualizar o exemplo não altera o
+Auth.env existente nem os secrets de produção.
 
 Os quatro secrets SUPORTE_* chegam à etapa SSH e ao Docker por ambiente.
 Com senha cadastrada, o canal é habilitado; a variável de Actions

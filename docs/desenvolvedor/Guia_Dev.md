@@ -159,7 +159,7 @@ somente no seu `Auth.env`:
 ```properties
 SUPORTE_EMAIL_HABILITADO=true
 SUPORTE_EMAIL_REMETENTE=suporte@exemplo.com
-SUPORTE_EMAIL_DESTINATARIO=equipe@exemplo.com
+SUPORTE_EMAIL_DESTINATARIO=suporteportalbd@gmail.com
 SUPORTE_SMTP_HOST=smtp.gmail.com
 SUPORTE_SMTP_PORT=587
 SUPORTE_SMTP_USERNAME=suporte@exemplo.com

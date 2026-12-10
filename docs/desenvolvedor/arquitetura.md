@@ -40,6 +40,7 @@ Não crie uma camada apenas para preencher essa estrutura.
 | [ConsultaGestaoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaGestaoUsuariosService.java) | Busca, filtros, paginação e contadores dos usuários da biblioteca |
 | [ConsultaHistoricoUsuariosService](../../src/main/java/com/library/demo/usuario/aplicacao/ConsultaHistoricoUsuariosService.java) | Histórico autorizado, com até 30 itens e contadores completos |
 | [RegrasReversaoGestaoUsuario](../../src/main/java/com/library/demo/usuario/dominio/RegrasReversaoGestaoUsuario.java) | Mesma regra para indicar e executar uma reversão |
+| [ConsultaBibliotecasAdministracaoService](../../src/main/java/com/library/demo/biblioteca/aplicacao/ConsultaBibliotecasAdministracaoService.java) | Lista bibliotecas públicas/privadas no painel global, com filtros e paginação no banco |
 | [ServicoVinculoBiblioteca](../../src/main/java/com/library/demo/biblioteca/aplicacao/ServicoVinculoBiblioteca.java) | Recupera/cria o vínculo na entrada |
 | [EmprestimoService](../../src/main/java/com/library/demo/emprestimo/aplicacao/EmprestimoService.java) | Empréstimo, renovação e devolução |
 | [CirculacaoAcervoService](../../src/main/java/com/library/demo/acervo/aplicacao/CirculacaoAcervoService.java) | Disponibilidade dos exemplares |
@@ -98,10 +99,10 @@ todos os vínculos da biblioteca, independentemente da página consultada.
 | --- | --- |
 | Portal, galeria pública, login central, perfil, foto e suporte por e-mail | Convites privados e confirmação do e-mail local |
 | Acervo, circulação e gestão local de vínculos | Solicitação/aprovação de novas bibliotecas no portal |
-| Central global, relatórios e logs internos | Gestão global de usuários e bibliotecas |
+| Central global, relatórios, logs e consulta paginada de bibliotecas | Gestão global de usuários, pedidos e alterações de bibliotecas |
 | Filtros locais e detalhes da galeria | Distância, horários e status aberto/fechado calculados |
 
-Engajamento real é uma candidata local para 0.5.4. O código HTTP valida conta
+O engajamento usa dados de sessões e totais agregados. O código HTTP valida conta
 e sessão; o serviço coordena a coleta; os repositórios fazem a gravação.
 Reservas e empréstimos não dependem desse serviço para funcionar.
 
@@ -112,3 +113,18 @@ não publicadas constam do [checkpoint técnico](../codex/contexto-e-arquitetura
 O suporte é público com CSRF, campos validados, limites e SMTP configurado.
 A resposta fornece protocolo após aceitação; a equipe recebe os dados por e-mail.
 Não altera perfil, vínculo ou conta, nem funciona como chat em tempo real.
+
+## Bibliotecas na administração do portal
+
+A aba Bibliotecas consulta instituições públicas e privadas, ativas ou inativas.
+Somente contas ativas autorizadas em PORTAL_ADMIN_IDS têm acesso. Cada página
+mostra 12 bibliotecas; os filtros de visibilidade e situação são aplicados no banco.
+Sincronizar atualiza a listagem, preservando os filtros. Falhas aparecem como aviso.
+Imprimir relatório permite salvar em PDF a página exibida, com filtros e totais
+identificados. A ordenação por nome é feita no banco, inclusive entre páginas.
+
+Este primeiro lote só consulta: não cria vínculos nem altera instituições.
+O formulário de criação ainda não envia pedidos. Revisão, aprovação e contato
+com o responsável entram nos próximos lotes. O painel seguirá a referência visual
+fornecida, com “Solicitações pendentes” e contador de pedidos. WhatsApp, exclusão
+com aviso e anexos de imagem no suporte ficam para etapas posteriores.

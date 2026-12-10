@@ -2,13 +2,199 @@
 
 ## Checkpoint
 
-**09/12/2026 — diagnóstico local retomado após recuperação de produção; cadastro endurecido e quatro scans classificados. Alterações locais aguardam revisão humana.**
+**10/12/2026 — consolidação local da gestão de bibliotecas, navegação e indicadores de recursos pendentes.**
 
-Na conferência de 08/12, a main remota informava pacote 0.5.4. O clone local permanece em
-feature/multibiblioteca, partindo da base b799315, com pom 0.5.3. O lote foi
-consolidado em commits locais por função, com autorização do usuário. Não houve
-pull, push, PR, migration ou deploy nesta avaliação. A versão efetivamente instalada no servidor não foi inspecionada.
-Termos de Uso e criação de bibliotecas continuam no escopo de protótipo.
+Clone ativo em feature/multibiblioteca; base anterior deste lote: 421204d.
+POM permanece 0.5.3; este checkpoint não altera versão, tag ou publicação.
+Última evidência remota, de 09/12: PR #71 integrada em develop no SHA 75a6a96,
+CI aprovado; main e tag v0.5.4 preservadas no SHA 8146f6f. A branch remota
+release/0.5.4 foi excluída com autorização, após comprovar ausência de commits
+exclusivos. Revalidar refs antes de operar; a versão local ainda precisa ser
+alinhada no próximo ciclo de release. Nenhum deploy foi feito nesse fechamento.
+Termos de Uso e formulário de criação continuam como protótipos. A consulta
+administrativa de bibliotecas é funcional localmente; não está publicada.
+
+### Consolidação Git e integridade — 10/12/2026
+
+Aplicação/configuração gravadas localmente, sem envio remoto:
+
+- 10078ae — feat(bibliotecas): adicionar consulta administrativa e relatorio.
+- a3a3e8e — fix(interface): sinalizar recursos pendentes e corrigir atalhos.
+- ba3c3b2 — chore(suporte): atualizar destinatario de exemplo.
+
+A documentação é consolidada no commit que contém este checkpoint. A separação
+mantém a consulta administrativa e seus testes como entrega atômica; os selos
+e a navegação institucional ficam em um commit independente, passível de revert.
+Não executar reset/clean na árvore com trabalho manual. O backup local anterior
+continua disponível; depois de novos ajustes, conferir hashes antes de restaurar.
+
+**Validação final do conteúdo autorizado:** clean verify em clone descartável
+da base com sobreposição explícita dos 36 arquivos do lote. Java: 649 casos,
+638 aprovados, zero falhas/erros e 11 condicionais ignorados na rodada principal.
+Execuções adicionais em PostgreSQL 18.6 descartável: migração Flyway (1), listagem
+administrativa (7) e EngajamentoPersistenciaTest (19 parametrizados H2/PostgreSQL),
+todos aprovados; os nove cenários PG de engajamento foram exercitados com a fixture
+específica exigida pelo teste. Ficou sem execução somente o caso de symlink no
+Windows; manter a validação correspondente no CI Linux, sem enfraquecer o teste.
+
+JavaScript: 301 aprovados. Dezesseis bundles Lightning CSS gerados e conferidos.
+JAR e JaCoCo produzidos somente na cópia descartável; relatórios/checkpoints do
+workspace preservados. Revisão de modelagem: controller coordena HTTP, serviço
+aplica autorização/limites e repositório pagina no banco; sem migration ou nova
+dependência. ES Modules mantêm transporte/DOM/relatório separados; CSS de página
+e componente usa classes/atributos delimitados, tokens e entradas oficiais, sem
+CSS inline novo. Isso não é certificação de DDD/ITCSS/SMACSS nem teste de carga.
+
+A revisão corrigiu a identificação da página esvaziada após mudança concorrente,
+com regressão automatizada. Barreiras Repository e Staged aprovadas. Blobs de
+cada commit comparados ao índice; nenhum diagnóstico, print, backup, JAR, bundle
+gerado ou segredo incluído. Sem novo CI remoto/Verifly/deploy neste checkpoint.
+
+**Fora dos commits:** alterações manuais em README.md, exclusão de CHANGELOG.md,
+package-info.java da raiz Java e scripts de diagnóstico do banco. Não descartar
+nem integrar esses arquivos por arrasto. Auth.env não foi aberto ou copiado.
+
+### Próximas entregas definidas pelo usuário
+
+O protótipo visual enviado em 10/12 orientará a próxima revisão do painel.
+Trocar a ação sugerida “Nova biblioteca” por “Solicitações pendentes”, com
+contador de novos pedidos no padrão das solicitações de empréstimos. O contador
+deve vir de consulta autorizada e limitada; falha/indisponibilidade não equivale
+a zero. A tela atual continua somente leitura, sem inventar pedidos, responsáveis
+ou totais não disponíveis. Busca por responsável, tipologia, favoritos, seleção
+em lote e ações do protótipo dependem dos respectivos contratos antes de aparecer
+como funcionais. Exclusão com aviso continua fora do primeiro lote.
+
+Uploads de prints/imagens no suporte foram solicitados para uma etapa futura.
+Não ativar multipart, armazenamento ou envio de anexos neste checkpoint. Antes
+de implementar, definir formatos, tamanho/dimensões, recodificação, autorização,
+retenção e descarte, com validação do servidor e testes de falha.
+
+### Ambiente institucional — atalhos e recursos em preparação
+
+- Atalho Empréstimos da página inicial corrigido para /perfil#emprestimos;
+  /emprestimos permanece exclusivo da gestão institucional. Acervo, configurações
+  pessoais e âncoras reais preservados. Sessão mantém a biblioteca selecionada.
+- Em breve padronizado nos atalhos sem implementação: doação, educativo,
+  atividades culturais, contato local, ajuda no perfil/menu, eventos inscritos,
+  atalhos de avatar administrativos, relatórios/configurações institucionais,
+  prateleira/exportação/filtros/paginação do repositório e filtros/exportação/
+  impressão ainda não implementados nos empréstimos. Cores por área já estavam
+  desabilitadas; receberam a mesma indicação. Não marcar desabilitação transitória
+  de importação, edição, carregamento, permissões ou falhas de notificações reais.
+- CSS compartilhado library-upcoming.css importado por header/sidebar. Nenhum
+  listener ou endpoint novo; links vazios ficam sem href e com aria-disabled,
+  botões sem ação usam disabled. Aba Eventos continua abrindo a explicação.
+- NavegacaoBibliotecaHttpTest: dois testes novos com leitor em duas bibliotecas;
+  perfil/acervo acessíveis, contexto preservado, gestão institucional com 403.
+  Com FrontendArchitectureTest: 26 testes aprovados em H2 isolado, sem Auth.env.
+- Navegador com fixtures locais: cinco contextos, quatro larguras e quatro temas
+  (80 combinações), sem novos overflows, selos cortados ou erros de runtime;
+  contraste dos selos >= 4,5:1. Atalhos #emprestimos e #dados-pessoais abriram
+  as respectivas abas. Fixture visual não equivale a E2E contra produção.
+- Reversão local em target/checkpoints/em-breve-20261210-rllupT/reverter.ps1:
+  sem parâmetro confere hashes; -Aplicar restaura os arquivos deste lote,
+  incluindo o destino anterior do atalho, e recompila CSS. Recusa restauração se
+  houver edição posterior. Backup ignorado pelo Git, sem credenciais; não rodar
+  clean antes de decidir sobre a revisão. Atualizar este checkpoint se reverter.
+
+### Gestão e criação de bibliotecas — incrementos com revisão humana
+
+**Escopo confirmado:** aproveitar a aba Bibliotecas da administração global para
+listar instituições públicas/privadas, revisar pedidos e contactar responsáveis.
+Aprovação/rejeição será no portal, não pela leitura de respostas de e-mail.
+Limites configuráveis: uma biblioteca aprovada e um pedido pendente por conta.
+WhatsApp externo e exclusão com aviso de sete dias ficam para depois.
+Implementar um lote por responsabilidade e validar antes de prosseguir.
+
+**Lote 1 implementado localmente:**
+
+- GET /portal/administracao/bibliotecas/dados: autorização global por conta ativa
+  em PORTAL_ADMIN_IDS, exigida também no serviço; cargo institucional não basta.
+  Biblioteca selecionada na sessão não limita nem amplia essa consulta global.
+- ConsultaBibliotecasAdministracaoService aplica paginação no banco: padrão
+  12, máximo 24 itens, deslocamento máximo de 100.000 registros. Ordem nome/id
+  resolve empates. Filtros opcionais visibilidade e ativa são parametrizados.
+  Não retornar entidades, contas, endereços ou descrições completas no JSON.
+- A API inclui instituições inativas e privadas somente nessa área protegida;
+  não muda a descoberta pública, vínculos ou acesso às bibliotecas privadas.
+  Cache-Control no-store; consulta somente leitura e sem migration neste lote.
+- Aba habilitada com banner, filtros, cards, paginação e sincronização. Busca
+  somente na primeira abertura ou ação explícita, sem polling. Uma inicialização
+  por elemento e uma consulta por vez; mudanças de filtro voltam à página zero.
+  Capturar FormData antes de desabilitar selects para não perder filtros.
+- API JS exige JSON e valida página/itens; timeout de 15 s cobre leitura completa,
+  sem retry automático. Falha ou revogação limpa cards; não vira resultado vazio.
+  DOM usa textContent, sem interpolação de HTML. Tokens e bundle administrativo
+  existentes, fontes/ações compartilhadas e animação com reduced-motion.
+- Validação em cópia isolada, sem Auth.env: 62 testes Java direcionados aprovados
+  em execuções por responsabilidade (arquitetura 37, serviço público 5, relatório
+  HTTP 13 e nova listagem 7). Os sete casos novos passaram também em PostgreSQL
+  18.6 descartável, encerrado ao final. Não equivale a CI ou validação de produção.
+- Suíte JS após o checkpoint: 301 testes aprovados, incluindo contrato,
+  erro de rede, injeção de texto, timeout e impressão da página filtrada. Dezesseis bundles gerados/conferidos. Edge com dados sintéticos:
+  abertura sob demanda, inicialização única, filtros/páginas, recuperação de 503,
+  revogação 403 e oito combinações de largura/tema (320/390/768/1366, claro/escuro),
+  sem overflow ou erro de runtime. No acabamento, verificados preenchimento das
+  linhas do grid, posição das tags/botões e geração de PDF restrito à seção.
+  Não é E2E contra o banco operacional.
+- Compilação local aprovada, sem clean e sem iniciar aplicação. Barreira Repository
+  aprovada em 1.010 arquivos; diff deste lote sem whitespace inválido. Alterações
+  manuais anteriores continuam preservadas. Consolidação local descrita abaixo;
+  nenhum push ou deploy foi iniciado neste checkpoint.
+  Para revisar a nova aba, iniciar/reiniciar a aplicação local e abrir Administração
+  → Bibliotecas. A revisão visual humana continua pendente.
+
+**Acabamento visual da aba, 10/12:** SVG de circuitos distribuídos nas bordas superior e inferior de toda a largura
+do banner, com fade e camada decorativa sem eventos. Pictogramas de livro/prédio
+removidos; região dos textos e controles preservada. Ações reutilizam estilos
+e impressão das outras seções, alinhadas na base do banner. Galeria com gradiente,
+título em tag maiúscula, grid automático e tags escuras de visibilidade/situação
+no topo direito. A ordenação nome/id existente continua no banco, entre páginas;
+não ordenar somente o conteúdo já recebido pelo JS.
+
+Imprimir relatório identifica filtros, instante local da consulta, página e total:
+exporta somente a página exibida, sem buscar toda a base. Botão indisponível antes
+da consulta, durante carregamento e após falha/revogação. Usa imprimirSecao,
+com limpeza por afterprint/erro; CSS de impressão oculta outros painéis, controles
+e decoração. Quatro testes cobrem resumo/escopo, restauração do estado e página
+esvaziada por mudança externa.
+Barreira FrontendArchitectureTest: 24 testes aprovados após o acabamento.
+
+**Próximos lotes, ainda não implementados:**
+
+2. Modelar propriedade e solicitação; migration aditiva após V18, testada em
+   PostgreSQL vazio/upgrade. Conta ativa pode pedir sem vínculo institucional.
+   Persistir cópia dos campos, protocolo, estado, limites e idempotência por conta;
+   serializar concorrência no banco. Não presumir dono de biblioteca existente.
+   Biblioteca + proprietário com cargo institucional existente é alternativa ao
+   novo perfil DONO; decidir contrato antes de mexer em enum/autorização.
+3. Revisão no painel: aprovação/rejeição autenticada e com CSRF. Decisão atômica
+   cria instituição e vínculo administrativo, sem promoção global. Repetição e
+   concorrência não duplicam biblioteca. Planejar entrada autorizada do dono em
+   biblioteca privada; a rota atual só permite instituições públicas/ativas.
+4. Contato com responsável e avisos por SMTP compartilhado. Destino de suporte
+   e novos pedidos: SUPORTE_EMAIL_DESTINATARIO (suporteportalbd@gmail.com).
+   Para contactar o dono, destino vem da conta persistida, nunca de campo livre.
+   Reutilizar JavaMailSender/configuração; não adaptar pedidos a SuporteRequest.
+   Fila persistente na mesma transação, consumidor limitado, envio fora da
+   transação, tentativas/retenção configuradas e estado de envio separado da decisão.
+5. Acabamento, retenção/limpeza em lotes, regressões, documentação e preparação
+   de CI. Commits por responsabilidade e revisão humana antes de publicação.
+
+**Cuidados para o próximo lote:** o formulário ainda abre revisão local e não
+salva/envia pedidos. Biblioteca não tem proprietário, imagem própria ou horários.
+Imagem pendente não pode ficar no upload público (/uploads/** publica toda a
+raiz configurada). Validar conteúdo/dimensões/recodificação no servidor; frontend
+aceita WebP, mas o decoder atual do avatar só garante PNG/JPEG. Não copiar o
+limitador por origem do suporte como quota principal: proxy/NAT pode agrupar
+contas diferentes. Definir retenção de pedidos finalizados, imagens e envios antes
+de ativar coleta real; não apagar silenciosamente pedidos pendentes.
+
+Auth.env não foi aberto. SMTP real, credenciais, banco operacional e infraestrutura
+não foram alterados. O usuário informou ter configurado SMTP local/GitHub; isso
+não é evidência de teste de entrega neste lote. O conflito 409 das notificações
+internas continua pendente com a infraestrutura, independente deste fluxo.
 
 ### Resultado da retomada local
 

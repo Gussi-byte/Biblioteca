@@ -838,3 +838,29 @@ ou rolagem lateral adicional; prévia sticky, botões e limites do rodapé prese
 
 Próximo checkpoint: revisão humana do protótipo. Persistência, aprovação,
 perfil gestor e validação de upload no servidor exigem etapa própria.
+
+## Contratos dos incrementos locais de 10/12/2026
+
+Bibliotecas administrativas: CSS BEM no módulo da página, importado somente pela
+entrada relatorios-portal; não distribuir overrides em CSS inline ou nos temas
+globais. Usar tokens do portal para superfícies e contraste. API, apresentação,
+relatório e coordenação ficam em módulos ES separados, sem API pública em window.
+Reutilizar imprimirSecao, animação de painéis e ações do banner. Dados de domínio
+entram por textContent; não substituir indisponibilidade por lista vazia.
+Relatório é da página filtrada, não exportação integral. Mudança concorrente que
+esvazia uma página deve ser identificada sem produzir “Página 3 de 1”.
+
+Indicadores institucionais: library-upcoming.css é componente compartilhado
+importado por header/sidebar. Marcadores data-library-upcoming e library-soon
+definem o escopo; não adicionar seletores globais de disabled, a ou button.
+Botão sem implementação usa disabled; link sem destino não mantém href="#".
+Desabilitação por carregamento, permissão ou falha não significa “Em breve”.
+Ao implementar um controle, retirar o selo e revisar seus atributos juntos.
+Atalhos pessoais usam /perfil#emprestimos e /perfil#dados-pessoais; não mudar a
+rota administrativa /emprestimos para acomodar acesso de leitor.
+
+NavegacaoBibliotecaHttpTest valida leitor em duas instituições e os destinos HTTP;
+fixture do navegador verifica CSS/abas nas quatro paletas, sem equivaler a E2E
+contra produção. Respeitar os componentes/seletores/ARIA existentes e conferir
+bundles oficiais. Checkpoint de reversão é artefato local ignorado; depois dos
+commits, a reversão Git deve ser uma mudança explícita, sem reset da árvore suja.
