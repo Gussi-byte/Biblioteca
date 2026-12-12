@@ -9,15 +9,12 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +23,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.library.demo.compartilhado.imagem.LeitorImagem;
+import com.library.demo.compartilhado.imagem.PoliticaLeituraImagem;
 import com.library.demo.configuracao.PropriedadesUpload;
 
 /** Armazena capas e sincroniza sua remocao com a transacao do banco. */
@@ -39,6 +38,10 @@ public class ArmazenamentoCapaService {
     private static final long TAMANHO_MAXIMO = 5L * 1024 * 1024;
     private static final int DIMENSAO_MAXIMA = 5_000;
     private static final long PIXELS_MAXIMOS = 12_000_000L;
+    private static final PoliticaLeituraImagem POLITICA_PNG = new PoliticaLeituraImagem(
+            Set.of("png"), DIMENSAO_MAXIMA, PIXELS_MAXIMOS);
+    private static final PoliticaLeituraImagem POLITICA_JPEG = new PoliticaLeituraImagem(
+            Set.of("jpeg", "jpg"), DIMENSAO_MAXIMA, PIXELS_MAXIMOS);
 
     private final Path diretorioCapas;
 
@@ -152,49 +155,18 @@ public class ArmazenamentoCapaService {
                     "Use uma capa PNG ou JPG compatível com o formato informado.");
         }
 
-        try (ImageInputStream fluxo = ImageIO.createImageInputStream(
-                new ByteArrayInputStream(conteudo))) {
-            if (fluxo == null) {
-                throw imagemInvalida();
+        try {
+            BufferedImage imagem = LeitorImagem.decodificar(
+                    new ByteArrayInputStream(conteudo), png ? POLITICA_PNG : POLITICA_JPEG);
+            return reencodar(imagem, png ? "png" : "jpg");
+        } catch (LeitorImagem.ImagemInvalidaException erro) {
+            if (erro.motivo() == LeitorImagem.Motivo.DIMENSOES) {
+                throw new IllegalArgumentException("A capa possui dimensões muito grandes.");
             }
-            Iterator<ImageReader> leitores = ImageIO.getImageReaders(fluxo);
-            if (!leitores.hasNext()) {
-                throw imagemInvalida();
-            }
-            ImageReader leitor = leitores.next();
-            try {
-                leitor.setInput(fluxo, true, true);
-                String formato = leitor.getFormatName().toLowerCase(Locale.ROOT);
-                boolean formatoCorreto = png
-                        ? "png".equals(formato)
-                        : "jpeg".equals(formato) || "jpg".equals(formato);
-                if (!formatoCorreto) {
-                    throw imagemInvalida();
-                }
-                int largura = leitor.getWidth(0);
-                int altura = leitor.getHeight(0);
-                validarDimensoes(largura, altura);
-                BufferedImage imagem = leitor.read(0);
-                if (imagem == null) {
-                    throw imagemInvalida();
-                }
-                return reencodar(imagem, png ? "png" : "jpg");
-            } finally {
-                leitor.dispose();
-            }
+            throw imagemInvalida();
         } catch (IOException erro) {
             throw new IllegalArgumentException(
                     "O conteúdo enviado não é uma imagem válida.", erro);
-        }
-    }
-
-    private void validarDimensoes(int largura, int altura) {
-        if (largura < 1 || altura < 1
-                || largura > DIMENSAO_MAXIMA
-                || altura > DIMENSAO_MAXIMA
-                || (long) largura * altura > PIXELS_MAXIMOS) {
-            throw new IllegalArgumentException(
-                    "A capa possui dimensões muito grandes.");
         }
     }
 

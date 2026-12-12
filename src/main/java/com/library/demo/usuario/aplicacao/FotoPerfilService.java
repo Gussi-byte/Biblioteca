@@ -8,14 +8,11 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +22,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.library.demo.compartilhado.imagem.LeitorImagem;
+import com.library.demo.compartilhado.imagem.PoliticaLeituraImagem;
 import com.library.demo.configuracao.PropriedadesUpload;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.usuario.dominio.Usuario;
@@ -39,6 +38,10 @@ public class FotoPerfilService {
     private static final int DIMENSAO_MAXIMA = 6000;
     private static final long PIXELS_MAXIMOS = 25_000_000L;
     private static final int TAMANHO_SAIDA = 512;
+    private static final PoliticaLeituraImagem POLITICA_PNG = new PoliticaLeituraImagem(
+            Set.of("png"), DIMENSAO_MAXIMA, PIXELS_MAXIMOS);
+    private static final PoliticaLeituraImagem POLITICA_JPEG = new PoliticaLeituraImagem(
+            Set.of("jpeg", "jpg"), DIMENSAO_MAXIMA, PIXELS_MAXIMOS);
     private static final Set<String> TIPOS_PERMITIDOS = Set.of(
             "image/png", "image/jpeg");
 
@@ -130,57 +133,18 @@ public class FotoPerfilService {
             throw new IllegalArgumentException("Use uma imagem PNG ou JPG.");
         }
 
-        try (InputStream conteudo = arquivo.getInputStream();
-                ImageInputStream fluxo = ImageIO.createImageInputStream(conteudo)) {
-            if (fluxo == null) {
-                throw new IllegalArgumentException(
-                        "O conteúdo enviado não é uma imagem válida.");
-            }
-            Iterator<ImageReader> leitores = ImageIO.getImageReaders(fluxo);
-            if (!leitores.hasNext()) {
-                throw new IllegalArgumentException(
-                        "O conteúdo enviado não é uma imagem válida.");
-            }
-
-            ImageReader leitor = leitores.next();
-            try {
-                leitor.setInput(fluxo, true, true);
-                validarFormatoReal(tipo, leitor.getFormatName());
-                validarDimensoes(leitor.getWidth(0), leitor.getHeight(0));
-                BufferedImage imagem = leitor.read(0);
-                if (imagem == null) {
-                    throw new IllegalArgumentException(
-                            "O conteúdo enviado não é uma imagem válida.");
-                }
-                return imagem;
-            } finally {
-                leitor.dispose();
-            }
+        try (InputStream conteudo = arquivo.getInputStream()) {
+            return LeitorImagem.decodificar(conteudo,
+                    "image/png".equals(tipo) ? POLITICA_PNG : POLITICA_JPEG);
+        } catch (LeitorImagem.ImagemInvalidaException erro) {
+            String mensagem = switch (erro.motivo()) {
+                case CONTEUDO -> "O conteúdo enviado não é uma imagem válida.";
+                case FORMATO -> "O conteúdo do arquivo não corresponde ao formato informado.";
+                case DIMENSOES -> "A imagem possui dimensões muito grandes.";
+            };
+            throw new IllegalArgumentException(mensagem);
         } catch (IOException erro) {
             throw new IllegalArgumentException("Não foi possível ler a imagem.", erro);
-        }
-    }
-
-    private void validarFormatoReal(String tipoInformado, String formatoReal) {
-        String formato = formatoReal == null
-                ? ""
-                : formatoReal.toLowerCase(Locale.ROOT);
-        boolean corresponde = "image/png".equals(tipoInformado)
-                ? "png".equals(formato)
-                : "jpeg".equals(formato) || "jpg".equals(formato);
-        if (!corresponde) {
-            throw new IllegalArgumentException(
-                    "O conteúdo do arquivo não corresponde ao formato informado.");
-        }
-    }
-
-    private void validarDimensoes(int largura, int altura) {
-        if (largura < 1 || altura < 1
-                || largura > DIMENSAO_MAXIMA
-                || altura > DIMENSAO_MAXIMA
-                || (long) largura * altura > PIXELS_MAXIMOS) {
-            throw new IllegalArgumentException(
-                    "A imagem possui dimensões muito grandes.");
         }
     }
 

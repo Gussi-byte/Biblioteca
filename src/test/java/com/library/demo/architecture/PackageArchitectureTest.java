@@ -138,6 +138,7 @@ class PackageArchitectureTest {
                         Map.entry("compartilhado", Set.of(
                                         "com.library.demo.compartilhado",
                                         "com.library.demo.compartilhado.excecao",
+                                        "com.library.demo.compartilhado.imagem",
                                         "com.library.demo.compartilhado.web")),
                         Map.entry("configuracao", Set.of(
                                         "com.library.demo.configuracao")),

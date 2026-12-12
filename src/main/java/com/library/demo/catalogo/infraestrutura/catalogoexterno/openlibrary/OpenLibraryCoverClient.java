@@ -4,12 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.util.Iterator;
+import java.util.Set;
 import java.util.regex.Pattern;
-
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -18,6 +14,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import com.library.demo.catalogo.aplicacao.dto.externo.CapaExternaResponse;
+import com.library.demo.compartilhado.imagem.LeitorImagem;
+import com.library.demo.compartilhado.imagem.PoliticaLeituraImagem;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.compartilhado.excecao.ExcecaoServicoExternoIndisponivel;
 
@@ -27,6 +25,8 @@ public class OpenLibraryCoverClient {
 
     private static final int TAMANHO_MAXIMO = 5 * 1024 * 1024;
     private static final long PIXELS_MAXIMOS = 40_000_000L;
+    private static final PoliticaLeituraImagem POLITICA_CABECALHO = new PoliticaLeituraImagem(
+            Set.of("jpeg", "jpg"), Integer.MAX_VALUE, PIXELS_MAXIMOS);
     private static final int REDIRECIONAMENTOS_MAXIMOS = 3;
     private static final Pattern HOST_ESPELHO_ARCHIVE =
             Pattern.compile("ia[0-9]+\\.us\\.archive\\.org");
@@ -138,33 +138,14 @@ public class OpenLibraryCoverClient {
     }
 
     private void validarDimensoes(byte[] conteudo) throws IOException {
-        try (ImageInputStream imagem = ImageIO.createImageInputStream(
-                new ByteArrayInputStream(conteudo))) {
-            if (imagem == null) {
-                throw imagemInvalida();
+        try {
+            LeitorImagem.validarCabecalho(new ByteArrayInputStream(conteudo), POLITICA_CABECALHO);
+        } catch (LeitorImagem.ImagemInvalidaException erro) {
+            if (erro.motivo() == LeitorImagem.Motivo.DIMENSOES) {
+                throw new ExcecaoServicoExternoIndisponivel(
+                        "A capa retornada possui dimensões inválidas.");
             }
-            Iterator<ImageReader> leitores = ImageIO.getImageReaders(imagem);
-            if (!leitores.hasNext()) {
-                throw imagemInvalida();
-            }
-            ImageReader leitor = leitores.next();
-            try {
-                leitor.setInput(imagem, true, true);
-                String formato = leitor.getFormatName();
-                if (!"JPEG".equalsIgnoreCase(formato)
-                        && !"JPG".equalsIgnoreCase(formato)) {
-                    throw imagemInvalida();
-                }
-                int largura = leitor.getWidth(0);
-                int altura = leitor.getHeight(0);
-                if (largura <= 0 || altura <= 0
-                        || (long) largura * altura > PIXELS_MAXIMOS) {
-                    throw new ExcecaoServicoExternoIndisponivel(
-                            "A capa retornada possui dimensões inválidas.");
-                }
-            } finally {
-                leitor.dispose();
-            }
+            throw imagemInvalida();
         }
     }
 
