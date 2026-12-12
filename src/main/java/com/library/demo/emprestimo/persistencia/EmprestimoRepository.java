@@ -22,8 +22,6 @@ import jakarta.persistence.LockModeType;
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         boolean existsByObraId(Long obraId);
 
-        boolean existsByUsuarioId(Long usuarioId);
-
         boolean existsByUsuarioIdAndBibliotecaIdAndStatus(
                         Long usuarioId, Long bibliotecaId, StatusEmprestimo status);
 
@@ -64,10 +62,6 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
                         Long bibliotecaId);
 
         long countByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
-
-        boolean existsByObraIdAndStatus(
-                        Long obraId,
-                        StatusEmprestimo status);
 
         boolean existsByExemplarIdAndStatus(
                         Long exemplarId,
