@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.UUID;
 import java.util.concurrent.*;
 import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.library.demo.engajamento.dominio.PaginaEngajamento;
+import com.library.demo.suporte.BancoPostgresTeste;
 import com.library.demo.engajamento.persistencia.*;
 
 /** Exercita a migration, concorrência, contagem e expiração em bancos sintéticos isolados. */
@@ -25,20 +27,32 @@ class EngajamentoPersistenciaTest {
         <T> T executar(java.util.function.Supplier<T> acao) { return tx.execute(estado -> acao.get()); }
         long total(String expressao, String tabela) { return jdbc.queryForObject("SELECT " + expressao + " FROM " + tabela, Long.class); }
     }
+    private Runnable descarte = () -> {};
+
+    @AfterEach
+    void descartarBancoSintetico() {
+        descarte.run();
+    }
+
     private Banco banco(String tipo) {
-        String pg = System.getProperty("engajamento.teste.postgres", "");
-        assumeTrue(!tipo.equals("postgres") || !pg.isBlank(), "PostgreSQL sintético não solicitado nesta execução");
+        boolean postgres = tipo.equals("postgres");
+        var pg = BancoPostgresTeste.conexaoSeInformada();
+        assumeTrue(!postgres || pg.isPresent(), "PostgreSQL sintético não solicitado nesta execução");
         String esquema = "engajamento_teste_" + UUID.randomUUID().toString().replace("-", "");
-        if (tipo.equals("postgres") && !pg.matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/engajamento_testes")) {
-            throw new IllegalArgumentException("Este teste aceita apenas o PostgreSQL efêmero exclusivo de testes.");
-        }
-        var fonte = new DriverManagerDataSource(tipo.equals("h2")
-                ? "jdbc:h2:mem:" + esquema + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1" : pg + "?currentSchema=" + esquema,
-                tipo.equals("h2") ? "sa" : "engajamento_teste", "");
+        var fonte = postgres
+                ? new DriverManagerDataSource(pg.orElseThrow().url() + "?currentSchema=" + esquema,
+                        pg.orElseThrow().usuario(), pg.orElseThrow().senha())
+                : new DriverManagerDataSource("jdbc:h2:mem:" + esquema + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
+        var jdbc = new JdbcTemplate(fonte);
+        jdbc.setQueryTimeout(5);
+        // Somente o schema gerado nesta execução; nunca PUBLIC ou schema fornecido por entrada.
+        descarte = () -> {
+            if (postgres) jdbc.execute("DROP SCHEMA IF EXISTS \"" + esquema + "\" CASCADE");
+            else jdbc.execute("SHUTDOWN");
+        };
         var configuracao = Flyway.configure().dataSource(fonte).schemas(tipo.equals("h2") ? "PUBLIC" : esquema)
                 .locations("classpath:db/migration", tipo.equals("h2") ? "classpath:db/migration-h2" : "classpath:db/migration-postgresql");
         configuracao.target("16").load().migrate();
-        var jdbc = new JdbcTemplate(fonte);
         jdbc.update("INSERT INTO usuarios(id,nome_usuario,email,senha,perfil,ativo,criado_em,atualizado_em) VALUES (?,?,'sintetico@biblioteca.test','hash-teste','LEITOR',true,?,?)",
                 CONTA, "Conta sintética", Timestamp.from(AGORA), Timestamp.from(AGORA));
         // Upgrade preserva a conta anterior e não inventa sessões históricas.

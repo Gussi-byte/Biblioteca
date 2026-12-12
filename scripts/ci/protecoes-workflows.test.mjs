@@ -604,5 +604,6 @@ test('imagem usa somente fontes produtivas e npm sem scripts, mantendo testes e 
   assert.match(testes, /run: npm run test:js/);
   assert.match(testes, /run: \.\/mvnw --batch-mode verify/);
   assert.doesNotMatch(testes, /maven\.test\.skip|DskipTests/);
+  assert.match(testes, /TEST_POSTGRES_REQUIRED: "true"/);
   assert.match(yaml, /DOCKER_BUILD_RECORD_UPLOAD: "false"/);
 });

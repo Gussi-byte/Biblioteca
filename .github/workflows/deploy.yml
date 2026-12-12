@@ -59,6 +59,7 @@ jobs:
       TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/biblioteca_test
       TEST_POSTGRES_USERNAME: biblioteca_test
       TEST_POSTGRES_PASSWORD: biblioteca_test
+      TEST_POSTGRES_REQUIRED: "true"
 
     steps:
       - name: Checkout do código
