@@ -80,6 +80,9 @@ public class ObraService {
             String categoriasNomes,
             MultipartFile arquivoCapa,
             ItemAcervoCriacaoRequest itemAcervo) {
+        if (obra.getId() != null) {
+            throw new IllegalArgumentException("O cadastro exige uma nova obra, sem ID existente.");
+        }
         ItemAcervoCriacaoRequest dados = itemAcervo == null
                 ? ItemAcervoCriacaoRequest.compatibilidadeLegada()
                 : itemAcervo;

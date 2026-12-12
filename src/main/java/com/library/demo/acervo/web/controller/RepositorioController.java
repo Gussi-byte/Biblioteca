@@ -2,8 +2,11 @@ package com.library.demo.acervo.web.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,6 +18,8 @@ import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.acervo.compatibilidade.StatusObra;
 import com.library.demo.acervo.aplicacao.ImportacaoCatalogoExternoService;
 import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.item.DadosObraRequest;
+import com.library.demo.acervo.web.CamposFormularioObra;
 import com.library.demo.catalogo.persistencia.CategoriaRepository;
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
@@ -43,6 +48,11 @@ public class RepositorioController implements PaginaComIdentidadeVisual {
         this.importacaoExterna = importacaoExterna;
     }
 
+    @InitBinder
+    void vincularSomentePeloConstrutor(WebDataBinder binder) {
+        binder.setDeclarativeBinding(true);
+    }
+
     /**
      * Carrega a página principal do repositório, preparando os dados
      * necessários para o formulário de cadastro e a listagem de obras
@@ -50,7 +60,7 @@ public class RepositorioController implements PaginaComIdentidadeVisual {
      */
     @GetMapping
     public String repositorio(Model model) {
-        model.addAttribute("obra", new Obra());
+        model.addAttribute("obra", DadosObraRequest.vazio());
         model.addAttribute("obras", obraService.listarTodas());
         model.addAttribute("statusObra", StatusObra.values());
         model.addAttribute("categorias", categoriaRepository.findAll());
@@ -64,7 +74,7 @@ public class RepositorioController implements PaginaComIdentidadeVisual {
      */
     @PostMapping("/salvar")
     public String salvarObra(
-            @ModelAttribute Obra obra,
+            @ModelAttribute DadosObraRequest dadosObra,
             @ModelAttribute ItemAcervoCriacaoRequest itemAcervo,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
@@ -74,8 +84,11 @@ public class RepositorioController implements PaginaComIdentidadeVisual {
                     value = "arquivoCapa",
                     required = false
             ) MultipartFile arquivoCapa,
+            @RequestParam MultiValueMap<String, String> campos,
             RedirectAttributes redirecionamento
     ) {
+        CamposFormularioObra.validar(campos, null);
+        Obra obra = dadosObra.paraObra();
         try {
             boolean importacaoSolicitada = possuiTexto(obraExternaId)
                     || possuiTexto(edicaoExternaId);

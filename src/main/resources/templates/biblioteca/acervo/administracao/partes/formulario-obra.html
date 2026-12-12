@@ -15,7 +15,7 @@
         </div>
 
         <!-- ==============================================
-             Formulário principal vinculado ao objeto 'Obra'
+             Formulário vinculado aos metadados permitidos de entrada
              Adicionado enctype para lidar com upload de arquivo
         ================================================ -->
         <form
@@ -133,7 +133,7 @@
 
           <div class="obra-form__scroll">
           <!-- Campo oculto para o ID (necessário para edições) -->
-          <input type="hidden" th:field="*{id}" id="obra-id" />
+          <input type="hidden" name="id" id="obra-id" />
           <input type="hidden" id="obra-bibliografica-id" name="obraBibliograficaId" />
           <input type="hidden" id="edicao-catalogo-id" name="edicaoCatalogoId" />
 
