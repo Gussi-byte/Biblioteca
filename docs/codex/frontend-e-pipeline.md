@@ -35,6 +35,31 @@ A central de notificações separa apresentação, atualização e coordenação
 Destinos de notificações devem ser internos e válidos; recusar esquemas
 externos, //, barras invertidas e caracteres de controle.
 
+Confirmação de cancelamento de reserva é compartilhada por acervo e perfil:
+fragmento fragments/modal-cancelamento-reserva, componente ES em reserva/componentes
+e CSS em components/reservation-cancel-modal.css, importado pelos dois bundles.
+O diálogo nativo abre sem enviar comando, inicia o foco em Voltar e o devolve
+à ação da obra após atualizar a lista. Bloqueia clique duplo e fechamento durante
+o comando; erro permanece visível no diálogo. Resposta perdida exige releitura,
+sem repetição automática de POST/PATCH. Reservar e cancelar reutilizam o cliente
+reserva/api com CSRF, contexto e validação da resposta.
+
+## Catálogo paginado
+
+O cliente consome somente a página atual de /api/acervo. Contadores laterais
+vêm de /api/acervo/filtros e representam a instituição inteira, sem depender
+dos itens visíveis. Carregar mais categorias não perde seleções existentes.
+Não manter fallback que baixe todas as páginas ou faça filtro/ordem local.
+
+Busca aguarda 250 ms; nova consulta invalida a anterior imediatamente. IDs de
+reserva são consultados apenas para os cards visíveis, sem reutilizar histórico
+completo. Enquanto a leitura não é confirmada, bloquear ações de reserva,
+preservando Detalhes. Após reservar/cancelar, releia página e estado pessoal,
+preservando filtros, tamanho e modo visual. Erro não fabrica disponibilidade.
+Quando uma leitura falha, identificar os dados preservados como anteriores;
+não apresentar a contagem antiga como resultado confirmado da nova busca.
+O retorno pelo cache de navegação também exige atualização da página.
+
 ## CSS e build
 
 Fontes em static/css; componentes reutilizados em components e estilos de

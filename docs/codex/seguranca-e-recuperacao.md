@@ -53,6 +53,26 @@ Cadastro/perfil limitam JSON a 16 KiB; foto tem validação própria.
 CorpoHttpLimitado também protege suporte e atividade, inclusive sem Content-Length.
 Mantenha limites específicos do endpoint, sem aumentar todos para resolver um caso.
 
+No formulário administrativo do acervo, mantenha DadosObraRequest imutável e
+binding por construtor. Não reintroduzir @ModelAttribute de entidade JPA.
+CamposFormularioObra recusa nomes fora do contrato e parâmetros escalares
+repetidos, inclusive caminhos aninhados. Não refletir nomes/valores recebidos
+na mensagem da recusa.
+
+Na criação, o ID oculto pode estar vazio; ID preenchido é recusado e ObraService
+também rejeita entidade já identificada. Na edição, o ID da rota é a autoridade;
+o campo oculto só é aceito vazio ou igual à rota. A consulta continua limitada
+à biblioteca da sessão. Biblioteca, relacionamentos JPA e nomeArquivoCapa não
+são entradas; autoria/categorias usam os nomes resolvidos pelo serviço e a capa
+vem do upload validado ou do importador. Referências de catálogo são selecionáveis
+na criação, mas não podem ser trocadas na edição. O seletor administrativo de
+status continua explícito e tipado pelo enum existente; isso não concede acesso
+a usuários sem perfil institucional autorizado.
+
+Ao ampliar o formulário, atualize DTO, lista permitida e testes HTTP juntos.
+Preserve CSRF, o marcador de navegação, constraints e compensação de arquivos
+em rollback. Não contorne conflito de dados reduzindo o isolamento.
+
 Cadastro público tem concorrência limitada e recusa 429 com Retry-After;
 não criar fila sem limite. Confirme os padrões na configuração e os
 valores efetivos no ambiente, sem registrar credenciais.
@@ -74,8 +94,27 @@ Font Awesome de versão fixa exige integrity e crossorigin coerentes.
 Atualize recurso e hash juntos. CSS dinâmico do Google Fonts não aceita
 o mesmo tratamento com hash fixo; avalie hospedagem/licença separadamente.
 
-Uploads validam formato real, decodificação, dimensões e tamanho,
-usam nomes gerados no servidor e caminho contido no diretório autorizado.
+Novos uploads devem validar tamanho, formato real, decodificação e dimensões,
+usar nomes gerados no servidor e caminho contido no diretório autorizado.
+LeitorImagem compartilha somente seleção/liberação do ImageReader, formato real,
+dimensões e decodificação opcional. PoliticaLeituraImagem é imutável; cada
+consumidor informa formatos, limite lateral e orçamento de pixels. A leitura
+valida o cabeçalho antes de decodificar e calcula largura × altura em long.
+Não mover MIME/extensão, limite de bytes, normalização, HTTP, caminhos,
+transações ou descarte de arquivos para esse componente. Motivos técnicos são
+traduzidos na fronteira do consumidor, preservando o contrato de erro.
+
+Capas e perfis decodificam e normalizam a imagem; identidade visual verifica
+tamanho e assinatura, mas ainda não valida dimensões. Não declarar essa cobertura
+como uniforme. A inspeção externa JPEG admite 40 milhões de pixels, enquanto
+o armazenamento de capas exige até 12 milhões e lado de 5.000 pixels. Perfis
+admitem 25 milhões e lado de 6.000, com saída PNG 512 × 512. A inspeção de
+cabeçalho da capa externa não substitui a decodificação no armazenamento.
+Limites específicos estão no [guia de armazenamento](../desenvolvedor/banco-e-deploy.md#tamanho-de-arquivos-e-armazenamento).
+Retenção temporal e limite por arquivo não são quota cumulativa. Ao implementar
+escrita nova, definir orçamento total, concorrência, descarte e comportamento
+quando faltar capacidade. Não deduplicar ou remover órfãos sem validar referências,
+propriedade e recuperação; falhas de exclusão precisam de diagnóstico e reprocessamento.
 Não seguir links/reparse points nem confiar na extensão.
 Arquivos públicos de /uploads não servem para documentos pendentes privados.
 Assets legados em classpath têm manifesto explícito; não ampliar essa exceção

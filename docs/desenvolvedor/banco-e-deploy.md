@@ -14,6 +14,16 @@ uma da outra. Uma migration aplicada é imutável. Crie outra versão para corri
 ou ampliar o schema e teste banco vazio e atualização do schema anterior.
 Não habilite baseline automático para contornar uma divergência.
 
+## Solicitações de bibliotecas
+
+A [fila de solicitações](../../src/main/resources/db/migration/V19__cria_fila_solicitacoes_biblioteca.sql)
+é separada das bibliotecas publicadas. solicitante_id é único: cada conta pode
+ter um pedido pendente. Os horários ficam em tabela dependente, com um intervalo
+por dia. A exclusão da conta remove esses dados por chave estrangeira.
+
+A fila não guarda decisões concluídas. Endpoint, imagem privada e revisão
+administrativa precisam de seus próprios casos de uso antes de habilitar o envio.
+
 ## Preparar PostgreSQL sem Docker
 
 Somente em uma instalação local nova, entre com uma conta autorizada a criar
@@ -79,6 +89,20 @@ As variáveis disponíveis estão em [Auth.env.example](../../Auth.env.example).
 Git e imagem não substituem backup do banco ou dos uploads.
 Não use down -v, volume prune ou remoção de arquivos do PostgreSQL como limpeza.
 
+## Tamanho de arquivos e armazenamento
+
+| Imagem | Limites e saída |
+| --- | --- |
+| Capa enviada/importada | PNG/JPEG local; importada somente JPEG. Até 5 MiB, lado de 5.000 px e 12 milhões de pixels; reencodificada |
+| Foto de perfil | PNG/JPEG, até 5 MiB, lado de 6.000 px e 25 milhões de pixels; recorte central em PNG 512 × 512 |
+| Capa externa recebida | JPEG, leitura limitada a 5 MiB e cabeçalho até 40 milhões de pixels; passa por nova validação ao armazenar |
+| Identidade visual | PNG/JPEG/WebP, até 2 MiB; assinatura verificada, sem decodificação ou limite de dimensões |
+
+A leitura comum fica em compartilhado/imagem; cada serviço define sua política
+e mantém transformação, nomes seguros e descarte. Capas e perfis compensam
+falhas transacionais; as regras não significam quota total de disco nem limpeza
+de duplicatas/órfãos. Não remover uploads sem conferir referências e propriedade.
+
 ## Retenção
 
 - Diário técnico: expiração de eventos após sete dias; rotação de 5 MiB por
@@ -123,14 +147,3 @@ baseline_remoto não é opção de recuperação genérica.
 A retenção de backups tem workflow separado; em execução manual, mantenha
 dry_run=true para primeiro conferir os candidatos.
 Somente desative a simulação após revisar o alvo e a política.
-
-## Recuperação
-
-Rollback da imagem não desfaz migrations. Antes de alterar dados, confirme
-backup válido, destino de restauração e permissões.
-O ensaio [testar-recuperacao-postgres.mjs](../../scripts/ci/testar-recuperacao-postgres.mjs)
-usa um banco temporário e dados sintéticos; não comprova a restauração do servidor.
-
-Procedimentos e limites de segurança:
-[segurança](../codex/seguranca-e-recuperacao.md) e
-[pipeline](../codex/workflow-qualidade-git.md).

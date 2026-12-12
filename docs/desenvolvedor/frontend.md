@@ -44,6 +44,11 @@ Dados recebidos devem entrar no DOM como texto; não componha HTML com nomes
 ou mensagens fornecidos pelo usuário. A inicialização deve evitar eventos,
 consultas e temporizadores duplicados.
 
+Listas extensas recebem páginas do servidor. O navegador renderiza os itens
+da resposta e usa o total informado; não filtra somente a página nem baixa
+todos os dados para recortá-los. Busca com debounce e cancelamento de leituras
+evita aplicar respostas antigas. Após um comando, releia o recorte atual.
+
 ## CSS: organização e bundle
 
 | Prática | Aplicação |

@@ -40,6 +40,40 @@ Para regressão, reproduza o bug antes da correção sempre que viável.
 Cobertura é pista de lacunas: cenários de recusa, limites e isolamento importam
 mais que testes que apenas chamam métodos para elevar o percentual.
 
+## Organização e custo dos testes de integração
+
+- Dividir uma suíte exige mapear cenários antes/depois e preservar asserts,
+  anotações transacionais e limpeza. Não aumentar a contagem duplicando o mesmo
+  caso nem trocar integração real por mock para reduzir tempo.
+- Fluxos que exigem a mesma aplicação podem herdar ContextoAplicacaoHttp.
+  A base contém apenas configuração e apoio HTTP; dependências de negócio e
+  fixtures pertencem à classe que as usa. Não criar hierarquia por funcionalidade.
+- O cache Spring depende da configuração efetiva. Confirmar contextos criados,
+  pools retidos e tempo antes/depois: separar arquivos não deve multiplicar
+  inicializações. Evitar overrides, propriedades e DirtiesContext por método sem
+  necessidade demonstrada.
+- O pool de duas conexões e mínimo ocioso zero da base atende cenários seriais;
+  não reduzir globalmente pools de testes concorrentes nem serializar uma
+  disputa no pool e interpretá-la como concorrência validada.
+- Contextos PostgreSQL exclusivos de uma classe devem fechar após a classe.
+  Preserve encerramento após falhas e teste os mesmos casos sem skips. Não
+  alterar o pool ou max_connections operacional para resolver retenção de testes.
+- Testes transacionais usam rollback; cenários de commit/rollback do caso de uso
+  mantêm transações reais e compensação explícita. Não envolver estes últimos
+  em uma transação de teste que esconda o comportamento verificado.
+- spring.task.scheduling.enabled=false controla a autoconfiguração do Boot,
+  mas não desliga sozinho EnableScheduling explícito. A configuração SemAgendamento
+  remove o processador de Scheduled apenas da base de fluxos. Não levar essa
+  configuração para produção ou compartilhá-la com testes que precisam dos jobs.
+  EventListener de inicialização continua sendo um mecanismo distinto.
+- Sondas de tempo/contextos/pools são artefatos locais temporários. Não publicar
+  listeners ou assertions de diagnóstico sem um contrato duradouro. Uma execução
+  não comprova ganho de latência; separar tempo Maven, inicialização e testes,
+  registrando condições diferentes de compilação e aquecimento.
+- Ao alternar versões na cópia isolada, confirme recompilação e contagem real
+  dos casos. Timestamps restaurados podem manter bytecode antigo. Limpe somente
+  a saída compilada da cópia própria e preserve os relatórios antes de repetir.
+
 ## Integridade e preparação
 
 Preserve a worktree e seus relatórios. Quando clean verify apagaria evidências
@@ -98,6 +132,22 @@ Trivy deve cobrir dependências Java e sistema operacional na imagem.
 Falha do scanner ou relatório sem cobertura esperada bloqueia a entrega;
 não aceitar resultado vazio como ausência de vulnerabilidade.
 Não ignorar HIGH/CRITICAL em massa para obter verde.
+
+Os testes PostgreSQL precisam ser efetivamente acionados. Confira assumptions,
+variáveis e propriedades JVM: ter um serviço PostgreSQL no job não garante que
+todas as suítes o utilizem. Engajamento e demais consumidores de
+BancoPostgresTeste compartilham TEST_POSTGRES_URL/USERNAME/PASSWORD.
+O helper aceita apenas localhost/127.0.0.1, porta válida explícita, banco e
+papel biblioteca_test, sem parâmetros na URL. Credencial parcial é erro.
+TEST_POSTGRES_REQUIRED=true é obrigatório no job: configuração ausente ou
+inválida deve falhar, sem fallback H2 ou skip silencioso. Schemas próprios
+de engajamento são descartados em AfterEach, inclusive após falhas.
+Verificar os skips reais antes de considerar a integração coberta.
+
+Ao otimizar o CI, registre custo medido e risco coberto por etapa. Scan do JAR,
+scan de bibliotecas/SO da imagem e smoke do runtime têm fronteiras distintas;
+repetir a revisão no digest de produção não é automaticamente redundância.
+A promoção reutiliza o digest testado. Não retirar gates por contagem de passos.
 
 ## Build e imagem
 

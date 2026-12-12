@@ -64,6 +64,31 @@ Para um bug, acrescente um cenário que reproduza a falha.
 No HTTP, considere usuário autorizado/recusado, CSRF e biblioteca correta.
 Nos módulos, isole DOM/rede/relógio para não contaminar outros testes.
 
+## Contextos e fixtures
+
+ApplicationContextTest verifica inicialização, schema e cabeçalhos. Os fluxos
+ficam em classes por comportamento: AutenticacaoContaHttpTest,
+InterfacePortalHttpTest, VinculosCirculacaoHttpTest, AcervoAdministracaoFluxoHttpTest
+e GestaoUsuariosFluxoHttpTest. Para executar uma delas:
+
+```powershell
+.\mvnw.cmd "-Dtest=AcervoAdministracaoFluxoHttpTest" test
+```
+
+Essas classes herdam ContextoAplicacaoHttp e reutilizam o mesmo contexto real.
+A base concentra configuração e sessão HTTP; cada classe injeta só os serviços
+que usa. Seu pool serial tem máximo de duas conexões e mínimo ocioso zero.
+Não aplique esse tamanho automaticamente aos testes de concorrência.
+
+Cada cenário mantém sua transação ou limpeza em finally. Testes de commit/rollback
+real não devem ganhar uma transação externa apenas para facilitar a limpeza.
+A configuração compartilhada desativa tarefas periódicas só nesse contexto;
+serviços chamados diretamente continuam reais. Testes próprios de agendamento,
+engajamento e integração usam suas configurações específicas.
+
+Classes com contextos PostgreSQL próprios devem encerrá-los após o uso com
+DirtiesContext AFTER_CLASS; não feche o contexto compartilhado a cada método.
+
 ## PostgreSQL de teste
 
 H2 não substitui a validação PostgreSQL.
@@ -73,6 +98,15 @@ os testes podem recriar dados e schema. O CI prepara esse banco automaticamente.
 
 Configure essas variáveis no mesmo processo que executará Maven.
 Registre skips e seus motivos; um teste ignorado não foi aprovado.
+O endereço deve usar localhost ou 127.0.0.1, porta explícita e banco
+`biblioteca_test`, com usuário `biblioteca_test` e senha definida (pode ser
+vazia em cluster local configurado para isso). URLs externas ou com parâmetros
+são recusadas antes da conexão.
+
+A suíte de engajamento usa as mesmas variáveis e descarta seus schemas após
+cada cenário. No CI, `TEST_POSTGRES_REQUIRED=true` faz a execução falhar se
+essa configuração faltar; localmente, sem opt-in, as variantes PostgreSQL
+são ignoradas. Não é mais necessário informar `engajamento.teste.postgres`.
 
 ## Ler os resultados
 
