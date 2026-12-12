@@ -1,28 +1,81 @@
 import { lerRespostaHttp } from "../../compartilhado/api/http.js";
 import { requisicaoComCsrf } from "../../compartilhado/api/csrf.js";
 
-async function listarMinhasReservas() {
+function validarId(id) {
+  const valor = typeof id === "number" ? id
+    : typeof id === "string" && /^[1-9][0-9]*$/.test(id) ? Number(id) : NaN;
+  if (!Number.isSafeInteger(valor) || valor <= 0) throw new Error("Identificador de reserva ou obra inválido.");
+  return valor;
+}
+
+async function listarMinhasReservas({ signal } = {}) {
   const resposta = await fetch("/api/reservas/minhas", {
     headers: { Accept: "application/json" },
-    credentials: "same-origin",
+    credentials: "same-origin", cache: "no-store", signal,
   });
-
-  return lerRespostaHttp(resposta, {
-    mensagemPadrao: `Não foi possível carregar as reservas. HTTP ${resposta.status}`,
-    redirecionarParaLogin: true,
+  const reservas = await lerRespostaHttp(resposta, {
+    mensagemPadrao: "Não foi possível carregar suas reservas.",
+    redirecionarParaLogin: true, exigirJson: true,
   });
+  if (!Array.isArray(reservas)) throw new Error("O servidor retornou uma lista de reservas inválida.");
+  return reservas;
 }
 
-async function cancelarMinhaReserva(id) {
-  const resposta = await requisicaoComCsrf(`/api/reservas/${id}/cancelar`, {
-    method: "PATCH",
+async function criarMinhaReserva(obraId, { signal } = {}) {
+  const id = validarId(obraId);
+  const resposta = await requisicaoComCsrf("/api/reservas", {
+    method: "POST", signal,
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ obraId: id }),
+  });
+  const reserva = await lerRespostaHttp(resposta, {
+    mensagemPadrao: "Não foi possível realizar a reserva.",
+    mensagemAcessoNegado: "Seu acesso à biblioteca está suspenso ou não permite reservas. Solicite a reativação à equipe.",
+    redirecionarParaLogin: true, exigirJson: true,
+  });
+  if (!reserva || !Number.isSafeInteger(Number(reserva.id)) || Number(reserva.id) <= 0
+      || Number(reserva.obra?.id) !== id || typeof reserva.podeCancelar !== "boolean"
+      || !["PENDENTE", "APROVADA"].includes(reserva.status)) {
+    throw new Error("Não foi possível confirmar a reserva. Consulte Minhas Reservas antes de tentar novamente.");
+  }
+  return reserva;
+}
+
+async function cancelarMinhaReserva(id, { signal } = {}) {
+  const identificador = validarId(id);
+  const resposta = await requisicaoComCsrf(`/api/reservas/${identificador}/cancelar`, {
+    method: "PATCH", signal,
     headers: { Accept: "application/json" },
   });
-
-  return lerRespostaHttp(resposta, {
+  const reserva = await lerRespostaHttp(resposta, {
     mensagemPadrao: "Não foi possível cancelar a reserva.",
-    redirecionarParaLogin: true,
+    redirecionarParaLogin: true, exigirJson: resposta.status !== 204,
   });
+  if (resposta.status !== 204 && (!reserva || Number(reserva.id) !== identificador
+      || !["CANCELADA", "EXPIRADA"].includes(reserva.status))) {
+    throw new Error("Não foi possível confirmar o cancelamento. Consulte Minhas Reservas antes de tentar novamente.");
+  }
+  return reserva;
 }
 
-export { cancelarMinhaReserva, listarMinhasReservas };
+async function listarReservasNoAcervo(obras, { signal } = {}) {
+  if (!Array.isArray(obras) || obras.length < 1 || obras.length > 36) throw new Error("Recorte de obras inválido.");
+  const ids = new Set(obras.map(validarId));
+  const parametros = new URLSearchParams();
+  for (const id of ids) parametros.append("obras", String(id));
+  const resposta = await fetch("/api/reservas/minhas/no-acervo?" + parametros, {
+    headers: { Accept: "application/json" }, credentials: "same-origin", cache: "no-store", signal,
+  });
+  const dados = await lerRespostaHttp(resposta, {
+    mensagemPadrao: "Não foi possível verificar suas reservas.", redirecionarParaLogin: true, exigirJson: true,
+  });
+  if (!Array.isArray(dados) || dados.length > ids.size || dados.some(r =>
+    !Number.isSafeInteger(r.id) || r.id <= 0 || !ids.has(r.obraId)
+    || typeof r.podeCancelar !== "boolean" || !["PENDENTE", "APROVADA"].includes(r.status))
+    || new Set(dados.map(r => r.obraId)).size !== dados.length) {
+    throw new Error("O servidor retornou reservas do acervo inválidas.");
+  }
+  return dados.map(r => ({ id: r.id, status: r.status, podeCancelar: r.podeCancelar, obra: { id: r.obraId } }));
+}
+
+export { cancelarMinhaReserva, criarMinhaReserva, listarMinhasReservas, listarReservasNoAcervo };

@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   modalCancelamento = criarModalCancelamentoReserva({
+    restaurarFoco: () => { container.tabIndex = -1; container.focus({ preventScroll: true }); },
     aoConfirmar: async ({ reserva, card }) => {
       const atualizada = await cancelarMinhaReserva(reserva.id);
       painelReservas.removerCard(card);

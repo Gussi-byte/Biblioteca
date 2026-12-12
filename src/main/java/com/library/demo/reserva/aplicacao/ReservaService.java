@@ -3,6 +3,8 @@ package com.library.demo.reserva.aplicacao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
+import com.library.demo.reserva.aplicacao.dto.ReservaAcervoResponse;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -103,6 +105,22 @@ public class ReservaService {
                 .stream()
                 .map(reservaMapper::paraResposta)
                 .toList();
+    }
+
+    /** Leitura limitada aos cards visíveis; não percorre histórico nem dispara limpeza global. */
+    @Transactional(readOnly = true)
+    public List<ReservaAcervoResponse> consultarNoAcervo(Long usuarioId, List<Long> obras) {
+        validarId(usuarioId, "Usuário inválido.");
+        if (obras == null || obras.isEmpty() || obras.size() > 36
+                || obras.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new IllegalArgumentException("Informe até 36 obras válidas.");
+        }
+        var resultado = reservaRepository.consultarNoAcervo(usuarioId, bibliotecaAtual.obter().getId(),
+                obras.stream().distinct().toList(), STATUS_BLOQUEANTES, PageRequest.of(0, 37));
+        if (resultado.size() > 36 || resultado.stream().map(reserva -> reserva.getObraId()).distinct().count() != resultado.size()) {
+            throw new ExcecaoConflitoNegocio("Não foi possível confirmar suas reservas. Consulte seu perfil.");
+        }
+        return resultado.stream().map(r -> new ReservaAcervoResponse(r.getId(), r.getStatus(), r.getObraId())).toList();
     }
 
     @Transactional

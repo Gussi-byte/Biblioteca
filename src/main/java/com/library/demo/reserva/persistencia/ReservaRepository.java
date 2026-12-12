@@ -23,7 +23,23 @@ import jakarta.persistence.LockModeType;
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
-        boolean existsByUsuarioId(Long usuarioId);
+        @Query("""
+                        select r.id as id, r.status as status, r.obra.id as obraId
+                        from Reserva r
+                        where r.usuario.id = :usuario and r.biblioteca.id = :biblioteca
+                          and r.obra.id in :obras and r.status in :status
+                        order by r.id desc
+                        """)
+        List<ReservaVisivel> consultarNoAcervo(
+                        @Param("usuario") Long usuario, @Param("biblioteca") Long biblioteca,
+                        @Param("obras") Collection<Long> obras, @Param("status") Collection<StatusReserva> status,
+                        Pageable limite);
+
+        interface ReservaVisivel {
+                Long getId();
+                StatusReserva getStatus();
+                Long getObraId();
+        }
 
         boolean existsByUsuarioIdAndBibliotecaIdAndStatusIn(
                         Long usuarioId, Long bibliotecaId, Collection<StatusReserva> status);

@@ -5,6 +5,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.library.demo.acervo.dominio.ConsultaCatalogo;
+import com.library.demo.acervo.aplicacao.dto.PaginaAcervoResponse;
+import com.library.demo.acervo.aplicacao.dto.FiltrosAcervoResponse;
+import com.library.demo.acervo.persistencia.ConsultaCatalogoRepository;
 import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.compatibilidade.StatusObra;
 import com.library.demo.acervo.dominio.Exemplar;
@@ -25,6 +29,7 @@ import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 public class ConsultaAcervoService {
 
     private final ObraRepository obraRepository;
+    private final ConsultaCatalogoRepository catalogo;
     private final RegistroAcervoRepository registroRepository;
     private final ExemplarRepository exemplarRepository;
     private final ServicoBibliotecaAtual bibliotecaAtual;
@@ -33,23 +38,32 @@ public class ConsultaAcervoService {
             ObraRepository obraRepository,
             RegistroAcervoRepository registroRepository,
             ExemplarRepository exemplarRepository,
-            ServicoBibliotecaAtual bibliotecaAtual) {
+            ServicoBibliotecaAtual bibliotecaAtual,
+            ConsultaCatalogoRepository catalogo) {
         this.obraRepository = obraRepository;
+        this.catalogo = catalogo;
         this.registroRepository = registroRepository;
         this.exemplarRepository = exemplarRepository;
         this.bibliotecaAtual = bibliotecaAtual;
     }
 
-    /** Lista o catálogo completo já desacoplado das entidades JPA. */
     @Transactional(readOnly = true)
-    public List<ObraAcervoResponse> listarObras() {
+    public PaginaAcervoResponse listarObras(ConsultaCatalogo filtro) {
+        var pagina = catalogo.consultar(bibliotecaAtual.obter().getId(), filtro);
+        var itens = pagina.getContent().stream()
+                .map(obra -> converterParaDTO(obra, DetalhesFisicos.vazios())).toList();
+        return new PaginaAcervoResponse(itens, pagina.getNumber(), pagina.getSize(),
+                pagina.getTotalElements(), Math.max(1, pagina.getTotalPages()));
+    }
 
-        List<Obra> obras = obraRepository.findAllByBibliotecaId(
-                bibliotecaAtual.obter().getId());
-
-        return obras.stream()
-                .map(obra -> converterParaDTO(obra, DetalhesFisicos.vazios()))
-                .toList();
+    @Transactional(readOnly = true)
+    public FiltrosAcervoResponse filtros(int pagina, int tamanho) {
+        ConsultaCatalogo.validarPaginacao(pagina, tamanho, 100);
+        var dados = catalogo.filtros(bibliotecaAtual.obter().getId(), pagina, tamanho);
+        var categorias = dados.categorias().stream()
+                .map(c -> new FiltrosAcervoResponse.Categoria(c.nome(), c.quantidade())).toList();
+        return new FiltrosAcervoResponse(dados.tipos(), dados.periodos(), categorias,
+                dados.pagina(), dados.tamanho(), dados.totalCategorias(), dados.haMais());
     }
 
     /** Localiza uma obra ou produz o erro de domínio traduzido para HTTP 404. */

@@ -1,0 +1,12 @@
+/* Ação de reserva usa o mesmo espaço nos três modos de apresentação. */
+.results-list .book-actions :is(.button-details, .button-reserve, .button-queue, .button-cancel-reservation) { min-height: 2.75rem; padding: .45rem .65rem; line-height: 1.25; white-space: normal; }
+.button-cancel-reservation { color: var(--theme-primary-strong); background: var(--theme-surface); border: 1px solid var(--theme-primary); }
+.button-cancel-reservation:is(:hover, :focus-visible):not(:disabled) { color: var(--theme-on-primary); background: var(--theme-primary-strong); border-color: var(--theme-primary-strong); transform: translateY(-1px); }
+.book-actions :is(.button-details, .button-reserve, .button-cancel-reservation):focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.button-cancel-reservation:disabled, .button-reserve:disabled { cursor: wait; opacity: .7; transform: none; }
+.results-list[data-visualizacao="compacta"] .book-actions { grid-template-columns: 1fr; }
+.book-actions button span { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .button-cancel-reservation { transition: none; }
+  .button-cancel-reservation:is(:hover, :focus-visible) { transform: none; }
+}

@@ -109,7 +109,9 @@ class FrontendArchitectureTest {
                         "css/pages/acervo/pagination-empty.css",
                         "css/pages/acervo/responsive.css",
                         "css/pages/acervo/card-actions-responsive.css",
-                        "css/pages/acervo/filters-responsive.css");
+                        "css/pages/acervo/filters-responsive.css",
+                        "css/components/reservation-cancel-modal.css",
+                        "css/pages/acervo/reservation-actions.css");
 
         private static final List<String> MODULOS_CSS_ESTANTE = List.of(
                         "css/pages/estante/foundation.css",
@@ -167,7 +169,8 @@ class FrontendArchitectureTest {
                         "css/pages/perfil/typography.css",
                         "css/pages/perfil/renewal-actions.css",
                         "css/pages/perfil/tabs.css",
-                        "css/pages/perfil/reservations.css");
+                        "css/pages/perfil/reservations.css",
+                        "css/components/reservation-cancel-modal.css");
 
         private static final List<String> FOLHAS_CSS_LEGADAS_REMOVIDAS = List.of(
                         "style.css",
@@ -519,8 +522,7 @@ class FrontendArchitectureTest {
                                 "cabecalho-e-abas", "cabecalhoEAbas",
                                 "paineis", "paineis",
                                 "barra-lateral", "barraLateral",
-                                "modal-emprestimo", "modalEmprestimo",
-                                "modal-cancelamento-reserva", "modalCancelamentoReserva");
+                                "modal-emprestimo", "modalEmprestimo");
 
                 StringBuilder conteudoFragmentos = new StringBuilder();
                 for (Map.Entry<String, String> contrato : contratos.entrySet()) {
@@ -537,6 +539,13 @@ class FrontendArchitectureTest {
                                         () -> "Fragmento do perfil sem contrato: " + arquivo);
                         conteudoFragmentos.append(conteudo);
                 }
+                String modalReserva = Files.readString(TEMPLATES.resolve("fragments/modal-cancelamento-reserva.html"),
+                                StandardCharsets.UTF_8);
+                assertTrue(modalReserva.contains("th:fragment=\"modalCancelamentoReserva\""));
+                assertTrue(pagina.contains("fragments/modal-cancelamento-reserva :: modalCancelamentoReserva"));
+                assertTrue(Files.readString(TEMPLATES.resolve("biblioteca/acervo/catalogo.html"), StandardCharsets.UTF_8)
+                                .contains("fragments/modal-cancelamento-reserva :: modalCancelamentoReserva"));
+                conteudoFragmentos.append(modalReserva);
                 assertFalse(conteudoFragmentos.toString().contains("profileAvatarButton"));
                 assertFalse(conteudoFragmentos.toString().contains("avatarCropModal"));
 
@@ -752,7 +761,7 @@ class FrontendArchitectureTest {
                                 .count();
                 assertTrue(
                                 totalImports == modulos.size(),
-                                () -> "A entrada deve importar somente modulos da pagina: "
+                                () -> "A entrada deve importar somente os modulos previstos: "
                                                 + relativo(entrada));
 
                 Path template = TEMPLATES.resolve(nomeTemplate);

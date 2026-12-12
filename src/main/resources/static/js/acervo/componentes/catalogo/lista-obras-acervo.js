@@ -1,6 +1,6 @@
+import { obterAcaoReservaAcervo } from "../../regras/regras-reserva-acervo.js";
 import { escaparHtml } from "../../../compartilhado/utilitarios/textos.js";
 import {
-  calcularPaginacao,
   listarPaginasVisiveis,
   montarIdentificadorEdicao,
 } from "../../regras/regras-exibicao-acervo.js";
@@ -15,9 +15,13 @@ function criarListaObrasAcervo({
   botaoProximo,
   resumoPaginacao,
   aoReservar,
+  aoCancelar,
+  aoMudarPagina,
+  aoMudarTamanho,
 }) {
   let paginaAtual = 1;
-  let resultadosAtuais = [];
+  let totalPaginas = 1;
+  let carregando = false;
   const descricoesExpandidas = new Set();
 
   function criarDisponibilidade(obra) {
@@ -46,39 +50,22 @@ function criarListaObrasAcervo({
   }
 
   function criarAcao(obra) {
-    if (obra.status === "DISPONIVEL") {
-      return `
-        <button
-          type="button"
-          class="button-reserve"
-          data-obra-id="${escaparHtml(obra.id)}"
-        >
-          <i class="fa-regular fa-bookmark"></i>
-          <span>Reservar</span>
-        </button>
-      `;
-    }
-
-    const reservadaPeloUsuario =
-      obra.status === "RESERVADO" && obra.reservadaPeloUsuario;
-
-    return `
-      <button
-        type="button"
-        class="button-queue"
-        disabled
-        aria-disabled="true"
-      >
-        <i class="${
-          reservadaPeloUsuario
-            ? "fa-regular fa-bookmark"
-            : "fa-solid fa-ban"
-        }"></i>
-        ${reservadaPeloUsuario ? "Reservado" : "Indisponível"}
-      </button>
-    `;
+    const acao = obterAcaoReservaAcervo(obra);
+    const configuracao = {
+      reservar: ["button-reserve", "fa-regular fa-bookmark", "Reservar"],
+      cancelar: ["button-cancel-reservation", "fa-regular fa-circle-xmark", "Cancelar reserva"],
+      reservada: ["button-queue", "fa-regular fa-bookmark", "Reservado"],
+      verificar: ["button-queue", "fa-solid fa-rotate", "Verificar reserva"],
+      indisponivel: ["button-queue", "fa-solid fa-ban", "Indisponível"],
+    }[acao];
+    const habilitada = acao === "reservar" || acao === "cancelar";
+    return `<button type="button" class="${configuracao[0]}" data-obra-id="${escaparHtml(obra.id)}"
+      ${acao === "cancelar" ? 'aria-haspopup="dialog" aria-controls="reservationCancelModal" aria-label="' + escaparHtml("Cancelar reserva de " + obra.titulo) + '"' : ""}
+      ${habilitada ? "" : 'disabled aria-disabled="true"'}
+      ${acao === "verificar" ? 'title="Atualize a página para verificar suas reservas."' : ""}>
+      <i class="${configuracao[1]}" aria-hidden="true"></i><span>${configuracao[2]}</span>
+    </button>`;
   }
-
   function atualizarPaginacao(dados, possuiResultados) {
     if (
       !paginacao ||
@@ -238,60 +225,38 @@ function criarListaObrasAcervo({
     `;
   }
 
-  function renderizar(lista, { reiniciarPagina = false } = {}) {
-    resultadosAtuais = lista;
+  function renderizar(lista, { pagina = 0, tamanho = 12, totalItens = lista.length, totalPaginas: total = 1 } = {}) {
+    paginaAtual = pagina + 1;
+    totalPaginas = total;
     elementoLista.innerHTML = "";
-
-    if (reiniciarPagina) paginaAtual = 1;
-
-    const limite = Number(seletorItensPorPagina?.value ?? lista.length);
-    const dados = calcularPaginacao(lista.length, limite, paginaAtual);
-    paginaAtual = dados.paginaAtual;
-
-    atualizarPaginacao(dados, lista.length > 0);
-    elementoContador.textContent = `${lista.length} resultado${
-      lista.length !== 1 ? "s" : ""
-    } encontrado${lista.length !== 1 ? "s" : ""}`;
-
+    const visiveis = new Set(lista.map(obra => String(obra.id)));
+    for (const id of descricoesExpandidas) if (!visiveis.has(id)) descricoesExpandidas.delete(id);
+    atualizarPaginacao({ paginaAtual, totalPaginas }, totalItens > 0);
+    elementoContador.textContent = `${totalItens} resultado${totalItens !== 1 ? "s" : ""} encontrado${totalItens !== 1 ? "s" : ""}`;
     if (lista.length === 0) {
-      elementoLista.innerHTML = `
-        <div class="no-results">Nenhuma obra encontrada.</div>
-      `;
+      elementoLista.innerHTML = '<div class="no-results">Nenhuma obra encontrada.</div>';
       return;
     }
-
-    lista
-      .slice(dados.inicio, dados.fim)
-      .forEach((obra, indice) =>
-        elementoLista.insertAdjacentHTML(
-          "beforeend",
-          criarCard(obra, dados.inicio + indice + 1),
-        ),
-      );
-
+    lista.forEach((obra, indice) => elementoLista.insertAdjacentHTML("beforeend", criarCard(obra, pagina * tamanho + indice + 1)));
     requestAnimationFrame(atualizarDescricoesLongas);
   }
 
-  seletorItensPorPagina?.addEventListener("change", () => {
-    renderizar(resultadosAtuais, { reiniciarPagina: true });
-  });
+  function definirCarregando(valor) {
+    carregando = valor;
+    elementoLista.setAttribute?.("aria-busy", String(valor));
+    if (botaoAnterior) botaoAnterior.disabled = valor || paginaAtual === 1;
+    if (botaoProximo) botaoProximo.disabled = valor || paginaAtual === totalPaginas;
+  }
 
-  botaoAnterior?.addEventListener("click", () => {
-    paginaAtual -= 1;
-    renderizar(resultadosAtuais);
-  });
-
-  botaoProximo?.addEventListener("click", () => {
-    paginaAtual += 1;
-    renderizar(resultadosAtuais);
-  });
-
-  paginas?.addEventListener("click", (evento) => {
+  function navegar(pagina) {
+    if (!carregando && Number.isSafeInteger(pagina) && pagina >= 1 && pagina <= totalPaginas) aoMudarPagina?.(pagina - 1);
+  }
+  seletorItensPorPagina?.addEventListener("change", () => aoMudarTamanho?.(Number(seletorItensPorPagina.value)));
+  botaoAnterior?.addEventListener("click", () => navegar(paginaAtual - 1));
+  botaoProximo?.addEventListener("click", () => navegar(paginaAtual + 1));
+  paginas?.addEventListener("click", evento => {
     const botao = evento.target.closest("[data-pagina]");
-    if (!botao) return;
-
-    paginaAtual = Number(botao.dataset.pagina);
-    renderizar(resultadosAtuais);
+    if (botao) navegar(Number(botao.dataset.pagina));
   });
 
   elementoLista.addEventListener("click", async (evento) => {
@@ -314,6 +279,11 @@ function criarListaObrasAcervo({
       return;
     }
 
+    const botaoCancelar = evento.target.closest(".button-cancel-reservation");
+    if (botaoCancelar && !botaoCancelar.disabled) {
+      aoCancelar?.(botaoCancelar.dataset.obraId, botaoCancelar);
+      return;
+    }
     const botaoReserva = evento.target.closest(".button-reserve");
     if (botaoReserva && !botaoReserva.disabled) {
       await aoReservar?.(botaoReserva.dataset.obraId, botaoReserva);
@@ -324,7 +294,7 @@ function criarListaObrasAcervo({
     requestAnimationFrame(atualizarDescricoesLongas);
   });
 
-  return { atualizarDescricoesLongas, renderizar };
+  return { atualizarDescricoesLongas, renderizar, definirCarregando };
 }
 
 export { criarListaObrasAcervo };

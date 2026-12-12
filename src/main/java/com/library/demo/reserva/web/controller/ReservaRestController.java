@@ -1,6 +1,9 @@
 package com.library.demo.reserva.web.controller;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.CacheControl;
+import com.library.demo.reserva.aplicacao.dto.ReservaAcervoResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +43,13 @@ public class ReservaRestController {
     public List<ReservaResponse> listarMinhas() {
         Usuario usuario = usuarioAutenticado.obter();
         return reservaService.listarDoUsuario(usuario.getId());
+    }
+
+    @GetMapping("/minhas/no-acervo")
+    public ResponseEntity<List<ReservaAcervoResponse>> consultarNoAcervo(@RequestParam List<Long> obras) {
+        Usuario usuario = usuarioAutenticado.obter();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(reservaService.consultarNoAcervo(usuario.getId(), obras));
     }
 
     @PostMapping

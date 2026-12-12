@@ -14,7 +14,7 @@ test("consulta a coleção pública do acervo", async () => {
 
   globalThis.fetch = async (url) => {
     urlRecebida = String(url);
-    return new Response(JSON.stringify([{ id: 1, titulo: "Dom Casmurro" }]), {
+    return new Response(JSON.stringify({ itens: [{ id: 1, titulo: "Dom Casmurro" }], pagina: 0, tamanho: 12, totalItens: 1, totalPaginas: 1 }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
@@ -22,8 +22,9 @@ test("consulta a coleção pública do acervo", async () => {
 
   try {
     const obras = await listarObrasDoAcervo();
-    assert.equal(urlRecebida, "/api/acervo");
-    assert.equal(obras[0].titulo, "Dom Casmurro");
+    assert.equal(new URL(urlRecebida, "http://teste").pathname, "/api/acervo");
+    assert.equal(new URL(urlRecebida, "http://teste").searchParams.get("tamanho"), "12");
+    assert.equal(obras.itens[0].titulo, "Dom Casmurro");
   } finally {
     globalThis.fetch = fetchOriginal;
   }
@@ -70,4 +71,28 @@ test("preserva mensagem de negócio específica em respostas proibidas", () => {
   );
 
   assert.equal(mensagem, "A reserva pertence a outro usuário.");
+});
+
+test("página malformada não é confundida com uma lista vazia", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([]), { headers: { "Content-Type": "application/json" } });
+  try { await assert.rejects(listarObrasDoAcervo(), /página de acervo inválida/); }
+  finally { globalThis.fetch = original; }
+});
+
+test("serializa filtros, paginação e caracteres reservados sem montar SQL", async () => {
+  const original = globalThis.fetch;
+  let recebida;
+  globalThis.fetch = async url => {
+    recebida = new URL(url, "http://teste");
+    return new Response(JSON.stringify({ itens: [], pagina: 0, tamanho: 8, totalItens: 0, totalPaginas: 1 }),
+      { headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    await listarObrasDoAcervo({ tamanho: 8, termo: "100%_!", tipos: ["Livro"], periodos: ["2020+"], categorias: ["Histórico"] });
+    assert.equal(recebida.searchParams.get("termo"), "100%_!");
+    assert.equal(recebida.searchParams.get("tipos"), "LIVRO");
+    assert.equal(recebida.searchParams.get("periodos"), "2020+");
+    assert.equal(recebida.searchParams.get("categorias"), "Histórico");
+  } finally { globalThis.fetch = original; }
 });
