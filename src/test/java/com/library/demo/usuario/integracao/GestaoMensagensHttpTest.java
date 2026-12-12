@@ -20,6 +20,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import com.library.demo.suporte.BancoPostgresTeste;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
@@ -53,6 +56,11 @@ class GestaoMensagensHttpTest {
     private Biblioteca biblioteca;
     private MockHttpSession sessao;
     private CsrfToken csrf;
+
+    @DynamicPropertySource
+    static void postgresDescartavel(DynamicPropertyRegistry propriedades) {
+        BancoPostgresTeste.configurarSeInformado(propriedades);
+    }
 
     @BeforeEach void preparar() throws Exception {
         biblioteca = bibliotecaAtual.obter();
