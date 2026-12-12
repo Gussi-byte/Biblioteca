@@ -1,0 +1,38 @@
+/* Cards compactos: identidade centralizada, metadados legíveis e ações no mesmo eixo. */
+.admin-libraries__card { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 1rem; border: 1px solid var(--portal-border); border-radius: 1rem; min-width: 0; background: linear-gradient(145deg, var(--portal-surface), var(--portal-accent-soft)); box-shadow: 0 .35rem 1rem rgb(var(--portal-shadow) / .06); transition: border-color .18s, box-shadow .18s; }
+.admin-libraries__card:is(:hover, :focus-within) { border-color: var(--portal-accent-color); box-shadow: 0 .45rem 1.2rem rgb(var(--portal-shadow) / .1); }
+.admin-libraries__card:has(.admin-libraries__menu[open]) { z-index: 3; border-color: var(--portal-accent-color); }
+.admin-libraries__identity-art { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; border-radius: inherit; color: var(--portal-accent-color); opacity: .28; pointer-events: none; }
+.admin-libraries__card-top { display: flex; align-items: center; gap: .7rem; min-height: 1.75rem; margin-bottom: 1.05rem; }
+.admin-libraries__selection { width: 1.1rem; height: 1.1rem; margin: 0; flex: 0 0 auto; accent-color: var(--portal-accent-color); }
+.admin-libraries__favorite { display: grid; place-items: center; width: 2rem; height: 2rem; margin-inline-start: auto; padding: 0; border: 0; background: transparent; color: var(--portal-text); font-size: 1.15rem; }
+.admin-libraries__favorite:disabled { cursor: default; }
+.admin-libraries__tags { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .45rem; min-width: 0; }
+.admin-libraries__tags span { padding: .25rem .6rem; border-radius: .5rem; font-size: .74rem; line-height: 1.3; font-weight: 700; }
+.admin-libraries__tag--public { background: linear-gradient(135deg, #7c6295, #635077); color: #fff; }
+.admin-libraries__tag--private, .admin-libraries__tag--inactive { background: var(--portal-canvas); color: var(--portal-ink); border: 1px solid var(--portal-border); }
+.admin-libraries__tag--active { background: #dff0e5; color: #235c3b; }
+[data-portal-theme="dark"] .admin-libraries__tag--active { background: #223e31; color: #c0efd0; }
+.admin-libraries__card-heading { position: relative; isolation: isolate; margin-bottom: .9rem; padding: .65rem 1rem; }
+.admin-libraries__identity { min-width: 0; text-align: center; }
+.admin-libraries__card h4 { margin: 0; color: var(--portal-ink); font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
+.admin-libraries__card p { font-size: .9rem; line-height: 1.5; color: var(--portal-text); overflow-wrap: anywhere; }
+.admin-libraries__identity .admin-libraries__location { display: flex; align-items: baseline; justify-content: center; gap: .35rem; margin: .35rem 0 .45rem; font-size: .8rem; }
+.admin-libraries__location i { flex: 0 0 auto; color: var(--portal-accent-color); }
+.admin-libraries__type { display: inline-block; max-width: 100%; padding: .25rem .65rem; border-radius: 1rem; background: var(--portal-accent-soft); color: var(--portal-text); font-size: .75rem; line-height: 1.4; }
+.admin-libraries__owner { display: flex; align-items: baseline; justify-content: center; gap: .55rem; margin: auto 0 .65rem; padding-top: .15rem; text-align: center; }
+.admin-libraries__owner > i, .admin-libraries__updated > i { flex: 0 0 1rem; color: var(--portal-accent-color); }
+.admin-libraries__statistics { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 0; margin-bottom: .65rem; color: var(--portal-ink); }
+.admin-libraries__statistics > span { display: inline-flex; align-items: center; gap: .35rem; font-size: .84rem; white-space: nowrap; }
+.admin-libraries__statistics > span + span { margin-inline-start: .65rem; padding-inline-start: .65rem; border-inline-start: 1px solid var(--portal-border); }
+.admin-libraries__statistics i { margin-inline-end: .2rem; color: var(--portal-accent-color); }
+.admin-libraries__statistics strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.admin-libraries__card .admin-libraries__updated { display: flex; align-items: baseline; justify-content: center; gap: .5rem; margin: 0 0 .75rem; font-size: .79rem; text-align: center; }
+.admin-libraries__card-footer { display: flex; justify-content: center; margin-top: .1rem; padding-top: .65rem; border-top: 1px solid var(--portal-border); }
+@media (max-width: 40rem) {
+  .admin-libraries__card-top { margin-bottom: 1rem; }
+  .admin-libraries__card h4 { font-size: 1.08rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-libraries__card { transition: none; }
+}

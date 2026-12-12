@@ -46,3 +46,10 @@ test('página esvaziada por mudança externa não informa um número maior que o
   assert.match(texto, /Página fora do resultado atual: 0 bibliotecas exibidas de 1/);
   assert.doesNotMatch(texto, /Página 3 de 1/);
 });
+
+test('relatório identifica busca e ordenação efetivamente aplicadas', () => {
+  const texto = resumoRelatorio({ pagina: 0, paginas: 1, itens: [], total: 0 },
+    new URLSearchParams({ busca: '<img src=x>', ordem: 'RECENTES' }));
+  assert.match(texto, /Busca: <img src=x>/);
+  assert.match(texto, /Ordenação: atualização mais recente/);
+});

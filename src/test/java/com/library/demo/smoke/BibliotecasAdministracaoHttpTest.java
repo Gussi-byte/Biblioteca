@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.biblioteca.aplicacao.ConsultaBibliotecasAdministracaoService;
+import com.library.demo.biblioteca.aplicacao.dto.OrdenacaoBibliotecas;
 import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca;
 import com.library.demo.biblioteca.persistencia.BibliotecaRepository;
@@ -87,7 +88,7 @@ class BibliotecasAdministracaoHttpTest {
             .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(jsonPath("$.itens").isArray())
             .andExpect(jsonPath("$.itens[0].email").doesNotExist())
-            .andExpect(jsonPath("$.itens[0].descricao").doesNotExist());
+            .andExpect(jsonPath("$.resumo.total").isNumber());
         jdbc.update("update usuarios set ativo = false where id = 910001");
         entidades.clear();
         mvc.perform(get(ROTA).session(sessao(910001))).andExpect(status().isForbidden());
@@ -111,14 +112,14 @@ class BibliotecasAdministracaoHttpTest {
         var ids = new HashSet<Long>();
         long total = bibliotecas.count();
         for (int pagina = 0; pagina < total; pagina++) {
-            var resultado = consulta.consultar(autenticacao, pagina, 1, null, null);
+            var resultado = consulta.consultar(autenticacao, pagina, 1, null, null, "", OrdenacaoBibliotecas.NOME_ASC);
             assertEquals(total, resultado.total());
             assertEquals(total, resultado.paginas());
             assertEquals(1, resultado.itens().size());
             assertTrue(ids.add(resultado.itens().getFirst().id()), "Uma instituição apareceu em duas páginas.");
         }
         assertEquals(total, ids.size());
-        assertEquals(0, consulta.consultar(autenticacao, (int) total, 1, null, null).itens().size());
+        assertEquals(0, consulta.consultar(autenticacao, (int) total, 1, null, null, "", OrdenacaoBibliotecas.NOME_ASC).itens().size());
     }
 
     @Test
@@ -127,10 +128,10 @@ class BibliotecasAdministracaoHttpTest {
         entidades.flush();
         entidades.clear();
         try (var captura = ContadorConsultasSql.iniciar()) {
-            var pagina = consulta.consultar(autenticacao(910001), 0, 12, null, null);
+            var pagina = consulta.consultar(autenticacao(910001), 0, 12, null, null, "", OrdenacaoBibliotecas.NOME_ASC);
             assertEquals(12, pagina.itens().size());
             var leituras = captura.consultas().stream().filter(sql -> sql.contains(" from bibliotecas ")).toList();
-            assertEquals(2, leituras.size(), "Uma consulta paginada e uma contagem; sem N+1.");
+            assertEquals(3, leituras.size(), "Uma consulta paginada, uma contagem e um resumo; sem N+1.");
             assertTrue(leituras.stream().anyMatch(sql -> sql.contains("fetch first") || sql.contains("limit")));
         }
     }
@@ -139,7 +140,8 @@ class BibliotecasAdministracaoHttpTest {
     void parametrosInvalidosNaoAmpliamConsulta() throws Exception {
         for (String[] caso : List.of(new String[]{"pagina", "-1"}, new String[]{"pagina", "2147483647"},
                 new String[]{"tamanho", "0"}, new String[]{"tamanho", "25"},
-                new String[]{"visibilidade", "PUBLICA' OR 1=1"}, new String[]{"ativa", "desconhecida"})) {
+                new String[]{"visibilidade", "PUBLICA' OR 1=1"}, new String[]{"ativa", "desconhecida"}, new String[]{"ordem", "nome;delete"},
+                new String[]{"busca", "x".repeat(121)})) {
             mvc.perform(get(ROTA).session(sessao(910001)).param(caso[0], caso[1]))
                 .andExpect(status().isBadRequest());
         }
@@ -149,7 +151,7 @@ class BibliotecasAdministracaoHttpTest {
     void resultadoVazioPreservaMetadadosDePaginacao() {
         publica.desativar();
         entidades.flush();
-        var resultado = consulta.consultar(autenticacao(910001), 0, 12, VisibilidadeBiblioteca.PRIVADA, true);
+        var resultado = consulta.consultar(autenticacao(910001), 0, 12, VisibilidadeBiblioteca.PRIVADA, true, "", OrdenacaoBibliotecas.NOME_ASC);
         assertEquals(0, resultado.total());
         assertEquals(1, resultado.paginas());
         assertTrue(resultado.itens().isEmpty());
@@ -164,6 +166,52 @@ class BibliotecasAdministracaoHttpTest {
         assertTrue(html.contains("data-libraries-pagination"));
         assertFalse(html.contains("admin-status-bibliotecas"));
         assertFalse(html.contains("conta910002@teste.local"));
+    }
+
+
+    @Test
+    void buscaPorCidadeOuNomeSemInterpretarCuringas() throws Exception {
+        publica.atualizarDadosPublicos("Acervo de estudo", "Rua de teste", "Recife", "Brasil");
+        publica.alterarNome("Biblioteca 100%_!");
+        entidades.flush();
+        mvc.perform(get(ROTA).session(sessao(910001)).param("busca", "  RECIFE  "))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.itens[0].id").value(publica.getId()))
+            .andExpect(jsonPath("$.itens[0].descricao").value("Acervo de estudo"))
+            .andExpect(jsonPath("$.itens[0].localizacao").value("Rua de teste"));
+        mvc.perform(get(ROTA).session(sessao(910001)).param("busca", "%_!"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(get(ROTA).session(sessao(910001)).param("busca", "' OR 1=1 --"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void resumoDaRedeNaoMudaComFiltroOuPaginaVazia() {
+        var completo = consulta.consultar(autenticacao(910001), 0, 12, null, null, "", OrdenacaoBibliotecas.NOME_ASC);
+        var filtrado = consulta.consultar(autenticacao(910001), 0, 1, VisibilidadeBiblioteca.PRIVADA, false, "", OrdenacaoBibliotecas.NOME_ASC);
+        var vazio = consulta.consultar(autenticacao(910001), 0, 12, null, null, "sem-resultados-xx", OrdenacaoBibliotecas.RECENTES);
+        assertEquals(completo.resumo(), filtrado.resumo());
+        assertEquals(completo.resumo(), vazio.resumo());
+        assertEquals(0, vazio.total());
+        assertTrue(completo.resumo().total() >= 3);
+        assertEquals(completo.resumo().total(), completo.resumo().publicas() + completo.resumo().privadas());
+        assertEquals(completo.resumo().total(), completo.resumo().ativas() + completo.resumo().inativas());
+        assertEquals(1, filtrado.total());
+    }
+
+    @Test
+    void ordenacoesUsamCamposPermitidosEDesempateEstavel() {
+        publica.alterarNome("ZZZ Biblioteca");
+        privada.alterarNome("AAA Biblioteca");
+        entidades.flush();
+        var asc = consulta.consultar(autenticacao(910001), 0, 1, null, null, "", OrdenacaoBibliotecas.NOME_ASC);
+        var desc = consulta.consultar(autenticacao(910001), 0, 1, null, null, "", OrdenacaoBibliotecas.NOME_DESC);
+        assertEquals(privada.getId(), asc.itens().getFirst().id());
+        assertEquals(publica.getId(), desc.itens().getFirst().id());
+        jdbc.update("update bibliotecas set atualizado_em = ? where id = ?", java.time.LocalDateTime.of(2099, 1, 1, 12, 0), privada.getId());
+        entidades.clear();
+        var recente = consulta.consultar(autenticacao(910001), 0, 1, null, null, "", OrdenacaoBibliotecas.RECENTES);
+        assertEquals(privada.getId(), recente.itens().getFirst().id());
     }
 
     private UsernamePasswordAuthenticationToken autenticacao(long id) {

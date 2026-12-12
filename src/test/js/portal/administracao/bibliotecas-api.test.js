@@ -5,7 +5,7 @@ import { consultarBibliotecas } from '../../../../main/resources/static/js/porta
 import { desenharBibliotecas } from '../../../../main/resources/static/js/portal/administracao/bibliotecas/apresentacao.js';
 
 const item = { id: 1, nome: 'Biblioteca', visibilidade: 'PRIVADA', ativa: false, cidade: 'Recife', pais: 'Brasil' };
-const pagina = () => ({ itens: [item], pagina: 0, tamanho: 12, total: 1, paginas: 1 });
+const pagina = () => ({ itens: [item], pagina: 0, tamanho: 12, total: 1, paginas: 1, resumo: { total: 3, publicas: 2, privadas: 1, ativas: 2, inativas: 1 } });
 const resposta = dados => new Response(JSON.stringify(dados), { headers: { 'Content-Type': 'application/json' } });
 async function usandoFetch(fetchTeste, tarefa) {
   const anterior = globalThis.fetch;
@@ -20,10 +20,12 @@ test('envia filtros parametrizados e exige leitura sem cache com sessão', async
     assert.equal(consulta.searchParams.get('visibilidade'), 'PRIVADA');
     assert.equal(consulta.searchParams.get('ativa'), 'false');
     assert.equal(consulta.searchParams.get('tamanho'), '12');
+    assert.equal(consulta.searchParams.get('busca'), '100%_!');
+    assert.equal(consulta.searchParams.get('ordem'), 'RECENTES');
     assert.equal(opcoes.credentials, 'same-origin');
     assert.equal(opcoes.cache, 'no-store');
     return resposta(pagina());
-  }, async () => assert.equal((await consultarBibliotecas({ visibilidade: 'PRIVADA', ativa: 'false' })).itens.length, 1));
+  }, async () => assert.equal((await consultarBibliotecas({ visibilidade: 'PRIVADA', ativa: 'false', busca: ' 100%_! ', ordem: 'RECENTES' })).itens.length, 1));
 });
 
 test('lista vazia legítima mantém total zero', async () => {
@@ -53,7 +55,10 @@ test('rede indisponível e HTML de erro não viram listas vazias nem mensagens H
 test('JSON inválido, página divergente e tipos inesperados não são renderizados', async () => {
   for (const dados of [null, {}, { ...pagina(), pagina: 1 }, { ...pagina(), total: -1 },
     { ...pagina(), itens: [{ ...item, ativa: 'false' }] },
-    { ...pagina(), itens: Array(13).fill(item) }]) {
+    { ...pagina(), itens: Array(13).fill(item) }, { ...pagina(), resumo: null },
+    { ...pagina(), resumo: { ...pagina().resumo, total: -1 } },
+    { ...pagina(), resumo: { ...pagina().resumo, publicas: 0 } },
+    { ...pagina(), itens: [{ ...item, descricao: {} }] }]) {
     await usandoFetch(async () => resposta(dados), async () => {
       await assert.rejects(consultarBibliotecas(), /listagem inválida/);
     });
@@ -64,16 +69,30 @@ test('JSON inválido, página divergente e tipos inesperados não são renderiza
 });
 
 test('nome e localização são texto literal; não há criação de markup a partir dos dados', () => {
-  const elemento = tag => ({ tag, children: [], textContent: '', setAttribute() {}, append(...filhos) { this.children.push(...filhos); } });
-  const doc = { createElement: elemento, createDocumentFragment: () => elemento('fragment') };
+  const elemento = tag => ({ tag, children: [], textContent: '', setAttribute(nome, valor) { (this.attributes ??= {})[nome] = valor; }, append(...filhos) { this.children.push(...filhos); } });
+  const doc = { createElement: elemento, createElementNS: (_namespace, tag) => elemento(tag), createDocumentFragment: () => elemento('fragment') };
   const lista = { ownerDocument: doc, replaceChildren(filhos) { this.fragmento = filhos; } };
   const nome = '<img src=x onerror=alert(1)>';
   desenharBibliotecas(lista, [{ ...item, nome, cidade: '<script>cidade</script>' }]);
   const card = lista.fragmento.children[0];
-  assert.equal(card.children[1].children[1].textContent, nome);
-  assert.equal(card.children[2].textContent, '<script>cidade</script> · Brasil');
-  assert.equal(card.children[0].children[0].textContent, 'Privada');
-  assert.equal(card.children[0].children[1].textContent, 'Inativa');
+  const elementos = [];
+  const percorrer = elemento => { elementos.push(elemento); elemento.children.forEach(percorrer); };
+  percorrer(card);
+  assert.equal(elementos.find(e => e.tag === 'h4').textContent, nome);
+  assert.ok(elementos.some(e => e.tag === 'span' && e.textContent === '<script>cidade</script> · Brasil'));
+  assert.ok(elementos.some(e => e.textContent === 'Privada'));
+  assert.ok(elementos.some(e => e.textContent === 'Inativa'));
+  const arte = elementos.find(e => e.tag === 'svg' && e.attributes?.class === 'admin-libraries__identity-art');
+  assert.ok(arte);
+  assert.equal(arte.attributes['aria-hidden'], 'true');
+  assert.ok(!elementos.some(e => e.className === 'admin-libraries__books-icon'));
+  const menu = elementos.find(e => e.tag === 'details');
+  assert.equal(menu.children[0].tag, 'summary');
+  const acoes = menu.children[1].children.filter(e => e.tag === 'button');
+  assert.equal(acoes.length, 6);
+  assert.equal(acoes[0].children[1].textContent, 'Ver detalhes');
+  assert.equal(acoes[0].disabled, false);
+  assert.ok(acoes.slice(1).every(e => e.disabled && e.children.at(-1).textContent === 'Em breve'));
 });
 
 

@@ -1,3 +1,8 @@
+@import "./bibliotecas/diretorio.css";
+@import "./bibliotecas/metricas.css";
+@import "./bibliotecas/cards.css";
+@import "./bibliotecas/acoes.css";
+@import "./bibliotecas/detalhes.css";
 /* Módulo administrativo de leitura. Tokens do portal preservam contraste claro/escuro. */
 .admin-libraries { display: grid; gap: 1.25rem; min-width: 0; }
 .admin-libraries[hidden] { display: none; }
@@ -10,58 +15,31 @@
 .admin-libraries__banner h2 { color: #fff; margin: .5rem 0; font-size: clamp(1.6rem, 2.7vw, 2.65rem); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
 .admin-libraries__banner p { margin: 0; max-width: 52ch; color: #e0dfe7; font-size: .95rem; }
 .admin-libraries__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; flex: 0 1 27rem; gap: .65rem; margin-bottom: -.375rem; }
-.admin-libraries__content { padding: clamp(1rem, 2vw, 1.75rem); border: 1px solid var(--portal-border); border-radius: var(--portal-radius-md); background: linear-gradient(145deg, var(--portal-surface) 20%, var(--portal-accent-soft)); min-width: 0; }
-.admin-libraries__heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
-.admin-libraries__heading h3 { margin: 0; padding: .6rem .85rem; border: 1px solid #9581aa; border-radius: .65rem; background: linear-gradient(135deg, #51405f, #2d303b); color: #faf7ff; font-size: .8rem; font-weight: 800; letter-spacing: .085em; line-height: 1.4; text-transform: uppercase; }
-.admin-libraries__heading span, .admin-libraries__status { color: var(--portal-text); font-size: .9rem; }
-.admin-libraries__filters { display: flex; gap: 1rem; margin-top: 1.25rem; }
-.admin-libraries__filters label { display: grid; gap: .45rem; flex: 1; max-width: 18rem; min-width: 0; font-size: .9rem; font-weight: 650; color: var(--portal-ink); }
-.admin-libraries__filters select { width: 100%; padding: .7rem; border: 1px solid var(--portal-border); border-radius: .65rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; }
-.admin-libraries__status { margin: 1rem 0; }
-.admin-libraries__status:empty { display: none; }
-.admin-libraries__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
-.admin-libraries__card { display: flex; flex-direction: column; padding: 1.1rem; border: 1px solid var(--portal-border); border-radius: 1rem; background: var(--portal-surface); min-width: 0; box-shadow: 0 .3rem 1rem rgb(var(--portal-shadow) / .04); }
-.admin-libraries__card-heading { display: flex; align-items: center; gap: .75rem; }
-.admin-libraries__card-heading i { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--portal-surface); color: var(--portal-accent-color); }
-.admin-libraries__card h4 { margin: 0; color: var(--portal-ink); font-size: 1.05rem; overflow-wrap: anywhere; }
-.admin-libraries__card p { font-size: .9rem; color: var(--portal-text); overflow-wrap: anywhere; }
-.admin-libraries__tags { display: inline-flex; align-self: end; align-items: center; flex-wrap: wrap; max-width: 100%; margin-bottom: 1rem; padding: .35rem .15rem; border: 1px solid #a28ab9; border-radius: .6rem; background: linear-gradient(135deg, #51415f, #292f38); box-shadow: 0 .2rem .6rem #1d162426, inset 0 1px 0 #ffffff18; }
-.admin-libraries__tags span { padding: .05rem .6rem; color: #f7f2fc; font-size: .73rem; line-height: 1.5; font-weight: 750; }
-.admin-libraries__tags span + span { border-inline-start: 1px solid #d5c3e766; }
-.admin-libraries__pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; color: var(--portal-text); font-size: .85rem; }
-.admin-libraries__pagination[hidden] { display: none; }
-.admin-libraries__pagination button { min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid var(--portal-border); border-radius: .6rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; cursor: pointer; }
-.admin-libraries__pagination button:hover:not(:disabled) { background: var(--portal-canvas); }
-.admin-libraries__pagination button:disabled { opacity: .5; cursor: default; }
-.admin-libraries :is(button, select):focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+
 @media (max-width: 56rem) {
   .admin-libraries__banner { flex-direction: column; align-items: stretch; }
   .admin-libraries__copy { flex-basis: auto; }
   .admin-libraries__actions { flex-basis: auto; width: 100%; max-width: 27rem; }
 }
 @media (max-width: 40rem) {
-  .admin-libraries__banner { flex-direction: column; align-items: stretch; gap: 1rem; }
+  .admin-libraries__banner { gap: 1rem; }
   .admin-libraries__actions { max-width: none; margin-bottom: 0; }
   .admin-libraries__art { max-height: 3.5rem; opacity: .16; }
   .admin-libraries__art--base { max-height: 1.75rem; opacity: .12; }
-  .admin-libraries__filters { gap: .65rem; }
-  .admin-libraries__list { grid-template-columns: minmax(0, 1fr); }
-  .admin-libraries__pagination { justify-content: center; }
 }
-
 @media print {
   body.admin-libraries-print > :not(main):not(script),
   body.admin-libraries-print main.admin-hub > :not([data-admin-panel="bibliotecas"]) { display: none !important; }
   body.admin-libraries-print main.admin-hub { width: 100%; max-width: none; margin: 0; padding: 0; }
   .admin-libraries--printing { display: grid; gap: .75rem; color: #20272f; font-size: 10pt; }
   .admin-libraries--printing > * { opacity: 1 !important; transform: none !important; animation: none !important; }
-  .admin-libraries--printing :is(.admin-libraries__actions, .admin-libraries__art, .admin-libraries__filters, .admin-libraries__pagination) { display: none !important; }
+  .admin-libraries--printing :is(.admin-libraries__actions, .admin-libraries__art, .admin-libraries__directory, .admin-libraries__pagination, .admin-libraries__card-footer, .admin-libraries__dialog, .admin-libraries__selection, .admin-libraries__favorite) { display: none !important; }
   .admin-libraries--printing .admin-libraries__banner { display: block; padding: .5rem 0; border: 0; background: white; color: #20272f; }
   .admin-libraries--printing .admin-libraries__banner :is(h2, p, .admin-banner-eyebrow) { color: #20272f; }
   .admin-libraries--printing .admin-libraries__print-summary { display: block; margin: 0; font-size: 9pt; }
   .admin-libraries--printing .admin-libraries__content { padding: .75rem; background: white; }
   .admin-libraries--printing .admin-libraries__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .admin-libraries--printing .admin-libraries__card { break-inside: avoid; box-shadow: none; background: white; }
-  .admin-libraries--printing :is(.admin-libraries__heading h3, .admin-libraries__tags, .admin-libraries__tags span) { background: white; color: #20272f; border-color: #737c85; box-shadow: none; }
+  .admin-libraries--printing :is(.admin-libraries__heading-label, .admin-libraries__tags, .admin-libraries__tags span) { background: white; color: #20272f; border-color: #737c85; box-shadow: none; }
   .admin-libraries--printing :is(h4, p, [data-libraries-total]) { color: #20272f; }
 }

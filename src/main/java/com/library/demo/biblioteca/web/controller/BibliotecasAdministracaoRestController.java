@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.library.demo.biblioteca.aplicacao.ConsultaBibliotecasAdministracaoService;
 import com.library.demo.biblioteca.aplicacao.dto.BibliotecasAdministracaoResponse;
 import com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca;
+import com.library.demo.biblioteca.aplicacao.dto.OrdenacaoBibliotecas;
 
 /** Leitura restrita à administração global, sem alterar bibliotecas ou vínculos. */
 @RestController
@@ -27,8 +28,10 @@ public class BibliotecasAdministracaoRestController {
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "12") int tamanho,
             @RequestParam(required = false) VisibilidadeBiblioteca visibilidade,
-            @RequestParam(required = false) Boolean ativa) {
+            @RequestParam(required = false) Boolean ativa,
+            @RequestParam(defaultValue = "") String busca,
+            @RequestParam(defaultValue = "NOME_ASC") OrdenacaoBibliotecas ordem) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(consulta.consultar(autenticacao, pagina, tamanho, visibilidade, ativa));
+                .body(consulta.consultar(autenticacao, pagina, tamanho, visibilidade, ativa, busca, ordem));
     }
 }

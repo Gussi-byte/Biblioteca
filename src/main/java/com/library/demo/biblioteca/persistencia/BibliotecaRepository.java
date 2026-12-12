@@ -15,8 +15,6 @@ import com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca;
 /** Acesso às instituições cadastradas e à biblioteca selecionável por slug. */
 public interface BibliotecaRepository extends JpaRepository<Biblioteca, Long> {
 
-    Optional<Biblioteca> findBySlug(String slug);
-
     Optional<Biblioteca> findBySlugAndAtivaTrue(String slug);
 
     Optional<Biblioteca> findBySlugAndAtivaTrueAndVisibilidade(
@@ -31,9 +29,18 @@ public interface BibliotecaRepository extends JpaRepository<Biblioteca, Long> {
             select b from Biblioteca b
             where (:visibilidade is null or b.visibilidade = :visibilidade)
               and (:ativa is null or b.ativa = :ativa)
+              and (lower(b.nome) like :busca escape '!' or lower(coalesce(b.cidade, '')) like :busca escape '!')
             """)
     Page<Biblioteca> consultarAdministracao(@Param("visibilidade") VisibilidadeBiblioteca visibilidade,
-            @Param("ativa") Boolean ativa, Pageable pagina);
+            @Param("ativa") Boolean ativa, @Param("busca") String busca, Pageable pagina);
 
-    boolean existsBySlug(String slug);
+    /** Totais da rede inteira, sem carregar entidades nem variar com a página filtrada. */
+    @Query("""
+            select count(b) as total,
+                   coalesce(sum(case when b.visibilidade = :publica then 1 else 0 end), 0) as publicas,
+                   coalesce(sum(case when b.ativa = true then 1 else 0 end), 0) as ativas
+            from Biblioteca b
+            """)
+    ResumoBibliotecas resumirAdministracao(@Param("publica") VisibilidadeBiblioteca publica);
+
 }

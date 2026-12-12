@@ -28,17 +28,74 @@
   </header>
   <p class="admin-libraries__print-summary" data-libraries-print-summary></p>
   <section class="admin-libraries__content" aria-labelledby="libraries-heading">
-    <div class="admin-libraries__heading"><h3 id="libraries-heading">Bibliotecas cadastradas</h3><span data-libraries-total></span></div>
-    <form class="admin-libraries__filters" data-libraries-filters>
-      <label for="libraries-visibility">Visibilidade<select id="libraries-visibility" name="visibilidade"><option value="">Todas</option><option value="PUBLICA">Públicas</option><option value="PRIVADA">Privadas</option></select></label>
-      <label for="libraries-active">Situação<select id="libraries-active" name="ativa"><option value="">Todas</option><option value="true">Ativas</option><option value="false">Inativas</option></select></label>
+    <form class="admin-libraries__directory" data-libraries-filters>
+      <div class="admin-libraries__toolbar">
+        <div class="admin-libraries__heading"><div class="admin-libraries__heading-label"><span class="admin-libraries__heading-icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><h3 id="libraries-heading">Bibliotecas cadastradas</h3></div></div>
+        <div class="admin-libraries__search">
+          <label class="admin-libraries__screen-reader" for="libraries-search">Buscar bibliotecas por nome ou cidade</label>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="libraries-search" type="search" name="busca" maxlength="120" placeholder="Buscar por nome ou cidade" autocomplete="off">
+          <button type="submit" aria-label="Buscar bibliotecas"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <button class="admin-libraries__requests" type="button" disabled aria-describedby="libraries-requests-note"><i class="fa-regular fa-bell" aria-hidden="true"></i>Solicitações pendentes<span>Em breve</span></button>
+        <span id="libraries-requests-note" class="admin-libraries__screen-reader">A consulta de solicitações será disponibilizada com o envio de pedidos de criação.</span>
+      </div>
+      <div class="admin-libraries__controls">
+        <div class="admin-libraries__filters">
+          <label for="libraries-visibility"><span><i class="fa-regular fa-eye" aria-hidden="true"></i>Visibilidade</span><select id="libraries-visibility" name="visibilidade"><option value="">Todas</option><option value="PUBLICA">Públicas</option><option value="PRIVADA">Privadas</option></select></label>
+          <label for="libraries-active"><span><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>Situação</span><select id="libraries-active" name="ativa"><option value="">Todas</option><option value="true">Ativas</option><option value="false">Inativas</option></select></label>
+          <label for="libraries-sort"><span><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>Ordenar por</span><select id="libraries-sort" name="ordem"><option value="NOME_ASC">Nome: A a Z</option><option value="NOME_DESC">Nome: Z a A</option><option value="RECENTES">Atualização mais recente</option></select></label>
+        </div>
+        <div class="admin-libraries__metrics-layout">
+          <div class="admin-libraries__metrics" role="group" aria-label="Totais da rede, independentes dos filtros">
+            <div class="admin-libraries__metric"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Total<strong data-libraries-metric="total">—</strong></span></div>
+            <div class="admin-libraries__metric"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>Públicas<strong data-libraries-metric="publicas">—</strong></span></div>
+            <div class="admin-libraries__metric"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Privadas<strong data-libraries-metric="privadas">—</strong></span></div>
+            <div class="admin-libraries__metric"><i class="fa-regular fa-circle-play" aria-hidden="true"></i><span>Ativas<strong data-libraries-metric="ativas">—</strong></span></div>
+            <div class="admin-libraries__metric"><i class="fa-regular fa-circle-pause" aria-hidden="true"></i><span>Inativas<strong data-libraries-metric="inativas">—</strong></span></div>
+            <svg class="admin-libraries__metrics-art admin-libraries__metrics-art--slot" width="0" height="0" viewBox="0 0 160 88" aria-hidden="true" focusable="false">
+              <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 62h24l18-18h36l18-18h46M20 20h28l16 16h42l18 18h24M8 78h36l16-16h30l18 16h42"/>
+                <rect x="69" y="16" width="26" height="26" rx="7"/><rect x="76" y="23" width="12" height="12" rx="3"/>
+                <circle cx="20" cy="20" r="3"/><circle cx="148" cy="54" r="3"/><circle cx="32" cy="62" r="3"/>
+              </g>
+            </svg>
+          </div>
+          <svg class="admin-libraries__metrics-art admin-libraries__metrics-art--wide" width="0" height="0" viewBox="0 0 360 76" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 38h42l22-22h54l22 22h58l22-22h68l22 22h42M20 60h64l18-18h34M164 60h50l18-18h48l18 18h46M54 6h38l14 14h26M252 4h42l14 14h46"/>
+              <rect x="151" y="16" width="34" height="34" rx="9"/><rect x="161" y="26" width="14" height="14" rx="4"/>
+              <circle cx="4" cy="38" r="3"/><circle cx="84" cy="60" r="3"/><circle cx="252" cy="4" r="3"/><circle cx="344" cy="60" r="3"/>
+            </g>
+          </svg>
+        </div>
+      </div>
     </form>
+    <p class="admin-libraries__result" data-libraries-total></p>
     <p class="admin-libraries__status" role="status" aria-live="polite" data-libraries-status>Abra esta seção para consultar as bibliotecas.</p>
     <div class="admin-libraries__list" data-libraries-list></div>
     <nav class="admin-libraries__pagination" aria-label="Páginas de bibliotecas" data-libraries-pagination hidden>
       <button type="button" data-libraries-prev>Anterior</button><span data-libraries-page></span><button type="button" data-libraries-next>Próxima</button>
     </nav>
   </section>
+  <dialog class="admin-libraries__dialog" aria-labelledby="library-details-title" data-libraries-dialog>
+    <header class="admin-libraries__dialog-heading">
+      <span class="admin-libraries__dialog-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+      <div class="admin-libraries__dialog-title"><p>Informações da biblioteca</p><h3 id="library-details-title" data-library-detail="nome">Biblioteca</h3></div>
+      <form method="dialog"><button type="submit" aria-label="Fechar detalhes"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></form>
+    </header>
+    <div class="admin-libraries__dialog-body">
+      <p class="admin-libraries__dialog-description" data-library-detail="descricao"></p>
+      <dl class="admin-libraries__details">
+        <div><dt><i class="fa-solid fa-globe" aria-hidden="true"></i>Visibilidade</dt><dd data-library-detail="visibilidade"></dd></div>
+        <div><dt><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Situação</dt><dd data-library-detail="ativa"></dd></div>
+        <div><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Cidade e país</dt><dd data-library-detail="cidade"></dd></div>
+        <div><dt><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>Endereço</dt><dd data-library-detail="localizacao"></dd></div>
+        <div><dt><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Cadastrada em</dt><dd data-library-detail="criadoEm"></dd></div>
+        <div><dt><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Última atualização</dt><dd data-library-detail="atualizadoEm"></dd></div>
+      </dl>
+    </div>
+  </dialog>
 </th:block>
 </body>
 </html>
