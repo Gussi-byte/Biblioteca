@@ -141,7 +141,7 @@ class ApplicationContextTest {
         private String versaoAplicacao;
 
         @Test
-        void flywayDeveAplicarTodasAsMigracoesAteV18() {
+        void flywayDeveAplicarTodasAsMigracoesAteV19() {
                 Integer migracoesAplicadas = jdbc.queryForObject(
                                 "select count(*) from \"flyway_schema_history\" "
                                                 + "where \"success\" = true and \"version\" is not null",
@@ -152,8 +152,8 @@ class ApplicationContextTest {
                                                 + "order by \"installed_rank\" desc limit 1",
                                 String.class);
 
-                assertEquals(18, migracoesAplicadas);
-                assertEquals("18", versaoAtual);
+                assertEquals(19, migracoesAplicadas);
+                assertEquals("19", versaoAtual);
         }
 
         @Test

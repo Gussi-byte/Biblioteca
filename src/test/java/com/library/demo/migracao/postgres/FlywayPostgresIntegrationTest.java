@@ -8,8 +8,11 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+
+import com.library.demo.suporte.BancoPostgresTeste;
 
 /**
  * Confirma que as migrations e o mapeamento JPA são válidos no mesmo banco
@@ -30,6 +33,7 @@ import org.springframework.test.context.DynamicPropertySource;
                 "spring.security.oauth2.client.registration.google.client-id=test-client-id",
                 "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
 })
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class FlywayPostgresIntegrationTest {
 
         @Autowired
@@ -37,18 +41,7 @@ class FlywayPostgresIntegrationTest {
 
         @DynamicPropertySource
         static void configurarPostgres(DynamicPropertyRegistry propriedades) {
-                propriedades.add(
-                                "spring.datasource.url",
-                                () -> System.getenv("TEST_POSTGRES_URL"));
-                propriedades.add(
-                                "spring.datasource.username",
-                                () -> System.getenv("TEST_POSTGRES_USERNAME"));
-                propriedades.add(
-                                "spring.datasource.password",
-                                () -> System.getenv("TEST_POSTGRES_PASSWORD"));
-                propriedades.add(
-                                "spring.datasource.driver-class-name",
-                                () -> "org.postgresql.Driver");
+                BancoPostgresTeste.configurarSeInformado(propriedades);
         }
 
         @Test
@@ -57,7 +50,7 @@ class FlywayPostgresIntegrationTest {
                 Integer migracoes = jdbc.queryForObject(
                                 "select count(*) from flyway_schema_history "
                                                 + "where version in ('1', '2', '3', '4', '5', '6', "
-                                                + "'7', '8', '9', '10', '11', '12', '13', '14', '15', '16') "
+                                                + "'7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19') "
                                                 + "and success = true",
                                 Integer.class);
                 String tabelaObras = jdbc.queryForObject(
@@ -114,7 +107,7 @@ class FlywayPostgresIntegrationTest {
                                                 + "'cidade', 'pais')",
                                 Integer.class);
 
-                assertEquals(16, migracoes);
+                assertEquals(19, migracoes);
                 assertEquals("preferencias_portal_usuario", jdbc.queryForObject(
                                 "select to_regclass('public.preferencias_portal_usuario')::text", String.class));
                 assertEquals("obras", tabelaObras);
