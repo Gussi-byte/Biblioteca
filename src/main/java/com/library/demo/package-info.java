@@ -1,5 +1,5 @@
 /**
- * Ponto de entrada da aplicação Biblioteca Municipal e raiz dos módulos de
+ * Ponto de entrada do Portal da Biblioteca e raiz dos módulos de
  * domínio, infraestrutura e recursos compartilhados.
  */
 package com.library.demo;
