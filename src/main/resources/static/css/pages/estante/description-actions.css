@@ -139,3 +139,11 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(31, 111, 85, 0.18);
 }
+
+.availability-btn[data-status="DESCONHECIDO"]:not(:disabled):hover {
+  color: var(--theme-on-primary, #fff);
+}
+
+.availability-btn[data-acao="verificar"]:focus-visible {
+  outline-color: var(--theme-focus, var(--green-dark));
+}

@@ -1,3 +1,4 @@
+import { resumirDisponibilidadeFisica } from "./regras-exibicao-acervo.js";
 import { obterIdsDeObrasReservadas } from "../../reserva/regras/regras-reservas.js";
 
 /** Vincula somente as reservas ativas retornadas para a sessão e biblioteca atuais. */
@@ -32,4 +33,11 @@ export function obterAcaoReservaAcervo(obra) {
       && Number.isSafeInteger(Number(reserva.id)) && Number(reserva.id) > 0 ? "cancelar" : "reservada";
   }
   return obra.status === "DISPONIVEL" ? "reservar" : "indisponivel";
+}
+
+/** Na estante, a ação pessoal também exige disponibilidade física confirmada. */
+export function obterAcaoReservaEstante(obra) {
+  const acao = obterAcaoReservaAcervo(obra);
+  return acao === "reservar" && !resumirDisponibilidadeFisica(obra?.disponibilidade).podeReservar
+    ? "indisponivel" : acao;
 }
