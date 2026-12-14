@@ -1,9 +1,7 @@
--- Diagnóstico somente de leitura. Não consulta senhas, conteúdo de tabelas ou segredos.
--- Executar com a identidade que se deseja avaliar; não modificar usuários por este arquivo.
 BEGIN READ ONLY;
 SET LOCAL statement_timeout = '10s';
 SET LOCAL lock_timeout = '5s';
--- Usar built-ins do catálogo, sem funções de schemas graváveis no search_path.
+
 SET LOCAL search_path = pg_catalog;
 SELECT jsonb_build_object(
   'usuario_autenticado', session_user,
