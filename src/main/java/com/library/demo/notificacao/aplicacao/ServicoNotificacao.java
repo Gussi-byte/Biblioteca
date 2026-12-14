@@ -12,6 +12,7 @@ import com.library.demo.emprestimo.dominio.Emprestimo;
 import com.library.demo.notificacao.aplicacao.dto.NotificacaoResponse;
 import com.library.demo.notificacao.dominio.Notificacao;
 import com.library.demo.notificacao.persistencia.RepositorioNotificacao;
+import com.library.demo.notificacao.persistencia.RepositorioNotificacao.ResumoNotificacao;
 import com.library.demo.reserva.dominio.Reserva;
 import com.library.demo.usuario.dominio.Usuario;
 
@@ -131,19 +132,12 @@ public class ServicoNotificacao {
                                 usuarioId,
                                 "Usuário inválido.");
 
-                Notificacao notificacao = repositorioNotificacao
-                                .findByIdAndUsuarioId(
-                                                notificacaoId,
-                                                usuarioId)
-                                .orElseThrow(
-                                                () -> new IllegalArgumentException(
-                                                                "Notificação não encontrada para o usuário autenticado."));
-
-                notificacao.marcarComoLida(
-                                LocalDateTime.now(relogio));
-
-                return paraResposta(
-                                repositorioNotificacao.save(notificacao));
+                repositorioNotificacao.marcarNaoLidaDoUsuario(
+                                notificacaoId, usuarioId, LocalDateTime.now(relogio));
+                return repositorioNotificacao.consultarResumoPorIdEUsuario(notificacaoId, usuarioId)
+                                .map(this::paraResposta)
+                                .orElseThrow(() -> new IllegalArgumentException(
+                                                "Notificação não encontrada para o usuário autenticado."));
         }
 
         /** Usa um único instante para marcar toda a caixa não lida. */
@@ -155,23 +149,8 @@ public class ServicoNotificacao {
                                 usuarioId,
                                 "Usuário inválido.");
 
-                List<Notificacao> notificacoes = repositorioNotificacao
-                                .findByUsuarioIdAndLidaFalseOrderByCriadoEmDesc(
-                                                usuarioId);
-
-                if (notificacoes.isEmpty()) {
-                        return 0;
-                }
-
-                LocalDateTime agora = LocalDateTime.now(relogio);
-
-                notificacoes.forEach(
-                                notificacao -> notificacao.marcarComoLida(agora));
-
-                repositorioNotificacao.saveAll(
-                                notificacoes);
-
-                return notificacoes.size();
+                return repositorioNotificacao.marcarNaoLidasDoUsuario(
+                                usuarioId, LocalDateTime.now(relogio));
         }
 
         @Transactional
@@ -222,6 +201,13 @@ public class ServicoNotificacao {
                                                 notificacao.getLida()),
                                 notificacao.getCriadoEm(),
                                 notificacao.getLidaEm());
+        }
+
+        private NotificacaoResponse paraResposta(ResumoNotificacao resumo) {
+                return new NotificacaoResponse(
+                                resumo.getId(), resumo.getTipo(), resumo.getTitulo(), resumo.getMensagem(),
+                                resumo.getLink(), Boolean.TRUE.equals(resumo.getLida()),
+                                resumo.getCriadoEm(), resumo.getLidaEm());
         }
 
         private void validarId(

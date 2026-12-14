@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +32,7 @@ import com.library.demo.emprestimo.dominio.Emprestimo;
 import com.library.demo.notificacao.dominio.Notificacao;
 import com.library.demo.notificacao.dominio.TipoNotificacao;
 import com.library.demo.notificacao.persistencia.RepositorioNotificacao;
+import com.library.demo.notificacao.persistencia.RepositorioNotificacao.ResumoNotificacao;
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
 import com.library.demo.reserva.dominio.Reserva;
 import com.library.demo.usuario.dominio.Usuario;
@@ -169,35 +169,32 @@ class ServicoNotificacaoTest {
         @Test
         void deveMarcarNotificacaoDoUsuarioComoLidaNoInstanteAtual() {
                 Notificacao notificacao = notificacao(10L, usuario(2L));
-                when(notificacoes.findByIdAndUsuarioId(10L, 2L))
-                                .thenReturn(Optional.of(notificacao));
-                when(notificacoes.save(notificacao)).thenReturn(notificacao);
+                notificacao.marcarComoLida(AGORA);
+                var projecao = resumo(notificacao);
+                when(notificacoes.consultarResumoPorIdEUsuario(10L, 2L))
+                                .thenReturn(Optional.of(projecao));
 
                 var resposta = servico.marcarComoLida(10L, 2L);
 
                 assertTrue(resposta.lida());
                 assertEquals(AGORA, resposta.lidaEm());
-                verify(notificacoes).save(notificacao);
+                verify(notificacoes).marcarNaoLidaDoUsuario(10L, 2L, AGORA);
         }
 
         @Test
         void deveUsarMesmoInstanteAoMarcarTodasComoLidas() {
-                Notificacao primeira = notificacao(10L, usuario(2L));
-                Notificacao segunda = notificacao(11L, usuario(2L));
-                when(notificacoes.findByUsuarioIdAndLidaFalseOrderByCriadoEmDesc(2L))
-                                .thenReturn(List.of(primeira, segunda));
+                when(notificacoes.marcarNaoLidasDoUsuario(2L, AGORA)).thenReturn(2);
 
                 int quantidade = servico.marcarTodasComoLidas(2L);
 
                 assertEquals(2, quantidade);
-                assertEquals(AGORA, primeira.getLidaEm());
-                assertEquals(AGORA, segunda.getLidaEm());
-                verify(notificacoes).saveAll(List.of(primeira, segunda));
+                verify(notificacoes).marcarNaoLidasDoUsuario(2L, AGORA);
+                verify(notificacoes, never()).saveAll(any());
         }
 
         @Test
         void deveImpedirAcessoANotificacaoDeOutroUsuario() {
-                when(notificacoes.findByIdAndUsuarioId(10L, 2L))
+                when(notificacoes.consultarResumoPorIdEUsuario(10L, 2L))
                                 .thenReturn(Optional.empty());
 
                 IllegalArgumentException erro = assertThrows(
@@ -228,6 +225,19 @@ class ServicoNotificacaoTest {
                                 "A nova data da renovação é obrigatória.",
                                 dataAusente.getMessage());
                 verify(notificacoes, never()).save(any());
+        }
+
+        private ResumoNotificacao resumo(Notificacao notificacao) {
+                var resumo = mock(ResumoNotificacao.class);
+                when(resumo.getId()).thenReturn(notificacao.getId());
+                when(resumo.getTipo()).thenReturn(notificacao.getTipo());
+                when(resumo.getTitulo()).thenReturn(notificacao.getTitulo());
+                when(resumo.getMensagem()).thenReturn(notificacao.getMensagem());
+                when(resumo.getLink()).thenReturn(notificacao.getLink());
+                when(resumo.getLida()).thenReturn(notificacao.getLida());
+                when(resumo.getCriadoEm()).thenReturn(notificacao.getCriadoEm());
+                when(resumo.getLidaEm()).thenReturn(notificacao.getLidaEm());
+                return resumo;
         }
 
         private void permitirPersistencia() {
