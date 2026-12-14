@@ -110,7 +110,14 @@ como uniforme. A inspeção externa JPEG admite 40 milhões de pixels, enquanto
 o armazenamento de capas exige até 12 milhões e lado de 5.000 pixels. Perfis
 admitem 25 milhões e lado de 6.000, com saída PNG 512 × 512. A inspeção de
 cabeçalho da capa externa não substitui a decodificação no armazenamento.
-Limites específicos estão no [guia de armazenamento](../desenvolvedor/banco-e-deploy.md#tamanho-de-arquivos-e-armazenamento).
+Limites por consumidor (não constituem quota de disco):
+
+| Imagem | Contrato |
+| --- | --- |
+| Capa | PNG/JPEG local; importada JPEG; 5 MiB, lado 5.000 px, 12 milhões de pixels; reencodificação |
+| Perfil | PNG/JPEG; 5 MiB, lado 6.000 px, 25 milhões de pixels; recorte central PNG 512 × 512 |
+| Capa externa | JPEG; 5 MiB e cabeçalho até 40 milhões de pixels; revalidar ao armazenar |
+| Identidade visual | PNG/JPEG/WebP; 2 MiB e assinatura; dimensões ainda não validadas |
 Retenção temporal e limite por arquivo não são quota cumulativa. Ao implementar
 escrita nova, definir orçamento total, concorrência, descarte e comportamento
 quando faltar capacidade. Não deduplicar ou remover órfãos sem validar referências,
@@ -144,8 +151,7 @@ Rotação usa 5 MiB por arquivo e até 25 MiB rotacionados, além do ativo.
 
 Limpeza trabalha em lotes no diretório próprio, sem seguir links.
 Falha de disco ou aplicação parada pode atrasar a exclusão.
-Essa política não limita o disco inteiro e não limpa logs do Docker/PostgreSQL,
-imagens ou dumps. Diário não é histórico de negócio nem auditoria imutável.
+Essa política não limita o disco inteiro e não limpa logs do Docker/PostgreSQL, imagens ou dumps. Diário não é histórico de negócio nem auditoria imutável. O override `docker-compose-db-logs.yml` precisa ser aplicado explicitamente para rotação do contêiner do banco. DELETE não garante redução física do volume.
 
 ## Engajamento
 
@@ -176,6 +182,8 @@ As métricas são indicativas; heartbeat pode parar e medições podem se perder
 Não afirmar conformidade jurídica, consentimento ou auditoria de atos com esses dados.
 
 ## Banco, backup e incidentes
+
+PostgreSQL 16 é operacional. Flyway governa a evolução do schema e Hibernate usa `ddl-auto=validate`. Migrations comuns e específicas de PostgreSQL compõem um único histórico. Nunca editar migration aplicada, fazer DDL manual equivalente ou habilitar baseline automático para mascarar divergência. Testar instalação vazia e upgrade; índices devem atender consultas reais e ter custo avaliado.
 
 Papéis de migration, aplicação e backup devem ter privilégios proporcionais.
 Ensaio sintético de separação não comprova que produção já esteja segregada.

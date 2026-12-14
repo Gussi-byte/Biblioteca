@@ -60,6 +60,32 @@ Quando uma leitura falha, identificar os dados preservados como anteriores;
 não apresentar a contagem antiga como resultado confirmado da nova busca.
 O retorno pelo cache de navegação também exige atualização da página.
 
+## Repositório e reservas do perfil
+
+O repositório usa formulário GET e links reais de paginação; campo, termo e tamanho
+acompanham a navegação. Alterar busca reinicia na página zero e aplica debounce de
+500 ms. Sem JavaScript, o formulário conserva submissão nativa. Não filtrar apenas
+cards visíveis nem baixar outras páginas em segundo plano.
+
+Reservas e histórico têm navegação própria por ATIVAS/ENCERRADAS. Transporte em
+reserva/api valida o envelope compartilhado de paginação; não aceita a antiga
+lista integral. O coordenador mantém uma página por aba, aborta e invalida respostas
+atrasadas, inclusive quando o transporte ignora abort. Erro oferece repetição e
+não se transforma em lista vazia. Cancelamento invalida ambas as abas e relê a
+página ativa; aceitar o número de página reajustado pelo servidor.
+
+Paginação e repetição restauram foco no painel atualizado, sem roubar foco na
+abertura inicial. Usar aria-live, limites de navegação e controles responsivos nos
+bundles existentes. A estante consulta reservas somente para a obra exibida pelo
+endpoint no-acervo; não percorre o histórico pessoal.
+A estante preserva a leitura pública quando a consulta pessoal falha e oferece
+Verificar reserva, que executa somente GET. Reserva própria prevalece sobre
+outro exemplar livre. Revalidar a ação no controle, além do botão; bloquear
+cliques simultâneos. POST usa o cliente validado com CSRF/contexto. Resposta
+perdida exige consulta pessoal limitada, sem repetir a mutação ou tratar falha
+como ausência de reserva.
+
+
 ## CSS e build
 
 Fontes em static/css; componentes reutilizados em components e estilos de
@@ -97,18 +123,13 @@ mudança do número de ícones e deslocamento da navbar.
 
 ## Design Thinking e prototipação
 
-Para cada requisito de interface:
+1. Entenda ator, tarefa, contexto e restrições.
+2. Defina critérios verificáveis, inclusive erros, telas estreitas e acessibilidade.
+3. Explore alternativas e reutilize componentes existentes.
+4. Prototipe o menor fluxo completo com dados fictícios, sem simular persistência.
+5. Valide no navegador e com revisão humana antes de ampliar o lote.
 
-1. Entender quem usa, qual tarefa tenta concluir e quais restrições existem.
-2. Definir o problema e critérios verificáveis, incluindo telas pequenas,
-   acessibilidade, contexto e estados de falha.
-3. Explorar alternativas compatíveis com os componentes e a linguagem do portal.
-4. Prototipar o menor fluxo completo; dados fictícios não simulam persistência.
-5. Validar no navegador e com revisão humana; refinar antes de ampliar o lote.
-
-Não alterar o visual aprovado durante refatoração de backend sem necessidade
-do requisito. Priorize hierarquia, legibilidade e conclusão da tarefa;
-decoração não deve competir com controles nem aumentar custo sem benefício.
+Preserve visual aprovado em refatorações sem requisito de UI. Priorize hierarquia, legibilidade e conclusão da tarefa.
 
 ## Heurísticas de Nielsen
 

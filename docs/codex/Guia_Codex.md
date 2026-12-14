@@ -9,21 +9,21 @@ Este documento coordena o trabalho. Consulte o especialista da área:
 - [Segurança, dados e recuperação](seguranca-e-recuperacao.md).
 - [Testes, Git e pipeline](workflow-qualidade-git.md).
 
-O pedido atual e as instruções da sessão prevalecem sobre estes guias.
+Respeite as instruções aplicáveis da sessão e o escopo autorizado. Se um pedido conflitar com um contrato de segurança ou negócio, explicite o conflito antes de alterar a regra.
 Documentação descreve contratos; código, configuração e testes permitem
 verificá-los. Git, PRs e CI mantêm histórico de versões, commits e execuções.
 
-## Início da tarefa
+## Checklist antes de alterar
 
 1. Confirme raiz Git, branch e status; não deduza o clone de um caminho antigo.
 2. Identifique alterações preexistentes e arquivos não rastreados.
 3. Leia o caso de uso, seus consumidores e os testes afetados.
 4. Delimite um incremento verificável e a autorização já existente.
 5. Defina como validar comportamento, integridade e eventual reversão.
+6. Consulte os contratos de arquitetura, frontend, segurança e workflow afetados; confirme ambiente e dados sintéticos quando houver testes.
+7. Se houver migration, infraestrutura, exclusão de dados ou publicação, confirme autorização específica e plano de recuperação.
 
-Nesta instalação o clone ativo está em C:\Pasta_programador\Biblioteca.
-Se o ambiente indicar outra unidade, verifique o caminho real e use diretório
-explícito; não altere configurações globais de Git, shell ou IDE para contornar isso.
+Use a raiz Git confirmada e caminhos explícitos. Não altere configurações globais de Git, shell ou IDE para contornar problemas locais.
 
 ## Padrões de implementação
 
@@ -46,9 +46,6 @@ no diff e nos testes, sem declarar todo o legado aderente por princípio.
 | Design Thinking | Entender tarefa e restrições, explorar solução, prototipar e validar com revisão humana |
 | Heurísticas de Nielsen | Avaliar feedback, consistência, controle, prevenção e recuperação na interação |
 
-Os nomes usados neste projeto são SMACSS e ITCSS.
-As heurísticas são critérios de usabilidade, sem relação com algoritmos
-metaheurísticos de otimização.
 Aplicação visual detalhada: [frontend](frontend-e-pipeline.md#design-thinking-e-prototipação).
 
 Conta global e vínculo institucional são distintos; autorização e biblioteca
@@ -77,9 +74,7 @@ Commit, push, PR, merge, release e deploy são ações distintas; uma autorizaç
 limitada não deve ser ampliada para as demais.
 Mudanças de dados ou infraestrutura exigem conhecer destino, impacto e recuperação.
 
-Entregue lotes pequenos com espaço para revisão humana. Achados novos entram
-em etapa posterior, exceto risco relevante de segurança, desempenho ou usabilidade,
-que deve ser tratado no lote corrente e registrado na evidência da tarefa.
+Entregue lotes pequenos com espaço para revisão humana. Achados fora do escopo entram no backlog. Riscos relevantes de segurança, desempenho ou usabilidade exigem avaliação explícita antes de concluir o lote; não amplie a autorização por conta própria.
 
 Preserve trabalho manual: nada de reset, clean, staging amplo ou exclusões
 recursivas para “organizar” a árvore. Antes de remover componente, procure seus

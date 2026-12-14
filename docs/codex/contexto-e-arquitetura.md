@@ -1,10 +1,8 @@
 # Arquitetura e regras de negócio
 
-## Checkpoint
+## Princípio de manutenção
 
-Consulte git status, git log, PRs e CI para determinar o estado da entrega.
-Este guia registra contratos duradouros; não fixa branch, SHA, versão publicada,
-autorização de uma sessão anterior ou resultado de testes.
+Registre aqui somente limites arquiteturais e contratos de negócio. Consulte Git, PRs e CI para saber o estado da entrega; use Issues para tarefas futuras.
 
 ## Organização do backend
 
@@ -54,40 +52,19 @@ Avalie queries pelo volume: filtros, projeções, paginação, índices compatí
 e ausência de N+1. Reutilização só conta como otimização com evidência;
 testes sintéticos não certificam capacidade de produção.
 
-## Revisão estrutural e reaproveitamento
+## Revisão estrutural e otimização
 
-- Use tamanho e número de dependências para localizar riscos, não como motivo
-  isolado para dividir ou excluir classes. Confirme razões distintas de mudança.
-- Antes de declarar código morto, procure chamadas, referências de método,
-  templates, configuração, callbacks JPA, binding e descoberta do Spring.
-  Código planejado ainda sem endpoint deve ter seu alcance registrado.
-- Diferencie repetição textual de regra compartilhada. Validações curtas por
-  fronteira podem ser mais simples que uma dependência transversal. Extrair
-  infraestrutura exige políticas explícitas por consumidor e testes de falha.
-- Alteração de fetch exige medir quantidade de SQL e volume retornado. Duas
-  coleções JPA do tipo List não devem receber join fetch conjunto sem verificar
-  a compatibilidade do Hibernate e o produto cartesiano. Lote não é paginação.
-- Não misture projeções públicas e administrativas para reduzir mapeamento;
-  preserve campos permitidos e autorização de cada contrato.
-- Comprove remoções em checkout isolado quando necessário. Preserve migrations,
-  compatibilidade e transações; separar arquivos sem reduzir responsabilidades
-  ou dependências não demonstra melhoria de desempenho.
+- Tamanho de classe, duplicação textual e número de dependências sinalizam investigação; não justificam divisão, abstração ou exclusão por si sós.
+- Antes de remover código, confira consumidores Java, templates, configuração, reflexão, callbacks JPA, binding e descoberta do Spring. Preserve compatibilidade comprovadamente necessária.
+- Compartilhe regra ou infraestrutura apenas com contratos e consumidores claros; mantenha validações específicas em suas fronteiras.
+- Meça SQL, entidades materializadas e volume. Evite N+1, paginação em memória e produto cartesiano; não faça join fetch simultâneo de duas coleções List sem verificar Hibernate e cardinalidade.
+- Preserve projeções e autorizações públicas/administrativas separadas. Teste antes/depois com dados sintéticos representativos; otimização local não certifica produção.
 
 ## Adaptadores de catálogo externo
 
-CatalogoExternoGateway é a porta dos casos de uso. No adaptador Open Library,
-OpenLibraryClient mantém requisições, frequência e tradução de falhas HTTP;
-RespostasOpenLibrary limita os tipos JSON ao pacote e MapeadorRespostaOpenLibrary
-faz a conversão determinística, recebendo os endereços atuais como valores.
-Não expor esses contratos do provedor no domínio ou nos controllers nem mover
-HTTP, configuração mutável ou persistência para o mapeador.
-
-Preserve aliases JSON, campos obrigatórios, limites de texto/autoria, categorias
-controladas, paginação e prioridade de idioma/ano dentro da página recebida.
-Confirme identidade e vínculo da edição antes de importar. Escape da pesquisa,
-HTTPS, timeouts, intervalo entre consultas e política própria de capas continuam
-no transporte e em sua configuração. Refatoração estrutural exige comparar os
-contratos antes/depois com JSON real e transporte simulado, sem rede operacional.
+- Casos de uso dependem de `CatalogoExternoGateway`. `OpenLibraryClient` controla HTTP, frequência, HTTPS, timeouts e falhas; `RespostasOpenLibrary` descreve JSON privado e `MapeadorRespostaOpenLibrary` converte deterministicamente para DTOs internos. Não levar transporte, configuração mutável ou persistência ao mapeador.
+- Preserve aliases, campos obrigatórios, limites, categorias, paginação, prioridade de idioma/ano, escape de pesquisa e política de capas. Confirme identidade e vínculo da edição antes da persistência. Teste JSON representativo com transporte simulado.
+- Descarte itens inválidos somente quando houver itens válidos na mesma página. Preserve total externo, recorte e ordem; não procure páginas extras. Corpo nulo, página não vazia inteiramente inválida ou lista ausente/nula com total positivo retornam 503/CATALOGO_INDISPONIVEL. Lista vazia é válida, inclusive com total positivo; lista ausente/nula com total zero é válida. Detalhe nulo é falha externa; 404 real e identidade/vínculo incompatíveis mantêm suas recusas.
 
 ## Conta, vínculo e instituição
 
@@ -136,6 +113,22 @@ não juntar duas coleções nem paginar em memória. Consultas de categorias
 normalizam acentos comuns do português; termos são parâmetros, com %, _ e !
 literais. Não aceitar nomes de propriedades/SQL como ordenação da API.
 
+GET /repositorio usa ConsultaRepositorioService e a mesma consulta parametrizada
+por biblioteca: pagina 0, tamanho 12 (máximo 36), termo e campo fechado
+(titulo, autores, data/ano, tag/assunto). Filtrar e ordenar antes do recorte;
+inicializar autores e categorias apenas dessa página dentro da leitura transacional.
+Não restaurar listagem integral nem consulta de todas as categorias para essa view.
+
+GET /api/reservas/minhas retorna itens, pagina, tamanho, totalItens e totalPaginas,
+com Cache-Control: no-store. Padrões: pagina 0, tamanho 20 (máximo 50), situacao
+TODAS; ATIVAS reúne estados bloqueantes e ENCERRADAS os estados finais do domínio.
+Conta e biblioteca são resolvidas pelo servidor. A consulta e o count repetem os
+mesmos filtros; ordem criadoEm desc, id desc. EntityGraph no recorte admite apenas
+relações to-one; autores da obra são carregados em lote. Página vazia acima da
+última é reajustada. Não expirar reservas durante GET: agendamento e comandos
+mantêm essa responsabilidade. LimitesPaginacao, no pacote compartilhado existente,
+valida limites e overflow antes de construir consultas.
+
 GET /api/acervo/filtros retorna contagens globais da instituição. Categorias
 têm recorte próprio (30 por padrão, máximo 100), sem truncamento silencioso.
 GET /api/reservas/minhas/no-acervo recebe até 36 obras e retorna somente
@@ -143,12 +136,23 @@ reservas ativas da conta autenticada na instituição atual, sem dados da conta.
 Não carregar histórico nem disparar expiração global nessa leitura; o agendamento
 e os comandos continuam revalidando vencimento, titularidade e estado.
 
+PUT /api/obras/{id} mantém o contrato bibliográfico do formulário. No complemento
+físico, null representa omissão: preservar tombo, condição, localização e observações
+existentes; qualquer um desses campos pode ser informado independentemente. Texto
+vazio limpa apenas localização/observações. Não gerar novo tombo em edição vazia
+nem substituir condição omitida por BOM. Exemplar valida o estado completo antes
+de atribuir campos, com limites após trim de 80/120/500 para tombo/localização/
+observações. Falha de entrada retorna 400; duplicidade de tombo sem distinguir
+maiúsculas na biblioteca ativa retorna 409. O ID atual não conflita consigo;
+o mesmo código em outra biblioteca não bloqueia a edição. Preservar a transação
+conjunta de metadados, registro, exemplar e compensação da nova capa.
+
 Obra/edição reutilizável não equivale ao registro da biblioteca ou ao exemplar.
 Disponibilidade, reserva e empréstimo precisam concordar dentro da transação.
 Use os bloqueios e controle de versão dos serviços envolvidos; um lock de sessão
 não protege contra outra sessão ou instância.
 
-O acervo associa as reservas retornadas por /api/reservas/minhas à conta e à
+O acervo associa as reservas retornadas por /api/reservas/minhas/no-acervo à conta e à
 biblioteca atuais. Uma reserva ativa própria tem prioridade sobre a disponibilidade
 agregada da obra: outros exemplares livres não autorizam um segundo pedido.
 Cancelar usa o ID da reserva e a permissão podeCancelar da resposta; o servidor
@@ -186,6 +190,23 @@ A primeira leitura é idempotente. O limite de vinte vale para a listagem, não
 para contagem ou ações coletivas. Ao mudar essas ações, preservar titularidade,
 primeiro instante de leitura e quantidade retornada; não aplicar retenção dos
 logs técnicos às mensagens pessoais por dedução.
+
+Leitura coletiva e exclusão coletiva interna usam JPQL em massa filtrada por
+usuarioId, sem carregar a caixa. A leitura atualiza apenas lida=false e retorna
+as linhas alteradas; o Clock fornece um único instante. Leitura individual usa
+a mesma condição para preservar a primeira data sob concorrência com o comando
+coletivo. Listagem de vinte e resposta individual usam ResumoNotificacao, projeção
+fechada do repositório, convertida para DTO no serviço; não importar DTO de aplicação
+no repositório. Isso evita reler estado obsoleto de uma entidade já gerenciada.
+
+Comandos fazem flush de pendências e participam da transação externa; não usar
+REQUIRES_NEW ou clear global. Bulk não atualiza instâncias de Notificacao já
+carregadas: observar o estado confirmado pelas projeções e não reutilizar uma
+entidade removida em massa. Entidades de outros domínios continuam gerenciadas.
+Notificacao não possui callbacks de remoção nem dependentes; reavaliar bulk se isso
+mudar. Índices existentes usuario/lida e usuario/criadoEm atendem os predicados.
+A exclusão coletiva continua interna, sem consumidor produtivo ativo nem endpoint
+novo; não ativar retenção temporal por causa dessa otimização.
 
 ## Engajamento
 
@@ -233,47 +254,10 @@ e [PainelEngajamentoService](../../src/main/java/com/library/demo/engajamento/ap
 Faixas visuais de status do funil são convenções provisórias da interface,
 não metas validadas de desempenho ou de usabilidade.
 
-## Limites de implementação
+## Gestão de bibliotecas e funcionalidades não entregues
 
-A consulta administrativa de bibliotecas exige autorização global,
-usa busca por nome/cidade, filtros e ordenação permitida no banco.
-Resumo da rede é independente da página e dos filtros; detalhes usam os dados
-institucionais da página autorizada, sem consultar contas.
-Impressão identifica o recorte exibido; não implica exportar todo o banco.
-
-O formulário de criação continua como preenchimento e prévia, sem endpoint de envio.
-A base JPA possui uma fila de solicitações pendentes, separada de Biblioteca.
-SolicitacaoCriacaoBiblioteca recebe a conta já resolvida pelo servidor, os dados
-validados e o instante do servidor. Não cria instituição, vínculo ou cargo.
-DadosBibliotecaSolicitada valida os campos; HorarioBibliotecaSolicitada limita
-o intervalo ao mesmo dia e usa domingo=0 até sábado=6, sem dias repetidos.
-
-Cada linha em solicitacoes_criacao_biblioteca representa um pedido ainda não decidido.
-A constraint única de solicitante_id garante um pedido pendente por conta,
-inclusive entre instâncias concorrentes; não usar essa tabela como histórico
-de pedidos concluídos. A alteração desse teto exige revisar a constraint.
-Horários são limitados por dia único e FK; excluir a conta remove pedido e horários.
-
-Antes de ativar o envio, implementar o caso de uso com conta ativa, CSRF, contexto,
-limite de corpo/taxa, cota de biblioteca aprovada e tratamento de disputa/idempotência.
-Definir expiração e orçamento de armazenamento da fila, inclusive falha de limpeza.
-A imagem opcional não pode ser ignorada na submissão: exige validação real,
-armazenamento privado limitado e limpeza de substituição, rollback e órfãos.
-Decisão administrativa, rastreabilidade do resultado e perfil Dono permanecem pendentes.
-Ao evoluí-lo, não confundir texto final de interface com capacidade do servidor.
-O escopo definido para essa evolução é um pedido pendente e uma biblioteca
-aprovada por conta, com limites configuráveis e aprovação pelo portal.
-Listagem, pedidos e contato precedem exclusão programada.
-Na revisão do pedido, o administrador poderá classificar a biblioteca;
-universitária, escolar, comunitária e pessoal são exemplos a validar.
-Essa classificação não é exigida do solicitante nem inferida pelo nome.
-Integração WhatsApp e anexos do suporte permanecem fora desse lote.
-
-Termos de Uso são minuta e protótipo visual.
-Checkbox não registra aceite nem comprova consentimento;
-persistência, validação no servidor e publicação oficial exigem implementação
-e revisão próprias.
-
-Recursos em preparação usam indicador “Em breve” sem navegação simulada.
-Atalhos pessoais para empréstimos apontam ao perfil; gestão de empréstimos
-permanece restrita à equipe. UI não substitui autorização do endpoint.
+- Consulta administrativa exige autorização global. Busca por nome/cidade, filtros e ordem permitida no banco; resumo da rede independe do recorte. Detalhes não consultam contas. Impressão identifica o recorte.
+- A solicitação de criação é separada de Biblioteca. `SolicitacaoCriacaoBiblioteca` recebe conta resolvida no servidor, dados validados e instante do servidor; não cria instituição, vínculo ou cargo. Cada linha representa pedido pendente, não histórico. `solicitante_id` único impede pedidos simultâneos por conta. Horários têm FK e dia único (domingo=0 a sábado=6), intervalo no mesmo dia. Exclusão da conta remove pedido e horários.
+- Não tratar formulário/prévia como envio implementado. Antes de habilitar a submissão, exigir conta ativa, CSRF, contexto, limites de corpo/taxa, cotas configuráveis (escopo documentado: um pedido pendente e uma biblioteca aprovada por conta), disputa/idempotência, decisão administrativa pelo portal, rastreabilidade, expiração e orçamento de armazenamento. Imagem opcional precisa de validação, armazenamento privado e limpeza/compensação. Não conceder perfil Dono sem caso de uso e autorização próprios.
+- A classificação da biblioteca, se implementada na revisão, é decisão administrativa; não inferir pelo nome nem exigir do solicitante sem requisito. Termos de Uso em minuta/protótipo e checkbox sem persistência não comprovam aceite ou consentimento. Publicação oficial e registro no servidor exigem revisão própria.
+- Recursos futuros não simulam navegação ou sucesso. UI não substitui autorização. Atalhos pessoais apontam ao perfil; gestão de empréstimos fica restrita à equipe. Sequência de entregas e funcionalidades futuras pertencem ao backlog, não a este guia.

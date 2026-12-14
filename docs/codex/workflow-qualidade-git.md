@@ -85,6 +85,14 @@ Execute scripts/git/verificar-integridade.ps1 em modo Repository e, antes do
 commit, Staged. Mantenha hooks ativos. Investigue erro de integridade;
 não regenere em massa arquivos do usuário.
 
+Na fronteira Git/PowerShell, capture nomes como bytes UTF-8 estritos e use NUL
+para delimitar as listagens. Não dependa da página de código do console nem
+divida nomes por linhas. A raiz e os caminhos devem ser tratados literalmente.
+Falha do Git ou saída inválida bloqueiam a verificação; nunca viram lista vazia
+aprovada. Preserve o hash dos legados, a lista de proibições e a separação entre
+índice e worktree. Valide essa fronteira sob PowerShell 5/7 e captura Node/pipes
+com nomes acentuados, hash adulterado, caminho proibido e texto UTF-8 inválido.
+
 Use allowlist de caminhos no staging. Confira conteúdo e blobs que serão
 comitados, incluindo exclusões e arquivos novos.
 git fsck é verificação complementar quando houver risco de corrupção;
@@ -92,22 +100,14 @@ não comprova semântica ou funcionamento.
 
 ## Limpeza local e cópias de recuperação
 
-- Inventariar origem, consumidores e tamanho antes de excluir. Ignorado pelo Git
-  não significa descartável; uploads, logs e dumps têm políticas próprias.
-- Usar alvos absolutos explícitos, conferir resolução dentro do workspace e
-  recusar links/reparse points. Comparar estado e inventário após a operação.
-- Antes de descartar clone antigo, conferir mudanças, ignorados, referências,
-  objetos, worktrees e alternates. O histórico deve continuar recuperável.
-- git -C pode descobrir o repositório pai: conferir a raiz retornada e, para
-  backup incompleto, usar --git-dir explícito. Não interpretar esse fallback como
-  integridade do backup. Preservar cópias de utilidade ainda não comprovada.
-- Não usar prune/gc ou apagar dados de runtime como limpeza de artefatos.
-  Evidências e inventários locais permanecem fora dos commits de produto.
+- Inventarie origem, consumidores, tamanho, mudanças e arquivos ignorados. Use alvos absolutos dentro do workspace; recuse links/reparse points. Compare o estado antes/depois. Ignorado não significa descartável; não use prune/gc ou exclusão de dados de runtime como limpeza.
+- Antes de descartar clone, confira refs, objetos, worktrees, alternates e dados não comitados. `git -C` pode encontrar o repo pai: confira a raiz ou use `--git-dir` explícito. Exija fsck completo e grafo de cada ref; refs recriadas não comprovam objetos íntegros. Diferencie dangling, ausência e corrupção.
+- Recupere metadados em cópia privada isolada, sem config/hooks/reflogs/index antigos; use refs e SHAs comprovados, objetos opacos e proveniência. Não extrair blobs privados, dumps ou segredos; não mascarar perda com shallow/alternates ou diretórios vazios.
+- Valide bundle completo em repositório vazio sem checkout, alternates, fetch remoto ou dependência do repo pai. Bundle preserva histórico Git, não trabalho não comitado nem dados de runtime. Preserve originais enquanto houver dados locais sem revisão. Inventários e evidências locais não entram no produto.
 
 ## Commits, PR e revisão
 
-Branch de trabalho habitual: feature/multibiblioteca; integração em develop;
-publicação por PR para main. Confira refs reais antes de agir.
+Integração em `develop`; publicação por PR para `main`. Confira branch de trabalho e refs reais antes de agir.
 Não criar estado de branches, versão ou aprovação com base em texto histórico.
 
 Separe commits por responsabilidade. A mensagem explica o incremento concreto.
@@ -217,9 +217,7 @@ Só promova tags estáveis após saúde e revisão corretas.
 Conserve o contêiner anterior até validar o novo; recuperação ocorre uma vez,
 sem traps duplicados. Rollback não reverte migrations.
 
-Ao analisar docker logs sob pipefail, consuma a saída inteira;
-grep -q pode encerrar o produtor e causar falso erro por SIGPIPE.
-Nunca expor secrets para diagnosticar falha.
+Sob `pipefail`, preserve o status dos produtores de logs; evite falso erro por encerramento antecipado do consumidor. Nunca exponha secrets em diagnóstico.
 
 ## Retenção e ensaio de restauração
 
