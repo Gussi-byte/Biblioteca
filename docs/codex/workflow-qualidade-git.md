@@ -90,6 +90,20 @@ comitados, incluindo exclusões e arquivos novos.
 git fsck é verificação complementar quando houver risco de corrupção;
 não comprova semântica ou funcionamento.
 
+## Limpeza local e cópias de recuperação
+
+- Inventariar origem, consumidores e tamanho antes de excluir. Ignorado pelo Git
+  não significa descartável; uploads, logs e dumps têm políticas próprias.
+- Usar alvos absolutos explícitos, conferir resolução dentro do workspace e
+  recusar links/reparse points. Comparar estado e inventário após a operação.
+- Antes de descartar clone antigo, conferir mudanças, ignorados, referências,
+  objetos, worktrees e alternates. O histórico deve continuar recuperável.
+- git -C pode descobrir o repositório pai: conferir a raiz retornada e, para
+  backup incompleto, usar --git-dir explícito. Não interpretar esse fallback como
+  integridade do backup. Preservar cópias de utilidade ainda não comprovada.
+- Não usar prune/gc ou apagar dados de runtime como limpeza de artefatos.
+  Evidências e inventários locais permanecem fora dos commits de produto.
+
 ## Commits, PR e revisão
 
 Branch de trabalho habitual: feature/multibiblioteca; integração em develop;
@@ -218,7 +232,15 @@ O [workflow](../../.github/workflows/retencao-backups.yml) separa dry-run de exe
 node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin 'C:\Program Files\PostgreSQL\16\bin'
 ```
 
-O comando é opt-in: use caminho real dos binários e dados sintéticos.
+Localmente, o comando é opt-in: use caminho real dos binários e dados sintéticos.
+No CI, a execução real é obrigatória dentro do job testes, além dos contratos do
+helper. Usar os binários PostgreSQL 16 do runner, sem fallback ou skip se ausentes.
+Não fornecer conexão externa, serviço Java, dump real ou credencial de operação.
+A amostra deve incluir dados nas tabelas das funcionalidades novas, não apenas
+comparar tabelas vazias. Verificar também recusas de constraints após o restore.
+Somente o resumo JSON pode ser publicado, com retenção de sete dias; dump,
+senhas e logs dos clientes permanecem no temporário e não viram artefatos.
+Parada e limpeza confirmadas fazem parte do sucesso do ensaio.
 O ensaio verifica dump/restore, schema, dados, sequências e papéis em cluster
 descartável. Não certifica o backup operacional, uploads ou fluxo JPA completo.
 Detalhes de proteção de dados: [segurança](seguranca-e-recuperacao.md).

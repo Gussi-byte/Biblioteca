@@ -35,14 +35,16 @@ npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd run build:css
 npm.cmd run check:css
 npm.cmd run test:js
-.\mvnw.cmd -B -ntp clean verify
+.\mvnw.cmd -B -ntp "-Dspring.config.import=" clean verify
 git diff --check
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\git\verificar-integridade.ps1 -Mode Repository
 ```
 
 Preserve relatórios necessários antes de clean; resultados antigos em target
 podem se misturar com uma execução sem limpeza.
-Não use banco real nos testes.
+Não use banco real nos testes. O argumento spring.config.import vazio evita
+carregar o arquivo local de ambiente. Com a aplicação ativa ou relatórios a
+preservar, execute a validação em outro checkout, sem copiar Auth.env ou uploads.
 
 ## Encontrar e acrescentar cenários
 
@@ -107,6 +109,22 @@ A suíte de engajamento usa as mesmas variáveis e descarta seus schemas após
 cada cenário. No CI, `TEST_POSTGRES_REQUIRED=true` faz a execução falhar se
 essa configuração faltar; localmente, sem opt-in, as variantes PostgreSQL
 são ignoradas. Não é mais necessário informar `engajamento.teste.postgres`.
+
+## Scripts de integração e recuperação
+
+Os contratos dos workflows e a barreira de integridade também têm testes:
+
+```powershell
+node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs scripts/ci/testar-recuperacao-postgres.test.mjs
+```
+
+Esses contratos exigem Bash. No Windows, use Git Bash no PATH ou configure
+BASH_PATH com o caminho de bash.exe antes do comando. Um skip por falta de
+permissão para criar links simbólicos precisa ser conferido no CI Linux.
+
+O teste de contrato não executa dump/restore. O ensaio real tem comando e
+alcance próprios em [banco e deploy](banco-e-deploy.md#testar-recuperação-sem-usar-o-banco-da-aplicação).
+No CI, ele é obrigatório e publica somente o resumo, sem dump ou credenciais.
 
 ## Ler os resultados
 

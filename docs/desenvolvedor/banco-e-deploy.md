@@ -116,6 +116,23 @@ O override [docker-compose-db-logs.yml](../../docker-compose-db-logs.yml)
 configura rotação do contêiner do banco, mas precisa ser aplicado explicitamente.
 DELETE libera espaço para reutilização no banco; não garante redução do volume.
 
+## Testar recuperação sem usar o banco da aplicação
+
+Com PostgreSQL instalado, informe o caminho real dos binários:
+
+```powershell
+node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin 'C:\Program Files\PostgreSQL\16\bin'
+```
+
+O ensaio cria um cluster temporário, aplica o SQL das migrations e dados fictícios,
+faz dump e restaura em outra base. Confere dados, índices, constraints, sequências
+e permissões; ao terminar, para o cluster e remove os temporários que criou.
+Não informe dumps nem credenciais reais. Não executa Flyway/JPA nem testa uploads.
+
+O mesmo ensaio é obrigatório no job testes do CI com PostgreSQL 16. O artefato
+recuperacao-postgres guarda apenas o resumo JSON por sete dias, sem dump ou senhas.
+Isso valida o procedimento sintético; o backup do servidor exige ensaio próprio.
+
 ## Publicação
 
 A [pipeline](../../.github/workflows/deploy.yml) valida código, testa PostgreSQL,
