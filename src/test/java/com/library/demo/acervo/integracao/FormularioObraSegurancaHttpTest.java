@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -20,6 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -212,6 +216,125 @@ class FormularioObraSegurancaHttpTest {
         conferirOriginal(segunda);
         assertNull(jdbc.queryForObject("select nome_arquivo_capa from obras where id = ?", String.class, segunda.getId()));
         assertEquals(arquivos, quantidadeArquivos());
+    }
+
+    @Test
+    void tomboSemCondicaoPreservaEstadoFisicoExistente() throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        esperado.put("codigo_tombo", "TOMBO-PARCIAL");
+        mvc.perform(edicao(propria.getId()).param("codigoTombo", "  TOMBO-PARCIAL  "))
+                .andExpect(status().isNoContent());
+        assertEquals(esperado, estadoFisico(propria));
+    }
+
+    @ParameterizedTest
+    @MethodSource("camposFisicosIndependentes")
+    void edicaoDeUmCampoFisicoPreservaOsDemais(String parametro, String coluna, String valor) throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        esperado.put(coluna, valor);
+        mvc.perform(edicao(propria.getId()).param(parametro, "  " + valor + "  "))
+                .andExpect(status().isNoContent());
+        assertEquals(esperado, estadoFisico(propria));
+    }
+
+    static Stream<Arguments> camposFisicosIndependentes() {
+        return Stream.of(Arguments.of("condicao", "condicao", "DANIFICADO"),
+                Arguments.of("localizacao", "localizacao", "Sala B"),
+                Arguments.of("observacoes", "observacoes", "Verificar lombada"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"localizacao", "observacoes"})
+    void vazioLimpaApenasOTextoOpcionalInformado(String campo) throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        esperado.put(campo, null);
+        mvc.perform(edicao(propria.getId()).param(campo, "   "))
+                .andExpect(status().isNoContent());
+        assertEquals(esperado, estadoFisico(propria));
+    }
+
+    @Test
+    void ausenciaDoBlocoFisicoMantemExemplarECapa() throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        mvc.perform(edicao(propria.getId())).andExpect(status().isNoContent());
+        assertEquals(esperado, estadoFisico(propria));
+    }
+
+    @ParameterizedTest
+    @MethodSource("dadosFisicosInvalidos")
+    void dadosFisicosInvalidosRevertemMetadadosECapa(String campo, String valor) throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        long arquivos = quantidadeArquivos();
+        long autores = jdbc.queryForObject("select count(*) from autores", Long.class);
+        long categorias = jdbc.queryForObject("select count(*) from categorias", Long.class);
+        String capaAnterior = (String) esperado.get("nome_arquivo_capa");
+        mvc.perform(edicao(propria.getId()).file(capa()).param(campo, valor)
+                .param("anoPublicacao", "2027").param("autorNomes", "Autor transitório " + UUID.randomUUID())
+                .param("categoriasNomes", "Categoria transitória " + UUID.randomUUID()))
+                .andExpect(status().isBadRequest());
+        assertEquals(esperado, estadoFisico(propria));
+        assertEquals(arquivos, quantidadeArquivos());
+        assertTrue(Files.isRegularFile(uploads.resolve(capaAnterior)));
+        assertEquals(autores, jdbc.queryForObject("select count(*) from autores", Long.class));
+        assertEquals(categorias, jdbc.queryForObject("select count(*) from categorias", Long.class));
+    }
+
+    static Stream<Arguments> dadosFisicosInvalidos() {
+        return Stream.of(Arguments.of("codigoTombo", ""), Arguments.of("codigoTombo", "   "),
+                Arguments.of("codigoTombo", "T".repeat(81)), Arguments.of("condicao", "ESTADO_INVENTADO"),
+                Arguments.of("localizacao", "L".repeat(121)), Arguments.of("observacoes", "O".repeat(501)));
+    }
+
+    @Test
+    void formularioCompletoAceitaLimitesEAtualizacaoDoProprioTombo() throws Exception {
+        prepararFisicoComCapa();
+        var esperado = estadoFisico(propria);
+        esperado.put("codigo_tombo", "T".repeat(80));
+        esperado.put("condicao", "DANIFICADO");
+        esperado.put("localizacao", "L".repeat(120));
+        esperado.put("observacoes", "O".repeat(500));
+        for (int tentativa = 0; tentativa < 2; tentativa++) {
+            mvc.perform(edicao(propria.getId()).param("codigoTombo", "T".repeat(80))
+                    .param("condicao", "DANIFICADO").param("localizacao", "L".repeat(120))
+                    .param("observacoes", "O".repeat(500))).andExpect(status().isNoContent());
+            assertEquals(esperado, estadoFisico(propria));
+        }
+    }
+
+    @Test
+    void tomboIgualEmOutroAcervoNaoCriaConflitoNemPermiteEditarOutraBiblioteca() throws Exception {
+        prepararFisicoComCapa();
+        var alheiaAntes = estadoFisico(alheia);
+        mvc.perform(edicao(propria.getId()).param("codigoTombo", "LEGADO-" + alheia.getId()))
+                .andExpect(status().isNoContent());
+        assertEquals(alheiaAntes, estadoFisico(alheia));
+        mvc.perform(edicao(alheia.getId()).param("condicao", "DANIFICADO"))
+                .andExpect(status().isNotFound());
+        assertEquals(alheiaAntes, estadoFisico(alheia));
+    }
+
+    private void prepararFisicoComCapa() throws Exception {
+        mvc.perform(edicao(propria.getId()).file(capa()).param("codigoTombo", "LEGADO-" + propria.getId())
+                .param("condicao", "REGULAR").param("localizacao", "Sala A").param("observacoes", "Conservar"))
+                .andExpect(status().isNoContent());
+    }
+
+    private Map<String, Object> estadoFisico(Obra obra) {
+        return jdbc.queryForMap("""
+                select o.titulo, o.biblioteca_id, o.nome_arquivo_capa, o.ano_publicacao,
+                       b.titulo as titulo_catalogo, d.ano_publicacao as ano_edicao,
+                       e.id as exemplar_id, e.codigo_tombo, e.condicao, e.localizacao, e.observacoes
+                  from obras o join registros_acervo r on r.obra_legada_id = o.id
+                  join edicoes d on d.id = r.edicao_id
+                  join obras_bibliograficas b on b.id = d.obra_bibliografica_id
+                  join exemplares e on e.registro_acervo_id = r.id
+                 where o.id = ?
+                """, obra.getId());
     }
 
     private MockMultipartHttpServletRequestBuilder cadastro() {

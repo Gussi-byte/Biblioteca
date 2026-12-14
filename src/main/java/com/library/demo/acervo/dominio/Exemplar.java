@@ -91,8 +91,8 @@ public class Exemplar {
                 codigoTombo,
                 StatusExemplar.DISPONIVEL);
         exemplar.condicao = condicao == null ? CondicaoExemplar.BOM : condicao;
-        exemplar.localizacao = exemplar.limpar(localizacao);
-        exemplar.observacoes = exemplar.limpar(observacoes);
+        exemplar.localizacao = limpar(localizacao, 120, "A localização");
+        exemplar.observacoes = limpar(observacoes, 500, "As observações");
         return exemplar;
     }
 
@@ -105,14 +105,17 @@ public class Exemplar {
             CondicaoExemplar condicao,
             String localizacao,
             String observacoes) {
-        this.codigoTombo = exigirTexto(
-                codigoTombo,
-                "O código de tombo é obrigatório.");
-        this.condicao = Objects.requireNonNull(
-                condicao,
-                "A condição do exemplar é obrigatória.");
-        this.localizacao = limpar(localizacao);
-        this.observacoes = limpar(observacoes);
+        String novoTombo = exigirTexto(codigoTombo, "O código de tombo é obrigatório.");
+        if (condicao == null) {
+            throw new IllegalArgumentException("A condição do exemplar é obrigatória.");
+        }
+        String novaLocalizacao = limpar(localizacao, 120, "A localização");
+        String novasObservacoes = limpar(observacoes, 500, "As observações");
+
+        this.codigoTombo = novoTombo;
+        this.condicao = condicao;
+        this.localizacao = novaLocalizacao;
+        this.observacoes = novasObservacoes;
     }
 
     public void reservar() {
@@ -152,15 +155,19 @@ public class Exemplar {
         }
     }
 
-    private String exigirTexto(String valor, String mensagem) {
+    private static String exigirTexto(String valor, String mensagem) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException(mensagem);
         }
-        return valor.trim();
+        return limpar(valor, 80, "O código de tombo");
     }
 
-    private String limpar(String valor) {
-        return valor == null || valor.isBlank() ? null : valor.trim();
+    private static String limpar(String valor, int limite, String campo) {
+        String texto = valor == null || valor.isBlank() ? null : valor.trim();
+        if (texto != null && texto.length() > limite) {
+            throw new IllegalArgumentException(campo + " excede o limite de " + limite + " caracteres.");
+        }
+        return texto;
     }
 
     public Long getId() {
