@@ -40,14 +40,18 @@ final class MapeadorRespostaOpenLibrary {
 
     PaginaResponse<ObraExternaResumoResponse> mapearPesquisa(
             PesquisaResponse resposta, int pagina, int tamanho, URI urlBase, URI urlCapas) {
-        List<ObraExternaResumoResponse> itens = lista(
-                resposta == null ? null : resposta.documentos())
+        if (resposta == null) {
+            throw new ExcecaoServicoExternoIndisponivel(
+                    "A Open Library retornou uma pesquisa sem os dados obrigatórios.");
+        }
+        List<ObraExternaResumoResponse> itens = lista(resposta.documentos())
                 .stream()
+                .filter(Objects::nonNull)
                 .map(documento -> mapearObra(documento, urlBase, urlCapas))
                 .filter(Objects::nonNull)
                 .toList();
-        long total = resposta == null ? 0 : Math.max(0, resposta.total());
-        return pagina(itens, pagina, tamanho, total);
+        validarPaginaRecebida(resposta.documentos(), itens, resposta.total());
+        return pagina(itens, pagina, tamanho, Math.max(0, resposta.total()));
     }
 
     ObraExternaDetalheResponse mapearDetalheObra(
@@ -80,22 +84,30 @@ final class MapeadorRespostaOpenLibrary {
     PaginaResponse<EdicaoExternaResumoResponse> mapearEdicoes(
             EdicoesResponse resposta, String obraExternaId, int pagina, int tamanho,
             URI urlBase, URI urlCapas) {
-        List<EdicaoExternaResumoResponse> itens = lista(
-                resposta == null ? null : resposta.edicoes())
+        if (resposta == null) {
+            throw new ExcecaoServicoExternoIndisponivel(
+                    "A Open Library retornou uma lista de edições sem os dados obrigatórios.");
+        }
+        List<EdicaoExternaResumoResponse> itens = lista(resposta.edicoes())
                 .stream()
+                .filter(Objects::nonNull)
                 .map(edicao -> mapearEdicao(obraExternaId, edicao, urlBase, urlCapas))
                 .filter(Objects::nonNull)
                 .sorted((primeira, segunda) -> compararEdicoes(primeira, segunda))
                 .toList();
-        long total = resposta == null ? 0 : Math.max(0, resposta.total());
-        return pagina(itens, pagina, tamanho, total);
+        validarPaginaRecebida(resposta.edicoes(), itens, resposta.total());
+        return pagina(itens, pagina, tamanho, Math.max(0, resposta.total()));
     }
 
     EdicaoExternaResumoResponse mapearDetalheEdicao(
             String obraExternaId, String edicaoExternaId, DocumentoEdicao resposta,
             URI urlBase, URI urlCapas) {
 
-        if (resposta == null || !pertenceAObra(resposta, obraExternaId)) {
+        if (resposta == null) {
+            throw new ExcecaoServicoExternoIndisponivel(
+                    "A Open Library retornou uma edição sem os dados obrigatórios.");
+        }
+        if (!pertenceAObra(resposta, obraExternaId)) {
             throw new ExcecaoRecursoNaoEncontrado(
                     "A edição não pertence à obra selecionada na Open Library.");
         }
@@ -368,6 +380,15 @@ final class MapeadorRespostaOpenLibrary {
             return -1;
         }
         return segundoAno.compareTo(primeiroAno);
+    }
+
+    private void validarPaginaRecebida(List<?> recebidos, List<?> itens, long total) {
+        boolean listaObrigatoriaAusente = recebidos == null && total > 0;
+        boolean somenteRegistrosInvalidos = recebidos != null && !recebidos.isEmpty() && itens.isEmpty();
+        if (listaObrigatoriaAusente || somenteRegistrosInvalidos) {
+            throw new ExcecaoServicoExternoIndisponivel(
+                    "A Open Library retornou uma página sem registros válidos.");
+        }
     }
 
     private <T> PaginaResponse<T> pagina(

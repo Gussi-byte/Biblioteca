@@ -136,3 +136,28 @@ test("ordena edições por ano ou editora sem perder dados", () => {
     ["OL2M", "OL3M", "OL1M"],
   );
 });
+
+
+test("falha do catálogo é rejeitada e uma consulta posterior vazia continua válida", async () => {
+  const fetchOriginal = globalThis.fetch;
+  let consultas = 0;
+  globalThis.fetch = async () => {
+    consultas++;
+    return new Response(JSON.stringify({
+      codigo: "CATALOGO_INDISPONIVEL",
+      detail: "O catálogo externo está temporariamente indisponível.",
+    }), { status: 503, headers: { "Content-Type": "application/problem+json" } });
+  };
+  try {
+    await assert.rejects(pesquisarOpenLibrary("Obra"), /catálogo externo está temporariamente indisponível/);
+    await assert.rejects(listarEdicoesOpenLibrary("OL1W"), /catálogo externo está temporariamente indisponível/);
+    assert.equal(consultas, 2);
+    const vazia = { itens: [], pagina: 0, tamanho: 8, totalItens: 0, totalPaginas: 0 };
+    globalThis.fetch = async () => new Response(JSON.stringify(vazia), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+    assert.deepEqual(await pesquisarOpenLibrary("Obra"), vazia);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+  }
+});
