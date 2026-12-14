@@ -11,7 +11,7 @@ import {
 } from "../compartilhado/componentes/page-loader.js";
 import { toast } from "../compartilhado/componentes/toast.js";
 import { compartilharOuCopiar } from "../compartilhado/utilitarios/compartilhamento.js";
-import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
+import { listarReservasNoAcervo } from "../reserva/api/api-minhas-reservas.js";
 import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import { buscarObraDoAcervo } from "./api/api-acervo-publico.js";
 import { criarApresentacaoEstante } from "./componentes/estante/apresentacao-estante.js";
@@ -45,7 +45,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
     if (document.body.dataset.usuarioAutenticado !== "true") return false;
 
     try {
-      const reservas = await listarMinhasReservas();
+      const reservas = await listarReservasNoAcervo([Number(obraId)]);
       return obterIdsDeObrasReservadas(reservas).has(Number(obraId));
     } catch (erro) {
       console.warn("Não foi possível identificar a reserva da sessão:", erro);

@@ -3,6 +3,9 @@ package com.library.demo.reserva.aplicacao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.library.demo.reserva.dominio.SituacaoReservas;
+import com.library.demo.reserva.aplicacao.dto.PaginaReservasResponse;
+import com.library.demo.compartilhado.LimitesPaginacao;
 import org.springframework.data.domain.PageRequest;
 import com.library.demo.reserva.aplicacao.dto.ReservaAcervoResponse;
 
@@ -93,18 +96,22 @@ public class ReservaService {
         return criar(usuario, obraId);
     }
 
-    @Transactional
-    public List<ReservaResponse> listarDoUsuario(Long usuarioId) {
+    /** Leitura pura: expiração continua no agendamento e nos comandos, sem varredura por GET. */
+    @Transactional(readOnly = true)
+    public PaginaReservasResponse listarDoUsuario(Long usuarioId, int pagina, int tamanho, SituacaoReservas situacao) {
         validarId(usuarioId, "Usuário inválido.");
-        expirarVencidas();
-
-        return reservaRepository
-                .findByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
-                        usuarioId,
-                        bibliotecaAtual.obter().getId())
-                .stream()
-                .map(reservaMapper::paraResposta)
-                .toList();
+        LimitesPaginacao.validar(pagina, tamanho, 50);
+        if (situacao == null) throw new IllegalArgumentException("Situação de reservas inválida.");
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        var resultado = reservaRepository.consultarPaginaDoUsuario(usuarioId, bibliotecaId,
+                situacao.estados(), PageRequest.of(pagina, tamanho));
+        if (resultado.isEmpty() && pagina > 0) {
+            int ultima = Math.max(0, resultado.getTotalPages() - 1);
+            resultado = reservaRepository.consultarPaginaDoUsuario(usuarioId, bibliotecaId,
+                    situacao.estados(), PageRequest.of(ultima, tamanho));
+        }
+        return new PaginaReservasResponse(resultado.getContent().stream().map(reservaMapper::paraResposta).toList(),
+                resultado.getNumber(), tamanho, resultado.getTotalElements(), Math.max(1, resultado.getTotalPages()));
     }
 
     /** Leitura limitada aos cards visíveis; não percorre histórico nem dispara limpeza global. */

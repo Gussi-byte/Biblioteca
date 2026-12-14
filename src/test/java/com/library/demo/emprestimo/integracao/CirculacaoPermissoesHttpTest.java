@@ -266,9 +266,9 @@ class CirculacaoPermissoesHttpTest {
         void leitorSoPodeConsultarECancelarAsPropriasReservas() throws Exception {
                 // Compara a visão do titular com a de outro leitor da mesma biblioteca.
                 executar("GET", "/api/reservas/minhas", c.leitor(), "", false)
-                                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(c.reserva().getId()));
+                                .andExpect(status().isOk()).andExpect(jsonPath("$.itens[0].id").value(c.reserva().getId()));
                 executar("GET", "/api/reservas/minhas", c.outroLeitor(), "", false)
-                                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+                                .andExpect(status().isOk()).andExpect(jsonPath("$.itens").isEmpty()).andExpect(jsonPath("$.totalItens").value(0));
                 // Conhecer o ID da reserva não concede autorização para cancelá-la.
                 executar("PATCH", "/api/reservas/" + c.reserva().getId() + "/cancelar", c.outroLeitor(), "", true)
                                 .andExpect(status().isBadRequest());

@@ -20,7 +20,7 @@ import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
 import com.library.demo.acervo.aplicacao.dto.item.DadosObraRequest;
 import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.acervo.web.controller.RepositorioController;
-import com.library.demo.catalogo.persistencia.CategoriaRepository;
+import com.library.demo.acervo.aplicacao.ConsultaRepositorioService;
 
 /** Confere se o controlador encaminha a importação ao caso de uso correto. */
 @ExtendWith(MockitoExtension.class)
@@ -29,7 +29,7 @@ class RepositorioControllerTest {
         @Mock
         ObraService obras;
         @Mock
-        CategoriaRepository categorias;
+        ConsultaRepositorioService consulta;
         @Mock
         ImportacaoCatalogoExternoService importacao;
 
@@ -68,6 +68,6 @@ class RepositorioControllerTest {
         }
 
         private RepositorioController controller() {
-                return new RepositorioController(obras, categorias, importacao);
+                return new RepositorioController(obras, consulta, importacao);
         }
 }

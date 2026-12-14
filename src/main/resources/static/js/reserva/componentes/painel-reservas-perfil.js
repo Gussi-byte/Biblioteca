@@ -54,7 +54,8 @@ function criarStatus(reserva) {
   return badge;
 }
 
-function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente }) {
+function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente, aoNavegar, historico = false }) {
+  container.setAttribute("aria-live", "polite");
   const limpar = () => container.replaceChildren();
 
   const mostrarCarregando = () => {
@@ -73,13 +74,13 @@ function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente })
     container.append(
       criarEstado(
         "fa-regular fa-bookmark",
-        "Nenhuma reserva ativa",
-        "Você não possui reservas pendentes ou aprovadas no momento.",
+        historico ? "Nenhuma reserva encerrada" : "Nenhuma reserva ativa",
+        historico ? "Suas reservas encerradas aparecerão aqui." : "Você não possui reservas pendentes ou aprovadas no momento.",
       ),
     );
   };
 
-  const mostrarErro = () => {
+  const mostrarErro = ({ focar = false } = {}) => {
     limpar();
     const estado = criarEstado(
       "fa-solid fa-triangle-exclamation",
@@ -93,6 +94,7 @@ function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente })
     botao.addEventListener("click", aoTentarNovamente);
     estado.querySelector(".profile-empty-state__content")?.append(botao);
     container.append(estado);
+    if (focar) { estado.tabIndex = -1; estado.focus({ preventScroll: true }); }
   };
 
   const criarInformacoes = (reserva) => {
@@ -123,6 +125,12 @@ function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente })
         dias.textContent = formatarDiasRestantes(reserva.diasRestantes);
         informacoes.append(dias);
       }
+    }
+    if (["CANCELADA", "REJEITADA", "EXPIRADA", "ATENDIDA"].includes(reserva.status)) {
+      const texto = document.createElement("p");
+      texto.textContent = { CANCELADA: "Reserva cancelada.", REJEITADA: "Solicitação não aprovada pela biblioteca.",
+        EXPIRADA: "O prazo de retirada desta reserva terminou.", ATENDIDA: "Solicitação atendida pela biblioteca." }[reserva.status];
+      informacoes.append(texto);
     }
     return informacoes;
   };
@@ -181,31 +189,36 @@ function criarPainelReservasPerfil({ container, aoCancelar, aoTentarNovamente })
     return card;
   };
 
-  const renderizar = (reservas) => {
+  const renderizar = (pagina, { focar = false } = {}) => {
     limpar();
-    if (!Array.isArray(reservas)) {
-      mostrarErro();
-      return;
-    }
-    const ativas = reservas.filter((reserva) =>
-      ["PENDENTE", "APROVADA"].includes(reserva.status),
-    );
-    if (!ativas.length) {
-      mostrarVazio();
-      return;
-    }
+    if (!pagina || !Array.isArray(pagina.itens)) { mostrarErro(); return; }
+    if (!pagina.itens.length) { mostrarVazio(); return; }
     const lista = document.createElement("div");
     lista.className = "reservation-list";
-    ativas.forEach((reserva) => lista.append(criarCard(reserva)));
-    container.append(lista);
+    pagina.itens.forEach(reserva => lista.append(criarCard(reserva)));
+    const nav = document.createElement("nav");
+    nav.className = "reservation-pagination";
+    nav.setAttribute("aria-label", historico ? "Páginas do histórico de reservas" : "Páginas das reservas ativas");
+    const adicionar = (texto, destino, habilitado) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "btn-reservation";
+      botao.textContent = texto;
+      botao.disabled = !habilitado;
+      botao.addEventListener("click", () => aoNavegar(destino));
+      nav.append(botao);
+    };
+    adicionar("Anterior", pagina.pagina - 1, pagina.pagina > 0);
+    const total = document.createElement("span");
+    total.textContent = `Página ${pagina.pagina + 1} de ${pagina.totalPaginas} · ${pagina.totalItens} reservas`;
+    total.setAttribute("aria-live", "polite");
+    nav.append(total);
+    adicionar("Próxima", pagina.pagina + 1, pagina.pagina + 1 < pagina.totalPaginas);
+    container.append(lista, nav);
+    if (focar) { nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
   };
 
-  const removerCard = (card) => {
-    card.remove();
-    if (!container.querySelector(".reservation-card")) mostrarVazio();
-  };
-
-  return { mostrarCarregando, mostrarErro, removerCard, renderizar };
+  return { mostrarCarregando, mostrarErro, renderizar };
 }
 
 export { criarPainelReservasPerfil };

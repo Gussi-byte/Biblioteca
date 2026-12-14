@@ -1,3 +1,4 @@
+import { validarPagina } from "../../compartilhado/api/paginacao.js";
 import { lerRespostaHttp } from "../../compartilhado/api/http.js";
 import { requisicaoComCsrf } from "../../compartilhado/api/csrf.js";
 
@@ -8,8 +9,14 @@ function validarId(id) {
   return valor;
 }
 
-async function listarMinhasReservas({ signal } = {}) {
-  const resposta = await fetch("/api/reservas/minhas", {
+async function listarMinhasReservas({ pagina = 0, tamanho = 20, situacao = "TODAS", signal } = {}) {
+  if (!Number.isSafeInteger(pagina) || pagina < 0 || !Number.isSafeInteger(tamanho)
+      || tamanho < 1 || tamanho > 50 || pagina * tamanho > 2147483647
+      || !["TODAS", "ATIVAS", "ENCERRADAS"].includes(situacao)) {
+    throw new Error("Página de reservas inválida.");
+  }
+  const parametros = new URLSearchParams({ pagina: String(pagina), tamanho: String(tamanho), situacao });
+  const resposta = await fetch("/api/reservas/minhas?" + parametros, {
     headers: { Accept: "application/json" },
     credentials: "same-origin", cache: "no-store", signal,
   });
@@ -17,8 +24,7 @@ async function listarMinhasReservas({ signal } = {}) {
     mensagemPadrao: "Não foi possível carregar suas reservas.",
     redirecionarParaLogin: true, exigirJson: true,
   });
-  if (!Array.isArray(reservas)) throw new Error("O servidor retornou uma lista de reservas inválida.");
-  return reservas;
+  return validarPagina(reservas, 50, "O servidor retornou uma página de reservas inválida.");
 }
 
 async function criarMinhaReserva(obraId, { signal } = {}) {

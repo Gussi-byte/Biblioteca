@@ -44,6 +44,7 @@ public class ConsultaCatalogoRepository {
                 case "titulo" -> titulo;
                 case "autor" -> autor;
                 case "assunto" -> assunto;
+                case "ano" -> "cast(o.anoPublicacao as string) like :busca escape '!'";
                 default -> "(" + titulo + " or " + autor + " or " + assunto + " or "
                         + normalizar("o.isbn") + " like :busca escape '!' or "
                         + "cast(o.anoPublicacao as string) like :busca escape '!')";

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.library.demo.acervo.dominio.ConsultaCatalogo;
+import com.library.demo.compartilhado.LimitesPaginacao;
 import com.library.demo.acervo.aplicacao.dto.PaginaAcervoResponse;
 import com.library.demo.acervo.aplicacao.dto.FiltrosAcervoResponse;
 import com.library.demo.acervo.persistencia.ConsultaCatalogoRepository;
@@ -58,7 +59,7 @@ public class ConsultaAcervoService {
 
     @Transactional(readOnly = true)
     public FiltrosAcervoResponse filtros(int pagina, int tamanho) {
-        ConsultaCatalogo.validarPaginacao(pagina, tamanho, 100);
+        LimitesPaginacao.validar(pagina, tamanho, 100);
         var dados = catalogo.filtros(bibliotecaAtual.obter().getId(), pagina, tamanho);
         var categorias = dados.categorias().stream()
                 .map(c -> new FiltrosAcervoResponse.Categoria(c.nome(), c.quantidade())).toList();

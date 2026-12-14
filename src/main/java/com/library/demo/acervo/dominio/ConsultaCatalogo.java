@@ -6,14 +6,15 @@ import java.util.Locale;
 import java.util.Set;
 
 import com.library.demo.catalogo.dominio.TipoObra;
+import com.library.demo.compartilhado.LimitesPaginacao;
 
 /** Recorte validado antes de consultar o catálogo institucional. */
 public record ConsultaCatalogo(int pagina, int tamanho, String termo, String campo,
         List<TipoObra> tipos, List<String> periodos, List<String> categorias, String ordem) {
     public ConsultaCatalogo {
-        validarPaginacao(pagina, tamanho, 36);
+        LimitesPaginacao.validar(pagina, tamanho, 36);
         termo = normalizar(termo, 120);
-        if (campo == null || ordem == null || !Set.of("livre", "titulo", "autor", "assunto").contains(campo)
+        if (campo == null || ordem == null || !Set.of("livre", "titulo", "autor", "assunto", "ano").contains(campo)
                 || !Set.of("titulo", "autor", "recentes", "antigos").contains(ordem)) {
             throw new IllegalArgumentException("Campo de busca ou ordenação inválido.");
         }
@@ -30,13 +31,6 @@ public record ConsultaCatalogo(int pagina, int tamanho, String termo, String cam
         }
         categorias = categorias.stream().map(nome -> normalizar(nome, 255)).distinct().toList();
         if (categorias.contains("")) throw new IllegalArgumentException("Categoria inválida.");
-    }
-
-    public static void validarPaginacao(int pagina, int tamanho, int maximo) {
-        if (pagina < 0 || tamanho < 1 || tamanho > maximo
-                || (long) pagina * tamanho > Integer.MAX_VALUE) {
-            throw new IllegalArgumentException("Página ou tamanho inválido.");
-        }
     }
 
     private static String normalizar(String valor, int limite) {

@@ -431,3 +431,16 @@
 /* ==========================================================
    MODAL — CANCELAMENTO DE RESERVA
    ========================================================== */
+
+.reservation-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  text-align: center;
+}
+.reservation-pagination > span { font-size: 0.9rem; }
+.reservation-pagination button { min-height: 44px; }
+.reservation-pagination button:disabled { opacity: 0.5; cursor: default; }

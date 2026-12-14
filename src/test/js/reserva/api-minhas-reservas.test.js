@@ -16,11 +16,10 @@ const http = criarAmbienteHttp();
 
 test("consulta as reservas do titular mantendo as credenciais da sessão", async () => {
   // A rede devolve uma reserva conhecida; o cliente deve manter os dados e a sessão.
-  http.responder = () => json([{ id: 21, status: "PENDENTE" }]);
-  assert.deepEqual(await listarMinhasReservas(), [
-    { id: 21, status: "PENDENTE" },
-  ]);
-  assert.equal(http.chamadas[0].url, "/api/reservas/minhas");
+  const pagina = { itens: [{ id: 21, status: "PENDENTE" }], pagina: 0, tamanho: 20, totalItens: 1, totalPaginas: 1 };
+  http.responder = () => json(pagina);
+  assert.deepEqual(await listarMinhasReservas(), pagina);
+  assert.equal(http.chamadas[0].url, "/api/reservas/minhas?pagina=0&tamanho=20&situacao=TODAS");
   assert.equal(http.chamadas[0].opcoes.credentials, "same-origin");
 });
 
@@ -102,5 +101,25 @@ test("consulta não transforma HTML ou objeto isolado em ausência de reservas",
   http.responder = () => new Response("<html>Erro</html>", { headers: { "Content-Type": "text/html" } });
   await assert.rejects(listarMinhasReservas(), /resposta inesperada/);
   http.responder = () => json({});
-  await assert.rejects(listarMinhasReservas(), /lista de reservas inválida/);
+  await assert.rejects(listarMinhasReservas(), /página de reservas inválida/);
+});
+
+
+test("paginação envia o grupo solicitado e preserva cancelamento da leitura", async () => {
+  const signal = new AbortController().signal;
+  http.responder = () => json({ itens: [], pagina: 2, tamanho: 5, totalItens: 13, totalPaginas: 3 });
+  await listarMinhasReservas({ pagina: 2, tamanho: 5, situacao: "ENCERRADAS", signal });
+  assert.equal(http.chamadas[0].url, "/api/reservas/minhas?pagina=2&tamanho=5&situacao=ENCERRADAS");
+  assert.equal(http.chamadas[0].opcoes.signal, signal);
+  assert.equal(http.chamadas[0].opcoes.cache, "no-store");
+});
+
+test("recortes inválidos são recusados antes da rede e listas integrais não têm fallback", async () => {
+  for (const filtro of [{ pagina: -1 }, { pagina: true }, { tamanho: 51 }, { tamanho: 0 },
+      { pagina: 2147483647, tamanho: 20 }, { situacao: "inventada" }]) {
+    await assert.rejects(listarMinhasReservas(filtro), /Página de reservas inválida/);
+  }
+  assert.equal(http.chamadas.length, 0);
+  http.responder = () => json([]);
+  await assert.rejects(listarMinhasReservas(), /página de reservas inválida/);
 });
