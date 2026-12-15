@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.repository.QueryHints;
+import jakarta.persistence.QueryHint;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -23,7 +26,23 @@ import jakarta.persistence.LockModeType;
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
-        boolean existsByUsuarioId(Long usuarioId);
+        @Query("""
+                        select r.id as id, r.status as status, r.obra.id as obraId
+                        from Reserva r
+                        where r.usuario.id = :usuario and r.biblioteca.id = :biblioteca
+                          and r.obra.id in :obras and r.status in :status
+                        order by r.id desc
+                        """)
+        List<ReservaVisivel> consultarNoAcervo(
+                        @Param("usuario") Long usuario, @Param("biblioteca") Long biblioteca,
+                        @Param("obras") Collection<Long> obras, @Param("status") Collection<StatusReserva> status,
+                        Pageable limite);
+
+        interface ReservaVisivel {
+                Long getId();
+                StatusReserva getStatus();
+                Long getObraId();
+        }
 
         boolean existsByUsuarioIdAndBibliotecaIdAndStatusIn(
                         Long usuarioId, Long bibliotecaId, Collection<StatusReserva> status);
@@ -66,10 +85,20 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
                         @Param("id") Long id,
                         @Param("bibliotecaId") Long bibliotecaId);
 
-        @EntityGraph(attributePaths = { "obra", "obra.autores", "usuario" })
-        List<Reserva> findByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
-                        Long usuarioId,
-                        Long bibliotecaId);
+        // Somente relações to-one no recorte: collection fetch faria paginação em memória.
+        @EntityGraph(attributePaths = { "obra", "usuario", "registroAcervo" })
+        @QueryHints(@QueryHint(name = "jakarta.persistence.query.timeout", value = "3000"))
+        @Query(value = """
+                        select r from Reserva r
+                        where r.usuario.id=:usuario and r.biblioteca.id=:biblioteca and r.status in :estados
+                        order by r.criadoEm desc, r.id desc
+                        """, countQuery = """
+                        select count(r) from Reserva r
+                        where r.usuario.id=:usuario and r.biblioteca.id=:biblioteca and r.status in :estados
+                        """)
+        Page<Reserva> consultarPaginaDoUsuario(@Param("usuario") Long usuarioId,
+                        @Param("biblioteca") Long bibliotecaId, @Param("estados") Collection<StatusReserva> estados,
+                        Pageable pagina);
 
         @EntityGraph(attributePaths = { "obra", "obra.autores" })
         List<Reserva> findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(

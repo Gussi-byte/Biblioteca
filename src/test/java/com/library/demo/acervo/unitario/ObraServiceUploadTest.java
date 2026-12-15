@@ -216,6 +216,23 @@ class ObraServiceUploadTest {
                 verify(obras, never()).flush();
         }
 
+        @Test
+        void cadastroDeveRecusarEntidadeComIdentidadeAntesDePersistirOuSalvarCapa() throws Exception {
+                ObraService service = service();
+                Obra obra = new Obra();
+                obra.setId(42L);
+                var capa = new MockMultipartFile("arquivoCapa", "capa.png", "image/png", pngValido());
+
+                assertThrows(IllegalArgumentException.class,
+                                () -> service.salvarComRelacionamentos(obra, null, null, capa));
+
+                verify(obras, never()).save(any(Obra.class));
+                verify(estruturaAcervo, never()).criarPara(any(Obra.class));
+                try (var arquivos = Files.list(temporario)) {
+                        assertEquals(0L, arquivos.count());
+                }
+        }
+
         private ObraService service() {
                 PropriedadesUpload propriedades = new PropriedadesUpload();
                 propriedades.setDiretorio(temporario);

@@ -2,8 +2,8 @@
 .report-skip:focus { top: 1rem; }
 .portal-report { width: min(100% - 2rem, 77.5rem); margin: 3rem auto; display: grid; gap: 1.5rem; }
 .portal-report__heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
-.portal-report h1 { margin: .75rem 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
-.portal-report h2 { margin: 0 0 1rem; font-size: 1.4rem; letter-spacing: -.025em; }
+.portal-report h1 { margin: .75rem 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: normal; }
+.portal-report h2 { margin: 0 0 1rem; font-size: 1.4rem; letter-spacing: normal; }
 .portal-report h3 { font-size: 1rem; }
 .portal-report p { color: var(--portal-text); line-height: 1.65; margin: .5rem 0; }
 .portal-report__filter { display: grid; gap: .5rem; }

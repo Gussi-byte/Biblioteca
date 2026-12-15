@@ -36,6 +36,8 @@ class ConsultaAcervoServiceTest {
         @Mock
         ObraRepository obras;
         @Mock
+        com.library.demo.acervo.persistencia.ConsultaCatalogoRepository catalogo;
+        @Mock
         RegistroAcervoRepository registros;
         @Mock
         ExemplarRepository exemplares;
@@ -104,6 +106,6 @@ class ConsultaAcervoServiceTest {
                                 obras,
                                 registros,
                                 exemplares,
-                                bibliotecaAtual);
+                                bibliotecaAtual, catalogo);
         }
 }

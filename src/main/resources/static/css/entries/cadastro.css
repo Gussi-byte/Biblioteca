@@ -1,5 +1,6 @@
 @import "../components/autenticacao/foundation.css";
 @import "../components/autenticacao/institutional-panel.css";
+@import "../components/autenticacao/back-link.css";
 @import "../components/toast.css";
 @import "../pages/cadastro/form-shell.css";
 @import "../pages/cadastro/form-controls.css";

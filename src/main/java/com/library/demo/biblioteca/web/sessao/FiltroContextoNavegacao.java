@@ -96,7 +96,7 @@ public class FiltroContextoNavegacao extends OncePerRequestFilter {
             resposta.getWriter().write("<!doctype html><html lang=\"pt-br\"><meta charset=\"utf-8\">"
                     + "<title>Atualize a página</title><body><h1>Esta página ficou desatualizada</h1>"
                     + "<p>A conta ou biblioteca mudou em outra aba. Reabra a página antes de continuar.</p>"
-                    + "<a href=\"/portal\">Voltar ao portal</a></body></html>");
+                    + "<a href=\"/portal\">Voltar para o Pórtico</a></body></html>");
         }
     }
 }

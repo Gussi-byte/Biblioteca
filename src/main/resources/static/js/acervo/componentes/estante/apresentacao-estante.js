@@ -1,3 +1,4 @@
+import { obterAcaoReservaEstante } from "../../regras/regras-reserva-acervo.js";
 import { obterUrlCapa } from "../../../compartilhado/utilitarios/recursos.js";
 import {
   listarDadosPrincipais,
@@ -163,37 +164,35 @@ function criarApresentacaoEstante(documento = document) {
     return mapa[status] || "Consultar disponibilidade";
   }
 
-  function aplicarStatus(obra) {
+  function aplicarStatus(obra, { ocupado = false, reservando = false } = {}) {
     const botao = elementos.disponibilidade;
     if (!botao) return;
 
-    const status = obra?.status;
-    const resumo = resumirDisponibilidadeFisica(obra?.disponibilidade);
-    const podeReservar = resumo.podeReservar;
-    const reservaDaSessao = status === "RESERVADO" && obra?.reservadaPeloUsuario;
-    const textoAcao = podeReservar
-      ? "Reservar retirada"
-      : reservaDaSessao
-        ? "Obra reservada"
-        : "Obra indisponível";
+    const acao = obterAcaoReservaEstante(obra);
+    const verificar = acao === "verificar";
+    const podeReservar = acao === "reservar";
+    const reservaDaSessao = acao === "cancelar" || acao === "reservada";
+    const textoAcao = ocupado ? (reservando ? "Reservando..." : "Verificando...")
+      : verificar ? "Verificar reserva"
+        : reservaDaSessao ? "Obra reservada"
+          : podeReservar ? "Reservar retirada" : "Obra indisponível";
 
     if (elementos.disponibilidadeTexto) {
       elementos.disponibilidadeTexto.textContent = textoAcao;
     }
-
-    botao.dataset.status =
-      !podeReservar && status === "DISPONIVEL"
-        ? "DESCONHECIDO"
-        : status || "DESCONHECIDO";
+    botao.dataset.acao = verificar ? "verificar" : podeReservar ? "reservar" : "nenhuma";
+    botao.dataset.status = verificar ? "DESCONHECIDO" : reservaDaSessao ? "RESERVADO"
+      : !podeReservar && obra?.status === "DISPONIVEL" ? "DESCONHECIDO"
+        : obra?.status || "DESCONHECIDO";
     botao.type = "button";
-    botao.disabled = !podeReservar;
-    botao.removeAttribute("aria-busy");
-    botao.setAttribute(
-      "aria-label",
-      podeReservar
-        ? "Reservar esta obra para retirada presencial"
-        : `${textoAcao}. Situação atual: ${formatarStatus(status)}`,
-    );
+    botao.disabled = ocupado || (!podeReservar && !verificar);
+    if (ocupado) botao.setAttribute("aria-busy", "true");
+    else botao.removeAttribute("aria-busy");
+    botao.setAttribute("aria-label", ocupado ? textoAcao
+      : verificar ? "Verificar suas reservas antes de solicitar esta obra"
+        : podeReservar ? "Reservar esta obra para retirada presencial"
+          : reservaDaSessao ? "Esta obra já está reservada por você."
+            : textoAcao + ". Situação atual: " + formatarStatus(obra?.status));
   }
 
   function renderizarObra(obra) {
@@ -250,6 +249,8 @@ function criarApresentacaoEstante(documento = document) {
       }
       elementos.disponibilidade.dataset.status = "DESCONHECIDO";
       elementos.disponibilidade.disabled = true;
+      elementos.disponibilidade.dataset.acao = "nenhuma";
+      elementos.disponibilidade.removeAttribute("aria-busy");
     }
   }
 

@@ -151,7 +151,8 @@ public class SincronizadorAcervoLegado {
     public void atualizarExemplarInicial(
             Obra obra,
             ItemAcervoCriacaoRequest dados) {
-        if (dados == null || dados.codigoTombo() == null) {
+        if (dados == null || (dados.codigoTombo() == null && dados.condicao() == null
+                && dados.localizacao() == null && dados.observacoes() == null)) {
             return;
         }
         RegistroAcervo registro = obterRegistro(obra)
@@ -163,7 +164,8 @@ public class SincronizadorAcervoLegado {
                         obra.getBiblioteca().getId())
                 .orElseThrow(() -> new ExcecaoRecursoNaoEncontrado(
                         "Exemplar não encontrado para a obra."));
-        String codigoTombo = definirCodigoTombo(obra, dados.codigoTombo());
+        String codigoTombo = dados.codigoTombo() == null
+                ? exemplar.getCodigoTombo() : dados.codigoTombo().trim();
         if (exemplares.existsByBibliotecaIdAndCodigoTomboIgnoreCaseAndIdNot(
                 obra.getBiblioteca().getId(),
                 codigoTombo,
@@ -171,11 +173,12 @@ public class SincronizadorAcervoLegado {
             throw new ExcecaoConflitoNegocio(
                     "Já existe um exemplar com este código de tombo na biblioteca ativa.");
         }
+        // Omissão preserva o dado atual; vazio explícito limpa somente textos opcionais.
         exemplar.atualizarDadosFisicos(
                 codigoTombo,
-                dados.condicao(),
-                dados.localizacao(),
-                dados.observacoes());
+                dados.condicao() == null ? exemplar.getCondicao() : dados.condicao(),
+                dados.localizacao() == null ? exemplar.getLocalizacao() : dados.localizacao(),
+                dados.observacoes() == null ? exemplar.getObservacoes() : dados.observacoes());
         exemplares.save(exemplar);
     }
 

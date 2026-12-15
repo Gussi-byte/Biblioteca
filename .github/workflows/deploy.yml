@@ -21,7 +21,7 @@ on:
 env:
   REGISTRY: ghcr.io
   CONTAINER_NAME: biblioteca-app
-  EXPECTED_FLYWAY_VERSION: "18"
+  EXPECTED_FLYWAY_VERSION: "19"
   # Registros detalhados podem incluir URLs assinadas usadas durante o build.
   DOCKER_BUILD_RECORD_UPLOAD: "false"
 
@@ -59,6 +59,7 @@ jobs:
       TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/biblioteca_test
       TEST_POSTGRES_USERNAME: biblioteca_test
       TEST_POSTGRES_PASSWORD: biblioteca_test
+      TEST_POSTGRES_REQUIRED: "true"
 
     steps:
       - name: Checkout do código
@@ -86,6 +87,21 @@ jobs:
 
       - name: Testar proteções dos workflows com dados sintéticos
         run: node --test scripts/ci/protecoes-workflows.test.mjs scripts/git/verificar-integridade.test.mjs scripts/ci/testar-recuperacao-postgres.test.mjs
+
+      # O runner inclui PostgreSQL 16. O helper cria seu próprio cluster em porta aleatória;
+      # não usa o serviço dos testes Java, dumps externos nem credenciais operacionais.
+      - name: Ensaiar dump e restauração reais em PostgreSQL 16
+        timeout-minutes: 5
+        run: node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin /usr/lib/postgresql/16/bin > recuperacao-postgres.json
+
+      - name: Preservar resultado do ensaio de recuperação
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recuperacao-postgres
+          path: recuperacao-postgres.json
+          retention-days: 7
+          if-no-files-found: warn
 
       - name: Instalar dependências do frontend
         run: npm ci --ignore-scripts --no-audit --no-fund

@@ -1,533 +1,263 @@
-# Contexto, arquitetura e estado
+# Arquitetura e regras de negócio
 
-## Checkpoint
+## Princípio de manutenção
 
-**09/12/2026 — diagnóstico local retomado após recuperação de produção; cadastro endurecido e quatro scans classificados. Alterações locais aguardam revisão humana.**
+Registre aqui somente limites arquiteturais e contratos de negócio. Consulte Git, PRs e CI para saber o estado da entrega; use Issues para tarefas futuras.
 
-Na conferência de 08/12, a main remota informava pacote 0.5.4. O clone local permanece em
-feature/multibiblioteca, partindo da base b799315, com pom 0.5.3. O lote foi
-consolidado em commits locais por função, com autorização do usuário. Não houve
-pull, push, PR, migration ou deploy nesta avaliação. A versão efetivamente instalada no servidor não foi inspecionada.
-Termos de Uso e criação de bibliotecas continuam no escopo de protótipo.
-
-### Resultado da retomada local
-
-- Cadastro público: JSON limitado a 16 KiB, concorrência de cadastros limitada
-  a quatro por instância (configurável 1–16), sem fila e com 429/Retry-After.
-  Regressão concorrente: quatro vagas ocupadas, 46 recusas em 50 tentativas;
-  capacidade liberada após conclusão/falha. Não é limite de usuários ou quota temporal.
-- Cliente de cadastro confirma JSON/201/ID, com prazo de 20 s e sem retry.
-  Corrigida falsa confirmação ao receber HTML/200. Timeout também durante leitura
-  do corpo recebe orientação de resultado incerto. Módulo de API separado do DOM.
-- ZAP identificou fallback GET do cadastro: method=post e destino explícito
-  impedem campos de senha/e-mail na URL sem JS. Fallback de formulário é recusado
-  pela API, sem conta criada; envio JSON normal e CSRF preservados.
-- SRI em 16 links Font Awesome, sem trocar versões. Navegador confirmou três
-  versões corretas e bloqueou hash adulterado. Google Fonts permanece pendente
-  de estratégia própria, por entregar CSS dinâmico.
-- CSP: exceção autorizada para beacon Cloudflare, somente arquivo e caminho
-  de versões em ambas as políticas. Sem novas origens de conexão ou snippet
-  duplicado. Mais 47 testes Java direcionados aprovados (contexto, injeção e
-  renderização); não somar às rodadas sobrepostas. Navegador sintético preserva
-  bloqueios de outros scripts, inline e eval; configuração efetiva de produção
-  depende de futura publicação.
-- Navbar institucional: fundo opaco e cobertura superior de 1px; 60 posições
-  locais verificadas. O fixture não reproduziu margem geométrica anterior;
-  conferir a fresta de pintura em dispositivo real.
-- [Triagem dos scans](seguranca-e-recuperacao.md#triagem-dos-quatro-scans--09122026):
-  CSRF dos forms revisados e dois indícios XSS sem exploração confirmada;
-  HTTP 200 e TLS antigo dependem da borda; CSP completa exige etapa própria.
-  Nmap/OpenVAS atingiram IPs da Cloudflare, não demonstram portas da origem.
-- Incidente: log PostgreSQL de 09/12 registra No space left on device no
-  checkpoint de pg_logical, com reinícios. Infra confirmou zero espaço e ampliou
-  armazenamento; usuário informou recuperação. Logs HTTP com espera de ~30 s
-  mostram consequência. Não indicam qual diretório ocupava o disco.
-  A investigação do consumo ficou com infraestrutura. Nenhum deploy foi disparado
-  nem houve nova carga em produção nesta retomada.
-
-Validação da retomada:
-
-- Maven verify integral na cópia isolada: 639 casos, 628 aprovados e 11 ignorados,
-  sem falhas/erros. Dez ignorados dependem de PostgreSQL sintético não configurado;
-  um exige permissão de symlink no Windows. Não foi clean na árvore original;
-  relatórios acadêmicos preservados.
-  Depois do último ajuste de templates/fallback: 23 casos direcionados aprovados
-  (cadastro público, suporte/CSRF e renderização), com um novo caso. Rodadas se
-  sobrepõem: não somar os totais como testes únicos.
-- JavaScript completo: 288 aprovados. Build/check dos 16 bundles aprovado;
-  npm audit anterior deste lote sem vulnerabilidades nas dependências npm.
-  Não equivale a scan atualizado de todas as dependências Java ou da imagem.
-- HTTP local com H2: 50 leituras anônimas concorrentes concluídas; na última
-  rodada p50=501 ms, p95=663 ms, máximo=686 ms. Outras rodadas variaram com
-  aquecimento/carga local. Não mede login/reserva concorrente nem capacidade
-  de 50 pessoas no servidor real.
-- Navegador isolado com template/assets reais: falso sucesso recusado,
-  fallback sem JS usa POST sem credenciais na URL, CSS/fontes SRI carregam,
-  hash inválido é bloqueado, sem exceções JavaScript. Servidor do fixture é
-  sintético; não houve cadastro ou e-mail em produção.
-- Integridade: 104 arquivos de texto alterados verificados em UTF-8, sem NUL,
-  marcadores de conflito ou indícios de mojibake; sintaxe de 25 módulos JS
-  conferida. Diff sem novos erros de whitespace; README manual preservado.
-- Auth.env não foi lido nem copiado. Sem migration, alteração de versão, push ou
-  alteração de infraestrutura. Sincronização local de recursos derivados não
-  substitui recompilação/reinício para aplicar as mudanças Java.
-
-Pendências: diagnóstico SQL de notificações ainda com infraestrutura; identificar
-consumidores de disco e configuração efetiva dos logs Docker; HTTPS/TLS na borda;
-planejar CSP completa e validar PostgreSQL/CI/imagem antes de futura liberação.
-
-### Consolidação Git local — 09/12/2026
-
-- c4a5d6e fix(seguranca): permitir beacon Cloudflare e verificar recursos externos
-- fe24dc8 feat(portal): adicionar criacao com previa e compactar galeria
-- 061cccc fix(engajamento): esclarecer retornos e contagem de paginas
-- 57dd033 fix(usuarios): corrigir confirmacao e avisos de mensagens
-- 6fe5b03 fix(logs): registrar conflitos sem expor dados sensiveis
-- 9a6c497 fix(cadastro): limitar requisicoes e confirmar criacao de contas
-- 9b778b8 fix(interface): padronizar acoes e ajustar cabecalho movel
-
-Documentação consolidada em commit próprio após esses lotes. Hooks de integridade
-aprovaram os arquivos selecionados; git fsck --full --no-reflogs terminou sem
-erros de integridade (objetos dangling não foram removidos).
-
-Fora dos commits, preservados localmente: scripts/banco/diagnosticar-notificacoes.sql,
-a edição de scripts/banco/diagnosticar-privilegios.sql, README.md, comentário
-package-info.java da raiz e exclusão manual de CHANGELOG.md. Nenhum relatório
-bruto, credencial, dump, log ou recurso gerado foi incluído.
-
-O próximo envio exige revisão do SHA final, Verifly/CI e alinhamento da base/versão
-para a liberação. Os testes anteriores continuam válidos para o conteúdo funcional;
-a divisão em commits não altera o fonte. Não houve push nem contato com produção.
-
-### Ajuste de avisos após revisão da PR #71
-
-As quatro opções de ocultação de detalhes usam spring.web.error.include-*
-no Spring Boot 4.1.3. Metadados adicionais documentam o limite de cadastro
-para o editor. O ensaio concorrente exige duração não nula antes de converter
-Long para long; nenhuma supressão de warning foi adicionada. O teste de contexto
-confere os quatro valores efetivos de ocultação de erros. Correção incremental
-na mesma feature; o SHA novo requer nova validação antes de integrar a PR.
-
-### Mapa de acessos — correção após revisão da PR #71
-
-A ordenação anterior combinava o recorte móvel de sete dias com ordenação
-por dia da semana: quarta 09/12 era seguida de quinta 03/12. O mapa agora usa
-a semana civil da referência da resposta, de domingo a sábado. Em 09/12,
-a sequência é 06/12–12/12. A associação de picos continua por data ISO; dias
-de outra semana são descartados da apresentação, e datas futuras conservam
-null nos dados e zero visual com tooltip/ARIA de data futura. A sincronização
-usa a nova referência recebida, sem depender do relógio/fuso do navegador.
-Os outros indicadores mantêm seus intervalos próprios. Regressões cobrem
-09/12→10/12, avanço no domingo, virada de ano, zero real e ausência de medição.
-
-### Resultado da revisão atual
-
-- 09/12: Encontrar bibliotecas, Expandir, Acessar novamente e Fale com a equipe
-  compartilham portal-action (components/portal/action.css), com estados de hover,
-  foco e clique e respeito ao movimento reduzido. Regras repetidas removidas de
-  hero/catalog/guidance; cores e dimensões próprias preservadas. Build/check dos
-  16 bundles aprovados. Navegador com markup real em 360/768/1366px: 24 combinações
-  botão/tema/largura, sem mudança de dimensões, erros JS ou rolagem lateral.
-  Fixture valida os estados visuais e não executa navegação ou POST real.
-
-- Retorno: teste HTTP confirma inclusão de conta antiga sem vínculo, exclusão
-  de conta sem visita e contagem de nova visita após inatividade. O denominador
-  não é o total cadastrado. UI agora explicita a base e tem texto curto no mobile.
-- Páginas: 25.919 era agrupamento de milhares pt-BR; agora exibe 25919, sem
-  alterar o contador inteiro do banco.
-- Mensagens: reproduzidos no navegador erro escondido atrás do dialog e falsa
-  confirmação após redirecionamento para login. Corrigidos com role=alert interno,
-  preservação do texto, confirmação JSON/201/ID, limite de espera e proteção
-  contra submissão paralela/resposta antiga. Nenhum reenvio automático. Recusas
-  malformadas, inclusive HTML rotulado como JSON e texto JSON isolado, passam
-  a usar aviso padrão no cliente estrito, sem expor o corpo bruto.
-- Fonte remota: componentes de mensagem, API, consulta de engajamento e V1
-  coincidem com a base local anterior às correções. Comparação por conteúdo,
-  não evidência de que o runtime ou o schema de produção coincidem.
-- Produção: JSON fornecido pelo usuário confirma CONFLITO_DADOS/409 no envio.
-  O evento histórico está sanitizado, sem causa SQL; não é enriquecido retroativamente.
-  Não confundir com CSRF, NAVIGATION_CONTEXT_CHANGED ou beacon Cloudflare bloqueado pela CSP.
-- Logs: novos conflitos recebem descrição fixa com categoria e SQLState permitido,
-  apenas no diário privado. Resposta pública genérica preservada; sem copiar SQL,
-  mensagens, dados pessoais ou nomes de restrições. Formato JSONL, fila e retenção
-  permanecem compatíveis; requer backend recompilado/reiniciado para aplicar.
-  Reclassificação limpa origem, pilha e diagnóstico anteriores, preservando o UUID;
-  dois cenários reproduziram a herança indevida antes da correção.
-- Criação de bibliotecas: confirmada fronteira de protótipo GET público, sem
-  endpoint de criação/upload ou concessão de cargo. Campos obrigatórios recusam
-  espaços; cancelamento de imagem impede trabalho/resultado assíncrono antigo.
-  Prévia usa textContent; tipo, assinatura, tamanho e dimensões foram exercitados.
-  Trocas rápidas reproduziram decodificações paralelas. Preparação agora serial,
-  com apenas a última imagem pendente; remoção/reset/saída descartam a pendência.
-  Seis regressões automatizadas do componente cobrem descarte, falhas e URLs.
-- Pendente: confirmar restrição/estado da sequência em produção antes de
-  propor migration. Diagnóstico somente de leitura, com metadados e maior ID,
-  preparado como artefato local e encaminhado à infraestrutura; não versionado.
-- Banco local atual: autenticação autorizada via PGPASSFILE temporário, sem ler
-  seu conteúdo ou Auth.env. Metadados sem CHECK legado de tipos; gravação SQL
-  de AVISO_ADMINISTRATIVO validada com conta/mensagem sintéticas, IDs explícitos
-  e ROLLBACK. Ausência dos dois registros conferida após a reversão; sequências
-  não são usadas pelo ensaio. O fluxo HTTP completo foi validado em H2, não
-  por login/entrega em conta real no PostgreSQL local. Não generalizar para produção.
-
-Validações anteriores desta revisão (histórico; rodadas sobrepostas):
-
-- Lote de correções atual: 93 testes Java direcionados em dez classes, sem falhas,
-  erros ou ignorados; 279 testes JavaScript aprovados na suíte completa. Casos
-  novos reproduziram falhas antes do ajuste. Navegador revalidou formatos de imagem,
-  cancelamento, texto literal, reset e BFCache; nenhuma exceção JS ou POST.
-  Ensaios Java continuam em cópia isolada, preservando relatórios originais.
-
-- Rodada anterior de integridade/criação: 48 testes Java direcionados aprovados.
-  Rodada de logs: 76 aprovados e um ignorado porque o Windows não permitiu
-  criar symlink; zero falhas/erros. Rodadas têm sobreposição e não devem ser somadas
-  como total único. Testes cobrem classificação fechada, cadeias limitadas/cíclicas,
-  resposta pública sem dados internos e acesso restrito aos registros técnicos.
-- Oito testes de integridade de recursos também passaram. XML consolidados desta
-  rodada: 120 casos em doze classes, 119 aprovados e um ignorado, sem falhas/erros.
-  74 arquivos de texto alterados passaram na inspeção de UTF-8, NUL, marcadores de
-  conflito e mojibake; sintaxe de 21 módulos JS e os 16 bundles CSS validados.
-- Navegador com template/assets reais e API sintética: bloqueio de espaços e
-  injeção HTML, PNG/JPEG/WebP, rejeição de assinatura/tipo/tamanho/dimensões inválidos,
-  cancelamento antes da recodificação, reset, BFCache e liberação de URLs locais.
-  Sem POST, exceções JavaScript ou envio de arquivos. Não equivale a E2E de produção.
-- Na rodada funcional anterior deste dia: 133 casos Java únicos direcionados,
-  em onze classes, com zero falhas/erros/ignorados.
-  Consolidação dos XML após rodadas sobrepostas, não uma suíte integral única.
-  Inclui seis casos de mensagem com caixa do destinatário, titularidade,
-  CSRF, papel, outra biblioteca, limite de texto e conflitos 409.
-- Na rodada funcional anterior: 269 testes JavaScript aprovados; a execução
-  completa atual tem 279 e está registrada acima.
-- Navegador isolado com API sintética: falhas visíveis, login/HTML recusados,
-  sucesso confirmado, concorrência e resposta tardia; oito layouts do modal
-  e catorze combinações dos indicadores nos dois temas, sem erros JS.
-- PostgreSQL 18.6 efêmero: a restrição de tipos anterior a AVISO_ADMINISTRATIVO
-  reproduz SQLState 23514. Consulta de diagnóstico validada. Isso demonstra
-  compatibilidade do cenário, sem confirmar que ele existe em produção.
-- Ensaios Java em cópia isolada, sem copiar Auth.env; relatórios acadêmicos
-  e banco operacional preservados. Sem nova dependência ou edição de Flyway.
-
-### Referências da liberação anterior
-
-Os dados abaixo registram a liberação 0.5.3 conferida anteriormente; não
-substituem a leitura atual das refs, da imagem ou do servidor.
-
-
-| Estado | Referência conferida |
-| --- | --- |
-| Clone ativo | `C:\Pasta_programador\Biblioteca` |
-| Base do novo trabalho | `feature/multibiblioteca`, base `540e37c5b3a9c72267f6e9d46dde8d8c1d54c164`; commits de termos e engajamento; preparação de envio e PR para develop autorizada |
-| Branches após a liberação | main, develop e feature/multibiblioteca sincronizadas no SHA acima; consultar refs antes de operar |
-| Produção e release | 0.5.3, PR #68 integrada; tag/release `v0.5.3` no mesmo commit |
-| Runtime | Spring Boot 4.1.3; bytecode Java 26; imagem/CI Temurin 27.0.1.1+4 |
-| Correção de OpenSSL | `a31303a`: libcrypto3, libssl3 e openssl no mínimo 3.5.9-r2, conforme gate Docker documentado no workflow |
-| CI e deploy anteriores | CI `46689738821`, diagnóstico SSH `46686697027`, implantação `46692033005` aprovados |
-| Imagem liberada | `ghcr.io/gussi-byte/biblioteca@sha256:0da598e0a46956d307d0c7e0e5ebdd50798bea97350c2976c728b72a05f8bd40` |
-
-Na liberação anterior, scan SO/JAR sem HIGH/CRITICAL e resposta HTTP completa
-em /portal, /portal/bibliotecas e /portal/suporte. Essas evidências não aprovam
-a árvore atual. Último Verifly da release: `20261201T161509Z-69b2d8fa`, para
-a31303a; 548 casos Java, 546 aprovados/dois ignorados, 200 JavaScript.
-Repositório tornado privado pelo usuário. Não mudar visibilidade ou regras.
-Ngrok encerrado. Auth.env não deve ser aberto, analisado ou versionado.
-
-### Incremento atual: Termos de Uso
-
-- Cadastro: checkbox demonstrativo desmarcado entre confirmar senha e criar
-  conta; não obrigatório, sem name e sem envio no payload.
-- FAQ: acesso à mesma minuta na pergunta sobre proteção de dados.
-- Metadados: fontes de 1rem; UEG somente como vínculo acadêmico; vigência
-  “Em análise para 2027”. Demais dados indefinidos marcados “Em análise”.
-  Box de rascunho removido pelo usuário; descrição acessível ligada à versão.
-- Fragmento compartilhado com vinte tópicos do texto fornecido; versão 0.1,
-  data da minuta e pendências visíveis. Revisão textual: 90 cláusulas principais, treze definições e nove referências com
-  numeração 1.1, 1.2 etc., sem marcadores entre chaves. A introdução explica
-  a manifestação de aceite e distingue a demonstração de assinatura contratual.
-  Não é termo oficial nem certificação.
-- Dialog nativo com foco, Escape, leitura por tópicos e temas claro/escuro.
-  Sem JS, o documento continua na página. Nenhuma biblioteca recebe white label
-  novo ou alteração de permissões.
-- Nenhuma migration, rota/API ou dependência adicionada. Cadastro Google e
-  local preservados; nenhum aceite é persistido em banco ou navegador.
-- Futuro: revisão institucional/jurídica, dados do responsável, canais,
-  privacidade/retenção, publicação versionada, aceites local/OAuth/contas
-  existentes e distinção entre aviso editorial e novo aceite material.
-
-Contrato completo no [guia frontend](frontend-e-pipeline.md#termos-de-uso-escopo-visual-de-01122026).
-O plano de validação fornecido é referência de evolução, não prova de recursos
-já entregues. A minuta descreve condições propostas; não afirmar que todos
-os seus procedimentos já são executados pelo sistema.
-
-### Incremento atual: Engajamento — refinamento de 03/12/2026
-
-- Escopo: contas autenticadas, com ou sem vínculo institucional; visualizações
-  públicas somente agregadas. Detalhes por 30 dias, totais por 90 dias;
-  logs técnicos permanecem separados, com retenção de sete dias.
-- Pacote próprio por feature, com domínio, aplicação, persistência, web e
-  configuração. ColetaEngajamentoService concentra habilitação, pausa e
-  tratamento de indisponibilidade; o adaptador HTTP mantém identidade e
-  deduplicação, sem importar persistência. Reserva/empréstimo não importam
-  Engajamento. O interceptor observa a reserva própria concluída; essa
-  integração unilateral permanece explícita e coberta por teste de arquitetura.
-- V17/V18 aditivas e imutáveis neste refinamento. JDBC com escrita atômica,
-  índices, seis SELECTs por consulta de sete dias e descarte em lotes de até
-  mil visitas e mil agregados por tabela a cada cinco minutos/inicialização.
-  Atrasos têm indicador; o lote limita trabalho, não garante teto absoluto de
-  espaço quando a entrada supera a capacidade de limpeza.
-- Fuso America/Sao_Paulo; semana de cadastros domingo–sábado. Abas da mesma
-  sessão compartilham visita; sinais aceitos em menos de 25 segundos não
-  repetem a transação de atividade. Conta esperada, autenticação e CSRF
-  continuam validados. Duração usa relógio do servidor e atividade com foco,
-  sem somar abas inativas; o mapa usa picos amostrados a cada 30 segundos.
-- Funil começa em visita autenticada, inclusive sessão existente/remember-me,
-  e exige galeria → biblioteca → reserva própria concluída em ordem. Não
-  apresenta recarregamento como login novo. Entradas gerais independem da
-  galeria; retorno mede contas com mais de uma visita, não pessoas únicas ou
-  satisfação. Faixas de referência continuam provisórias.
-- Painel exige autorização global e no-store; atividade exige conta ativa,
-  CSRF e conta esperada. Corpo de atividade limitado a 1 KiB antes do JSON,
-  inclusive sem Content-Length. CorpoHttpLimitado também é usado pelo suporte,
-  preservando seus 32 KiB e resposta 400. Sem IP, e-mail, conteúdo de formulário,
-  token, query string ou URL livre nos agregados; catálogo de páginas fechado.
-- Falhas DAO/transacionais pausam novas gravações por 30 segundos, sem quebrar
-  página ou reserva já concluída. Atividade indisponível responde 503 sanitizado
-  para o backoff do cliente; desativação/conflito responde 409. Logout simultâneo
-  não gera 500. Não há fila durável: medições podem ser perdidas. Consulta e
-  limpeza não dependem dessa pausa. Amostragem recria controle ausente sem
-  sobrescrever o início original nem executar INSERT em cada ciclo saudável.
-- JDBC tem timeout de três segundos; gravações, quatro segundos. Isso não
-  limita a primeira espera por conexão nem isola o pool compartilhado. Há
-  redução de tentativas repetidas, não garantia de latência sob indisponibilidade
-  ou carga. Pausa/deduplicação em memória são locais à instância/sessão;
-  expansão para múltiplas réplicas exige avaliação específica.
-- Removido accessor sem consumidores e substituídos SELECTs integrais por
-  colunas explícitas. Nenhuma dependência Maven/npm adicionada; regras de negócio,
-  migrations e visual aprovado preservados neste refinamento.
-- UI consulta dados reais; exemplos ficam em fixtures. Sincronizar atualiza a
-  seção ativa, preserva janela/rolagem e repete a animação compartilhada;
-  filtros/setas não repetem o efeito. Respeita movimento reduzido. Mobile até
-  40rem usa textos curtos e mapa rolável com coluna Dia fixa. Sem medições:
-  aviso claro centralizado e células visuais zero; null continua distinguível
-  no contrato/dica acessível. Início/fuso não aparecem como aviso permanente.
-- ENGAJAMENTO_HABILITADO, padrão true, desliga coleta após reinício, mantendo
-  descarte. Workflow local preparado para V18 e backup pré-migration.
-  pom permanece 0.5.3; candidata futura 0.5.4. CI remoto será disparado pela PR para develop; nenhum
-  acesso/migration operacional ou deploy é parte desta preparação.
-
-Validação local do refinamento:
-
-| Verificação | Evidência e limite |
-| --- | --- |
-| Java, consolidação final | 597 casos em 106 classes: 595 aprovados, dois ignorados, zero falhas/erros nos XML finais por classe |
-| Procedimento Java | Suíte completa em cópia isolada; ResourceIntegrityTest repetido (8/8) após copiar o Dockerfile omitido no preparo do ensaio. Não foi uma única execução integral verde |
-| Casos ignorados | FlywayPostgresIntegrationTest e RetencaoDiarioOperacionalTest condicionais; nenhum caso novo de Engajamento ignorado na matriz PostgreSQL dirigida |
-| Ensaios dirigidos | 66 casos de integração/arquitetura/suporte, 17 unitários do refinamento e última execução HTTP com dez casos; sobrepõem a suíte, não somar |
-| JavaScript | 256 testes aprovados; contratos e UI existentes, sem medir navegador ou cobertura acadêmica |
-| Banco | H2 e PostgreSQL 18.6 efêmero: upgrade V16→V18, transações/rollback, concorrência, retenção, lotes e fuso; PostgreSQL 16 operacional ainda depende de CI/runtime |
-| Visual aprovado, etapa anterior | Chrome isolado: nove larguras de 320 a 1366 px nos dois temas, repetição dirigida e impressão; API sintética. Nenhuma nova alteração visual neste refinamento |
-| Integridade | Evidência fora do Git; Auth.env e banco operacional não consultados, JaCoCo acadêmico preservado; PostgreSQL efêmero encerrado |
-
-Evidência atual: %TEMP%\biblioteca-refino-engajamento-b94cf6ae,
-com logs, cópia de fontes, Surefire e resumo-surefire-final.json. O resumo
-explica a consolidação após a repetição de ResourceIntegrityTest.
-Evidência anterior de UI/SQL: %TEMP%\biblioteca-engajamento-real-5779aa32.
-
-Ensaio SQL anterior ao refinamento: 100 mil contas sintéticas, dez mil visitas
-e 36.720 linhas agregadas (90 dias); seis SELECTs somaram 3,989 ms em uma
-execução local. Cinco tabelas com índices: 6.438.912 bytes (~6,14 MiB), sem
-índice de usuarios, WAL ou backups. Fonte: medicao-sintetica.sql/log da
-evidência anterior. Não é comparação antes/depois, teste HTTP/carga ou
-validação de capacidade da nova coleta em produção.
-
-Consolidação local autorizada em 03/12: commits separados de Termos/identidade
-(fc5c0b4), componentes administrativos (4c9e39a), coleta e schema (898525e),
-painel real (adea951) e controle operacional de deploy (8af038c), seguidos
-deste checkpoint em commit documental próprio. Hooks de integridade ativos.
-Edições manuais de README.md, .gitattributes, package-info.java da raiz e
-exclusão de CHANGELOG.md preservadas fora dos commits; não são parte do lote.
-
-Correção de 04/12: 02980b5 troca Long::sum por computeIfPresent na soma de
-páginas, removendo a origem dos dois avisos de nulabilidade do editor.
-Compilação e dez testes HTTP aprovados em cópia isolada, sem alterar o JaCoCo
-acadêmico. Evidência: warning-null-safety-20261204.log na pasta do refinamento.
-
-Próximo checkpoint: inspeção do SHA final em clone limpo pelo adaptador Verifly,
-sem backup nem alteração de gates; depois push e PR para develop. CI deve
-validar PostgreSQL 16/Linux e scanners. A inspeção local não substitui esses
-gates. Main, versão do POM, tag e deploy continuam inalterados nesta etapa.
-Persistência de aceite dos Termos de Uso permanece em lote futuro separado.
-
-### Validação do protótipo de Termos de Uso
-
-| Verificação | Resultado e limite |
-| --- | --- |
-| Lightning CSS | build e check dos quinze bundles aprovados; somente portal/cadastro incorporam o componente |
-| JavaScript | 205 testes aprovados, incluindo cinco novos do componente de leitura; Node não é navegador |
-| Java | 50 testes aprovados em PortalRenderingHttpTest, FrontendArchitectureTest, ResourceIntegrityTest e PackageArchitectureTest; H2 isolado, sem importar Auth.env; não é a suíte Java completa |
-| Navegador | Chrome headless, 320/375/390/768/1024/1366 px, claro/escuro; 12 combinações sem corte lateral; fechar/Escape e retorno do foco conferidos |
-| Limite visual | Página sintética com fragmento/CSS/JS reais; não certifica leitor de tela, Safari/iOS ou cadastro E2E; revisão visual do usuário pendente |
-
-Revisão de metadados em 02/12: seis testes HTTP e cinco JS do modal aprovados;
-CSS recompilado/verificado e doze combinações no Chrome conferidas, incluindo
-fontes de 16px e referência ARIA existente. Evidência em
-`%TEMP%\biblioteca-termos-metadados-7de48ac4`, fora do Git.
-
-Os relatórios acadêmicos anteriores não devem ser substituídos nem somados
-a esta execução dirigida. Evidência temporária desta etapa em
-`%TEMP%\biblioteca-termos-redacao-4250c6a0` (revisão textual) e
-`%TEMP%\biblioteca-termos-da90ca1a` (protótipo inicial), fora do Git. Evidências da release anterior
-em `%LOCALAPPDATA%\Biblioteca\Evidencias\release-053-20261201-849a49fc`.
-
-### Próximo passo e riscos preservados
-
-Revisão humana da integração de Engajamento; persistência/validação dos aceites
-somente em lote posterior definido. Commits locais, push e PR para develop autorizados, sem autorização de merge
-nesta etapa; main, release e deploy ficam para aprovação posterior. Preservar stash e arquivos acadêmicos.
-
-A auditoria anterior concluiu os lotes locais principais e duas extras:
-barreira Java corrigida; reconstrução histórica bare independente verificada,
-sem recuperar o HEAD exato da cópia danificada nem aplicar sua diferença local.
-O original permanece intocado. Auditoria de acompanhamento continua local e
-ignorada, não adicionar ao índice.
-
-Backup externo/restore operacional e papéis PostgreSQL separados ainda exigem
-infraestrutura e evidência real; deploy aprovado não encerra essas pendências.
-Os ensaios anteriores de escala, SQL, imagens e build são evidências históricas
-de 30/11, não medições de capacidade ou benchmark de produção deste incremento.
-
-## Produto e limites de entrega
-
-| Contexto | Implementado | Em planejamento |
-| --- | --- | --- |
-| Portal público | Início, FAQ, acesso recente, galeria pública, perfil, edição de foto, suporte por e-mail e autenticação central | Transparência completa, convites e criação/aprovação de bibliotecas |
-| Galeria | Busca local por nome/cidade/endereço, ordenação, 12 cards/página, modal de detalhes | Distância, agenda de funcionamento e aberto/fechado calculado |
-| Administração global | Visão geral, relatórios e logs; Engajamento real em validação local | Gestão nas abas Usuários/Bibliotecas |
-| Biblioteca | Catálogo, acervo, circulação, gestão de vínculos, notificações e white label | Evolução da separação institucional e eliminação dos fallbacks legados |
-
-A aba privada não enumera bibliotecas privadas reais. Recursos indisponíveis
-não devem simular autorização, horários, localização ou ações concluídas.
-“Autenticado” não significa que o e-mail local foi confirmado.
-
-## Mapa do backend
+## Organização do backend
 
 Raiz: [com.library.demo](../../src/main/java/com/library/demo).
-Organização por feature; camadas usuais `dominio/aplicacao/persistencia/web`.
+Monólito por funcionalidade com aplicação, domínio, persistência e web;
+configuração e adaptadores ficam próximos do recurso que atendem.
+Não impor DDD puro nem uma interface para cada classe.
 
-| Módulo | Escopo |
+| Área | Responsabilidade |
 | --- | --- |
-| `biblioteca` | Instituição, visibilidade, contexto, vínculo e relatório da rede |
-| `usuario` | Identidade global, autenticação, foto e gestão |
-| `catalogo` | Obra/edição e importação Open Library |
-| `acervo` | Registro, exemplar, capa e compatibilidade legada |
-| `emprestimo` | Empréstimo, renovação, devolução e atendimento de reserva |
-| `reserva` | Solicitação e decisão administrativa |
-| `notificacao` | Mensagens, eventos e lembretes agendados |
-| `preferencia` | Tema e identidade institucional |
-| `integracao` | Referências externas |
-| `suporte` | Contato público do portal, validação, limites e adaptador SMTP |
-| `observabilidade` | Metadados HTTP, diário privado e consulta |
-| `engajamento` | Coleta limitada, agregados de uso, retenção e painel global |
-| `compartilhado` | Exceções e contratos sem importar negócio |
-| `configuracao` | Segurança, propriedades, relógio e recursos web |
+| biblioteca | Instituições, contexto e vínculos |
+| usuario | Conta central, autenticação e gestão |
+| catalogo / acervo | Obras e edições; registros e exemplares institucionais |
+| reserva / emprestimo | Solicitação, atendimento e circulação |
+| notificacao | Mensagens e lembretes da conta |
+| suporte | Caso de uso de contato e adaptador SMTP |
+| observabilidade | Diário técnico, consulta e indicadores HTTP |
+| engajamento | Coleta limitada, agregação, retenção e painel |
+| preferencia / integracao | Personalização e referências externas |
+| compartilhado / configuracao | Contratos transversais e infraestrutura comum |
 
-Referências de classes e suas funções:
-[arquitetura para desenvolvedores](../desenvolvedor/arquitetura.md).
-Persistência operacional PostgreSQL; `open-in-view=false`;
-Flyway comum + variante por vendor; Hibernate apenas valida.
+Controllers traduzem HTTP; serviços coordenam autorização, transação e caso de uso;
+domínio expressa regras; repositórios consultam/gravam.
+compartilhado não importa funcionalidades de negócio.
+Fachadas de compatibilidade e o modelo legado de Obra têm consumidores:
+não tratá-los como código morto apenas pelo nome ou tamanho.
 
-### Limites reais da arquitetura
+## Critérios de modelagem por requisito
 
-Entidades usam JPA, alguns serviços dependem diretamente de persistência,
-e existem dependências cruzadas. A auditoria por imports explícitos encontrou
-o mesmo componente cíclico de sete módulos antes/depois da atualização:
-acervo, biblioteca, configuracao, emprestimo, notificacao, reserva e usuario.
-Relatórios acrescentaram dependências de biblioteca para circulação.
-Observabilidade depende de segurança do usuário e contratos compartilhados,
-sem introduzir novo ciclo nesse levantamento.
+Use termos do domínio nos nomes e mantenha cada funcionalidade responsável
+pelos dados e regras que conhece. Não atravessar limites apenas para reaproveitar
+um detalhe de implementação.
+Uma abstração compartilhada exige contrato estável e consumidores identificados.
 
-Isso não mede reflexão nem toda dependência dinâmica. Não afirmar modularidade
-somente por existir camadas. Refatorar por caso concreto, com portas/eventos
-quando houver benefício; não redesenhar todo o domínio.
-`GraficosRelatorioPortal` ainda calcula coordenadas SVG em DTO de aplicação:
-candidato a separação futura, sem prioridade sobre correções de segurança.
+O serviço de aplicação delimita transação e coordena o caso de uso.
+Invariantes devem permanecer válidas mesmo sem interface, em duas requisições
+simultâneas ou após falha de um colaborador.
+DTO valida formato; domínio/aplicação validam negócio; o banco garante
+constraints e concorrência necessárias. Um nível não substitui os demais.
 
-## Identidade e contexto institucional
+Para refatorar, separe mudança estrutural de mudança de comportamento.
+Evite transação longa durante SMTP, rede externa ou geração de arquivo;
+quando houver integração, defina o resultado de falha antes de mudar a fronteira.
+Não introduza fila ou cache sem tamanho, validade, descarte e consistência definidos.
 
-- `Usuario`: conta global.
-- `VinculoUsuarioBiblioteca`: perfil e estado na instituição.
-- `ContextoBibliotecaSessao`: biblioteca selecionada e validada pelo servidor.
-- `Usuario.perfil` e biblioteca padrão mantêm compatibilidade; não são a
-  arquitetura final desejada.
+Avalie queries pelo volume: filtros, projeções, paginação, índices compatíveis
+e ausência de N+1. Reutilização só conta como otimização com evidência;
+testes sintéticos não certificam capacidade de produção.
 
-Cadastro local sempre atribui LEITOR, ignorando papel extra do cliente.
-Login/cadastro local ou Google retorna ao portal com `ROLE_PORTAL`, sem
-criar vínculo. Google OIDC exige identidade/e-mail verificado; login Google
-não equivale a cadastro implícito.
+## Revisão estrutural e otimização
 
-A seleção efetiva usa POST `/bibliotecas/{slug}/acessar`, com CSRF, para
-instituição pública/ativa. Visitante passa pelo cadastro/login e volta ao
-portal para escolher novamente. GET legado valida/redireciona sem mutar estado.
+- Tamanho de classe, duplicação textual e número de dependências sinalizam investigação; não justificam divisão, abstração ou exclusão por si sós.
+- Antes de remover código, confira consumidores Java, templates, configuração, reflexão, callbacks JPA, binding e descoberta do Spring. Preserve compatibilidade comprovadamente necessária.
+- Compartilhe regra ou infraestrutura apenas com contratos e consumidores claros; mantenha validações específicas em suas fronteiras.
+- Meça SQL, entidades materializadas e volume. Evite N+1, paginação em memória e produto cartesiano; não faça join fetch simultâneo de duas coleções List sem verificar Hibernate e cardinalidade.
+- Preserve projeções e autorizações públicas/administrativas separadas. Teste antes/depois com dados sintéticos representativos; otimização local não certifica produção.
 
-Primeiro vínculo é LEITOR. Exceção: `ServicoVinculoBiblioteca.perfilInicial`
-preserva cargo administrativo legado na biblioteca padrão quando ainda não
-há vínculo. Entrar novamente não promove, rebaixa nem reativa vínculo.
-Remover essa ponte exige migração/teste, não troca simples de condição.
+## Adaptadores de catálogo externo
 
-POST `/bibliotecas/sair` preserva login/Remember-Me, troca cargos por
-`ROLE_PORTAL` e conserva o último slug. POST `/logout` encerra a conta global.
-Não trocar esses destinos. Administração global usa conta ativa + IDs
-operacionais em `PORTAL_ADMIN_IDS`, sem herdar ADMINISTRADOR institucional.
+- Casos de uso dependem de `CatalogoExternoGateway`. `OpenLibraryClient` controla HTTP, frequência, HTTPS, timeouts e falhas; `RespostasOpenLibrary` descreve JSON privado e `MapeadorRespostaOpenLibrary` converte deterministicamente para DTOs internos. Não levar transporte, configuração mutável ou persistência ao mapeador.
+- Preserve aliases, campos obrigatórios, limites, categorias, paginação, prioridade de idioma/ano, escape de pesquisa e política de capas. Confirme identidade e vínculo da edição antes da persistência. Teste JSON representativo com transporte simulado.
+- Descarte itens inválidos somente quando houver itens válidos na mesma página. Preserve total externo, recorte e ordem; não procure páginas extras. Corpo nulo, página não vazia inteiramente inválida ou lista ausente/nula com total positivo retornam 503/CATALOGO_INDISPONIVEL. Lista vazia é válida, inclusive com total positivo; lista ausente/nula com total zero é válida. Detalhe nulo é falha externa; 404 real e identidade/vínculo incompatíveis mantêm suas recusas.
 
-## Gestão, circulação e dados
+## Conta, vínculo e instituição
 
-A gestão institucional lista apenas vínculos daquela biblioteca, inclusive
-suspensos. Bibliotecário consulta histórico, envia mensagem e suspende/reativa
-vínculos permitidos. Administrador pode alterar perfis, remover vínculo e
-reverter alterações permitidas; preservar proteção administrativa e autoalteração.
+- A conta é global. VinculoUsuarioBiblioteca contém perfil e estado institucional.
+  Os perfis existentes são LEITOR, BIBLIOTECARIO e ADMINISTRADOR.
+- Administração global exige conta ativa autorizada em PORTAL_ADMIN_IDS;
+  cargo administrativo de uma biblioteca não concede essa permissão.
+  Lista vazia nega o acesso.
+- Login não cria vínculo. A entrada institucional por POST com CSRF
+  cria ou recupera o vínculo. Novos vínculos são de leitor; a biblioteca padrão
+  preserva o tratamento de cargos legados enquanto houver consumidores.
+- A biblioteca é resolvida no servidor. Não aceitar biblioteca ou usuário do
+  corpo/URL como autoridade sem conferir sessão, vínculo e escopo.
+- POST /bibliotecas/sair volta ao portal mantendo login; POST /logout encerra
+  a autenticação. Abas compartilham sessão; dispositivos podem ter sessões distintas.
+- Conta local não comprova posse de e-mail/telefone. A identidade OIDC segue
+  validação própria. Não ampliar privilégios por semelhança de endereço.
 
-Remoção é transacional e restrita a usuário + biblioteca: renovações,
-empréstimos/reservas encerrados, histórico do alvo e vínculo.
-Empréstimo ativo ou reserva pendente/aprovada bloqueia remoção.
-Conta, avatar, credenciais, tokens, outras bibliotecas, notificações globais
-e registros em que a pessoa atuou sobre outra são preservados.
-Revalidar no DELETE; GET prévio não garante ausência de corrida.
-Remoção e operações de circulação compartilham bloqueio da conta.
+## Gestão institucional
 
-Suspensão local preserva login global, mas impede nova reserva, empréstimo e
-renovação. Empréstimo direto ou atendimento de reserva usa disponibilidade
-institucional/transação/locks; devolução preserva histórico.
-A aba de devoluções filtra `[início do mês, início do próximo)` pela data
-real da devolução. Não existe tarefa de apagar histórico todo mês.
+Suspensão preserva login, conta e histórico, mas bloqueia novas reservas,
+empréstimos e renovações na instituição.
+Remoção de vínculo preserva outras bibliotecas e a conta;
+pendências de circulação impedem a remoção.
 
-Catálogo descreve obra/edição; acervo representa registro e exemplar da
-instituição. Não confundir obra compartilhável com autorização sobre exemplar.
-`ObraService` em compatibilidade não é sobra removível sem mapa de consumidores.
+Comandos conferem operador, destinatário, perfil, vínculo e estado atuais.
+Proteja o último administrador e as restrições de autoalteração.
+A regra que indica uma ação/reversão na resposta deve ser a mesma que a executa;
+não confiar apenas no botão oculto.
 
-Foto é da conta global, editada somente pelo portal. Remover upload restaura
-Google ou iniciais. Notificações ainda são globais, sem biblioteca_id.
+Consultas de gestão paginam e filtram no banco. Resumos representam todos os
+vínculos autorizados da instituição, não apenas a página.
+Notificações pertencem à conta global; não presumir isolamento por biblioteca
+em uma tabela que ainda não o representa.
 
+## Catálogo e circulação
 
-Agendamentos de escala: lembretes selecionam os primeiros 100 elegíveis de cada
-tipo por prazo/ID; marcador e notificação confirmam juntos. Não usar offset
-sobre fila que encolhe. Expiração busca IDs de instituições por cursor crescente,
-100 por consulta, e no máximo 100 reservas por transação REQUIRES_NEW por unidade;
-falha não bloqueia o commit das seguintes. A chamada síncrona mantém seu contrato
-integral. Limites distribuem trabalho entre ciclos; observar fila/idade dos itens.
-Não confundir teste sequencial sem reenvio com garantia multirréplica.
-Listagens integrais não podem ser truncadas sem adaptar filtros, totais e
-paginação da interface; fetch de coleção deve usar IDs paginados antes do fetch.
+GET /api/acervo retorna itens, pagina, tamanho, totalItens e totalPaginas;
+pagina começa em zero e tamanho aceita de 1 a 36. Busca, tipos, períodos,
+categorias e ordem são validados e aplicados antes de LIMIT/OFFSET. O total
+pertence ao filtro inteiro, e o ID desempata a ordem. Página que deixou de
+existir é reajustada para a última válida. Valores negativos e overflow são erros.
 
-## Integrações e prioridades posteriores
+Autores e categorias de compatibilidade.Obra permanecem LAZY com lotes de 50;
+não juntar duas coleções nem paginar em memória. Consultas de categorias
+normalizam acentos comuns do português; termos são parâmetros, com %, _ e !
+literais. Não aceitar nomes de propriedades/SQL como ordenação da API.
 
-Open Library usa hosts fixos, timeout de conexão 3 s/leitura 8 s e intervalo
-mínimo padrão 1 s. Google OIDC, fontes e recursos externos têm requisitos
-próprios de privacidade e disponibilidade. Libphonenumber não verifica posse.
+GET /repositorio usa ConsultaRepositorioService e a mesma consulta parametrizada
+por biblioteca: pagina 0, tamanho 12 (máximo 36), termo e campo fechado
+(titulo, autores, data/ano, tag/assunto). Filtrar e ordenar antes do recorte;
+inicializar autores e categorias apenas dessa página dentro da leitura transacional.
+Não restaurar listagem integral nem consulta de todas as categorias para essa view.
 
-Grafana Cloud recebeu telemetria **local** pelo Java Agent/Alloy fora do POM.
-Isso não confirma integração de produção. Não confundir relatórios de negócio,
-diário técnico e observabilidade de infraestrutura.
+GET /api/reservas/minhas retorna itens, pagina, tamanho, totalItens e totalPaginas,
+com Cache-Control: no-store. Padrões: pagina 0, tamanho 20 (máximo 50), situacao
+TODAS; ATIVAS reúne estados bloqueantes e ENCERRADAS os estados finais do domínio.
+Conta e biblioteca são resolvidas pelo servidor. A consulta e o count repetem os
+mesmos filtros; ordem criadoEm desc, id desc. EntityGraph no recorte admite apenas
+relações to-one; autores da obra são carregados em lote. Página vazia acima da
+última é reajustada. Não expirar reservas durante GET: agendamento e comandos
+mantêm essa responsabilidade. LimitesPaginacao, no pacote compartilhado existente,
+valida limites e overflow antes de construir consultas.
 
-Após mitigações: teste concorrente do primeiro vínculo, redução dos fallbacks
-de contexto, confirmação de e-mail, convites privados, aprovação de bibliotecas,
-E2E e avaliação de consultas da galeria (carrega coleção pública; paginação
-local não limita a consulta no servidor). Novas features exigem escopo próprio.
+GET /api/acervo/filtros retorna contagens globais da instituição. Categorias
+têm recorte próprio (30 por padrão, máximo 100), sem truncamento silencioso.
+GET /api/reservas/minhas/no-acervo recebe até 36 obras e retorna somente
+reservas ativas da conta autenticada na instituição atual, sem dados da conta.
+Não carregar histórico nem disparar expiração global nessa leitura; o agendamento
+e os comandos continuam revalidando vencimento, titularidade e estado.
+
+PUT /api/obras/{id} mantém o contrato bibliográfico do formulário. No complemento
+físico, null representa omissão: preservar tombo, condição, localização e observações
+existentes; qualquer um desses campos pode ser informado independentemente. Texto
+vazio limpa apenas localização/observações. Não gerar novo tombo em edição vazia
+nem substituir condição omitida por BOM. Exemplar valida o estado completo antes
+de atribuir campos, com limites após trim de 80/120/500 para tombo/localização/
+observações. Falha de entrada retorna 400; duplicidade de tombo sem distinguir
+maiúsculas na biblioteca ativa retorna 409. O ID atual não conflita consigo;
+o mesmo código em outra biblioteca não bloqueia a edição. Preservar a transação
+conjunta de metadados, registro, exemplar e compensação da nova capa.
+
+Obra/edição reutilizável não equivale ao registro da biblioteca ou ao exemplar.
+Disponibilidade, reserva e empréstimo precisam concordar dentro da transação.
+Use os bloqueios e controle de versão dos serviços envolvidos; um lock de sessão
+não protege contra outra sessão ou instância.
+
+O acervo associa as reservas retornadas por /api/reservas/minhas/no-acervo à conta e à
+biblioteca atuais. Uma reserva ativa própria tem prioridade sobre a disponibilidade
+agregada da obra: outros exemplares livres não autorizam um segundo pedido.
+Cancelar usa o ID da reserva e a permissão podeCancelar da resposta; o servidor
+revalida titularidade, instituição e estado. A UI nunca infere disponibilidade
+após cancelar: consulta novamente acervo e reservas, preservando filtros e página.
+Falha nessa consulta bloqueia ações sem confirmação, mantendo acesso aos detalhes.
+
+Aprovar reserva não registra automaticamente empréstimo.
+Atendimento não pode gerar confirmação duplicada. Se uma resposta de comando
+se perder, não repita o POST automaticamente.
+Devoluções mensais usam a data real de devolução; histórico não é apagado por mês.
+
+Rotinas de lembretes processam lotes limitados.
+Expiração de reservas percorre instituições por cursor e trabalha em transações
+independentes por biblioteca, com até 100 reservas por lote.
+Falha de uma instituição não desfaz todas as demais;
+evite offset em conjuntos que diminuem durante o processamento.
+
+## Notificações
+
+ServicoNotificacao é a fachada transacional usada por circulação, gestão e API.
+CompositorNotificacao é interno ao pacote: prepara a entidade não persistida,
+valida o conteúdo e usa o Clock recebido, sem repositório, HTTP ou transação própria.
+A fachada salva a entidade e mantém as operações da caixa pessoal.
+
+Preserve conteúdo/tipo/link, limite de 240 caracteres do aviso administrativo,
+título de até 120 caracteres e os instantes do Clock. Texto recebido continua
+texto; a apresentação precisa escapá-lo, sem interpretar marcação arbitrária.
+Notificação, evento de circulação e marcador de lembrete precisam confirmar ou
+reverter juntos. Não criar transação independente ou envio assíncrono sem regra.
+
+A caixa é da conta; filtros de titularidade usam o ID resolvido no servidor.
+A autorização para a equipe enviar mensagens continua no caso de uso de gestão.
+A primeira leitura é idempotente. O limite de vinte vale para a listagem, não
+para contagem ou ações coletivas. Ao mudar essas ações, preservar titularidade,
+primeiro instante de leitura e quantidade retornada; não aplicar retenção dos
+logs técnicos às mensagens pessoais por dedução.
+
+Leitura coletiva e exclusão coletiva interna usam JPQL em massa filtrada por
+usuarioId, sem carregar a caixa. A leitura atualiza apenas lida=false e retorna
+as linhas alteradas; o Clock fornece um único instante. Leitura individual usa
+a mesma condição para preservar a primeira data sob concorrência com o comando
+coletivo. Listagem de vinte e resposta individual usam ResumoNotificacao, projeção
+fechada do repositório, convertida para DTO no serviço; não importar DTO de aplicação
+no repositório. Isso evita reler estado obsoleto de uma entidade já gerenciada.
+
+Comandos fazem flush de pendências e participam da transação externa; não usar
+REQUIRES_NEW ou clear global. Bulk não atualiza instâncias de Notificacao já
+carregadas: observar o estado confirmado pelas projeções e não reutilizar uma
+entidade removida em massa. Entidades de outros domínios continuam gerenciadas.
+Notificacao não possui callbacks de remoção nem dependentes; reavaliar bulk se isso
+mudar. Índices existentes usuario/lida e usuario/criadoEm atendem os predicados.
+A exclusão coletiva continua interna, sem consumidor produtivo ativo nem endpoint
+novo; não ativar retenção temporal por causa dessa otimização.
+
+## Engajamento
+
+- Sessões autenticadas são medidas mesmo sem vínculo institucional.
+  Visitas públicas geram apenas visualizações agregadas.
+- Nova visita começa após 30 minutos de inatividade.
+  Tempo considera atividade elegível da aba visível/em foco, com deduplicação;
+  não é cronômetro de todo o tempo entre login e logout.
+- Retorno considera contas medidas que fizeram nova visita no intervalo,
+  independentemente da data de cadastro. Não chamar esse indicador de
+  “contas novas” sem mudar a definição e os testes.
+- Contas criadas usam semana civil de domingo a sábado.
+  Indicadores de sete dias e semana civil têm janelas distintas.
+- Funil exige etapas em ordem na mesma visita: acesso autenticado,
+  galeria, entrada institucional e solicitação de reserva.
+- Mapa apresenta pico amostrado de sessões com atividade recente.
+  Domingo a sábado devem pertencer à mesma semana, sem misturar semanas
+  para completar linhas. Valores futuros não simulam atividade.
+- Ausência de medição, zero medido, coleta desativada e erro são estados distintos.
+  Células podem mostrar zero por legibilidade, preservando a distinção acessível
+  e no contrato. Falhas não devem parecer uma coleta saudável.
+
+Retenção e recuperação ficam no [guia de segurança](seguranca-e-recuperacao.md);
+apresentação e transporte no [guia de frontend](frontend-e-pipeline.md).
+
+## Fórmulas e contratos dos indicadores
+
+| Indicador | Cálculo e população |
+| --- | --- |
+| Retorno de contas | 100 × contas com mais de uma visita medida / contas com visita medida no intervalo |
+| Conclusão do fluxo | 100 × visitas que chegaram à solicitação / visitas da etapa inicial |
+| Tempo médio | Soma dos segundos válidos / quantidade de sessões medidas / 60, em minutos |
+| Média por dia ou janela | Somar segundos e sessões do recorte antes de dividir; não tirar média simples das médias |
+| Visualizações | Soma dos contadores de página no recorte; contagem inteira |
+| Pico da faixa do mapa | Máximo das amostras elegíveis da faixa, sem somar picos como se fossem pessoas distintas |
+
+Fórmulas percentuais exigem total positivo, valores finitos e parte entre zero
+e total. Entrada inválida ou denominador zero retorna ausência de percentual;
+não fabricar 0% para esconder falta de base.
+Arredonde somente na apresentação e identifique unidade e período.
+
+Fontes: [indicadores.js](../../src/main/resources/static/js/portal/administracao/engajamento/indicadores.js),
+[frequencia.js](../../src/main/resources/static/js/portal/administracao/engajamento/frequencia.js)
+e [PainelEngajamentoService](../../src/main/java/com/library/demo/engajamento/aplicacao/PainelEngajamentoService.java).
+Faixas visuais de status do funil são convenções provisórias da interface,
+não metas validadas de desempenho ou de usabilidade.
+
+## Gestão de bibliotecas e funcionalidades não entregues
+
+- Consulta administrativa exige autorização global. Busca por nome/cidade, filtros e ordem permitida no banco; resumo da rede independe do recorte. Detalhes não consultam contas. Impressão identifica o recorte.
+- A solicitação de criação é separada de Biblioteca. `SolicitacaoCriacaoBiblioteca` recebe conta resolvida no servidor, dados validados e instante do servidor; não cria instituição, vínculo ou cargo. Cada linha representa pedido pendente, não histórico. `solicitante_id` único impede pedidos simultâneos por conta. Horários têm FK e dia único (domingo=0 a sábado=6), intervalo no mesmo dia. Exclusão da conta remove pedido e horários.
+- Não tratar formulário/prévia como envio implementado. Antes de habilitar a submissão, exigir conta ativa, CSRF, contexto, limites de corpo/taxa, cotas configuráveis (escopo documentado: um pedido pendente e uma biblioteca aprovada por conta), disputa/idempotência, decisão administrativa pelo portal, rastreabilidade, expiração e orçamento de armazenamento. Imagem opcional precisa de validação, armazenamento privado e limpeza/compensação. Não conceder perfil Dono sem caso de uso e autorização próprios.
+- A classificação da biblioteca, se implementada na revisão, é decisão administrativa; não inferir pelo nome nem exigir do solicitante sem requisito. Termos de Uso em minuta/protótipo e checkbox sem persistência não comprovam aceite ou consentimento. Publicação oficial e registro no servidor exigem revisão própria.
+- Recursos futuros não simulam navegação ou sucesso. UI não substitui autorização. Atalhos pessoais apontam ao perfil; gestão de empréstimos fica restrita à equipe. Sequência de entregas e funcionalidades futuras pertencem ao backlog, não a este guia.

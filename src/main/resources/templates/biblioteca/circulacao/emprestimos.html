@@ -103,8 +103,8 @@
         </label>
         <div class="filter-grid">
           <label class="field">
-            <span> Tipo </span>
-            <select id="filtroTipo">
+            <span> Tipo <small class="library-soon">Em breve</small></span>
+            <select id="filtroTipo" disabled aria-disabled="true" title="Filtro por tipo — Em breve" data-library-upcoming="true">
               <option selected="" value="LIVRO">Livro</option>
               <option value="JORNAL">Jornal</option>
               <option value="REVISTA">Revista</option>
@@ -128,19 +128,19 @@
           </label>
           <button
             class="secondary-btn more-filters-btn"
-            id="abrirMaisFiltros"
+            id="abrirMaisFiltros" disabled aria-disabled="true" data-library-upcoming="true"
             title="Em breve: autor, ISBN e outros filtros"
             type="button"
           >
             <i class="fa-solid fa-filter"> </i>
-            Mais filtros
+            Mais filtros <small class="library-soon">Em breve</small>
           </button>
           <div class="filter-actions">
-            <button class="secondary-btn" type="button">
-              <i class="fa-solid fa-download"> </i>
+            <button class="secondary-btn library-upcoming--compact" type="button" disabled aria-disabled="true" data-library-upcoming="true" aria-label="Exportar empréstimos — Em breve">
+              <i class="fa-solid fa-download" aria-hidden="true"> </i><small class="library-soon">Em breve</small>
             </button>
-            <button class="secondary-btn" type="button">
-              <i class="fa-solid fa-print"> </i>
+            <button class="secondary-btn library-upcoming--compact" type="button" disabled aria-disabled="true" data-library-upcoming="true" aria-label="Imprimir empréstimos — Em breve">
+              <i class="fa-solid fa-print" aria-hidden="true"> </i><small class="library-soon">Em breve</small>
             </button>
           </div>
         </div>

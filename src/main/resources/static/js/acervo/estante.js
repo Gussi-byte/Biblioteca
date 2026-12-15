@@ -3,18 +3,16 @@
  * A apresentação fica isolada no componente; aqui permanecem navegação,
  * comunicação HTTP e ações do usuário.
  */
-import { requisicaoComCsrf } from "../compartilhado/api/csrf.js";
-import { lerRespostaHttp } from "../compartilhado/api/http.js";
 import {
   atualizarStatusCarregamento,
   manterCarregamentoPagina,
 } from "../compartilhado/componentes/page-loader.js";
 import { toast } from "../compartilhado/componentes/toast.js";
 import { compartilharOuCopiar } from "../compartilhado/utilitarios/compartilhamento.js";
-import { listarMinhasReservas } from "../reserva/api/api-minhas-reservas.js";
-import { obterIdsDeObrasReservadas } from "../reserva/regras/regras-reservas.js";
 import { buscarObraDoAcervo } from "./api/api-acervo-publico.js";
 import { criarApresentacaoEstante } from "./componentes/estante/apresentacao-estante.js";
+import { criarControleReservaEstante } from "./componentes/estante/controle-reserva-estante.js";
+import { marcarReservasDesconhecidas } from "./regras/regras-reserva-acervo.js";
 
 const liberarCarregamentoEstante = manterCarregamentoPagina(
   "detalhes-da-obra",
@@ -26,6 +24,11 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
   let obraAtual = null;
   const apresentacao = criarApresentacaoEstante();
   const { elementos } = apresentacao;
+  const reservas = criarControleReservaEstante({
+    obterObra: () => obraAtual,
+    autenticado: document.body.dataset.usuarioAutenticado === "true",
+    apresentacao,
+  });
 
   function obterIdDaObra() {
     const partes = window.location.pathname.split("/").filter(Boolean);
@@ -41,18 +44,6 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
     return Number.isInteger(idQuery) && idQuery > 0 ? idQuery : null;
   }
 
-  async function verificarReservaDaSessao(obraId) {
-    if (document.body.dataset.usuarioAutenticado !== "true") return false;
-
-    try {
-      const reservas = await listarMinhasReservas();
-      return obterIdsDeObrasReservadas(reservas).has(Number(obraId));
-    } catch (erro) {
-      console.warn("Não foi possível identificar a reserva da sessão:", erro);
-      return false;
-    }
-  }
-
   async function carregarObra() {
     const obraId = obterIdDaObra();
 
@@ -66,7 +57,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
     try {
       atualizarStatusCarregamento("Carregando os detalhes da obra...");
       const obra = await buscarObraDoAcervo(obraId);
-      obra.reservadaPeloUsuario = await verificarReservaDaSessao(obra.id);
+      marcarReservasDesconhecidas([obra]);
       obraAtual = obra;
       apresentacao.renderizarObra(obra);
     } catch (erro) {
@@ -77,57 +68,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
     } finally {
       liberarCarregamentoEstante();
     }
-  }
-
-  async function reservarObra() {
-    const botao = elementos.disponibilidade;
-    const obraId = Number(obraAtual?.id);
-
-    if (!botao || botao.disabled || !Number.isInteger(obraId)) return;
-
-    botao.disabled = true;
-    botao.setAttribute("aria-busy", "true");
-    if (elementos.disponibilidadeTexto) {
-      elementos.disponibilidadeTexto.textContent = "Reservando...";
-    }
-
-    try {
-      const resposta = await requisicaoComCsrf("/api/reservas", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ obraId }),
-      });
-
-      await lerRespostaHttp(resposta, {
-        mensagemPadrao: "Não foi possível realizar a reserva.",
-        mensagemAcessoNegado: "Seu acesso à biblioteca está suspenso ou não permite reservas. Solicite a reativação à equipe.",
-        redirecionarParaLogin: true,
-      });
-
-      obraAtual.status = "RESERVADO";
-      obraAtual.reservadaPeloUsuario = true;
-
-      if (obraAtual.disponibilidade) {
-        obraAtual.disponibilidade.exemplaresDisponiveis = Math.max(
-          0,
-          Number(obraAtual.disponibilidade.exemplaresDisponiveis) - 1,
-        );
-        obraAtual.disponibilidade.podeReservar = false;
-        apresentacao.renderizarDisponibilidade(obraAtual.disponibilidade);
-      }
-
-      apresentacao.aplicarStatus(obraAtual);
-      toast.success(
-        "Reserva solicitada. Acompanhe a confirmação antes da retirada.",
-      );
-    } catch (erro) {
-      console.error("Não foi possível reservar a obra:", erro);
-      apresentacao.aplicarStatus(obraAtual);
-      toast.error(erro?.message || "Não foi possível realizar a reserva.");
-    }
+    if (obraAtual) await reservas.verificar();
   }
 
   async function compartilharObra() {
@@ -164,7 +105,7 @@ const liberarCarregamentoEstante = manterCarregamentoPagina(
 
   function iniciarEstante() {
     elementos.compartilhar?.addEventListener("click", compartilharObra);
-    elementos.disponibilidade?.addEventListener("click", reservarObra);
+    elementos.disponibilidade?.addEventListener("click", reservas.executar);
     carregarObra();
   }
 

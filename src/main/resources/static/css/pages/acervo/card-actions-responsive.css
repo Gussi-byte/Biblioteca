@@ -2,14 +2,14 @@
 
 /* =====================================================
    AJUSTE FINAL — ALINHAMENTO DOS BOTÕES DOS CARDS
-   Mantém Detalhes + Reservar/Entrar na fila alinhados.
+   Mantém Detalhes e a ação de reserva/cancelamento alinhados.
 ===================================================== */
 
 @media (min-width: 701px) {
   .book-actions {
     margin-left: auto;
     display: grid;
-    grid-template-columns: 118px 150px;
+    grid-template-columns: 118px 168px;
     align-items: center;
     justify-content: end;
     gap: 9px;
@@ -17,7 +17,8 @@
 
   .button-details,
   .button-reserve,
-  .button-queue {
+  .button-queue,
+  .button-cancel-reservation {
     width: 100%;
     min-width: 0;
     min-height: 38px;
@@ -32,7 +33,7 @@
   .book-actions {
     width: auto;
     align-self: flex-end;
-    grid-template-columns: 118px 150px;
+    grid-template-columns: 118px 168px;
   }
 }
 
@@ -48,7 +49,8 @@
 
   .button-details,
   .button-reserve,
-  .button-queue {
+  .button-queue,
+  .button-cancel-reservation {
     width: 100%;
     min-width: 0;
     min-height: 40px;
@@ -57,8 +59,8 @@
   }
 }
 
-/* Celulares muito estreitos: evita compressão excessiva. */
-@media (max-width: 420px) {
+/* Telas estreitas: acomoda o texto completo de cancelamento sem cortes. */
+@media (max-width: 580px) {
   .book-actions {
     grid-template-columns: 1fr;
   }

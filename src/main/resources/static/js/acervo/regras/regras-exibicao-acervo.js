@@ -1,4 +1,3 @@
-import { normalizarTexto as normalizarParaBusca } from "../../compartilhado/utilitarios/textos.js";
 
 const ROTULOS_TIPO = Object.freeze({
   LIVRO: "Livro",
@@ -25,101 +24,6 @@ function normalizarModoVisualizacao(modo) {
 }
 
 
-function correspondeAoPeriodo(anoInformado, periodo) {
-  const ano = Number.parseInt(anoInformado, 10);
-
-  if (!Number.isInteger(ano)) return false;
-
-  if (periodo === "2020+") return ano >= 2020;
-  if (periodo === "2010-2019") return ano >= 2010 && ano <= 2019;
-  if (periodo === "2000-2009") return ano >= 2000 && ano <= 2009;
-  if (periodo === "antes-2000") return ano < 2000;
-
-  return false;
-}
-
-function listarCategoriasDisponiveis(obras = []) {
-  const categoriasPorChave = new Map();
-
-  (Array.isArray(obras) ? obras : []).forEach((obra) => {
-    const categoriasDaObra = new Map();
-
-    (Array.isArray(obra.categorias) ? obra.categorias : []).forEach((categoria) => {
-      const nome = normalizarTexto(categoria);
-      const chave = normalizarParaBusca(nome);
-      if (nome && chave && !categoriasDaObra.has(chave)) {
-        categoriasDaObra.set(chave, nome);
-      }
-    });
-
-    categoriasDaObra.forEach((nome, chave) => {
-      const atual = categoriasPorChave.get(chave);
-      categoriasPorChave.set(chave, {
-        nome: atual?.nome ?? nome,
-        quantidade: (atual?.quantidade ?? 0) + 1,
-      });
-    });
-  });
-
-  return [...categoriasPorChave.values()].sort((primeira, segunda) =>
-    compararTexto(primeira.nome, segunda.nome));
-}
-
-function filtrarObras(obras = [], filtros = {}) {
-  const termo = normalizarParaBusca(filtros.termo);
-  const tipoBusca = normalizarTexto(filtros.tipoBusca).toLowerCase() || "livre";
-  const tipos = new Set(
-    (Array.isArray(filtros.tipos) ? filtros.tipos : [])
-      .map(normalizarParaBusca)
-      .filter(Boolean),
-  );
-  const periodos = (Array.isArray(filtros.periodos) ? filtros.periodos : [])
-    .map(normalizarTexto)
-    .filter(Boolean);
-  const categoriasSelecionadas = new Set(
-    (Array.isArray(filtros.categorias) ? filtros.categorias : [])
-      .map(normalizarParaBusca)
-      .filter(Boolean),
-  );
-
-  return (Array.isArray(obras) ? obras : []).filter((obra) => {
-    const titulo = normalizarParaBusca(obra.titulo);
-    const autor = normalizarParaBusca(obra.autor);
-    const tipo = normalizarParaBusca(obra.tipo);
-    const categorias = (Array.isArray(obra.categorias) ? obra.categorias : [])
-      .map(normalizarParaBusca);
-    const isbn = normalizarParaBusca(obra.isbn);
-    const ano = normalizarParaBusca(obra.ano);
-
-    let correspondeBusca = true;
-
-    if (termo) {
-      if (tipoBusca === "titulo") correspondeBusca = titulo.includes(termo);
-      else if (tipoBusca === "autor") correspondeBusca = autor.includes(termo);
-      else if (tipoBusca === "assunto") {
-        correspondeBusca = categorias.some((categoria) =>
-          categoria.includes(termo),
-        );
-      } else {
-        correspondeBusca = [titulo, autor, ano, isbn].some((valor) =>
-          valor.includes(termo),
-        ) || categorias.some((categoria) => categoria.includes(termo));
-      }
-    }
-
-    const correspondeTipo = tipos.size === 0 || tipos.has(tipo);
-    const correspondePeriodo = periodos.length === 0 || periodos.some(
-      (periodo) => correspondeAoPeriodo(obra.ano, periodo),
-    );
-    const correspondeCategoria = categoriasSelecionadas.size === 0
-      || categorias.some((categoria) => categoriasSelecionadas.has(categoria));
-    return correspondeBusca
-      && correspondeTipo
-      && correspondePeriodo
-      && correspondeCategoria;
-  });
-}
-
 function contarFiltrosAtivos(filtros = {}) {
   const tipos = Array.isArray(filtros.tipos) ? filtros.tipos.length : 0;
   const periodos = Array.isArray(filtros.periodos)
@@ -130,56 +34,6 @@ function contarFiltrosAtivos(filtros = {}) {
     : 0;
 
   return tipos + periodos + categorias;
-}
-
-function compararTexto(primeiro, segundo) {
-  return normalizarTexto(primeiro).localeCompare(
-    normalizarTexto(segundo),
-    "pt-BR",
-    { numeric: true, sensitivity: "base" },
-  );
-}
-
-function compararAno(primeiraObra, segundaObra, recentesPrimeiro) {
-  const primeiroAno = Number.parseInt(primeiraObra.ano, 10);
-  const segundoAno = Number.parseInt(segundaObra.ano, 10);
-  const primeiroValido = Number.isInteger(primeiroAno);
-  const segundoValido = Number.isInteger(segundoAno);
-
-  if (!primeiroValido && !segundoValido) {
-    return compararTexto(primeiraObra.titulo, segundaObra.titulo);
-  }
-  if (!primeiroValido) return 1;
-  if (!segundoValido) return -1;
-
-  const diferenca = recentesPrimeiro
-    ? segundoAno - primeiroAno
-    : primeiroAno - segundoAno;
-
-  return diferenca || compararTexto(primeiraObra.titulo, segundaObra.titulo);
-}
-
-function ordenarObras(obras = [], criterio = "titulo") {
-  const ordenadas = [...(Array.isArray(obras) ? obras : [])];
-
-  if (criterio === "autor") {
-    return ordenadas.sort(
-      (primeira, segunda) =>
-        compararTexto(primeira.autor, segunda.autor)
-        || compararTexto(primeira.titulo, segunda.titulo),
-    );
-  }
-  if (criterio === "recentes") {
-    return ordenadas.sort((primeira, segunda) =>
-      compararAno(primeira, segunda, true));
-  }
-  if (criterio === "antigos") {
-    return ordenadas.sort((primeira, segunda) =>
-      compararAno(primeira, segunda, false));
-  }
-
-  return ordenadas.sort((primeira, segunda) =>
-    compararTexto(primeira.titulo, segunda.titulo));
 }
 
 function normalizarNumeroEdicao(edicao) {
@@ -204,23 +58,6 @@ function montarIdentificadorEdicao({ edicao, volume } = {}) {
   if (numeroVolume) partes.push(`Vol. ${numeroVolume}`);
 
   return partes.join(" · ");
-}
-
-function calcularPaginacao(totalItens, itensPorPagina, paginaSolicitada = 1) {
-  const total = Math.max(0, Math.trunc(Number(totalItens) || 0));
-  const limiteInformado = Math.trunc(Number(itensPorPagina));
-  const limite = limiteInformado > 0 ? limiteInformado : Math.max(total, 1);
-  const totalPaginas = Math.max(1, Math.ceil(total / limite));
-  const paginaInformada = Math.trunc(Number(paginaSolicitada) || 1);
-  const paginaAtual = Math.min(totalPaginas, Math.max(1, paginaInformada));
-  const inicio = (paginaAtual - 1) * limite;
-
-  return {
-    paginaAtual,
-    totalPaginas,
-    inicio,
-    fim: Math.min(inicio + limite, total),
-  };
 }
 
 function listarPaginasVisiveis(paginaAtual, totalPaginas, limite = 5) {
@@ -296,20 +133,15 @@ function resumirDisponibilidadeFisica(disponibilidade = {}) {
 }
 
 export {
-  calcularPaginacao,
   contarFiltrosAtivos,
-  correspondeAoPeriodo,
-  filtrarObras,
   formatarTipoObra,
   listarPaginasVisiveis,
   listarDadosPrincipais,
   listarDetalhesEdicao,
-  listarCategoriasDisponiveis,
   montarIdentificadorEdicao,
   normalizarModoVisualizacao,
   normalizarNumeroEdicao,
   normalizarNumeroVolume,
   normalizarTexto,
-  ordenarObras,
   resumirDisponibilidadeFisica,
 };

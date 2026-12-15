@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,12 +18,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.library.demo.acervo.compatibilidade.Obra;
 import com.library.demo.acervo.compatibilidade.ObraService;
 import com.library.demo.acervo.compatibilidade.SincronizadorAcervoLegado;
 import com.library.demo.acervo.dominio.CondicaoExemplar;
 import com.library.demo.acervo.aplicacao.dto.item.ComplementoItemAcervoResponse;
 import com.library.demo.acervo.aplicacao.dto.item.ItemAcervoCriacaoRequest;
+import com.library.demo.acervo.aplicacao.dto.item.DadosObraRequest;
+import com.library.demo.acervo.web.CamposFormularioObra;
 
 /**
  * Controller REST para exposição dos dados das obras.
@@ -39,6 +43,11 @@ public class ObraRestController {
             SincronizadorAcervoLegado estruturaAcervo) {
         this.obraService = obraService;
         this.estruturaAcervo = estruturaAcervo;
+    }
+
+    @InitBinder
+    void vincularSomentePeloConstrutor(WebDataBinder binder) {
+        binder.setDeclarativeBinding(true);
     }
 
     /**
@@ -102,14 +111,16 @@ public class ObraRestController {
     @PutMapping
     public ResponseEntity<Void> atualizarObra(
             @PathVariable Long id,
-            @ModelAttribute Obra dadosAtualizados,
+            @ModelAttribute DadosObraRequest dadosAtualizados,
             @RequestParam(required = false) String autorNomes,
             @RequestParam(required = false) String categoriasNomes,
             @RequestParam(required = false) String codigoTombo,
             @RequestParam(required = false) CondicaoExemplar condicao,
             @RequestParam(required = false) String localizacao,
             @RequestParam(required = false) String observacoes,
-            @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa) {
+            @RequestParam(value = "arquivoCapa", required = false) MultipartFile arquivoCapa,
+            @RequestParam MultiValueMap<String, String> campos) {
+        CamposFormularioObra.validar(campos, id);
 
         ItemAcervoCriacaoRequest itemAcervo = new ItemAcervoCriacaoRequest(
                 null,
@@ -121,7 +132,7 @@ public class ObraRestController {
                 observacoes);
         obraService.atualizarComRelacionamentos(
                 id,
-                dadosAtualizados,
+                dadosAtualizados.paraObra(),
                 autorNomes,
                 categoriasNomes,
                 arquivoCapa,

@@ -169,8 +169,8 @@
     width: 76px;
     height: 114px;
     margin: 0;
-    align-self: start;
-    justify-self: start;
+    align-self: center;
+    justify-self: center;
   }
 
   .results-list[data-visualizacao="compacta"] .book-information {
@@ -291,10 +291,11 @@
 
   .results-list[data-visualizacao="compacta"] .button-details,
   .results-list[data-visualizacao="compacta"] .button-reserve,
-  .results-list[data-visualizacao="compacta"] .button-queue {
+  .results-list[data-visualizacao="compacta"] .button-queue,
+  .results-list[data-visualizacao="compacta"] .button-cancel-reservation {
     min-height: 34px;
     padding-inline: 5px;
-    font-size: 10px;
+    font-size: .8125rem;
   }
 }
 

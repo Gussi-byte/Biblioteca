@@ -108,7 +108,9 @@ export async function ensaiar(bin) {
     clusterInicializado = true;
     rmSync(senhaArquivo);
     fase = 'startup isolado';
-    executar('pg_ctl', ['-D', dados, '-l', join(pasta, 'postgres.log'), '-o', `-h 127.0.0.1 -p ${porta}`, '-w', '-t', '30', 'start'], { timeout: 40_000 });
+    executar('pg_ctl', ['-D', dados, '-l', join(pasta, 'postgres.log'), '-o', `-h 127.0.0.1 -p ${porta} -c unix_socket_directories=`, '-w', '-t', '30', 'start'], { timeout: 40_000 });
+    assert.equal(sql('postgres', 'SHOW listen_addresses;'), '127.0.0.1');
+    assert.equal(sql('postgres', 'SHOW unix_socket_directories;'), '');
     sql('postgres', 'CREATE DATABASE ensaio_origem; CREATE DATABASE ensaio_restaurado; CREATE DATABASE ensaio_negativo;');
     senhasPapeis = prepararPapeis(sql);
     for (const arquivo of migrations) {
@@ -116,8 +118,8 @@ export async function ensaiar(bin) {
       sqlMigracao('ensaio_origem', readFileSync(arquivo.caminho, 'utf8'));
       if (arquivo.versao === 1) sqlMigracao('ensaio_origem', readFileSync(new URL('./fixtures/recuperacao-postgres.sql', import.meta.url), 'utf8'));
     }
-    sql('ensaio_origem', `UPDATE emprestimos SET reserva_id = 1;
-      INSERT INTO preferencias_portal_usuario VALUES (1, 'ESCURO');`);
+    fase = 'dados atuais do ensaio';
+    sqlMigracao('ensaio_origem', readFileSync(new URL('./fixtures/recuperacao-postgres-atual.sql', import.meta.url), 'utf8'));
     const medir = banco => {
       const tabelas = JSON.parse(sql(banco, `SELECT json_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public';`));
       const registros = Object.fromEntries(tabelas.map(tabela => [tabela, sql(banco,
@@ -185,6 +187,12 @@ export async function ensaiar(bin) {
     sql('ensaio_restaurado', `DO $$ BEGIN
       BEGIN UPDATE usuarios SET email='leitor@example.invalid' WHERE id=2; RAISE EXCEPTION 'Duplicidade aceita'; EXCEPTION WHEN unique_violation THEN NULL; END;
       BEGIN UPDATE preferencias_portal_usuario SET tema='OUTRO' WHERE usuario_id=1; RAISE EXCEPTION 'Tema inválido aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
+      BEGIN UPDATE engajamento_sessoes SET segundos=-1; RAISE EXCEPTION 'Tempo negativo aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
+      BEGIN UPDATE solicitacao_biblioteca_horarios SET fim=inicio; RAISE EXCEPTION 'Horário inválido aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
+      BEGIN INSERT INTO solicitacoes_criacao_biblioteca
+        SELECT '00000000-0000-4000-8000-000000000003'::uuid, solicitante_id, nome, visibilidade, descricao, pais, cidade, regiao, endereco, criado_em
+          FROM solicitacoes_criacao_biblioteca;
+        RAISE EXCEPTION 'Pedido duplicado aceito'; EXCEPTION WHEN unique_violation THEN NULL; END;
       INSERT INTO bibliotecas (nome,slug,ativa,criado_em,atualizado_em) VALUES ('Ensaio 2','ensaio-2',TRUE,now(),now());
       BEGIN UPDATE emprestimos SET biblioteca_id=(SELECT id FROM bibliotecas WHERE slug='ensaio-2'); RAISE EXCEPTION 'Vínculo cruzado aceito'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     END $$;`);
@@ -204,9 +212,10 @@ export async function ensaiar(bin) {
       postgres: executar('psql', ['--version']).stdout.trim(), privilegios, migrations: migrations.map(arquivo => ({
         versao: arquivo.versao, arquivo: arquivo.caminho.substring(raiz.length).replaceAll('\\', '/'), sha256: sha256(readFileSync(arquivo.caminho)),
       })), tabelasComparadas: antes.tabelas.length, sequenciasComparadas: Object.keys(antes.sequencias).length,
+      registrosPorTabela: Object.fromEntries(Object.entries(antes.registros).map(([tabela, json]) => [tabela, JSON.parse(json).length])),
       dumpBytes: bytesDump.length, dumpSha256: sha256(bytesDump), dadosSha256: sha256(JSON.stringify(antes)),
       validacoes: ['dados de todas as tabelas', 'colunas e tipos', 'sequências e suas configurações', 'constraints', 'índices', 'vínculos da circulação',
-        'unicidade de e-mail', 'CHECK de tema', 'recusa entre bibliotecas', 'novo ID após restore', 'dump truncado recusado sem tabelas parciais'],
+        'unicidade de e-mail', 'CHECK de tema', 'tempo de uso não negativo', 'horário válido de pedido', 'unicidade de pedido por conta', 'recusa entre bibliotecas', 'novo ID após restore', 'dump truncado recusado sem tabelas parciais'],
       dumpMs: Math.round(dumpMs), restoreMs: Math.round(restoreMs), duracaoMs: Math.round(performance.now() - inicio) };
   } finally {
     process.removeListener('SIGINT', interromper);

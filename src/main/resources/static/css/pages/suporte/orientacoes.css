@@ -2,7 +2,7 @@
 .support-guidance__card { background: linear-gradient(145deg, var(--portal-surface), color-mix(in srgb, var(--portal-accent-soft) 45%, var(--portal-surface))); }
 .support-guidance__heading { display: flex; align-items: center; justify-content: center; gap: 1rem; width: fit-content; max-width: 100%; min-height: 3.4rem; margin-inline: auto; }
 .support-guidance__icon { display: grid; place-items: center; flex: 0 0 2.8rem; min-height: 3rem; padding-right: 1rem; border-right: 1px solid var(--portal-border); color: var(--support-accent); font-size: 1.5rem; }
-.support-guidance__heading h2 { min-width: 0; max-width: 20ch; margin: 0; font-size: 1.15rem; line-height: 1.45; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+.support-guidance__heading h2 { min-width: 0; max-width: 20ch; margin: 0; font-size: 1.15rem; line-height: 1.45; letter-spacing: normal; text-align: center; text-wrap: balance; }
 .support-guidance__illustration { display: grid; place-items: center; margin: 1.2rem 0; padding: .3rem; border-radius: 1.2rem; background: radial-gradient(ellipse, color-mix(in srgb, var(--support-accent) 12%, transparent), transparent 72%); }
 .support-guidance__illustration img { display: block; width: 100%; height: 12rem; object-fit: contain; filter: drop-shadow(0 8px 12px rgb(var(--portal-shadow) / .12)); }
 .support-guidance__content > p { max-width: 36ch; margin: 0 auto; text-align: center; color: var(--portal-text); font-size: .85rem; line-height: 1.7; }

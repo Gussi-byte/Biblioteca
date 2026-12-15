@@ -78,3 +78,18 @@ test('lista de grants recusa identificadores malformados antes de executar SQL',
   }
   assert.deepEqual(chamadas, []);
 });
+
+// Remover o ensaio ou torná-lo opcional não pode deixar o gate de testes verde.
+test('CI exige restauração real no gate de testes e publica somente o resumo', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const testes = workflow.split('  testes:')[1].split('  validar-imagem-pr:')[0];
+  const etapas = testes.split(/^      - name:/m);
+  const ensaio = etapas.find(etapa => etapa.includes('run: node scripts/ci/testar-recuperacao-postgres.mjs --executar'));
+  assert.ok(ensaio, 'O gate deve executar dump/restore real, além dos testes de contrato.');
+  assert.ok(ensaio.includes('--bin /usr/lib/postgresql/16/bin > recuperacao-postgres.json'));
+  assert.doesNotMatch(ensaio, /if:|continue-on-error:|\|\|/);
+  const artefato = etapas.find(etapa => etapa.includes('name: recuperacao-postgres'));
+  assert.ok(artefato);
+  assert.match(artefato, /path: recuperacao-postgres\.json\s+retention-days: 7/);
+  assert.doesNotMatch(artefato, /\.dump|postgres\.log|senha-sintetica/);
+});

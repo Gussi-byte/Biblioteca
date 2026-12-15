@@ -3,6 +3,11 @@ package com.library.demo.reserva.aplicacao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.library.demo.reserva.dominio.SituacaoReservas;
+import com.library.demo.reserva.aplicacao.dto.PaginaReservasResponse;
+import com.library.demo.compartilhado.LimitesPaginacao;
+import org.springframework.data.domain.PageRequest;
+import com.library.demo.reserva.aplicacao.dto.ReservaAcervoResponse;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -91,18 +96,38 @@ public class ReservaService {
         return criar(usuario, obraId);
     }
 
-    @Transactional
-    public List<ReservaResponse> listarDoUsuario(Long usuarioId) {
+    /** Leitura pura: expiração continua no agendamento e nos comandos, sem varredura por GET. */
+    @Transactional(readOnly = true)
+    public PaginaReservasResponse listarDoUsuario(Long usuarioId, int pagina, int tamanho, SituacaoReservas situacao) {
         validarId(usuarioId, "Usuário inválido.");
-        expirarVencidas();
+        LimitesPaginacao.validar(pagina, tamanho, 50);
+        if (situacao == null) throw new IllegalArgumentException("Situação de reservas inválida.");
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        var resultado = reservaRepository.consultarPaginaDoUsuario(usuarioId, bibliotecaId,
+                situacao.estados(), PageRequest.of(pagina, tamanho));
+        if (resultado.isEmpty() && pagina > 0) {
+            int ultima = Math.max(0, resultado.getTotalPages() - 1);
+            resultado = reservaRepository.consultarPaginaDoUsuario(usuarioId, bibliotecaId,
+                    situacao.estados(), PageRequest.of(ultima, tamanho));
+        }
+        return new PaginaReservasResponse(resultado.getContent().stream().map(reservaMapper::paraResposta).toList(),
+                resultado.getNumber(), tamanho, resultado.getTotalElements(), Math.max(1, resultado.getTotalPages()));
+    }
 
-        return reservaRepository
-                .findByUsuarioIdAndBibliotecaIdOrderByCriadoEmDesc(
-                        usuarioId,
-                        bibliotecaAtual.obter().getId())
-                .stream()
-                .map(reservaMapper::paraResposta)
-                .toList();
+    /** Leitura limitada aos cards visíveis; não percorre histórico nem dispara limpeza global. */
+    @Transactional(readOnly = true)
+    public List<ReservaAcervoResponse> consultarNoAcervo(Long usuarioId, List<Long> obras) {
+        validarId(usuarioId, "Usuário inválido.");
+        if (obras == null || obras.isEmpty() || obras.size() > 36
+                || obras.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new IllegalArgumentException("Informe até 36 obras válidas.");
+        }
+        var resultado = reservaRepository.consultarNoAcervo(usuarioId, bibliotecaAtual.obter().getId(),
+                obras.stream().distinct().toList(), STATUS_BLOQUEANTES, PageRequest.of(0, 37));
+        if (resultado.size() > 36 || resultado.stream().map(reserva -> reserva.getObraId()).distinct().count() != resultado.size()) {
+            throw new ExcecaoConflitoNegocio("Não foi possível confirmar suas reservas. Consulte seu perfil.");
+        }
+        return resultado.stream().map(r -> new ReservaAcervoResponse(r.getId(), r.getStatus(), r.getObraId())).toList();
     }
 
     @Transactional

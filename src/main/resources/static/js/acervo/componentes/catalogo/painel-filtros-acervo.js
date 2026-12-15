@@ -1,7 +1,5 @@
 import {
   contarFiltrosAtivos,
-  correspondeAoPeriodo,
-  listarCategoriasDisponiveis,
 } from "../../regras/regras-exibicao-acervo.js";
 
 const FILTROS_VAZIOS = Object.freeze({
@@ -18,7 +16,7 @@ function copiarFiltros(filtros = FILTROS_VAZIOS) {
   };
 }
 
-function criarPainelFiltrosAcervo({ raiz = document, aoAplicar } = {}) {
+function criarPainelFiltrosAcervo({ raiz = document, aoAplicar, aoCarregarCategorias } = {}) {
   const painel = raiz.querySelector("#filtersPanel");
   const formulario = raiz.querySelector("#filtersForm");
   const gatilho = raiz.querySelector(".filters-trigger");
@@ -27,11 +25,15 @@ function criarPainelFiltrosAcervo({ raiz = document, aoAplicar } = {}) {
   const botaoLimpar = raiz.querySelector(".clear-filters");
   const contador = raiz.querySelector("[data-filters-count]");
   const listaCategorias = raiz.querySelector("[data-filter-categories]");
+  const maisCategorias = raiz.querySelector("[data-categories-more]");
+  let paginaCategorias = -1;
+  const categoriasExibidas = new Set();
 
   if (!painel || !formulario) {
     return {
       obterFiltros: () => copiarFiltros(),
       atualizarContagens: () => {},
+      informarFalha: () => {},
     };
   }
 
@@ -69,34 +71,28 @@ function criarPainelFiltrosAcervo({ raiz = document, aoAplicar } = {}) {
     contador.hidden = quantidade === 0;
   }
 
-  function atualizarContagens(obras = []) {
-    formulario.querySelectorAll("[data-filter-count-type]").forEach((item) => {
-      const tipo = item.dataset.filterCountType;
-      item.textContent = String(obras.filter((obra) => obra.tipo === tipo).length);
+  function atualizarContagens(dados) {
+    formulario.querySelectorAll("[data-filter-count-type]").forEach(item => {
+      item.textContent = String(dados.tipos[item.dataset.filterCountType.toUpperCase()] ?? 0);
     });
-
-    formulario.querySelectorAll("[data-filter-count-period]").forEach((item) => {
-      const periodo = item.dataset.filterCountPeriod;
-      item.textContent = String(
-        obras.filter((obra) => correspondeAoPeriodo(obra.ano, periodo)).length,
-      );
+    formulario.querySelectorAll("[data-filter-count-period]").forEach(item => {
+      item.textContent = String(dados.periodos[item.dataset.filterCountPeriod] ?? 0);
     });
-
     if (!listaCategorias) return;
-
-    const categoriasDisponiveis = listarCategoriasDisponiveis(obras);
+    if (dados.pagina === 0) { listaCategorias.replaceChildren(); categoriasExibidas.clear(); }
+    paginaCategorias = dados.pagina;
+    if (maisCategorias) { maisCategorias.hidden = !dados.haMais; maisCategorias.textContent = "Carregar mais categorias"; }
+    const categoriasDisponiveis = dados.categorias;
     const documento = painel.ownerDocument;
-    listaCategorias.replaceChildren();
-
-    if (categoriasDisponiveis.length === 0) {
+    if (dados.totalCategorias === 0) {
       const mensagem = documento.createElement("p");
       mensagem.className = "filter-categories__empty";
       mensagem.textContent = "Nenhuma categoria cadastrada.";
       listaCategorias.appendChild(mensagem);
-      return;
     }
-
     categoriasDisponiveis.forEach(({ nome, quantidade }) => {
+      if (categoriasExibidas.has(nome)) return;
+      categoriasExibidas.add(nome);
       const rotulo = documento.createElement("label");
       rotulo.className = "filter-option";
 
@@ -119,6 +115,20 @@ function criarPainelFiltrosAcervo({ raiz = document, aoAplicar } = {}) {
       listaCategorias.appendChild(rotulo);
     });
   }
+
+  function informarFalha() {
+    formulario.querySelectorAll("[data-filter-count-type], [data-filter-count-period]").forEach(item => { item.textContent = "—"; });
+    if (listaCategorias) listaCategorias.textContent = "Filtros indisponíveis. Tente novamente.";
+    if (maisCategorias) { maisCategorias.hidden = false; maisCategorias.textContent = "Tentar novamente"; }
+  }
+
+  maisCategorias?.addEventListener("click", async () => {
+    if (maisCategorias.disabled) return;
+    maisCategorias.disabled = true;
+    try { atualizarContagens(await aoCarregarCategorias(paginaCategorias + 1)); }
+    catch { /* As escolhas atuais são preservadas; o inicializador informa a falha. */ }
+    finally { maisCategorias.disabled = false; }
+  });
 
   function elementosFocaveis() {
     return [...painel.querySelectorAll(
@@ -231,6 +241,7 @@ function criarPainelFiltrosAcervo({ raiz = document, aoAplicar } = {}) {
   return {
     obterFiltros: () => copiarFiltros(filtrosAplicados),
     atualizarContagens,
+    informarFalha,
   };
 }
 

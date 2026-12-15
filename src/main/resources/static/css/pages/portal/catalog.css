@@ -17,7 +17,7 @@
 .portal-catalog__heading h2 {
   margin: 8px 0 6px;
   font-size: clamp(1.8rem, 3vw, 2.6rem);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 
 .portal-catalog__heading p {
@@ -157,7 +157,7 @@
 .library-card h3 {
   margin: 4px 0 0;
   font-size: 1.28rem;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 
 .library-card__body > p {
@@ -241,7 +241,7 @@
 .library-card__details-heading h4 {
   margin: 5px 0 0;
   font-size: 1.18rem;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .library-card__details-mark {

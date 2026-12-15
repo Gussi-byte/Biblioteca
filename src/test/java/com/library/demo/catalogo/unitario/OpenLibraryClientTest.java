@@ -32,13 +32,14 @@ class OpenLibraryClientTest {
 
         private MockRestServiceServer servidor;
         private OpenLibraryClient cliente;
+        private PropriedadesOpenLibrary propriedades;
 
         @BeforeEach
         void preparar() {
                 RestClient.Builder construtor = RestClient.builder()
                                 .baseUrl("https://openlibrary.org");
                 servidor = MockRestServiceServer.bindTo(construtor).build();
-                PropriedadesOpenLibrary propriedades = new PropriedadesOpenLibrary();
+                propriedades = new PropriedadesOpenLibrary();
                 propriedades.setIntervaloMinimo(Duration.ZERO);
                 RestClient clienteHttp = construtor.build();
                 cliente = new OpenLibraryClient(
@@ -315,6 +316,64 @@ class OpenLibraryClientTest {
                                 IllegalArgumentException.class,
                                 () -> propriedades.setUrlCapas(
                                                 URI.create("http://covers.openlibrary.org")));
+        }
+
+        @Test
+        void pesquisaEscapaSintaxeSemPermitirQueTermoAltereLimiteOuPagina() {
+                servidor.expect(requisicao -> {
+                        String consulta = requisicao.getURI().getRawQuery();
+                        String q = java.util.Arrays.stream(consulta.split("&"))
+                                        .filter(parte -> parte.startsWith("q=")).findFirst().orElseThrow().substring(2);
+                        assertEquals("nome\\&limit=100\\:\\[1900 TO 2000\\]",
+                                        org.springframework.web.util.UriUtils.decode(q, java.nio.charset.StandardCharsets.UTF_8));
+                        assertTrue(consulta.contains("limit=8"));
+                        assertTrue(consulta.contains("offset=24"));
+                }).andRespond(withSuccess("{\"numFound\":0,\"docs\":[]}", MediaType.APPLICATION_JSON));
+                cliente.pesquisarObras("nome&limit=100:[1900 TO 2000]", 3, 8);
+                servidor.verify();
+        }
+
+        @Test
+        void obraInexistenteMantemExcecaoDeRecursoAusente() {
+                servidor.expect(requisicao -> assertEquals("/works/OL1W.json", requisicao.getURI().getPath()))
+                                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+                assertThrows(com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado.class,
+                                () -> cliente.detalharObra("OL1W"));
+                servidor.verify();
+        }
+
+        @Test
+        void jsonMalformadoMantemFalhaControladaSemRepetirConsulta() {
+                servidor.expect(requisicao -> assertEquals("/search.json", requisicao.getURI().getPath()))
+                                .andRespond(withSuccess("{", MediaType.APPLICATION_JSON));
+                assertThrows(ExcecaoServicoExternoIndisponivel.class,
+                                () -> cliente.pesquisarObras("Obra", 0, 8));
+                servidor.verify();
+        }
+
+        @Test
+        void integracaoDesabilitadaNaoDisparaConsulta() {
+                propriedades.setHabilitado(false);
+                assertThrows(ExcecaoServicoExternoIndisponivel.class,
+                                () -> cliente.pesquisarObras("Obra", 0, 8));
+                servidor.verify();
+        }
+
+        @Test
+        void interrupcaoDaJanelaPreservaSinalENaoDisparaOutraConsulta() {
+                propriedades.setIntervaloMinimo(Duration.ofMinutes(1));
+                servidor.expect(requisicao -> assertEquals("/search.json", requisicao.getURI().getPath()))
+                                .andRespond(withSuccess("{\"numFound\":0,\"docs\":[]}", MediaType.APPLICATION_JSON));
+                cliente.pesquisarObras("Obra", 0, 8);
+                Thread.currentThread().interrupt();
+                try {
+                        assertThrows(ExcecaoServicoExternoIndisponivel.class,
+                                        () -> cliente.pesquisarObras("Outra", 0, 8));
+                        assertTrue(Thread.currentThread().isInterrupted());
+                } finally {
+                        Thread.interrupted();
+                }
+                servidor.verify();
         }
 
         private byte[] imagemJpeg() throws Exception {

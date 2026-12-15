@@ -11,7 +11,7 @@
 .library-create__illustration { display: block; width: 100%; max-height: 22rem; color: var(--portal-accent-strong); filter: drop-shadow(0 12px 18px rgb(var(--portal-shadow) / 8%)); }
 .library-create__layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr); align-items: start; gap: 1.75rem; }
 .library-create__form-card { min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 1.5rem; scroll-margin-top: 6rem; box-shadow: 0 12px 35px rgb(var(--portal-shadow) / 4%); }
-.library-create__section-heading h2 { margin: .5rem 0 .75rem; font-size: clamp(1.35rem, 2vw, 1.65rem); letter-spacing: -.035em; line-height: 1.25; overflow-wrap: anywhere; }
+.library-create__section-heading h2 { margin: .5rem 0 .75rem; font-size: clamp(1.35rem, 2vw, 1.65rem); letter-spacing: normal; line-height: 1.25; overflow-wrap: anywhere; }
 .library-create__form-heading p, .library-create__section-heading p, .library-create__preview-heading p { margin: 0; color: var(--portal-text); font-size: .9rem; line-height: 1.65; }
 .library-create-page :is(input, textarea, select, button, a, summary):focus-visible { outline: 2px solid var(--portal-accent-strong); outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) { .library-create__hero-copy, .library-create__layout { animation: library-create-appear .35s ease both; } .library-create__layout { animation-delay: .06s; } }

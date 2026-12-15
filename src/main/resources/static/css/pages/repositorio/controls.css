@@ -192,3 +192,8 @@
 .btn-salvar:active {
   transform: translateY(0);
 }
+
+.pagination-container { flex-wrap: wrap; gap: 16px; }
+.pagination { flex-wrap: wrap; justify-content: center; }
+.pagination a { text-decoration: none; }
+.pagination .page-btn:disabled { opacity: 0.5; cursor: default; }

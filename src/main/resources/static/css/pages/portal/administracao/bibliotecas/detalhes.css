@@ -1,0 +1,30 @@
+/* Detalhes de leitura: identidade, descrição e pares de dados com tokens do portal. */
+.admin-libraries__dialog { box-sizing: border-box; width: min(43rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--portal-border); border-radius: 1.15rem; background: var(--portal-surface); color: var(--portal-ink); box-shadow: 0 1.5rem 4rem #0003; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; }
+.admin-libraries__dialog::backdrop { background: #13151da6; }
+.admin-libraries__dialog-heading { display: flex; align-items: center; gap: .85rem; padding: 1.35rem; border-bottom: 1px solid var(--portal-border); background: linear-gradient(120deg, var(--portal-accent-soft), var(--portal-surface)); }
+.admin-libraries__dialog-icon { display: grid; place-items: center; flex: 0 0 2.8rem; width: 2.8rem; height: 2.8rem; border: 1px solid var(--portal-border); border-radius: .8rem; background: var(--portal-surface); color: var(--portal-accent-color); font-size: 1.2rem; }
+.admin-libraries__dialog-title { flex: 1; min-width: 0; }
+.admin-libraries__dialog-title p { margin: 0 0 .35rem; color: var(--portal-accent-color); font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.admin-libraries__dialog-heading h3 { margin: 0; color: var(--portal-ink); font-size: clamp(1.1rem, 2.3vw, 1.4rem); line-height: 1.35; text-wrap: balance; }
+.admin-libraries__dialog-heading form { flex: 0 0 auto; margin: 0; }
+.admin-libraries__dialog-heading button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--portal-border); border-radius: .7rem; background: var(--portal-surface); color: var(--portal-ink); cursor: pointer; transition: background-color .18s, box-shadow .18s; }
+.admin-libraries__dialog-heading button:hover { background: var(--portal-accent-soft); box-shadow: 0 .2rem .6rem rgb(var(--portal-shadow) / .12); }
+.admin-libraries__dialog-body { padding: 1.15rem 1.35rem 1.35rem; }
+.admin-libraries__dialog-description { margin: 0 0 1.1rem; padding-inline-start: .8rem; border-inline-start: 3px solid var(--portal-border); color: var(--portal-text); font-size: .9rem; line-height: 1.65; white-space: pre-line; }
+.admin-libraries__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: 0; }
+.admin-libraries__details > div { min-width: 0; padding: .85rem; border: 1px solid var(--portal-border); border-radius: .75rem; background: linear-gradient(135deg, var(--portal-surface), var(--portal-accent-soft)); }
+.admin-libraries__details dt { display: flex; align-items: center; gap: .5rem; margin-bottom: .45rem; color: var(--portal-text); font-size: .75rem; line-height: 1.4; }
+.admin-libraries__details dt i { flex: 0 0 1rem; color: var(--portal-accent-color); text-align: center; }
+.admin-libraries__details dd { margin: 0; color: var(--portal-ink); font-size: .9rem; font-weight: 600; line-height: 1.5; }
+.admin-libraries__details > div:nth-child(-n+2) dd { display: inline-block; padding: .2rem .65rem; border: 1px solid var(--portal-border); border-radius: 2rem; background: var(--portal-surface); color: var(--portal-accent-color); font-size: .8rem; }
+@media (max-width: 35rem) {
+  .admin-libraries__dialog-heading { align-items: start; gap: .6rem; padding: 1rem; }
+  .admin-libraries__dialog-icon { flex-basis: 2.35rem; width: 2.35rem; height: 2.35rem; font-size: 1rem; }
+  .admin-libraries__dialog-title p { font-size: .6rem; letter-spacing: .045em; }
+  .admin-libraries__dialog-body { padding: 1rem; }
+  .admin-libraries__details { grid-template-columns: minmax(0, 1fr); }
+  .admin-libraries__details > div { padding: .75rem .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-libraries__dialog-heading button { transition: none; }
+}

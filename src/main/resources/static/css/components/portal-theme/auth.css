@@ -1,6 +1,7 @@
 /* Acesso central: não importa ou altera identidade institucional. */
 @media screen {
   :root[data-portal] {
+    & .portal-auth-page .login-card { padding-block-start: 5.25rem; }
     & .portal-auth-page .input-wrapper {
       --portal-auth-field-surface: var(--theme-surface-alt);
       background: var(--portal-auth-field-surface);

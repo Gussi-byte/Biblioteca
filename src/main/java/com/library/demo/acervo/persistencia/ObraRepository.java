@@ -20,8 +20,6 @@ import jakarta.persistence.LockModeType;
  */
 public interface ObraRepository extends JpaRepository<Obra, Long> {
 
-    List<Obra> findAllByBibliotecaId(Long bibliotecaId);
-
     /** Opções do formulário: somente disponíveis, com autores na mesma consulta. */
     @EntityGraph(attributePaths = "autores")
     List<Obra> findDistinctByBibliotecaIdAndStatus(Long bibliotecaId, StatusObra status);

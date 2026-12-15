@@ -204,7 +204,8 @@
 
   .button-details,
   .button-reserve,
-  .button-queue {
+  .button-queue,
+  .button-cancel-reservation {
     width: 100%;
   }
 

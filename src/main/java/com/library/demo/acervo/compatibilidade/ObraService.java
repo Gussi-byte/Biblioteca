@@ -80,6 +80,9 @@ public class ObraService {
             String categoriasNomes,
             MultipartFile arquivoCapa,
             ItemAcervoCriacaoRequest itemAcervo) {
+        if (obra.getId() != null) {
+            throw new IllegalArgumentException("O cadastro exige uma nova obra, sem ID existente.");
+        }
         ItemAcervoCriacaoRequest dados = itemAcervo == null
                 ? ItemAcervoCriacaoRequest.compatibilidadeLegada()
                 : itemAcervo;
@@ -192,19 +195,6 @@ public class ObraService {
         }
 
         return "Esta obra possui histórico de reservas e não pode ser excluída.";
-    }
-
-    /**
-     * Busca todas as obras com os relacionamentos usados pela tela. Como o
-     * Open Session in View fica desativado, as coleções precisam ser
-     * inicializadas antes do retorno do serviço.
-     */
-    @Transactional(readOnly = true)
-    public List<Obra> listarTodas() {
-        List<Obra> obras = obraRepository.findAllByBibliotecaId(
-                bibliotecaAtual.obter().getId());
-        obras.forEach(this::inicializarRelacionamentos);
-        return obras;
     }
 
     /**

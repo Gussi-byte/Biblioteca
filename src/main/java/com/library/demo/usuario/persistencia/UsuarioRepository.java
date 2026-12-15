@@ -24,10 +24,6 @@ public interface UsuarioRepository
     @Query("select usuario from Usuario usuario where usuario.id = :id")
     Optional<Usuario> findByIdForUpdate(@Param("id") Long id);
 
-    Optional<Usuario> findByNomeUsuarioIgnoreCase(
-            String nomeUsuario
-    );
-
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);

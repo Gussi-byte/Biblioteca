@@ -6,7 +6,43 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$root = (& git -c "safe.directory=*" rev-parse --show-toplevel 2>$null).Trim()
+$utf8 = [System.Text.UTF8Encoding]::new($false, $true)
+
+# Git entrega caminhos em UTF-8. Ler bytes evita a recodificação pelo console
+# (por exemplo CP850 no PowerShell 5), inclusive sob pipes e em raízes acentuadas.
+function Invoke-GitCommandBytes([string] $arguments) {
+    $start = [System.Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = "git"
+    $start.Arguments = $arguments
+    $start.WorkingDirectory = (Get-Location).ProviderPath
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $start
+    $memory = [System.IO.MemoryStream]::new()
+    try {
+        $null = $process.Start()
+        # Drenar stderr em paralelo evita bloquear o produtor enquanto lemos stdout.
+        $errorTask = $process.StandardError.ReadToEndAsync()
+        $process.StandardOutput.BaseStream.CopyTo($memory)
+        $process.WaitForExit()
+        $null = $errorTask.GetAwaiter().GetResult()
+        return [pscustomobject]@{
+            ExitCode = $process.ExitCode
+            Bytes = $memory.ToArray()
+        }
+    } finally {
+        $memory.Dispose()
+        $process.Dispose()
+    }
+}
+
+$rootResult = Invoke-GitCommandBytes '-c safe.directory=* rev-parse --show-toplevel'
+if ($rootResult.ExitCode -ne 0) {
+    throw "Execute a verificação dentro de um repositório Git."
+}
+$root = $utf8.GetString($rootResult.Bytes).TrimEnd([char[]] "`r`n")
 if (!$root) {
     throw "Execute a verificação dentro de um repositório Git."
 }
@@ -18,10 +54,9 @@ $env:GIT_CONFIG_COUNT = "1"
 $env:GIT_CONFIG_KEY_0 = "safe.directory"
 $env:GIT_CONFIG_VALUE_0 = $root.Replace('\', '/')
 
-Push-Location $root
+Push-Location -LiteralPath $root
 try {
     $failures = [System.Collections.Generic.List[string]]::new()
-    $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
     $textExtensions = [System.Collections.Generic.HashSet[string]]::new(
         [System.StringComparer]::OrdinalIgnoreCase)
 
@@ -56,26 +91,22 @@ try {
 
     function Invoke-GitBytes([string] $spec) {
         $escaped = $spec.Replace('"', '\"')
-        $start = [System.Diagnostics.ProcessStartInfo]::new()
-        $start.FileName = "git"
-        $start.Arguments = "show --no-textconv `"$escaped`""
-        $start.UseShellExecute = $false
-        $start.RedirectStandardOutput = $true
-        $start.RedirectStandardError = $true
-        $process = [System.Diagnostics.Process]::new()
-        $process.StartInfo = $start
-        $null = $process.Start()
-        $memory = [System.IO.MemoryStream]::new()
-        $process.StandardOutput.BaseStream.CopyTo($memory)
-        $errorText = $process.StandardError.ReadToEnd()
-        $process.WaitForExit()
-        if ($process.ExitCode -ne 0) {
-            $memory.Dispose()
-            return $null
+        $result = Invoke-GitCommandBytes ("show --no-textconv `"$escaped`"")
+        if ($result.ExitCode -ne 0) { return $null }
+        return ,$result.Bytes
+    }
+
+    function Get-GitPaths([string] $arguments) {
+        $result = Invoke-GitCommandBytes $arguments
+        if ($result.ExitCode -ne 0) {
+            throw "Não foi possível listar os caminhos Git."
         }
-        $bytes = $memory.ToArray()
-        $memory.Dispose()
-        return $bytes
+        $content = $utf8.GetString($result.Bytes)
+        if ($content.Length -eq 0) { return }
+        if (!$content.EndsWith([string] [char] 0)) {
+            throw "Listagem Git sem delimitador NUL final."
+        }
+        return $content.Split([char[]] @([char] 0), [System.StringSplitOptions]::RemoveEmptyEntries)
     }
 
     function Get-LineCount([string] $content) {
@@ -128,10 +159,10 @@ try {
             $failures.Add("git diff --cached --check encontrou problemas.")
             $diffCheck | ForEach-Object { Write-Host $_ }
         }
-        $paths = @(& git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR)
+        $paths = @(Get-GitPaths 'diff --cached --name-only --diff-filter=ACMR -z')
         $blobPrefix = ":"
     } else {
-        $paths = @(& git -c core.quotepath=false ls-files --cached --others --exclude-standard)
+        $paths = @(Get-GitPaths 'ls-files --cached --others --exclude-standard -z')
         $blobPrefix = $null
     }
 

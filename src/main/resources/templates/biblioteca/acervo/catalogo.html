@@ -50,7 +50,7 @@
               <input
                 type="text"
                 name="termo"
-                class="search-input"
+                class="search-input" maxlength="120"
                 placeholder="Busque por título, autor ou assunto..."
                 aria-label="Digite o termo que deseja pesquisar"
               />
@@ -280,7 +280,7 @@
               <fieldset class="filter-box">
                 <legend>G&ecirc;neros e assuntos</legend>
                 <p class="filter-box__hint">
-                  Selecione uma ou mais categorias do acervo.
+                  Selecione at&eacute; 30 categorias do acervo.
                 </p>
 
                 <div
@@ -292,6 +292,7 @@
                     Carregando categorias...
                   </p>
                 </div>
+                <button type="button" class="filter-categories__more" data-categories-more hidden>Carregar mais categorias</button>
               </fieldset>
 
               <fieldset class="filter-box">
@@ -385,6 +386,7 @@
         </section>
       </div>
     </main>
+    <th:block th:replace="~{fragments/modal-cancelamento-reserva :: modalCancelamentoReserva}"></th:block>
     <th:block th:replace="~{fragments/toast :: component}"></th:block>
   </body>
 </html>

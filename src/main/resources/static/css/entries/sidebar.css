@@ -7,3 +7,5 @@
 @import "../components/preferences/neutral-theme.css";
 @import "../components/preferences/responsive.css";
 @import "../components/sidebar/foundation.css";
+
+@import "../components/library-upcoming.css";

@@ -82,22 +82,25 @@ export function configurarCarrosselHero(raiz, ambiente = globalThis) {
     }
   };
 
+  const limparTransicao = () => {
+    ambiente.clearTimeout(limpezaTransicao);
+    limpezaTransicao = undefined;
+    slides.forEach((slide) => slide.classList.remove("is-leaving"));
+  };
+
   const ativar = (indice, anunciar = false) => {
     const indiceNormalizado = ((indice % slides.length) + slides.length) % slides.length;
     const atual = slides[indiceAtual];
     const proximo = slides[indiceNormalizado];
 
     if (indiceNormalizado !== indiceAtual) {
-      ambiente.clearTimeout(limpezaTransicao);
+      limparTransicao();
       atual.classList.remove("is-active");
       atual.classList.add("is-leaving");
-      proximo.classList.remove("is-leaving");
       proximo.classList.add("is-active");
       indiceAtual = indiceNormalizado;
 
-      limpezaTransicao = ambiente.setTimeout(() => {
-        atual.classList.remove("is-leaving");
-      }, DURACAO_TRANSICAO_MS);
+      limpezaTransicao = ambiente.setTimeout(limparTransicao, DURACAO_TRANSICAO_MS);
     }
 
     slides.forEach((slide, indiceSlide) => {
@@ -177,7 +180,7 @@ export function configurarCarrosselHero(raiz, ambiente = globalThis) {
 
   return () => {
     pausarTemporizador();
-    ambiente.clearTimeout(limpezaTransicao);
+    limparTransicao();
     botaoAnterior?.removeEventListener("click", mostrarAnterior);
     botaoProximo?.removeEventListener("click", mostrarProximo);
     botaoAlternar?.removeEventListener("click", alternarReproducao);

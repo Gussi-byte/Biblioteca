@@ -107,7 +107,10 @@
            Segunda Seção: Filtros
       ============================ -->
       <section class="workspace">
-        <div class="filter-card">
+        <form class="filter-card" id="formBuscaRepositorio" th:action="@{/repositorio}" method="get">
+          <input type="hidden" name="pagina" value="0" />
+          <input type="hidden" name="tamanho" th:value="${paginaObras.size}" />
+          <input type="hidden" name="campo" id="campoFiltroInput" th:value="${campoFiltro}" />
           <div class="collection-title">
             <div>
               <h2>Acervo Municipal</h2>
@@ -118,36 +121,39 @@
             <i class="fa-solid fa-chevron-right"></i>
           </div>
 
-          <!-- Campo de busca usado pelo JavaScript para filtrar o acervo -->
+          <!-- Busca e filtros são aplicados no servidor antes do recorte. -->
           <div class="search-line">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" placeholder="Busque por aqui" id="campoBusca" />
+            <input type="search" name="termo" th:value="${termoBusca}" maxlength="120"
+              placeholder="Busque por aqui" aria-label="Buscar no acervo" id="campoBusca" />
           </div>
 
           <!-- Botões de visualização, filtro por campo, exportação e filtros avançados -->
           <div class="actions-row">
-            <button class="action-chip">
-              <i class="fa-solid fa-table-cells-large"></i> Prateleira
+            <button class="action-chip" type="button" disabled aria-disabled="true" data-library-upcoming="true">
+              <i class="fa-solid fa-table-cells-large"></i> Prateleira <small class="library-soon">Em breve</small>
             </button>
 
-            <button class="action-chip" id="botaoCampoFiltro">
+            <button class="action-chip" id="botaoCampoFiltro" type="button" aria-label="Alternar campo de busca">
               <i class="fa-solid fa-arrow-down-a-z"></i>
               <span id="campoFiltroTexto">Título</span>
             </button>
 
             <button
-              class="action-icon"
+              class="action-icon library-upcoming--compact"
+              type="button" disabled aria-disabled="true" data-library-upcoming="true"
               id="botaoExportar"
-              aria-label="Exportar"
+              aria-label="Exportar acervo — Em breve"
             >
-              <i class="fa-solid fa-download"></i>
+              <i class="fa-solid fa-download" aria-hidden="true"></i><small class="library-soon">Em breve</small>
             </button>
 
-            <button class="filter-btn" aria-label="Filtros">
-              <i class="fa-solid fa-filter"></i>
+            <button class="filter-btn library-upcoming--compact" type="button" disabled aria-disabled="true" data-library-upcoming="true" aria-label="Filtros avançados — Em breve">
+              <i class="fa-solid fa-filter" aria-hidden="true"></i><small class="library-soon">Em breve</small>
             </button>
           </div>
-        </div>
+        <noscript><button class="action-chip" type="submit">Buscar</button></noscript>
+        </form>
       </section>
 
       <!-- ===========================
@@ -158,7 +164,7 @@
         <!-- Contador dinâmico -->
         <span
           id="contadorObras"
-          th:text="${obras != null ? obras.size() + ' livros armazenados' : '0 livros armazenados'}"
+          th:text="${paginaObras.totalElements} + ' obras'"
         >
           0 livros armazenados
         </span>
@@ -251,25 +257,21 @@
            Quinta Seção: Paginação
       ============================ -->
       <section class="pagination-container">
-        <span class="pagination-info" id="contadorExibicao">
-          Exibindo <strong>1–10</strong> de <strong>219</strong> obras
+        <span class="pagination-info" id="contadorExibicao" aria-live="polite">
+          Exibindo <strong th:text="${paginaObras.totalElements == 0 ? 0 : paginaObras.pageable.offset + 1}">0</strong>–<strong
+            th:text="${paginaObras.pageable.offset + paginaObras.numberOfElements}">0</strong>
+          de <strong th:text="${paginaObras.totalElements}">0</strong> obras
         </span>
-
-        <nav class="pagination">
-          <button class="page-btn">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-
-          <button class="page-number active">1</button>
-          <button class="page-number">2</button>
-
-          <span class="dots">...</span>
-
-          <button class="page-number">22</button>
-
-          <button class="page-btn">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
+        <nav class="pagination" aria-label="Páginas do acervo">
+          <a class="page-btn" th:if="${paginaObras.hasPrevious()}"
+            th:href="@{/repositorio(pagina=${paginaObras.number - 1},tamanho=${paginaObras.size},termo=${termoBusca},campo=${campoFiltro})}"
+            aria-label="Página anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+          <button class="page-btn" th:unless="${paginaObras.hasPrevious()}" type="button" disabled aria-label="Página anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <span class="pagination-info" th:text="|Página ${paginaObras.number + 1} de ${T(java.lang.Math).max(1, paginaObras.totalPages)}|">Página 1 de 1</span>
+          <a class="page-btn" th:if="${paginaObras.hasNext()}"
+            th:href="@{/repositorio(pagina=${paginaObras.number + 1},tamanho=${paginaObras.size},termo=${termoBusca},campo=${campoFiltro})}"
+            aria-label="Próxima página"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+          <button class="page-btn" th:unless="${paginaObras.hasNext()}" type="button" disabled aria-label="Próxima página"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </nav>
       </section>
     </main>

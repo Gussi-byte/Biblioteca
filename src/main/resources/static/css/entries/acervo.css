@@ -7,3 +7,5 @@
 @import "../pages/acervo/responsive.css";
 @import "../pages/acervo/card-actions-responsive.css";
 @import "../pages/acervo/filters-responsive.css";
+@import "../components/reservation-cancel-modal.css";
+@import "../pages/acervo/reservation-actions.css";
