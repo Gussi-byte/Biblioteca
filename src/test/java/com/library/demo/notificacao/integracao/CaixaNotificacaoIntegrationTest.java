@@ -243,7 +243,7 @@ class CaixaNotificacaoIntegrationTest {
             assertTrue(entidades.contains(lida));
             assertEquals(primeira, noInstante(AGORA.plusMinutes(1))
                     .marcarComoLida(mensagem.id(), destinatario.getId()).lidaEm());
-            assertTrue(notificacoes.listarDoUsuario(destinatario.getId()).stream().allMatch(NotificacaoResponse::lida));
+            assertTrue(notificacoes.listarDoUsuario(destinatario.getId()).stream().allMatch(item -> item != null && item.lida()));
             conta.setTelefone("62000000001");
         });
         assertEquals("62000000001", jdbc.queryForObject("select telefone from usuarios where id = ?",
