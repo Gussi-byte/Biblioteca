@@ -402,6 +402,8 @@
 
   .portal-showcase__orbit-line,
   .portal-showcase__orbit-node,
+  .portal-showcase__slide.is-active,
+  .portal-showcase__slide.is-leaving,
   .portal-faq__answer {
     animation: none;
   }
