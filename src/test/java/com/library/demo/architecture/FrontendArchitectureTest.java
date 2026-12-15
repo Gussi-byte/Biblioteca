@@ -125,6 +125,7 @@ class FrontendArchitectureTest {
         private static final List<String> MODULOS_CSS_LOGIN = List.of(
                         "css/components/autenticacao/foundation.css",
                         "css/components/autenticacao/institutional-panel.css",
+                        "css/components/autenticacao/back-link.css",
                         "css/components/toast.css",
                         "css/pages/login/form-shell.css",
                         "css/pages/login/form-controls.css",
@@ -135,6 +136,7 @@ class FrontendArchitectureTest {
         private static final List<String> MODULOS_CSS_CADASTRO = List.of(
                         "css/components/autenticacao/foundation.css",
                         "css/components/autenticacao/institutional-panel.css",
+                        "css/components/autenticacao/back-link.css",
                         "css/components/toast.css",
                         "css/pages/cadastro/form-shell.css",
                         "css/pages/cadastro/form-controls.css",
