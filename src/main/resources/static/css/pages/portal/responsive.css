@@ -63,11 +63,6 @@
     font-size: 0.96rem;
   }
 
-  .portal-brand:hover .portal-brand__label,
-  .portal-brand:focus-visible .portal-brand__label {
-    width: 9.7rem;
-  }
-
   .portal-brand__icon {
     width: 42px;
     height: 42px;
@@ -410,4 +405,10 @@
   .portal-faq__answer {
     animation: none;
   }
+}
+
+@media (max-width: 22.5rem) {
+  .portal-header { padding-inline: 8px; }
+  .portal-brand { gap: 8px; font-size: .875rem; }
+  .portal-page .portal-header__actions { gap: 2px; padding: 2px; }
 }

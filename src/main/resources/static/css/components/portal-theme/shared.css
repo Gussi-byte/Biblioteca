@@ -2,7 +2,13 @@
 @media screen {
   :root[data-portal][data-portal-theme="dark"] {
     & .portal-header { background: rgb(20 27 38 / 96%); border-color: var(--portal-border); }
-    & .portal-brand__label-short { color: var(--portal-ink); }
+    & .portal-brand {
+      --portal-brand-highlight: #dec0f7;
+      --portal-brand-haze: #b493d5;
+      --portal-brand-icon-start: #6a537e;
+      --portal-brand-icon-end: #2c344a;
+    }
+    & .portal-brand__label { color: var(--portal-ink); }
     & .portal-header__nav a,
     & .portal-admin-access,
     & .portal-menu-toggle,
