@@ -9,7 +9,7 @@
 .directory-card__badge { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #ffffff90; border-radius: 999px; background: #fffffff0; color: #49385f; font-size: .7rem; font-weight: 700; box-shadow: 0 3px 10px #0001; }
 .directory-card__body { display: flex; flex-direction: column; flex: 1; gap: 14px; padding: 24px; }
 .directory-card__location { display: flex; gap: 7px; align-items: center; margin: 0; font-size: .75rem; color: var(--portal-muted); }
-.directory-card h3 { margin: 0; font-size: 1.27rem; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.directory-card h3 { margin: 0; font-size: 1.27rem; line-height: 1.3; letter-spacing: normal; overflow-wrap: anywhere; }
 .directory-card__description { margin: 0; color: var(--portal-text); font-size: .88rem; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .directory-card__schedule { display: flex; justify-content: center; padding-block: 4px 8px; }
 .directory-card__schedule-tag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 12px; border: 1px solid #ded9e5; border-radius: 999px; background: linear-gradient(120deg, #f3f0f7, #fafafa); color: #686271; font-size: .75rem; line-height: 1.4; }

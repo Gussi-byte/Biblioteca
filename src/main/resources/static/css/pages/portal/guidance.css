@@ -42,7 +42,7 @@
   color: var(--portal-ink);
   font-size: clamp(2rem, 3.5vw, 3.1rem);
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 
 .portal-guidance__heading p {
@@ -228,7 +228,7 @@
   margin: 9px 0 12px;
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   line-height: 1.08;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 
 .portal-feedback p {

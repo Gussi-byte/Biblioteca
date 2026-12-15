@@ -51,7 +51,7 @@
   color: var(--portal-ink);
   font-size: clamp(3.3rem, 5.2vw, 5.4rem);
   line-height: 0.98;
-  letter-spacing: -0.058em;
+  letter-spacing: normal;
 }
 
 .portal-hero h1 span {

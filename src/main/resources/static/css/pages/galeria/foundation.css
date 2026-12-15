@@ -51,7 +51,7 @@
   color: var(--portal-ink);
   font-size: clamp(3.3rem, 5.2vw, 5.4rem);
   line-height: 0.98;
-  letter-spacing: -0.058em;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 
@@ -119,7 +119,7 @@
 .gallery-directory { padding-block: 44px 72px; min-height: 55vh; scroll-margin-top: 92px; }
 .gallery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; margin-bottom: 1.5625rem; }
 .gallery-heading .portal-eyebrow { font-size: .78rem; color: var(--portal-muted); }
-.gallery-heading h2 { margin: 8px 0 6px; font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.035em; }
+.gallery-heading h2 { margin: 8px 0 6px; font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: normal; }
 .gallery-heading p { max-width: 640px; margin: 0; color: var(--portal-text); line-height: 1.6; }
 .gallery-heading__content { min-width: 0; }
 .gallery-heading__invitation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: .5rem; padding: .375rem .625rem; border-inline-start: 2px solid var(--portal-accent-strong); border-radius: .25rem .625rem .625rem .25rem; background: linear-gradient(90deg, color-mix(in srgb, var(--portal-accent-soft) 65%, transparent), transparent); }
@@ -134,7 +134,7 @@
 .gallery-results { margin: 22px 0 18px; color: var(--portal-text); font-size: .85rem; }
 .gallery-empty, .gallery-private { padding: 56px 24px; border: 1px solid var(--portal-border); border-radius: 20px; background: #fff; text-align: center; }
 .gallery-empty > i, .gallery-private__icon { display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 22px; font-size: 1.5rem; background: var(--portal-accent-soft); color: var(--portal-accent-strong); border-radius: 20px; }
-.gallery-empty h3, .gallery-private h2 { margin: 14px 0; font-size: 1.5rem; letter-spacing: -.03em; }
+.gallery-empty h3, .gallery-private h2 { margin: 14px 0; font-size: 1.5rem; letter-spacing: normal; }
 .gallery-empty p, .gallery-private p { max-width: 520px; margin: 0 auto 20px; color: var(--portal-text); line-height: 1.7; }
 .gallery-private .portal-eyebrow { font-size: .7rem; }
 .gallery-noscript { padding: 20px; background: #eeebf3; border-radius: 12px; }
