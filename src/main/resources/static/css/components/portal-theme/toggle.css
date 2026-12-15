@@ -66,7 +66,7 @@
 [data-portal-theme="dark"] .portal-theme-toggle .portal-theme-toggle__sun { display: inline-block; }
 .portal-menu__settings .portal-theme-toggle { width: 100%; justify-content: flex-start; margin-bottom: .75rem; }
 .portal-menu__settings .portal-theme-toggle__label { display: inline; }
-.portal-auth-page .login-card > .portal-theme-toggle { position: absolute; top: 1rem; right: 4.5rem; z-index: 2; }
+.portal-auth-page .login-card > .portal-theme-toggle { position: absolute; top: 1rem; left: 1rem; right: auto; z-index: 2; }
 @media (max-width: 42.5rem) {
   .portal-header__actions > .portal-theme-toggle { width: 2.5rem; min-height: 2.5rem; }
 }

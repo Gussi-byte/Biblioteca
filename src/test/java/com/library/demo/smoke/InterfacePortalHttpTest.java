@@ -344,14 +344,14 @@ class InterfacePortalHttpTest extends ContextoAplicacaoHttp {
                 mvc.perform(get("/login"))
                                 .andExpect(status().isOk())
                                 .andExpect(content().string(
-                                                org.hamcrest.Matchers.containsString("Portal de Bibliotecas")))
+                                                org.hamcrest.Matchers.containsString("<title>Pórtico | Login</title>")))
                                 .andExpect(content().string(org.hamcrest.Matchers.not(
                                                 org.hamcrest.Matchers.containsString(
                                                                 "/css/components/theme.css"))));
                 mvc.perform(get("/cadastro"))
                                 .andExpect(status().isOk())
                                 .andExpect(content().string(
-                                                org.hamcrest.Matchers.containsString("Portal de Bibliotecas")))
+                                                org.hamcrest.Matchers.containsString("<title>Pórtico | Cadastro</title>")))
                                 .andExpect(content().string(org.hamcrest.Matchers.not(
                                                 org.hamcrest.Matchers.containsString(
                                                                 "/css/components/theme.css"))));

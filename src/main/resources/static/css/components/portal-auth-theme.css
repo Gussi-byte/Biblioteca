@@ -194,7 +194,27 @@
   }
 
   .login-page .brand-badge {
+    min-height: 4rem;
     margin-top: 0;
+    gap: .625rem;
+    padding: .875rem .75rem;
+    border-radius: 1.125rem;
+    font-size: clamp(1rem, 2.5vw, 1.125rem);
+    line-height: 1.4;
+  }
+
+  .login-page .brand-badge i {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2rem;
+    padding-right: .5rem;
+    border-right: 1px solid rgb(23 33 43 / 22%);
+    font-size: 1.25rem;
+  }
+
+  .login-page .brand-badge span {
+    min-width: 0;
+    text-wrap: balance;
   }
 }
 

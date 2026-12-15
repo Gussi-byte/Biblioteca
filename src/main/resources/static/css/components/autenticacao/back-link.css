@@ -1,0 +1,71 @@
+/* Retorno compartilhado: o hover altera a largura sem mudar a área vertical. */
+.back-home {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 .75rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--theme-primary-bright) 42%, var(--theme-primary-dark));
+  border-radius: .75rem;
+  color: var(--theme-on-primary);
+  background: linear-gradient(135deg, var(--theme-primary-strong), var(--theme-primary-dark));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 7px 16px rgb(var(--theme-shadow-color) / 18%);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: width .22s ease, gap .22s ease, color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.back-home > i {
+  flex: 0 0 auto;
+  font-size: .8125rem;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+
+.back-home > span {
+  flex: 0 0 auto;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: max-width .22s ease, opacity .16s ease, transform .22s ease;
+}
+
+.back-home:is(:hover, :focus-visible) {
+  width: min(14rem, calc(100% - 5.5rem));
+  gap: .5rem;
+  color: var(--theme-on-primary);
+  background: linear-gradient(135deg, var(--theme-primary-bright), var(--theme-primary-strong));
+  border-color: color-mix(in srgb, var(--theme-primary-bright) 62%, var(--theme-primary-dark));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 9px 20px rgb(var(--theme-shadow-color) / 22%);
+}
+
+.back-home:is(:hover, :focus-visible) > i { transform: translateX(-2px); }
+.back-home:is(:hover, :focus-visible) > span { max-width: 11rem; opacity: 1; transform: none; }
+.back-home:focus-visible { outline: 2px solid color-mix(in srgb, var(--theme-focus) 40%, transparent); outline-offset: 3px; }
+
+@media (max-width: 30rem) {
+  .back-home { padding-inline: .5rem; font-size: .75rem; }
+  .back-home > i { font-size: .75rem; }
+}
+
+/* Em telas de toque, o destino permanece visível sem depender de hover. */
+@media (hover: none) {
+  .back-home { width: min(14rem, calc(100% - 5.5rem)); gap: .5rem; }
+  .back-home > span { max-width: 11rem; opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-home, .back-home > i, .back-home > span { transition: none; }
+}
