@@ -48,7 +48,7 @@
           <path class="library-create-stage__ribbon" d="M0 170H600" /><rect x="94" y="40" width="42" height="130" rx="6" /><rect x="146" y="16" width="52" height="154" rx="7" /><path d="M106 58H124M106 144H124M158 36H186M158 148H186" /><rect x="214" y="61" width="42" height="113" rx="6" transform="rotate(-12 235 118)" /><path d="M310 106Q350 86 390 106V160Q350 140 310 160ZM390 106Q430 86 470 106V160Q430 140 390 160ZM390 106V160M326 116Q350 108 374 116M406 116Q430 108 454 116" /><path d="M522 42H546V90L534 80L522 90Z" />
         </svg>
       </div>
-      <main class="library-create" data-library-create>
+      <main class="library-create" data-library-create th:attr="data-authenticated=${contaAutenticada}">
         <section class="library-create__hero portal-intro-banner" aria-labelledby="create-title">
           <svg class="library-create__geometry" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
             <defs><pattern id="create-tiles" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="currentColor" stroke-width=".65" stroke-opacity=".2" /></pattern></defs>
@@ -86,7 +86,7 @@
             <a class="library-create__back" th:href="@{/portal/bibliotecas}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar às bibliotecas</a>
             <span class="portal-intro-banner__tag"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Um espaço para o seu acervo</span>
             <h1 id="create-title">Seu próprio<br /><span>espaço de leitura.</span></h1>
-            <p>Apresente seu espaço, escolha como ele será encontrado e acompanhe a prévia enquanto preenche os dados.</p>
+            <p>Apresente seu espaço e acompanhe a prévia enquanto preenche.</p>
           </div>
           <svg class="library-create__illustration library-create-art" viewBox="0 0 440 360" aria-hidden="true" focusable="false">
             <defs>
@@ -133,16 +133,25 @@
         </section>
         <div class="library-create__layout">
           <section class="library-create__form-card" id="dados-biblioteca" aria-labelledby="form-title">
-            <header class="library-create__form-heading"><h2 class="portal-form-title" id="form-title">Crie sua biblioteca</h2><p>Todas as solicitações são avaliadas pela equipe do portal. As bibliotecas aprovadas são disponibilizadas no sistema; as recusadas não são criadas.</p></header>
+            <header class="library-create__form-heading"><h2 class="portal-form-title" id="form-title">Crie sua biblioteca</h2><p>Seu pedido será analisado pela equipe do portal. A publicação respeita o acesso público ou privado escolhido.</p></header>
+            <section class="library-create__submission" aria-label="Disponibilidade para novos pedidos" data-create-availability hidden>
+              <p role="status" aria-live="polite" tabindex="-1" data-create-submission-status></p>
+              <div class="library-create__submission-actions">
+                <span class="library-create__submission-state" data-create-state role="status" hidden><span class="library-create__submission-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Em verificação</span></span>
+                <a th:unless="${contaAutenticada}" th:href="@{/login(origem='portal')}">Entrar para solicitar</a>
+                <button type="button" class="gallery-button" data-create-check hidden>Tentar novamente</button>
+                <button type="button" class="gallery-button" data-create-cancel hidden>Cancelar pedido</button>
+              </div>
+            </section>
             <form method="post" th:action="@{/portal/bibliotecas/criar}" data-create-form>
               <fieldset class="library-create__group">
                 <legend><span class="portal-form-icon library-create__step">01</span> Identificação</legend>
-                <label class="library-create__field" for="libraryName">Nome da biblioteca<input id="libraryName" name="nome" maxlength="150" required pattern=".*\S.*" title="Informe um valor que não contenha apenas espaços." placeholder="Como sua biblioteca se chama?" autocomplete="organization" data-create-name /></label>
+                <label class="library-create__field" for="libraryName">Nome da biblioteca<input id="libraryName" name="nome" maxlength="150" required pattern=".*\S.*" title="Informe um valor que não contenha apenas espaços." placeholder="Nome da biblioteca" autocomplete="organization" data-create-name /></label>
                 <fieldset class="library-create__visibility"><legend>Tipo de acesso</legend>
                   <label><input type="radio" name="visibilidade" value="PUBLICA" checked /><span><i class="fa-solid fa-earth-americas" aria-hidden="true"></i><strong>Pública</strong><small>Aberta à comunidade do portal.</small></span></label>
                   <label><input type="radio" name="visibilidade" value="PRIVADA" /><span><i class="fa-solid fa-lock" aria-hidden="true"></i><strong>Privada</strong><small>Entrada restrita a pessoas autorizadas.</small></span></label>
                 </fieldset>
-                <label class="library-create__field" for="libraryDescription">Sobre a biblioteca <small>(opcional)</small><textarea id="libraryDescription" name="descricao" rows="3" maxlength="600" placeholder="Conte um pouco sobre seu espaço e o que as pessoas podem encontrar." data-create-description></textarea><span class="library-create__hint">Até 600 caracteres. A prévia exibe um resumo.</span></label>
+                <label class="library-create__field" for="libraryDescription">Sobre a biblioteca <small>(opcional)</small><textarea id="libraryDescription" name="descricao" rows="3" maxlength="600" placeholder="Apresente seu espaço e o acervo." data-create-description></textarea><span class="library-create__hint">Até 600 caracteres. A prévia exibe um resumo.</span></label>
               </fieldset>
               <fieldset class="library-create__group"><legend><span class="portal-form-icon library-create__step">02</span> Localização</legend>
                 <div class="library-create__fields">
@@ -161,7 +170,8 @@
                       <li><strong>Formatos:</strong> JPEG, PNG ou WebP.</li>
                       <li><strong>Arquivo:</strong> até 5 MB.</li>
                       <li><strong>Dimensões máximas:</strong> 4096 × 4096 px.</li>
-                      <li><strong>Recomendado:</strong> 1200 × 800 px, na horizontal.</li>
+                      <li><strong>Recomendado:</strong> 1200 × 600 px, na horizontal.</li>
+                      <li>A capa preenche o card com recorte centralizado. Confira o enquadramento na prévia.</li>
                     </ul>
                     <div class="library-create__file-picker">
                       <input class="portal-visually-hidden" id="libraryImage" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="libraryImageLabel" aria-describedby="libraryImageHint libraryImageName libraryImageStatus" data-create-image />
@@ -235,13 +245,13 @@
                       </div>
                     </div>
                   </div></div></details>
-              <div class="library-create__notice"><span class="portal-form-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span><p>O prazo de avaliação é de 2 a 3 dias úteis. O resultado será enviado ao e-mail da sua conta.</p></div>
-              <div class="library-create__actions"><button type="reset" class="gallery-button portal-form-action">Limpar formulário</button><button type="button" class="gallery-button gallery-button--primary portal-form-action" data-create-review aria-haspopup="dialog" aria-controls="libraryPreviewDialog">Submeter pedido <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+              <div class="library-create__notice"><span class="portal-form-icon" aria-hidden="true"><i class="fa-solid fa-info"></i></span><p>Prazo estimado: 2 a 3 dias úteis. Um pedido por vez. Avisos por e-mail.</p></div>
+              <div class="library-create__actions"><button type="reset" class="gallery-button portal-form-action">Limpar formulário</button><button type="button" class="gallery-button gallery-button--primary portal-form-action" data-create-review aria-haspopup="dialog" aria-controls="librarySubmitDialog">Submeter pedido <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
               <noscript><p class="library-create__hint">Ative o JavaScript para atualizar a prévia, selecionar a imagem e revisar o formulário.</p></noscript>
             </form>
           </section>
           <aside class="library-create__preview" aria-labelledby="preview-title" data-create-preview>
-            <div class="library-create__preview-heading"><h2 class="portal-intro-banner__tag" id="preview-title" tabindex="-1"><i class="fa-regular fa-eye" aria-hidden="true"></i> Acompanhe a prévia</h2><p>Nome, imagem e informações mudam conforme o preenchimento.</p></div>
+            <div class="library-create__preview-heading"><h2 class="portal-intro-banner__tag" id="preview-title" tabindex="-1"><i class="fa-regular fa-eye" aria-hidden="true"></i> Acompanhe a prévia</h2><p>Veja como sua biblioteca aparecerá.</p></div>
             <article class="directory-card" aria-label="Prévia do card da biblioteca">
               <div class="directory-card__cover"><img alt="" data-preview-image hidden /><div class="directory-card__placeholder" data-preview-placeholder aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div><span class="directory-card__badge"><i class="fa-solid fa-earth-americas" data-preview-visibility-icon aria-hidden="true"></i><span data-preview-visibility>Pública</span></span></div>
               <div class="directory-card__body">
@@ -256,12 +266,52 @@
             <p class="library-create__preview-note">Prévia da apresentação na galeria.</p>
           </aside>
         </div>
+        <dialog class="library-create__dialog library-create__send-dialog" data-create-cancel-dialog aria-labelledby="cancelCreateTitle" aria-describedby="cancelCreateDescription">
+          <h2 id="cancelCreateTitle">Cancelar o pedido?</h2><p id="cancelCreateDescription">O pedido sairá da análise e não criará uma biblioteca.</p>
+          <p class="library-create__cancel-status" role="status" aria-live="polite" data-create-cancel-status></p>
+          <div class="library-create__send-actions">
+            <form method="dialog"><button type="submit" class="gallery-button" data-create-cancel-back autofocus>Voltar</button></form>
+            <button type="button" class="gallery-button gallery-button--primary" data-create-cancel-confirm>Confirmar cancelamento</button>
+          </div>
+        </dialog>
         <dialog class="library-create__dialog" id="libraryPreviewDialog" aria-labelledby="previewDialogTitle" data-create-dialog>
           <div class="library-create__section-heading"><span class="library-create__eyebrow">Confira os dados</span><h2 id="previewDialogTitle" data-review-name>Nome da sua biblioteca</h2><p data-review-description>A apresentação da biblioteca aparecerá aqui.</p></div>
           <dl class="library-create__facts"><div><dt>Acesso</dt><dd data-review-visibility>Pública</dd></div><div><dt>Cidade e região</dt><dd data-review-location>Não informado</dd></div><div><dt>País</dt><dd data-review-country>Brasil</dd></div><div><dt>Endereço</dt><dd data-review-address>Não informado</dd></div></dl>
           <section aria-labelledby="reviewHoursTitle"><h3 id="reviewHoursTitle">Horários de funcionamento</h3><ul class="library-create__review-hours" data-review-hours></ul></section>
-          <p class="library-create__hint">Revisão local: nenhuma biblioteca ou solicitação foi criada.</p>
+          <p class="library-create__hint">Confira a apresentação e volte ao formulário para submeter seu pedido.</p>
           <form method="dialog"><button class="gallery-button gallery-button--primary" autofocus>Voltar ao formulário</button></form>
+        </dialog>
+        <dialog class="library-create__dialog library-create__send-dialog" id="librarySubmitDialog"
+          data-create-submit-dialog aria-labelledby="librarySubmitTitle" aria-describedby="librarySubmitDescription librarySubmitLimit">
+          <span class="library-create__eyebrow">Envio de formulário</span>
+          <h2 id="librarySubmitTitle">Enviar pedido?</h2>
+          <p id="librarySubmitDescription">Seu pedido ficará em análise até ser aprovado ou recusado.</p>
+          <div class="library-create__send-limit" id="librarySubmitLimit">
+            <span class="library-create__send-limit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3v1M12 16h.01" />
+              </svg>
+            </span>
+            <p>Você só pode enviar um formulário por vez.</p>
+          </div>
+          <div class="library-create__send-actions">
+            <form method="dialog"><button type="submit" class="gallery-button" data-create-submit-back autofocus>Revisar formulário</button></form>
+            <button type="button" class="gallery-button gallery-button--primary portal-form-action" data-create-send disabled>
+              <span data-create-send-label>Confirmar envio</span>
+            </button>
+          </div>
+        </dialog>
+        <dialog class="library-create__dialog library-create__success-dialog" id="librarySuccessDialog"
+          data-create-success-dialog aria-labelledby="librarySuccessTitle" aria-describedby="librarySuccessDescription">
+          <div class="library-create__success-heading">
+            <span class="library-create__success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m6 12 4 4 8-8" /></svg>
+            </span>
+            <h2 id="librarySuccessTitle">Formulário enviado</h2>
+          </div>
+          <p id="librarySuccessDescription">Acompanhe o resultado pelo e-mail da sua conta. Confira também o spam.</p>
+          <form method="dialog"><button type="submit" class="gallery-button gallery-button--primary" data-create-success-close autofocus>Entendi</button></form>
         </dialog>
       </main>
     </div>

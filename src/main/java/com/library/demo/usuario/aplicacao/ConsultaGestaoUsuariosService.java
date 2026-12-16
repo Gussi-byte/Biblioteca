@@ -54,7 +54,7 @@ public class ConsultaGestaoUsuariosService {
             }
         }
         var totais = vinculos.resumirGestao(bibliotecaId,
-                List.of(PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR));
+                List.of(PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR));
         return new UsuariosGestaoPaginaResponse(
                 resultado.getContent().stream().map(vinculo -> UsuarioGestaoMapper.converter(vinculo, operador)).toList(),
                 pagina, tamanho, resultado.getTotalElements(), Math.max(1, resultado.getTotalPages()),

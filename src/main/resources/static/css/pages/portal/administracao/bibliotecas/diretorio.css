@@ -23,9 +23,9 @@
 .admin-libraries__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 1.25rem; }
 .admin-libraries__pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; color: var(--portal-text); font-size: .85rem; }
 .admin-libraries__pagination[hidden] { display: none; }
-.admin-libraries__pagination button { min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid var(--portal-border); border-radius: .6rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; cursor: pointer; }
-.admin-libraries__pagination button:hover:not(:disabled) { background: var(--portal-canvas); }
-.admin-libraries__pagination button:disabled { opacity: .5; cursor: default; }
+.admin-libraries__pagination button, .admin-libraries__request-button { min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid var(--portal-border); border-radius: .6rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; cursor: pointer; }
+.admin-libraries__pagination button:hover:not(:disabled), .admin-libraries__request-button:hover:not(:disabled) { background: var(--portal-canvas); }
+.admin-libraries__pagination button:disabled, .admin-libraries__request-button:disabled { opacity: .5; cursor: default; }
 .admin-libraries :is(button, select, input, summary):focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
 @media (max-width: 90rem) {
   .admin-libraries__controls { grid-template-columns: minmax(0, 1fr); }

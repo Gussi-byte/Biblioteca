@@ -32,7 +32,7 @@ class ApplicationContextTest extends ContextoAplicacaoHttp {
         private WebProperties propriedadesWeb;
 
         @Test
-        void flywayDeveAplicarTodasAsMigracoesAteV19() {
+        void flywayDeveAplicarTodasAsMigracoesAteV25() {
                 Integer migracoesAplicadas = jdbc.queryForObject(
                                 "select count(*) from \"flyway_schema_history\" "
                                                 + "where \"success\" = true and \"version\" is not null",
@@ -43,8 +43,8 @@ class ApplicationContextTest extends ContextoAplicacaoHttp {
                                                 + "order by \"installed_rank\" desc limit 1",
                                 String.class);
 
-                assertEquals(19, migracoesAplicadas);
-                assertEquals("19", versaoAtual);
+                assertEquals(25, migracoesAplicadas);
+                assertEquals("25", versaoAtual);
         }
 
         @Test

@@ -37,8 +37,8 @@
           <input id="libraries-search" type="search" name="busca" maxlength="120" placeholder="Buscar por nome ou cidade" autocomplete="off">
           <button type="submit" aria-label="Buscar bibliotecas"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-        <button class="admin-libraries__requests" type="button" disabled aria-describedby="libraries-requests-note"><i class="fa-regular fa-bell" aria-hidden="true"></i>Solicitações pendentes<span>Em breve</span></button>
-        <span id="libraries-requests-note" class="admin-libraries__screen-reader">A consulta de solicitações será disponibilizada com o envio de pedidos de criação.</span>
+        <button class="admin-libraries__requests" type="button" data-libraries-requests aria-haspopup="dialog" aria-describedby="libraries-requests-note"><i class="fa-regular fa-bell" aria-hidden="true"></i>Solicitações pendentes<span data-libraries-request-count>—</span></button>
+        <span id="libraries-requests-note" class="admin-libraries__screen-reader">Analise os dados enviados e aprove ou recuse a criação de bibliotecas.</span>
       </div>
       <div class="admin-libraries__controls">
         <div class="admin-libraries__filters">
@@ -94,6 +94,83 @@
         <div><dt><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Cadastrada em</dt><dd data-library-detail="criadoEm"></dd></div>
         <div><dt><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Última atualização</dt><dd data-library-detail="atualizadoEm"></dd></div>
       </dl>
+    </div>
+  </dialog>
+  <dialog class="admin-libraries__dialog admin-libraries__requests-dialog" aria-labelledby="library-requests-title" data-library-requests-dialog>
+    <header class="admin-libraries__dialog-heading">
+      <span class="admin-libraries__dialog-icon" aria-hidden="true"><i class="fa-regular fa-bell"></i></span>
+      <div class="admin-libraries__dialog-title"><p>Criação de bibliotecas</p><h3 id="library-requests-title">Solicitações pendentes</h3></div>
+      <form method="dialog"><button type="submit" aria-label="Fechar solicitações">×</button></form>
+    </header>
+    <div class="admin-libraries__dialog-body">
+      <p role="status" aria-live="polite" data-requests-status></p>
+      <div data-requests-overview>
+        <button type="button" class="admin-libraries__request-button" data-requests-refresh>Atualizar pedidos</button>
+        <div class="admin-libraries__request-list" data-requests-list></div>
+        <nav class="admin-libraries__pagination" aria-label="Páginas de solicitações" data-requests-pagination hidden>
+          <button type="button" data-requests-previous>Anterior</button><span data-requests-page></span><button type="button" data-requests-next>Próxima</button>
+        </nav>
+      </div>
+      <section data-request-detail hidden aria-label="Revisão do pedido">
+        <img class="admin-libraries__request-image" alt="Imagem de apresentação enviada no pedido" data-request-image hidden>
+        <dl class="admin-libraries__details" data-request-facts></dl>
+        <div class="admin-libraries__decision-actions" data-request-decision>
+          <button type="button" class="admin-libraries__request-button" data-request-reject>Recusar pedido</button>
+          <button type="button" class="admin-libraries__request-button admin-libraries__request-button--primary" data-request-approve>Aprovar biblioteca</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+  <dialog class="admin-libraries__dialog admin-libraries__approval-dialog" aria-labelledby="library-approval-title" data-request-approval-dialog>
+    <header class="admin-libraries__dialog-heading">
+      <div class="admin-libraries__dialog-title"><p>Aprovação</p><h3 id="library-approval-title">Classificar biblioteca</h3></div>
+      <form method="dialog"><button type="submit" aria-label="Fechar classificação">×</button></form>
+    </header>
+    <div class="admin-libraries__dialog-body">
+      <form class="admin-libraries__approval-form" data-request-approval-form>
+        <label for="request-classification">Classificação
+          <select id="request-classification" data-request-classification required autofocus>
+            <option value="" disabled hidden selected>Selecione uma classificação</option><option value="MUNICIPAL">Municipal</option>
+            <option value="UNIVERSITARIA">Universitária</option><option value="ESCOLAR">Escolar</option>
+            <option value="COMUNITARIA">Comunitária</option><option value="PESSOAL">Pessoal</option><option value="OUTRA">Outra</option>
+          </select>
+        </label>
+        <p class="admin-libraries__approval-status" role="status" aria-live="polite" data-request-approval-status></p>
+        <div class="admin-libraries__decision-actions">
+          <button type="button" class="admin-libraries__request-button" data-request-approval-cancel>Continuar revisão</button>
+          <button type="submit" class="admin-libraries__request-button admin-libraries__request-button--primary">Confirmar aprovação</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="admin-libraries__dialog admin-libraries__rejection-dialog" aria-labelledby="library-rejection-title" aria-describedby="library-rejection-description" data-request-rejection-dialog>
+    <header class="admin-libraries__dialog-heading">
+      <span class="admin-libraries__dialog-icon" aria-hidden="true"><i class="fa-regular fa-circle-xmark"></i></span>
+      <div class="admin-libraries__dialog-title"><p>Análise do pedido</p><h3 id="library-rejection-title">Recusar solicitação</h3></div>
+      <form method="dialog"><button type="submit" aria-label="Fechar recusa">×</button></form>
+    </header>
+    <div class="admin-libraries__dialog-body">
+      <p id="library-rejection-description">Escolha um motivo e justifique a recusa. O solicitante receberá os detalhes por e-mail.</p>
+      <form class="admin-libraries__rejection-form" data-request-rejection-form>
+        <fieldset class="admin-libraries__rejection-categories">
+          <legend>Tipo de recusa <span>(selecione um)</span></legend>
+          <div class="admin-libraries__rejection-tags">
+            <label><input type="radio" name="categoriaRecusa" value="INFORMACAO_INCOMPLETA" required><span>Informação incompleta</span></label>
+            <label><input type="radio" name="categoriaRecusa" value="DADOS_INAPROPRIADOS" required><span>Dados inapropriados</span></label>
+            <label><input type="radio" name="categoriaRecusa" value="DADOS_SENSIVEIS" required><span>Dados sensíveis</span></label>
+            <label><input type="radio" name="categoriaRecusa" value="OUTRO" required><span>Outro</span></label>
+          </div>
+        </fieldset>
+        <label class="admin-libraries__rejection-reason" for="request-reason">Justificativa
+          <textarea id="request-reason" rows="5" maxlength="500" required placeholder="Justifique sem incluir dados sensíveis." data-request-reason aria-describedby="request-reason-note"></textarea>
+          <small id="request-reason-note">Até 500 caracteres.</small>
+        </label>
+        <p class="admin-libraries__rejection-status" role="status" aria-live="polite" data-request-rejection-status></p>
+        <div class="admin-libraries__decision-actions">
+          <button type="button" class="admin-libraries__request-button" data-request-rejection-cancel>Continuar revisão</button>
+          <button type="submit" class="admin-libraries__request-button admin-libraries__request-button--primary">Confirmar recusa</button>
+        </div>
+      </form>
     </div>
   </dialog>
 </th:block>

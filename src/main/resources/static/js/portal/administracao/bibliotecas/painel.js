@@ -3,6 +3,7 @@ import { consultarBibliotecas } from './api.js';
 import { desenharBibliotecas } from './apresentacao.js';
 import { iniciarDetalhesBiblioteca } from './detalhes.js';
 import { iniciarAcoesBiblioteca } from './acoes.js';
+import { iniciarSolicitacoesBiblioteca } from './solicitacoes.js';
 import { resumoRelatorio, imprimirBibliotecas } from './relatorio.js';
 import { animarEntradaPainel } from '../../componentes/animacao-abas.js';
 const iniciados = new WeakSet();
@@ -26,6 +27,7 @@ export function iniciarBibliotecas(raiz) {
   const metricas = [...raiz.querySelectorAll('[data-libraries-metric]')];
   let pagina = 0, paginas = 1, carregou = false, consultando = false;
   let itens = new Map();
+  const solicitacoes = iniciarSolicitacoesBiblioteca(raiz, () => atualizar(pagina));
 
   async function atualizar(destino = 0, animar = false) {
     if (consultando) return;
@@ -60,6 +62,7 @@ export function iniciarBibliotecas(raiz) {
       navegacao.hidden = dados.total === 0;
       resumoImpressao.textContent = resumoRelatorio(dados, filtros);
       carregou = true;
+      void solicitacoes.atualizarContagem();
       if (animar && !raiz.hidden) animarEntradaPainel(raiz);
     } catch (erro) {
       status.textContent = erro.message || 'Não foi possível consultar as bibliotecas. Tente sincronizar novamente.';
@@ -89,6 +92,7 @@ export function iniciarBibliotecas(raiz) {
     if (!carregou || consultando) return;
     acoes.fechar();
     detalhes.fechar();
+    solicitacoes.fechar();
     try { imprimirBibliotecas(raiz); }
     catch { status.textContent = 'Não foi possível abrir a impressão. Tente novamente.'; }
   });

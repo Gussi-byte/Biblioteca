@@ -43,7 +43,7 @@ class CadastroBibliotecaSegurancaHttpTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff")).andReturn();
         assertTrue(r.getResponse().getHeader("Content-Security-Policy").contains("script-src 'self'"));
         assertTrue(r.getResponse().getContentAsString().contains("name=\"_csrf\""));
-        assertTrue(r.getResponse().getContentAsString().contains("Revisão local: nenhuma biblioteca ou solicitação foi criada."));
+        assertTrue(r.getResponse().getContentAsString().contains("Seu pedido ficará em análise até ser aprovado ou recusado."));
     }
 
     @Test void parametroDaUrlNaoInjetaConteudoNoFormulario() throws Exception {

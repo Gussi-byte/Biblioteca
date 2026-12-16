@@ -68,6 +68,7 @@
     justify-self: start;
   }
   .user-row__details .role-control { grid-column: 1 / -1; min-height: 44px; }
+  .user-row__details :is(.role-control, .role-badge) { margin-inline: 0; }
   .user-row__details .user-role-select { min-height: 42px; padding-inline: .375rem; }
   .user-row__details :is(.role-badge, .user-created__value) {
     min-height: 28px;

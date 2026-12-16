@@ -39,6 +39,11 @@ import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 /** Confere apresentação pública, navegação entre bibliotecas e perfil global. */
 class InterfacePortalHttpTest extends ContextoAplicacaoHttp {
+        @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbcOperadorSintetico;
+        @org.junit.jupiter.api.BeforeEach void garantirOperadorInstitucional() {
+            com.library.demo.suporte.OperadorInstitucionalTeste.garantir(jdbcOperadorSintetico, "admin@biblioteca.gov.br", "ADMINISTRADOR");
+        }
+
 
         @Autowired
         private UsuarioRepository usuarios;

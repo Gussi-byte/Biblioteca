@@ -20,6 +20,11 @@
   .library-create__group > legend { font-size: .92rem; }
   .library-create__field { font-size: .82rem; }
   .library-create__field > :is(input, textarea) { padding: .7rem .75rem; }
+  .library-create__field > :is(input, textarea), .library-create__day-times input { font-size: .9rem; }
+  .library-create__field > :is(input, textarea)::placeholder { font-size: .84rem; }
+  .library-create__dialog > p, .library-create__send-limit p { font-size: .84rem; line-height: 1.6; }
+  .library-create__send-dialog h2 { font-size: 1.3rem; }
+  .library-create__success-heading h2 { font-size: 1.2rem; }
   .library-create__disclosure > summary { padding: .8rem; font-size: .82rem; gap: .5rem; }
   .library-create__disclosure > summary > span { gap: .55rem; }
   .library-create__disclosure-content { padding: 0 .8rem .8rem; }
@@ -28,7 +33,6 @@
   .library-create__mobile-preview .library-create__preview { position: static; max-width: none; width: 100%; margin: .25rem 0 0; }
   .library-create__preview-heading h2 { font-size: .68rem; padding: .45rem .65rem; gap: .4rem; letter-spacing: .08em; }
   .library-create__preview-heading p { font-size: .78rem; line-height: 1.6; }
-  .library-create__preview .directory-card__cover { height: clamp(9rem, 42vw, 12rem); }
   .library-create__preview .directory-card__body { padding: 1rem; gap: .75rem; }
   .library-create__preview .directory-card h3 { font-size: 1.1rem; }
   .library-create__preview .directory-card__description { font-size: .8rem; }

@@ -3,8 +3,8 @@
 @media (hover: hover) {
   .directory-card:hover { border-color: #a493b7; box-shadow: 0 16px 34px rgb(73 56 95 / 18%), 0 3px 8px rgb(37 45 53 / 6%); }
 }
-.directory-card__cover { position: relative; height: 180px; flex-shrink: 0; background: linear-gradient(135deg, #e1dce9, #d9dfe5); }
-.directory-card__cover > img { width: 100%; height: 100%; object-fit: cover; }
+.directory-card__cover { position: relative; aspect-ratio: 2 / 1; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, #e1dce9, #d9dfe5); }
+.directory-card__cover > img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .directory-card__placeholder { display: grid; place-items: center; width: 100%; height: 100%; background-image: radial-gradient(circle at 70% 30%, #ffffffa0 0%, transparent 50%); color: #645773; font-size: 3.2rem; }
 .directory-card__badge { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #ffffff90; border-radius: 999px; background: #fffffff0; color: #49385f; font-size: .7rem; font-weight: 700; box-shadow: 0 3px 10px #0001; }
 .directory-card__body { display: flex; flex-direction: column; flex: 1; gap: 14px; padding: 24px; }

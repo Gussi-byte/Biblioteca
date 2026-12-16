@@ -140,12 +140,15 @@
 .user-account-tag--google i::before { display: inline-block; color: transparent; background: conic-gradient(from -45deg, #4285f4 0 25%, #34a853 25% 42%, #fbbc05 42% 67%, #ea4335 67% 82%, #4285f4 82%); background-clip: text; -webkit-background-clip: text; }
 .user-field-label { display: block; width: 100%; min-height: 13px; margin-bottom: 7px; color: var(--users-green-900); font-size: 0.68rem; font-weight: 750; line-height: 1.15; text-align: center; text-transform: uppercase; letter-spacing: 0.06em; }
 .user-permission { width: 150px; max-width: 100%; min-width: 0; }
-.role-control { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; width: 100%; min-height: 38px; overflow: hidden; border: 1px solid var(--users-border); border-radius: 10px; color: var(--users-green-900); background: color-mix(in srgb, var(--users-surface) 94%, var(--users-green-50)); }
+.role-control,
+.role-badge { width: 10rem; max-width: 100%; margin-inline: auto; box-sizing: border-box; }
+.role-control { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; min-height: 38px; overflow: hidden; border: 1px solid var(--users-border); border-radius: 10px; color: var(--users-green-900); background: color-mix(in srgb, var(--users-surface) 94%, var(--users-green-50)); }
 .role-control > i { display: grid; height: 22px; place-items: center; border-right: 1px solid var(--users-border); font-size: .72rem; }
-.user-role-select { width: 100%; min-width: 0; min-height: 36px; padding: 0 7px; border: 0; outline: 0; color: var(--users-ink); background: transparent; font-size: .77rem; font-weight: 650; }
+.user-role-select { width: 100%; min-width: 0; min-height: 36px; padding: 0 7px; border: 0; outline: 0; color: var(--users-ink); background: transparent; font-size: .77rem; font-weight: 650; text-align: center; text-align-last: center; }
 .user-role-select:disabled { cursor: not-allowed; opacity: 0.65; }
-.role-badge { display: inline-flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 0 10px 0 0; overflow: hidden; border: 1px solid var(--users-border); border-radius: 10px; color: var(--users-green-900); background: var(--users-green-50); font-size: .77rem; font-weight: 750; box-sizing: border-box; }
+.role-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px 0 0; overflow: hidden; border: 1px solid var(--users-border); border-radius: 10px; color: var(--users-green-900); background: var(--users-green-50); font-size: .77rem; font-weight: 750; }
 .role-badge i { display: grid; width: 28px; height: 22px; flex: 0 0 28px; place-items: center; border-right: 1px solid var(--users-border); }
+.role-badge > span { flex: 1; min-width: 0; text-align: center; }
 .user-permission,
 .user-access-status,
 .user-created { align-self: start; justify-self: center; padding-top: 2px; text-align: center; }

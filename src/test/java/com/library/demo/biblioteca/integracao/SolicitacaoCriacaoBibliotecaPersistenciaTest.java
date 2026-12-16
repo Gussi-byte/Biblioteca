@@ -77,8 +77,8 @@ class SolicitacaoCriacaoBibliotecaPersistenciaTest {
         assertEquals(List.of(0, 6), lido.getHorarios().stream().map(horario -> horario.getDia()).toList());
         assertEquals(LocalTime.of(8, 0), lido.getHorarios().getFirst().getInicio());
         assertEquals(LocalTime.NOON, lido.getHorarios().getFirst().getFim());
-        assertTrue(pedidos.existsBySolicitanteId(940001L));
-        assertFalse(pedidos.existsBySolicitanteId(940002L));
+        assertTrue(pedidos.existsBySolicitanteIdAndEstado(940001L, com.library.demo.biblioteca.dominio.EstadoSolicitacaoBiblioteca.PENDENTE));
+        assertFalse(pedidos.existsBySolicitanteIdAndEstado(940002L, com.library.demo.biblioteca.dominio.EstadoSolicitacaoBiblioteca.PENDENTE));
         assertEquals(bibliotecasAntes, jdbc.queryForObject("SELECT COUNT(*) FROM bibliotecas", Long.class));
         assertEquals(vinculosAntes, jdbc.queryForObject("SELECT COUNT(*) FROM usuario_biblioteca", Long.class));
     }

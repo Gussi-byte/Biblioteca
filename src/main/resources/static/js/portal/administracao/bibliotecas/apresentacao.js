@@ -63,11 +63,11 @@ export function desenharBibliotecas(lista, itens) {
     local.append(icone('fa-solid fa-location-dot'),
       texto('span', [item.cidade, item.pais].filter(Boolean).join(' · ') || 'Localização não informada'));
     copia.append(texto('h4', item.nome), local,
-      texto('span', 'Sem classificação', 'admin-libraries__type'));
+      texto('span', ({MUNICIPAL:'Municipal', UNIVERSITARIA:'Universitária', ESCOLAR:'Escolar', COMUNITARIA:'Comunitária', PESSOAL:'Pessoal', OUTRA:'Outra'})[item.classificacao] || 'Sem classificação', 'admin-libraries__type'));
     identidade.append(decorarIdentidade(), copia);
 
     const responsavel = texto('p', '', 'admin-libraries__owner');
-    responsavel.append(icone('fa-regular fa-user'), texto('span', 'Responsável não informado'));
+    responsavel.append(icone('fa-regular fa-user'), texto('span', item.responsavel || 'Responsável não informado'));
     const indicadores = texto('div', '', 'admin-libraries__statistics');
     indicadores.setAttribute('aria-label', 'Contagens de obras e usuários ainda não integradas');
     indicadores.title = 'Contagens de obras e usuários: em breve';

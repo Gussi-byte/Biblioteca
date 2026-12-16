@@ -438,14 +438,15 @@
               >
                 <div class="directory-card__cover">
                   <img
-                    th:if="${biblioteca.slug == 'biblioteca-municipal'}"
-                    th:src="@{/img/biblioteca.png}"
+                    th:if="${biblioteca.imagemUrl != null or biblioteca.slug == 'biblioteca-municipal'}"
+                    th:classappend="${biblioteca.imagemUrl != null ? 'directory-card__uploaded' : ''}"
+                    th:src="${biblioteca.imagemUrl != null ? biblioteca.imagemUrl : '/img/biblioteca.png'}"
                     th:alt="|Fachada de ${biblioteca.nome}|"
                     loading="lazy"
                   />
                   <div
                     class="directory-card__placeholder"
-                    th:unless="${biblioteca.slug == 'biblioteca-municipal'}"
+                    th:unless="${biblioteca.imagemUrl != null or biblioteca.slug == 'biblioteca-municipal'}"
                     aria-hidden="true"
                   >
                     <i class="fa-solid fa-building-columns"></i>
@@ -476,7 +477,7 @@
                   <div class="directory-card__schedule">
                     <span class="directory-card__schedule-tag"
                       ><i class="fa-regular fa-clock" aria-hidden="true"></i>
-                      Horário não informado</span
+                      <span th:text="${#lists.isEmpty(biblioteca.horarios) ? 'Horário não informado' : 'Horários cadastrados'}">Horário não informado</span></span
                     >
                   </div>
                   <button
@@ -570,16 +571,7 @@
                       <dd>Não informado</dd>
                     </div>
                   </dl>
-                  <section class="gallery-dialog__hours">
-                    <h3>
-                      <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                      Horários
-                    </h3>
-                    <p>
-                      Horários e dias de funcionamento ainda não informados.
-                      Confirme com a equipe da biblioteca antes da visita.
-                    </p>
-                  </section>
+                  <section th:replace="~{fragments/portal/horarios-biblioteca :: quadro(${biblioteca})}"></section>
                   <p class="gallery-dialog__note">
                     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                     Para entrar no acervo, use o botão “Entrar na biblioteca” no
@@ -639,22 +631,38 @@
             class="gallery-private"
             id="private-libraries"
             data-gallery-private
+            th:attr="data-private-count=${#lists.size(privadas)}"
             hidden
           >
-            <span class="gallery-private__icon"
-              ><i class="fa-solid fa-key" aria-hidden="true"></i
-            ></span>
-            <span class="portal-eyebrow">Acesso privado</span>
-            <h2>Lista de bibliotecas privadas</h2>
-            <p>
-              Nenhuma biblioteca privada tem detalhes publicados aqui por
-              enquanto.
-            </p>
-            <p>
-              Quando uma instituição permitir essa exibição, você poderá ver
-              seus detalhes. A entrada continuará restrita a convidados.
-              Bibliotecas ocultas não aparecem nesta lista.
-            </p>
+            <header class="gallery-private__intro">
+              <span class="portal-eyebrow">Acesso privado</span>
+              <h2>Suas bibliotecas privadas</h2>
+              <p th:if="${#lists.isEmpty(privadas)}">Não há bibliotecas privadas disponíveis para esta conta. A entrada exige um vínculo autorizado.</p>
+              <p th:unless="${#lists.isEmpty(privadas)}">Somente bibliotecas às quais sua conta tem acesso são exibidas aqui.</p>
+            </header>
+            <div class="gallery-grid" th:unless="${#lists.isEmpty(privadas)}">
+              <article class="directory-card" th:each="biblioteca : ${privadas}">
+                <div class="directory-card__cover">
+                  <img class="directory-card__uploaded" th:if="${biblioteca.imagemUrl != null}" th:src="${biblioteca.imagemUrl}" th:alt="|Apresentação de ${biblioteca.nome}|" loading="lazy">
+                  <div class="directory-card__placeholder" th:unless="${biblioteca.imagemUrl != null}" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></div>
+                  <span class="directory-card__badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Privada</span>
+                </div>
+                <div class="directory-card__body">
+                  <p class="directory-card__location" th:text="|${biblioteca.cidade} · ${biblioteca.pais}|"></p>
+                  <h3 th:text="${biblioteca.nome}"></h3>
+                  <p class="directory-card__description" th:text="${biblioteca.descricao ?: 'Um espaço de leitura para pessoas autorizadas.'}"></p>
+                  <details class="gallery-private__details">
+                    <summary class="gallery-button">Informações da biblioteca</summary>
+                    <p th:text="${biblioteca.localizacao ?: 'Endereço não informado'}"></p>
+                    <section th:replace="~{fragments/portal/horarios-biblioteca :: quadro(${biblioteca})}"></section>
+                  </details>
+                  <form method="post" th:action="@{/bibliotecas/{slug}/acessar(slug=${biblioteca.slug})}" class="directory-card__access">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="gallery-button gallery-button--primary">Entrar na biblioteca <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                  </form>
+                </div>
+              </article>
+            </div>
           </div>
           <noscript
             ><p class="gallery-noscript">

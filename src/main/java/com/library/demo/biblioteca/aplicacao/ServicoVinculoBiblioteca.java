@@ -38,14 +38,26 @@ public class ServicoVinculoBiblioteca {
         Usuario usuarioBloqueado = usuarios.findByIdForUpdate(usuario.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "O usuário informado não existe mais."));
-        Biblioteca biblioteca = bibliotecaAtual.obter();
+        return garantir(usuarioBloqueado, bibliotecaAtual.obter());
+    }
 
-        return vinculos.findByUsuarioIdAndBibliotecaId(
-                usuarioBloqueado.getId(), biblioteca.getId())
-                .orElseGet(() -> vinculos.save(new VinculoUsuarioBiblioteca(
-                        usuarioBloqueado,
-                        biblioteca,
-                        perfilInicial(usuarioBloqueado, biblioteca))));
+    @Transactional
+    public VinculoUsuarioBiblioteca garantirVinculoParaEntrada(Usuario usuario, String slug) {
+        validarUsuarioPersistido(usuario);
+        Usuario usuarioBloqueado = usuarios.findByIdForUpdate(usuario.getId())
+                .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
+                .orElseThrow(() -> new ExcecaoAcessoBiblioteca("A conta está indisponível."));
+        return garantir(usuarioBloqueado, bibliotecaAtual.obterParaEntrada(slug));
+    }
+
+    private VinculoUsuarioBiblioteca garantir(Usuario usuarioBloqueado, Biblioteca biblioteca) {
+        return vinculos.findByUsuarioIdAndBibliotecaId(usuarioBloqueado.getId(), biblioteca.getId())
+                .orElseGet(() -> {
+                    if (biblioteca.getVisibilidade() != com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca.PUBLICA)
+                        throw new ExcecaoAcessoBiblioteca("Bibliotecas privadas exigem um vínculo autorizado.");
+                    return vinculos.save(new VinculoUsuarioBiblioteca(usuarioBloqueado, biblioteca,
+                            perfilInicial(usuarioBloqueado, biblioteca)));
+                });
     }
 
     /** Obtém o vínculo atual mesmo quando o acesso institucional está suspenso. */

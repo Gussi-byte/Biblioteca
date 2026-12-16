@@ -64,7 +64,7 @@ public class IdentidadeVisualService {
     public IdentidadeVisualResponse obter() {
         Biblioteca biblioteca = bibliotecaAtual.obter();
         return IdentidadeVisualResponse.de(galeriaComPadroes(
-                imagens.findAllByBiblioteca_Id(biblioteca.getId())));
+                imagens.findAllByBiblioteca_Id(biblioteca.getId())), urlPadrao(biblioteca));
     }
 
     @Transactional
@@ -148,7 +148,12 @@ public class IdentidadeVisualService {
                 .toList());
         imagens.saveAll(atualizadas);
 
-        return IdentidadeVisualResponse.de(galeriaComPadroes(atualizadas));
+        return IdentidadeVisualResponse.de(galeriaComPadroes(atualizadas), urlPadrao(biblioteca));
+    }
+
+    private String urlPadrao(Biblioteca biblioteca) {
+        return Biblioteca.SLUG_PADRAO.equals(biblioteca.getSlug()) ? RECURSOS_PADRAO.get("generica")
+                : com.library.demo.biblioteca.aplicacao.dto.ApresentacaoBibliotecaResponse.PLACEHOLDER;
     }
 
     private List<ImagemMarca> galeriaComPadroes(List<ImagemMarca> persistidas) {

@@ -76,6 +76,45 @@ class SolicitacaoCriacaoBibliotecaMigrationTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"h2", "postgresql"})
+    void categoriaDeRecusaPreservaPedidosAnterioresERestringeNovasCategorias(String tipo) {
+        try (var b = banco(tipo, "23")) {
+            conta(b.jdbc, 930024);
+            UUID anterior = UUID.randomUUID();
+            b.jdbc.update("""
+                    INSERT INTO solicitacoes_criacao_biblioteca
+                    (id,chave_envio,solicitante_id,nome,visibilidade,pais,cidade,criado_em,estado,pendencia,decidido_em,motivo)
+                    VALUES (?,?,930024,'Biblioteca sintética','PUBLICA','Brasil','Recife',CURRENT_TIMESTAMP,
+                    'RECUSADA',null,CURRENT_TIMESTAMP,'Justificativa anterior')
+                    """, anterior, anterior);
+            assertEquals("24", b.migrar("24").info().current().getVersion().toString());
+            assertEquals("Justificativa anterior", b.jdbc.queryForObject(
+                    "SELECT motivo FROM solicitacoes_criacao_biblioteca WHERE id=?", String.class, anterior));
+            assertNull(b.jdbc.queryForObject("SELECT categoria_recusa FROM solicitacoes_criacao_biblioteca WHERE id=?", String.class, anterior));
+            b.jdbc.update("UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='DADOS_SENSIVEIS' WHERE id=?", anterior);
+            assertThrows(DataIntegrityViolationException.class, () -> b.jdbc.update(
+                    "UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='OUTRA' WHERE id=?", anterior));
+            UUID pendente = UUID.randomUUID();
+            b.jdbc.update("""
+                    INSERT INTO solicitacoes_criacao_biblioteca
+                    (id,chave_envio,solicitante_id,nome,visibilidade,pais,cidade,criado_em)
+                    VALUES (?,?,930024,'Novo pedido','PUBLICA','Brasil','Recife',CURRENT_TIMESTAMP)
+                    """, pendente, pendente);
+            assertThrows(DataIntegrityViolationException.class, () -> b.jdbc.update(
+                    "UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='DADOS_SENSIVEIS' WHERE id=?", pendente));
+            assertEquals("25", b.migrar("25").info().current().getVersion().toString());
+            assertEquals("DADOS_SENSIVEIS", b.jdbc.queryForObject(
+                    "SELECT categoria_recusa FROM solicitacoes_criacao_biblioteca WHERE id=?", String.class, anterior));
+            b.jdbc.update("UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='OUTRO' WHERE id=?", anterior);
+            assertEquals("OUTRO", b.jdbc.queryForObject(
+                    "SELECT categoria_recusa FROM solicitacoes_criacao_biblioteca WHERE id=?", String.class, anterior));
+            assertThrows(DataIntegrityViolationException.class, () -> b.jdbc.update(
+                    "UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='OUTRO' WHERE id=?", pendente));
+            assertThrows(DataIntegrityViolationException.class, () -> b.jdbc.update(
+                    "UPDATE solicitacoes_criacao_biblioteca SET categoria_recusa='INVALIDA' WHERE id=?", anterior));
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"h2", "postgresql"})
     void upgradePreservaDadosEChecksumsSemCriarPedidosOuBibliotecas(String tipo) {
         try (var b = banco(tipo, "18")) {
             conta(b.jdbc, 930001);

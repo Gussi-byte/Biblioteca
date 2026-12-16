@@ -49,6 +49,17 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
         void deleteByUsuarioIdAndBibliotecaId(Long usuarioId, Long bibliotecaId);
 
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("""
+                        select r from Reserva r
+                        where r.usuario.id = :usuarioId and r.biblioteca.id = :bibliotecaId
+                          and r.status in :estados
+                        order by r.id
+                        """)
+        List<Reserva> bloquearPorUsuarioBibliotecaEStatus(
+                        @Param("usuarioId") Long usuarioId, @Param("bibliotecaId") Long bibliotecaId,
+                        @Param("estados") Collection<StatusReserva> estados);
+
         boolean existsByObraId(Long obraId);
 
         boolean existsByRegistroAcervoIdAndStatusIn(

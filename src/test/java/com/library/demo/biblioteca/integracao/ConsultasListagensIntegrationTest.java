@@ -120,7 +120,7 @@ class ConsultasListagensIntegrationTest {
 
         @ParameterizedTest
         @ValueSource(ints = { 5, 125 })
-        void galeriaDeveUsarDuasConsultasMesmoComMaisBibliotecas(int adicionais) {
+        void galeriaDeveUsarTresConsultasMesmoComMaisBibliotecas(int adicionais) {
                 Biblioteca publica = criarBiblioteca("Publica", true);
                 criarObra(publica, StatusObra.DISPONIVEL);
                 criarObra(publica, StatusObra.DISPONIVEL);
@@ -152,7 +152,8 @@ class ConsultasListagensIntegrationTest {
                 System.out.printf("SQL_GALERIA bibliotecas=%d/%d consultas=%d/%d%n",
                                 menor.resultado().size(), maior.resultado().size(), menor.consultas(),
                                 maior.consultas());
-                assertEquals(2, menor.consultas());
+                // Instituições/horários, presença de imagem e totais do acervo: sem consulta por card.
+                assertEquals(3, menor.consultas());
                 assertEquals(menor.consultas(), maior.consultas());
         }
 

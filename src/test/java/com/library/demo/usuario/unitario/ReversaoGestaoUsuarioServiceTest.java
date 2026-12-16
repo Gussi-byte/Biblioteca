@@ -59,7 +59,9 @@ class ReversaoGestaoUsuarioServiceTest {
         servico = new GestaoUsuarioService(vinculos, mock(EmprestimoRepository.class),
                 mock(ReservaRepository.class), historico, bibliotecaAtual, mock(ServicoNotificacao.class),
                 mock(UsuarioRepository.class), mock(SolicitacaoRenovacaoRepository.class),
-                mock(ConsultaHistoricoUsuariosService.class));
+                mock(ConsultaHistoricoUsuariosService.class),
+                mock(com.library.demo.emprestimo.aplicacao.EmprestimoService.class),
+                mock(com.library.demo.reserva.aplicacao.ReservaService.class));
     }
 
     @Test
@@ -135,6 +137,20 @@ class ReversaoGestaoUsuarioServiceTest {
         assertNotNull(registro.getRevertidoEm());
         assertEquals(operador, registro.getRevertidoPor());
         verify(historico).saveAndFlush(registro);
+    }
+
+    @Test
+    void reversaoNaoPodeAtribuirCargoGestor() {
+        prepararOperador(PerfilUsuario.GESTOR);
+        var vinculo = prepararAlvo(PerfilUsuario.LEITOR);
+        var registro = registro(90L, TipoAlteracaoGestaoUsuario.PERFIL, "GESTOR", "LEITOR");
+        when(historico.findByIdAndUsuarioIdAndBibliotecaId(90L, 21L, 7L)).thenReturn(Optional.of(registro));
+        when(historico.findTop20ByUsuarioIdAndBibliotecaIdOrderByCriadoEmDescIdDesc(21L, 7L))
+                .thenReturn(List.of(registro));
+
+        assertThrows(ExcecaoConflitoNegocio.class, () -> servico.reverterAlteracao(10L, 21L, 90L));
+        assertEquals(PerfilUsuario.LEITOR, vinculo.getPerfil());
+        verificarSemEscrita();
     }
 
     private void verificarSemEscrita() {

@@ -28,3 +28,82 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-libraries__dialog-heading button { transition: none; }
 }
+
+.admin-libraries__requests-dialog { width: min(58rem, calc(100% - 2rem)); font-family: var(--portal-font-family); }
+.admin-libraries__request-button { margin-block: .35rem; transition: background-color .18s, box-shadow .18s; }
+.admin-libraries__request-button--primary { background: var(--portal-accent-color); border-color: var(--portal-accent-color); color: var(--portal-surface); }
+.admin-libraries__request-button--primary:hover:not(:disabled) { background: var(--portal-accent-strong); box-shadow: 0 .2rem .6rem rgb(var(--portal-shadow) / .15); }
+@media (prefers-reduced-motion: reduce) { .admin-libraries__request-button { transition: none; } }
+.admin-libraries__requests-dialog [hidden] { display: none; }
+.admin-libraries__request-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin-block: 1rem; }
+.admin-libraries__request-item { display: grid; gap: .5rem; min-width: 0; padding: 1rem; text-align: left; border: 1px solid var(--portal-border); border-radius: .85rem; color: var(--portal-ink); background: linear-gradient(135deg, var(--portal-surface), var(--portal-accent-soft)); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.admin-libraries__request-item small { color: var(--portal-text); }
+.admin-libraries__request-item:hover, .admin-libraries__request-item:focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 2px; }
+.admin-libraries__request-image { display: block; width: 100%; max-height: 16rem; margin-block: 1rem; object-fit: contain; border: 1px solid var(--portal-border); border-radius: .75rem; background: var(--portal-accent-soft); }
+.admin-libraries__decision-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: end; }
+.admin-libraries__decision-actions[data-request-decision] { margin-top: 1rem; }
+.admin-libraries__requests:not(:disabled) { cursor: pointer; transition: background-color .18s, box-shadow .18s; }
+.admin-libraries__requests:not(:disabled):is(:hover, :focus-visible) { color: var(--portal-ink); background: color-mix(in srgb, var(--portal-accent-soft) 88%, var(--portal-accent-color)); box-shadow: 0 .2rem .65rem rgb(var(--portal-shadow) / .09); }
+.admin-libraries__requests:focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .admin-libraries__requests:not(:disabled) { transition: none; } }
+@media (max-width: 35rem) { .admin-libraries__decision-actions button { flex: 1 1 100%; } }
+@media print { .admin-libraries__requests-dialog { display: none !important; } }
+
+.admin-libraries__details > .admin-libraries__request-wide { grid-column: 1 / -1; padding: 1rem; }
+.admin-libraries__request-description { margin: 0; white-space: pre-wrap; line-height: 1.75; font-weight: 400; }
+.admin-libraries__request-more { margin-top: .5rem; padding: .35rem .6rem; border: 1px solid var(--portal-border); border-radius: .5rem; background: var(--portal-surface); color: var(--portal-accent-color); font: inherit; font-size: .85rem; cursor: pointer; }
+.admin-libraries__request-more:is(:hover, :focus-visible) { background: var(--portal-accent-soft); outline: 2px solid var(--portal-accent-color); outline-offset: 2px; }
+.admin-libraries__request-hours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .85rem; margin: .65rem 0 0; }
+.admin-libraries__request-hours > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .65rem .75rem; border: 1px solid var(--portal-border); border-radius: .6rem; background: var(--portal-surface); }
+.admin-libraries__request-hours dt { margin: 0; color: var(--portal-ink); font-size: .85rem; }
+.admin-libraries__request-hours dd { flex-shrink: 0; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.admin-libraries__request-hours > .admin-libraries__request-hours-missing { border-style: dashed; background: transparent; }
+.admin-libraries__request-hours-missing dd { color: var(--portal-text); font-weight: 400; }
+.admin-libraries__request-hours > .admin-libraries__request-activity { display: grid; align-content: center; gap: .3rem; border-color: transparent; background: linear-gradient(120deg, var(--portal-accent-soft), color-mix(in srgb, var(--portal-accent-soft) 55%, var(--portal-surface))); }
+.admin-libraries__request-activity dt { color: var(--portal-text); font-size: .7rem; }
+.admin-libraries__request-activity dd { display: grid; gap: .2rem; min-width: 0; }
+.admin-libraries__request-activity strong { color: var(--portal-accent-color); font-size: .85rem; line-height: 1.5; text-wrap: balance; }
+.admin-libraries__request-activity small { color: var(--portal-text); font-size: .7rem; font-weight: 400; line-height: 1.5; }
+.admin-libraries__rejection-dialog { width: min(36rem, calc(100% - 2rem)); font-family: var(--portal-font-family); }
+.admin-libraries__rejection-dialog .admin-libraries__dialog-body > p { margin: 0 0 1.35rem; color: var(--portal-text); font-size: .9rem; line-height: 1.7; }
+.admin-libraries__rejection-form { display: grid; gap: 1.3rem; }
+.admin-libraries__rejection-categories { min-width: 0; margin: 0; padding: 0; border: 0; }
+.admin-libraries__rejection-categories legend { margin-bottom: .7rem; color: var(--portal-ink); font-size: .9rem; font-weight: 600; }
+.admin-libraries__rejection-categories legend span { color: var(--portal-text); font-size: .8rem; font-weight: 400; }
+.admin-libraries__rejection-tags { display: flex; flex-wrap: wrap; gap: .6rem; }
+.admin-libraries__rejection-tags label { display: flex; align-items: center; gap: .5rem; padding: .65rem .85rem; border: 1px solid transparent; border-radius: 2rem; background: var(--portal-canvas); color: var(--portal-ink); font-size: .85rem; font-weight: 600; cursor: pointer; transition: background-color .18s, color .18s; }
+.admin-libraries__rejection-tags input { margin: 0; accent-color: var(--portal-accent-color); }
+.admin-libraries__rejection-tags label:hover { background: var(--portal-accent-soft); }
+.admin-libraries__rejection-tags label:has(:checked) { background: var(--portal-accent-color); color: var(--portal-surface); }
+.admin-libraries__rejection-tags label:has(:checked) input { accent-color: var(--portal-surface); }
+.admin-libraries__rejection-tags label:has(input:focus-visible) { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+.admin-libraries__rejection-tags input:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .admin-libraries__rejection-tags label { transition: none; } }
+.admin-libraries__rejection-reason { display: grid; gap: .55rem; color: var(--portal-ink); font-size: .9rem; font-weight: 600; }
+.admin-libraries__rejection-reason textarea { box-sizing: border-box; width: 100%; min-height: 8rem; padding: .8rem; resize: vertical; border: 1px solid var(--portal-border); border-radius: .7rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; font-weight: 400; line-height: 1.6; }
+.admin-libraries__rejection-reason small { color: var(--portal-text); font-size: .75rem; font-weight: 400; line-height: 1.5; }
+.admin-libraries__rejection-status, .admin-libraries__approval-status { margin: 0; color: var(--portal-text); font-size: .85rem; line-height: 1.6; }
+.admin-libraries__rejection-status:empty, .admin-libraries__approval-status:empty { display: none; }
+.admin-libraries__rejection-dialog [hidden] { display: none; }
+@media (max-width: 35rem) {
+  .admin-libraries__request-hours { grid-template-columns: minmax(0, 1fr); }
+  .admin-libraries__rejection-tags label { flex: 1 1 100%; }
+}
+@media print { .admin-libraries__rejection-dialog { display: none !important; } }
+
+.admin-libraries__approval-dialog { width: min(32rem, calc(100% - 2rem)); font-family: var(--portal-font-family); }
+.admin-libraries__approval-form { display: grid; gap: 1.25rem; }
+.admin-libraries__approval-form label { display: grid; gap: .65rem; color: var(--portal-ink); font-size: .9rem; font-weight: 600; }
+.admin-libraries__approval-form select { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: .7rem; border: 1px solid var(--portal-border); border-radius: .65rem; background: var(--portal-surface); color: var(--portal-ink); font: inherit; font-weight: 400; }
+.admin-libraries__approval-form select:focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+@media (max-width: 35rem) {
+  .admin-libraries__decision-actions { gap: .5rem; }
+  .admin-libraries__decision-actions button { margin: 0; }
+  :is(.admin-libraries__approval-dialog, .admin-libraries__rejection-dialog) .admin-libraries__decision-actions button { font-size: .85rem; }
+  :is(.admin-libraries__approval-form, .admin-libraries__rejection-form) { gap: 1rem; }
+  .admin-libraries__approval-form label, .admin-libraries__rejection-reason { font-size: .84rem; }
+  .admin-libraries__approval-form select, .admin-libraries__rejection-reason textarea { font-size: .875rem; }
+  .admin-libraries__rejection-reason textarea::placeholder { font-size: .82rem; }
+  .admin-libraries__rejection-dialog .admin-libraries__dialog-body > p, .admin-libraries__rejection-tags label { font-size: .82rem; line-height: 1.6; }
+}
+@media print { .admin-libraries__approval-dialog { display: none !important; } }

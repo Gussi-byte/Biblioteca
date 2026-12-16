@@ -55,6 +55,11 @@ import com.library.demo.usuario.persistencia.UsuarioRepository;
                 "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
 })
 class InjectionSecurityTest {
+        @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbcOperadorSintetico;
+        @org.junit.jupiter.api.BeforeEach void garantirOperadorInstitucional() {
+            com.library.demo.suporte.OperadorInstitucionalTeste.garantir(jdbcOperadorSintetico, "auditor-seguranca@biblioteca.test", "ADMINISTRADOR");
+        }
+
 
         private static final String SENHA_VALIDA = "Senha-segura-2026";
 

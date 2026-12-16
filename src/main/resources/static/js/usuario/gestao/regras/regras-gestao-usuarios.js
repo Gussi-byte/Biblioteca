@@ -3,6 +3,7 @@ function rotuloPerfil(perfil) {
     LEITOR: "Leitor",
     BIBLIOTECARIO: "Bibliotecário",
     ADMINISTRADOR: "Administrador",
+    GESTOR: "Gestor",
   }[perfil] ?? perfil;
 }
 

@@ -24,6 +24,10 @@ public interface ObraRepository extends JpaRepository<Obra, Long> {
     @EntityGraph(attributePaths = "autores")
     List<Obra> findDistinctByBibliotecaIdAndStatus(Long bibliotecaId, StatusObra status);
 
+    /** A capa herda a visibilidade de todas as bibliotecas que a referenciam. */
+    @Query("select distinct o.biblioteca from Obra o where o.nomeArquivoCapa = :nome")
+    List<com.library.demo.biblioteca.dominio.Biblioteca> bibliotecasDaCapa(@Param("nome") String nome);
+
     Optional<Obra> findByIdAndBibliotecaId(Long id, Long bibliotecaId);
 
     /** Serializa operações que alteram a disponibilidade da mesma obra. */

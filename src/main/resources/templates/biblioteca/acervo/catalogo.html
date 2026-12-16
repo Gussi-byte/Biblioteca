@@ -39,7 +39,7 @@
     <!-- ==================================================
          CABEÇALHO / PESQUISA DO ACERVO
     =================================================== -->
-    <header class="acervo-header">
+    <header class="acervo-header" th:classappend="${!apresentacaoBiblioteca.municipal ? 'acervo-header--placeholder' : ''}">
       <div class="acervo-header-overlay">
         <!-- Caixa principal de pesquisa -->
         <section class="search-box">

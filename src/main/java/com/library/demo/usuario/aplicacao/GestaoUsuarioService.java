@@ -15,6 +15,8 @@ import com.library.demo.biblioteca.persistencia.VinculoUsuarioBibliotecaReposito
 import com.library.demo.compartilhado.excecao.ExcecaoConflitoNegocio;
 import com.library.demo.compartilhado.excecao.ExcecaoRecursoNaoEncontrado;
 import com.library.demo.emprestimo.dominio.StatusEmprestimo;
+import com.library.demo.emprestimo.aplicacao.EmprestimoService;
+import com.library.demo.reserva.aplicacao.ReservaService;
 import com.library.demo.emprestimo.persistencia.SolicitacaoRenovacaoRepository;
 import com.library.demo.emprestimo.persistencia.EmprestimoRepository;
 import com.library.demo.notificacao.aplicacao.ServicoNotificacao;
@@ -26,6 +28,7 @@ import com.library.demo.usuario.aplicacao.dto.UsuarioExclusaoResponse;
 import com.library.demo.usuario.aplicacao.dto.UsuarioHistoricoResponse;
 import com.library.demo.usuario.dominio.HistoricoGestaoUsuario;
 import com.library.demo.usuario.dominio.RegrasReversaoGestaoUsuario;
+import com.library.demo.usuario.dominio.RegrasGestaoUsuario;
 import com.library.demo.usuario.dominio.PerfilUsuario;
 import com.library.demo.usuario.dominio.TipoAlteracaoGestaoUsuario;
 import com.library.demo.usuario.persistencia.HistoricoGestaoUsuarioRepository;
@@ -44,6 +47,8 @@ public class GestaoUsuarioService {
     private final UsuarioRepository usuarios;
     private final SolicitacaoRenovacaoRepository renovacoes;
     private final ConsultaHistoricoUsuariosService consultasHistorico;
+    private final EmprestimoService gestaoEmprestimos;
+    private final ReservaService gestaoReservas;
 
     public GestaoUsuarioService(
             VinculoUsuarioBibliotecaRepository vinculos,
@@ -54,7 +59,9 @@ public class GestaoUsuarioService {
             ServicoNotificacao notificacoes,
             UsuarioRepository usuarios,
             SolicitacaoRenovacaoRepository renovacoes,
-            ConsultaHistoricoUsuariosService consultasHistorico) {
+            ConsultaHistoricoUsuariosService consultasHistorico,
+            EmprestimoService gestaoEmprestimos,
+            ReservaService gestaoReservas) {
         this.vinculos = vinculos;
         this.emprestimos = emprestimos;
         this.reservas = reservas;
@@ -64,6 +71,8 @@ public class GestaoUsuarioService {
         this.usuarios = usuarios;
         this.renovacoes = renovacoes;
         this.consultasHistorico = consultasHistorico;
+        this.gestaoEmprestimos = gestaoEmprestimos;
+        this.gestaoReservas = gestaoReservas;
     }
 
     @Transactional(readOnly = true)
@@ -80,6 +89,9 @@ public class GestaoUsuarioService {
         if (novoPerfil == null) {
             throw new IllegalArgumentException("O perfil é obrigatório.");
         }
+        if (novoPerfil == PerfilUsuario.GESTOR) {
+            throw new ExcecaoConflitoNegocio("O cargo Gestor é exclusivo de quem criou a biblioteca.");
+        }
 
         Biblioteca unidade = bibliotecaAtual.obter();
         Long bibliotecaId = unidade.getId();
@@ -88,7 +100,7 @@ public class GestaoUsuarioService {
                 bibliotecaId);
         exigirAdministrador(operador);
         VinculoUsuarioBiblioteca alvo = buscarVinculo(usuarioId, bibliotecaId);
-        protegerAdministrador(alvo);
+        protegerPerfil(operador, alvo);
         if (alvo.getPerfil() == novoPerfil) {
             return converter(alvo, operador);
         }
@@ -118,7 +130,7 @@ public class GestaoUsuarioService {
                 operadorId,
                 bibliotecaId);
         VinculoUsuarioBiblioteca alvo = buscarVinculo(usuarioId, bibliotecaId);
-        protegerAdministrador(alvo);
+        protegerPerfil(operador, alvo);
 
         if (ativo && !Boolean.TRUE.equals(alvo.getUsuario().getAtivo())) {
             throw new ExcecaoConflitoNegocio(
@@ -179,22 +191,27 @@ public class GestaoUsuarioService {
         VinculoUsuarioBiblioteca alvo = buscarVinculo(
                 usuarioId,
                 unidade.getId());
-        protegerAdministrador(alvo);
+        protegerPerfil(operador, alvo);
 
         // Serializa a remoção com a entrada que também bloqueia a conta global.
         usuarios.findByIdForUpdate(usuarioId).orElseThrow(() ->
                 new ExcecaoRecursoNaoEncontrado("Conta não encontrada."));
-        String restricao = obterRestricaoExclusao(usuarioId, unidade.getId());
+        String restricao = restricaoExclusao(operador, usuarioId, unidade.getId());
         if (restricao != null) {
             throw new ExcecaoConflitoNegocio(restricao);
         }
 
-        renovacoes.deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(usuarioId, unidade.getId());
-        renovacoes.flush();
-        emprestimos.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
-        emprestimos.flush();
-        reservas.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
-        reservas.flush();
+        if (operador.getPerfil() == PerfilUsuario.GESTOR) {
+            gestaoReservas.encerrarDoUsuario(usuarioId);
+            gestaoEmprestimos.descartarDoUsuario(usuarioId);
+        } else {
+            renovacoes.deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(usuarioId, unidade.getId());
+            renovacoes.flush();
+            emprestimos.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
+            emprestimos.flush();
+            reservas.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
+            reservas.flush();
+        }
         historicoGestao.deleteByUsuarioIdAndBibliotecaId(usuarioId, unidade.getId());
         historicoGestao.flush();
         vinculos.delete(alvo);
@@ -214,12 +231,17 @@ public class GestaoUsuarioService {
         VinculoUsuarioBiblioteca alvo = buscarVinculo(
                 usuarioId,
                 unidade.getId());
-        protegerAdministrador(alvo);
+        protegerPerfil(operador, alvo);
 
-        String restricao = obterRestricaoExclusao(usuarioId, unidade.getId());
+        String restricao = restricaoExclusao(operador, usuarioId, unidade.getId());
         return new UsuarioExclusaoResponse(
                 restricao == null,
-                restricao);
+                restricao,
+                operador.getPerfil() == PerfilUsuario.GESTOR);
+    }
+
+    private String restricaoExclusao(VinculoUsuarioBiblioteca operador, Long usuarioId, Long bibliotecaId) {
+        return operador.getPerfil() == PerfilUsuario.GESTOR ? null : obterRestricaoExclusao(usuarioId, bibliotecaId);
     }
 
     private String obterRestricaoExclusao(Long usuarioId, Long bibliotecaId) {
@@ -247,7 +269,7 @@ public class GestaoUsuarioService {
         VinculoUsuarioBiblioteca alvo = buscarVinculo(
                 usuarioId,
                 unidade.getId());
-        protegerAdministrador(alvo);
+        protegerPerfil(operador, alvo);
         HistoricoGestaoUsuario alteracao = historicoGestao
                 .findByIdAndUsuarioIdAndBibliotecaId(
                         alteracaoId,
@@ -285,9 +307,9 @@ public class GestaoUsuarioService {
     }
 
     private void exigirAdministrador(VinculoUsuarioBiblioteca operador) {
-        if (operador.getPerfil() != PerfilUsuario.ADMINISTRADOR) {
+        if (!operador.getPerfil().podeAdministrar()) {
             throw new ExcecaoConflitoNegocio(
-                    "Somente administradores podem alterar perfis.");
+                    "Somente administradores e o gestor podem realizar esta ação.");
         }
     }
 
@@ -299,10 +321,10 @@ public class GestaoUsuarioService {
                         "Usuário não encontrado nesta unidade."));
     }
 
-    private void protegerAdministrador(VinculoUsuarioBiblioteca alvo) {
-        if (alvo.getPerfil() == PerfilUsuario.ADMINISTRADOR) {
+    private void protegerPerfil(VinculoUsuarioBiblioteca operador, VinculoUsuarioBiblioteca alvo) {
+        if (!RegrasGestaoUsuario.podeAlterarAcesso(operador, alvo)) {
             throw new ExcecaoConflitoNegocio(
-                    "O perfil e o acesso de administradores estão protegidos nesta versão.");
+                    "O gestor está protegido e somente ele pode gerenciar administradores.");
         }
     }
 

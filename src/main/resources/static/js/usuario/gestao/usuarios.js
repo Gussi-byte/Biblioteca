@@ -13,6 +13,7 @@ import { criarDialogoConfirmacao } from "./componentes/dialogo-confirmacao.js";
 import { criarControladorHistorico } from "./componentes/historico-usuario.js";
 import { criarDialogoMensagem } from "./componentes/dialogo-mensagem.js";
 import { criarRenderizadorUsuario } from "./componentes/linha-usuario.js";
+import { criarListaUsuarios } from "./componentes/lista-usuarios.js";
 import { rotuloPerfil } from "./regras/regras-gestao-usuarios.js";
 
 const elementos = {
@@ -102,6 +103,11 @@ const renderizadorUsuario = criarRenderizadorUsuario({
   criarPainelHistorico: (usuario) => controladorHistorico.criarPainel(usuario),
 });
 
+const listaUsuarios = criarListaUsuarios({
+  lista: elementos.lista,
+  criarLinha: renderizadorUsuario.criarLinha,
+});
+
 function atualizarMetricas() {
   elementos.total.textContent = resumo?.total ?? "—";
   elementos.ativos.textContent = resumo?.ativos ?? "—";
@@ -127,7 +133,7 @@ function atualizarPaginacao(total, quantidadeVisivel) {
 }
 
 function renderizar() {
-  elementos.lista.replaceChildren(...usuarios.map(renderizadorUsuario.criarLinha));
+  listaUsuarios.atualizar(usuarios);
   elementos.contador.textContent = String(totalItens);
   elementos.vazio.hidden = totalItens !== 0 || carregando || !elementos.erro.hidden;
   atualizarPaginacao(totalItens, usuarios.length);
@@ -205,7 +211,9 @@ async function excluirConta(usuario, botao) {
 
   const confirmado = await dialogoConfirmacao.abrir({
     titulo: "Remover vínculo com esta biblioteca",
-    mensagem: `O vínculo e o histórico encerrado de ${usuario.nomeUsuario} nesta biblioteca serão removidos permanentemente. A conta do portal, a foto e os vínculos com outras bibliotecas serão preservados. Esta operação não poderá ser desfeita.`,
+    mensagem: verificacao.encerraPendencias
+      ? `O vínculo e o histórico de gestão de ${usuario.nomeUsuario} nesta biblioteca serão apagados. Reservas pendentes serão recusadas, reservas aprovadas serão canceladas e todos os empréstimos e suas renovações serão descartados, liberando os exemplares. A conta do portal e os vínculos com outras bibliotecas serão preservados. Esta operação não poderá ser desfeita.`
+      : `O vínculo e os históricos de gestão e circulação encerrada de ${usuario.nomeUsuario} nesta biblioteca serão removidos permanentemente. A conta do portal, a foto e os vínculos com outras bibliotecas serão preservados. Esta operação não poderá ser desfeita.`,
     rotulo: "Remover vínculo",
     perigo: true,
   });
@@ -230,7 +238,7 @@ const consultaUsuarios = criarConsultaUsuarios({
   aoIniciar() {
     carregando = true;
     elementos.lista.setAttribute("aria-busy", "true");
-    elementos.carregando.style.display = "flex";
+    elementos.carregando.style.display = usuarios.length ? "none" : "flex";
     elementos.erro.hidden = true;
     elementos.vazio.hidden = true;
     elementos.atualizar.disabled = true;
@@ -250,7 +258,7 @@ const consultaUsuarios = criarConsultaUsuarios({
     totalPaginas = 1;
     paginaAtual = 0;
     resumo = undefined;
-    elementos.lista.replaceChildren();
+    listaUsuarios.limpar();
     elementos.erro.querySelector("p").textContent = erro.message;
     elementos.erro.hidden = false;
     elementos.contador.textContent = "0";

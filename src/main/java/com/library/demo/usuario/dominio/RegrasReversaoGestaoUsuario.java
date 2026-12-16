@@ -8,10 +8,11 @@ public final class RegrasReversaoGestaoUsuario {
 
     public static boolean podeReverter(VinculoUsuarioBiblioteca operador, VinculoUsuarioBiblioteca alvo,
             HistoricoGestaoUsuario alteracao, boolean maisRecenteDoTipo) {
-        return operador.getPerfil() == PerfilUsuario.ADMINISTRADOR
+        return RegrasGestaoUsuario.podeAlterarPerfil(operador, alvo)
                 && maisRecenteDoTipo
                 && alteracao.getRevertidoEm() == null
-                && alvo.getPerfil() != PerfilUsuario.ADMINISTRADOR
+                && (alteracao.getTipo() != TipoAlteracaoGestaoUsuario.PERFIL
+                        || !PerfilUsuario.GESTOR.name().equals(alteracao.getValorAnterior()))
                 && estadoAtual(alvo, alteracao.getTipo()).equals(alteracao.getValorNovo());
     }
 

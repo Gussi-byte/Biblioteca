@@ -7,7 +7,7 @@
   <body>
     <th:block th:fragment="preferencesModal">
       <div
-        sec:authorize="hasRole('ADMINISTRADOR')"
+        sec:authorize="hasAnyRole('ADMINISTRADOR', 'GESTOR')"
         class="preferences-modal-overlay"
         id="modalPreferencias"
         aria-hidden="true"

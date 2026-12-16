@@ -13,10 +13,14 @@ public record ImagemAplicadaResponse(
     public static ImagemAplicadaResponse de(
             ImagemMarca imagem,
             DestinoImagemMarca destino) {
+        return de(imagem, destino, imagem.getUrl());
+    }
+
+    static ImagemAplicadaResponse de(ImagemMarca imagem, DestinoImagemMarca destino, String url) {
         String tamanho = imagem.tamanhoEm(destino);
         return new ImagemAplicadaResponse(
-                imagem.getUrl(),
-                imagem.getTextoAlternativo(),
+                url,
+                "/img/placeholder.png".equals(url) ? "Biblioteca sem imagem cadastrada" : imagem.getTextoAlternativo(),
                 imagem.getEfeito(),
                 tamanho == null ? "standard" : tamanho);
     }

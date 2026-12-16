@@ -16,6 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const slides = [...carousel.querySelectorAll(".hero-slide")];
 
+  if (slides.length < 2) return;
+
   const dots = [...carousel.querySelectorAll(".carousel-dots button")];
 
   const prev = carousel.querySelector(".carousel-prev");

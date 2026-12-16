@@ -5,5 +5,10 @@ public enum PerfilUsuario {
 
     LEITOR,
     BIBLIOTECARIO,
-    ADMINISTRADOR
+    ADMINISTRADOR,
+    GESTOR;
+
+    public boolean podeAdministrar() {
+        return this == ADMINISTRADOR || this == GESTOR;
+    }
 }

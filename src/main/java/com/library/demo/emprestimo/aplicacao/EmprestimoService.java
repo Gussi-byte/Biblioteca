@@ -251,6 +251,18 @@ public class EmprestimoService {
         emprestimoRepository.delete(emprestimo);
     }
 
+    /** Descarta a circulação na remoção pelo gestor, liberando os exemplares ativos. */
+    @Transactional
+    public void descartarDoUsuario(Long usuarioId) {
+        Long bibliotecaId = bibliotecaAtual.obter().getId();
+        var registros = emprestimoRepository.bloquearPorUsuarioEBiblioteca(usuarioId, bibliotecaId);
+        // Mesma ordem da renovação: empréstimos antes de suas solicitações.
+        solicitacaoRenovacaoRepository.deleteByEmprestimoUsuarioIdAndEmprestimoBibliotecaId(usuarioId, bibliotecaId);
+        solicitacaoRenovacaoRepository.flush();
+        registros.forEach(emprestimo -> excluir(emprestimo.getId()));
+        emprestimoRepository.flush();
+    }
+
     private void salvarStatusDaObra(Obra obra) {
         obraRepository.save(obra);
         estruturaAcervo.sincronizarStatusCom(obra);

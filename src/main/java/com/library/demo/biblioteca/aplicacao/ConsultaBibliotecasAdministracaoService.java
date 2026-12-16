@@ -67,7 +67,7 @@ public class ConsultaBibliotecasAdministracaoService {
         var itens = resultado.getContent().stream().map(b -> new Item(b.getId(), b.getNome(),
                 b.getSlug(), b.getVisibilidade(), Boolean.TRUE.equals(b.getAtiva()),
                 b.getCidade(), b.getPais(), b.getCriadoEm(), b.getAtualizadoEm(), b.getDescricao(),
-                b.getLocalizacao())).toList();
+                b.getLocalizacao(), b.getNomeProprietario(), b.getClassificacao())).toList();
         var totais = bibliotecas.resumirAdministracao(VisibilidadeBiblioteca.PUBLICA);
         var resumo = new Resumo(totais.getTotal(), totais.getPublicas(),
                 totais.getTotal() - totais.getPublicas(), totais.getAtivas(),

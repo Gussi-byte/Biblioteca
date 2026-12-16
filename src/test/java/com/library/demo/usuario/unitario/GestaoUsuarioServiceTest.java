@@ -102,7 +102,9 @@ class GestaoUsuarioServiceTest {
                                 usuarios,
                                 renovacoes,
                                 new com.library.demo.usuario.aplicacao.ConsultaHistoricoUsuariosService(
-                                                vinculos, emprestimos, reservas, historicoGestao, bibliotecaAtual));
+                                                vinculos, emprestimos, reservas, historicoGestao, bibliotecaAtual),
+                                org.mockito.Mockito.mock(com.library.demo.emprestimo.aplicacao.EmprestimoService.class),
+                                org.mockito.Mockito.mock(com.library.demo.reserva.aplicacao.ReservaService.class));
                 lenient().when(bibliotecaAtual.obter()).thenReturn(biblioteca);
                 lenient().when(biblioteca.getId()).thenReturn(BIBLIOTECA_ID);
                 lenient().when(usuarios.findByIdForUpdate(any())).thenReturn(Optional.of(usuario(21L, "Leitor", true)));
@@ -181,7 +183,7 @@ class GestaoUsuarioServiceTest {
         }
 
         @Test
-        void deveProtegerQualquerAdministradorDeAlteracoesNestaVersao() {
+        void deveProtegerAdministradorDeAlteracoesPorOutroAdministrador() {
                 Usuario administrador = usuario(12L, "Outro administrador", true);
                 var vinculo = vinculo(administrador, PerfilUsuario.ADMINISTRADOR);
                 when(vinculos.findByUsuarioIdAndBibliotecaId(12L, BIBLIOTECA_ID))
@@ -191,7 +193,7 @@ class GestaoUsuarioServiceTest {
                                 () -> service.alterarPerfil(10L, 12L, PerfilUsuario.LEITOR));
 
                 assertEquals(
-                                "O perfil e o acesso de administradores estão protegidos nesta versão.",
+                                "O gestor está protegido e somente ele pode gerenciar administradores.",
                                 erro.getMessage());
                 verify(vinculos, never()).saveAndFlush(vinculo);
         }
@@ -225,7 +227,7 @@ class GestaoUsuarioServiceTest {
                                                 20L,
                                                 21L,
                                                 PerfilUsuario.BIBLIOTECARIO));
-                assertEquals("Somente administradores podem alterar perfis.", erro.getMessage());
+                assertEquals("Somente administradores e o gestor podem realizar esta ação.", erro.getMessage());
         }
 
         @Test

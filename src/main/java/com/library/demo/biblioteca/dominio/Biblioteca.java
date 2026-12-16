@@ -1,5 +1,14 @@
 package com.library.demo.biblioteca.dominio;
 
+import java.util.List;
+import java.util.ArrayList;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.OrderBy;
+import com.library.demo.usuario.dominio.Usuario;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -60,6 +69,34 @@ public class Biblioteca {
 
     @Column(name = "atualizado_em", nullable = false)
     private LocalDateTime atualizadoEm;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "proprietario_id")
+    private Usuario proprietario;
+    @Column(length = 60) private String regiao;
+    @Enumerated(EnumType.STRING) @Column(length = 30) private ClassificacaoBiblioteca classificacao;
+    @ElementCollection
+    @CollectionTable(name = "biblioteca_horarios",
+            joinColumns = @JoinColumn(name = "biblioteca_id"))
+    @OrderBy("dia ASC")
+    private List<HorarioBibliotecaSolicitada> horarios = new ArrayList<>();
+
+    public void inaugurar(Usuario gestor, DadosBibliotecaSolicitada dados,
+            ClassificacaoBiblioteca classificacao, List<HorarioBibliotecaSolicitada> horarios) {
+        if (proprietario != null || gestor == null || gestor.getId() == null || classificacao == null)
+            throw new IllegalArgumentException("A inauguração exige gestor e classificação válidos.");
+        proprietario = gestor;
+        this.classificacao = classificacao;
+        this.visibilidade = dados.getVisibilidade();
+        this.regiao = dados.getRegiao();
+        atualizarDadosPublicos(dados.getDescricao(), dados.getEndereco(), dados.getCidade(), dados.getPais());
+        this.horarios = new ArrayList<>(horarios);
+    }
+    public Long getProprietarioId() { return proprietario == null ? null : proprietario.getId(); }
+    public String getNomeProprietario() { return proprietario == null ? null : proprietario.getNomeUsuario(); }
+    public String getRegiao() { return regiao; }
+    public ClassificacaoBiblioteca getClassificacao() { return classificacao; }
+    public List<HorarioBibliotecaSolicitada> getHorarios() { return List.copyOf(horarios); }
 
     protected Biblioteca() {
         // Construtor exigido pelo JPA.

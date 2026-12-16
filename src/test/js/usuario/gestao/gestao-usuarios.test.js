@@ -7,6 +7,7 @@ import { rotuloPerfil } from "../../../../main/resources/static/js/usuario/gesta
 
 test("traduz os perfis institucionais", () => {
   assert.equal(rotuloPerfil("BIBLIOTECARIO"), "Bibliotecário");
+  assert.equal(rotuloPerfil("GESTOR"), "Gestor");
 });
 
 test("usa confirmação acessível e pré-verifica exclusões sem pop-up nativo", () => {

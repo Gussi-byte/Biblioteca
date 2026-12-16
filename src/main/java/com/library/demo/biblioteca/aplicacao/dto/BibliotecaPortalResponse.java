@@ -10,11 +10,21 @@ public record BibliotecaPortalResponse(
         String localizacao,
         String cidade,
         String pais,
-        long quantidadeObras) {
+        long quantidadeObras, Long id,
+        com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca visibilidade,
+        String regiao, java.util.List<HorarioBibliotecaResponse> horarios, String imagemUrl) {
+
+    public java.util.List<HorarioBibliotecaResponse.DiaSemana> semanaFuncionamento() {
+        return HorarioBibliotecaResponse.semana(horarios);
+    }
 
     public static BibliotecaPortalResponse de(
             Biblioteca biblioteca,
             long quantidadeObras) {
+        return de(biblioteca, quantidadeObras, false);
+    }
+
+    public static BibliotecaPortalResponse de(Biblioteca biblioteca, long quantidadeObras, boolean temImagem) {
         return new BibliotecaPortalResponse(
                 biblioteca.getNome(),
                 biblioteca.getSlug(),
@@ -22,6 +32,9 @@ public record BibliotecaPortalResponse(
                 biblioteca.getLocalizacao(),
                 biblioteca.getCidade(),
                 biblioteca.getPais(),
-                quantidadeObras);
+                quantidadeObras, biblioteca.getId(), biblioteca.getVisibilidade(), biblioteca.getRegiao(),
+                biblioteca.getHorarios().stream().map(h ->
+                    new HorarioBibliotecaResponse(h.getDia(), h.getInicio(), h.getFim())).toList(),
+                temImagem ? "/portal/bibliotecas/" + biblioteca.getId() + "/imagem" : null);
     }
 }

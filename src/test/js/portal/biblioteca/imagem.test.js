@@ -25,11 +25,11 @@ function ambiente(t) {
   const janela = new EventTarget();
   const a = { campo, remover, status, nome, janela, decodificados: [], desenhados: [], urls: [],
     revogadas: [], atualizacoes: [], decodificar: async f => bitmap(f.name),
-    produzirBlob: callback => callback(new Blob(['miniatura'], { type: 'image/webp' })) };
+    produzirBlob: callback => callback(new Blob(['miniatura'], { type: 'image/jpeg' })) };
   globalThis.window = janela;
   globalThis.document = { createElement(tipo) {
     assert.equal(tipo, 'canvas');
-    return { getContext: () => ({ drawImage: b => a.desenhados.push(b.nome) }),
+    return { getContext: () => ({ fillRect() {}, drawImage: b => a.desenhados.push(b.nome) }),
       toBlob: callback => a.produzirBlob(callback) };
   } };
   globalThis.createImageBitmap = f => { a.decodificados.push(f.name); return a.decodificar(f); };
@@ -98,7 +98,7 @@ test('uma falha antiga libera a preparação da última imagem sem trocar seu av
   a.escolher(arquivo('nova.png'));
   decode.reject(new Error('Falha da imagem antiga')); await proximaTarefa();
   assert.equal(a.status.dataset.state, 'success');
-  assert.equal(a.status.textContent, 'Imagem pronta para a prévia.');
+  assert.equal(a.status.textContent, 'Imagem preparada para envio.');
   assert.deepEqual(a.desenhados, ['nova.png']);
 });
 

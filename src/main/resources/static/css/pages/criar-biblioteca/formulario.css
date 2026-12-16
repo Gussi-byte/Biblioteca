@@ -59,3 +59,19 @@
 .library-create__actions button[type="reset"]:not(:disabled):hover { background: var(--portal-accent-soft); border-color: var(--portal-accent-color); }
 
 .library-create__notice .portal-form-icon { justify-self: center; width: 1.5rem; height: 1.5rem; font-size: .75rem; background: var(--portal-surface); color: var(--portal-accent-strong); border-color: var(--portal-accent-color); }
+
+.library-create__submission { max-width: 36rem; margin: 1.1rem auto; padding: 1.1rem; border: 1px solid var(--portal-border); border-radius: .85rem; background: var(--portal-accent-soft); overflow-wrap: anywhere; text-align: center; }
+.library-create__submission p { max-width: 48ch; margin: 0 auto; color: var(--portal-ink); font-size: .85rem; line-height: 1.6; }
+.library-create__submission-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-top: .9rem; }
+.library-create__submission-actions :is(a, button) { min-height: 2.75rem; font-size: .8rem; }
+.library-create__submission-state { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; min-height: 2rem; padding: .35rem .75rem; border-radius: 2rem; background: color-mix(in srgb, var(--portal-accent-color) 18%, var(--portal-surface)); color: var(--portal-accent-strong); font-size: .75rem; font-weight: 650; line-height: 1.4; }
+.library-create__submission-state-icon { display: inline-flex; flex: 0 0 1rem; width: 1rem; height: 1rem; }
+.library-create__submission-state-icon svg { width: 100%; height: 100%; }
+.library-create__submission-actions [data-create-cancel] { padding: .6rem 1rem; border-color: transparent; border-radius: .7rem; background: var(--portal-surface); color: var(--portal-accent-strong); font-weight: 600; box-shadow: 0 1px 4px rgb(var(--portal-shadow) / .06); transition: background-color .18s, box-shadow .18s; }
+.library-create__submission-actions [data-create-cancel]:not(:disabled):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--portal-accent-color) 12%, var(--portal-surface)); color: var(--portal-accent-strong); box-shadow: 0 .2rem .65rem rgb(var(--portal-shadow) / .1); }
+.library-create__submission-actions [data-create-cancel]:focus-visible { outline: 2px solid var(--portal-accent-color); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .library-create__submission-actions [data-create-cancel] { transition: none; } }
+.library-create__submission p:empty { display: none; }
+.library-create__submission [hidden], .library-create__dialog [hidden] { display: none; }
+@media (max-width: 35rem) { .library-create__submission-actions > * { flex: 1 1 100%; text-align: center; } }
+@media (max-width: 35rem) { .library-create__submission-actions > .library-create__submission-state { flex: 0 1 auto; max-width: 100%; text-align: left; } }

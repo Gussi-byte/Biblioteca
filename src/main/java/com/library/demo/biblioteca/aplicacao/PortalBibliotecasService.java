@@ -17,18 +17,23 @@ import com.library.demo.biblioteca.dominio.Biblioteca;
 import com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca;
 import com.library.demo.biblioteca.persistencia.BibliotecaRepository;
 
-/** Consulta somente instituições que podem ser descobertas sem autenticação. */
+/** Consulta a galeria pública e as instituições privadas autorizadas à conta. */
 @Service
 public class PortalBibliotecasService {
 
     private final BibliotecaRepository bibliotecas;
     private final RegistroAcervoRepository registrosAcervo;
+    private final com.library.demo.biblioteca.persistencia.ImagemBibliotecaRepository imagens;
+    private final AcessoBibliotecaPrivada acesso;
 
     public PortalBibliotecasService(
             BibliotecaRepository bibliotecas,
-            RegistroAcervoRepository registrosAcervo) {
+            RegistroAcervoRepository registrosAcervo,
+            com.library.demo.biblioteca.persistencia.ImagemBibliotecaRepository imagens, AcessoBibliotecaPrivada acesso) {
         this.bibliotecas = bibliotecas;
         this.registrosAcervo = registrosAcervo;
+        this.imagens = imagens;
+        this.acesso = acesso;
     }
 
     @Transactional(readOnly = true)
@@ -36,16 +41,33 @@ public class PortalBibliotecasService {
         List<Biblioteca> publicas = bibliotecas
                 .findAllByAtivaTrueAndVisibilidadeOrderByNomeAsc(
                         VisibilidadeBiblioteca.PUBLICA);
+        return converterLista(publicas);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BibliotecaPortalResponse> listarPrivadas(org.springframework.security.core.Authentication autenticacao) {
+        return acesso.contaAtiva(autenticacao).map(id -> converterLista(bibliotecas.privadasAutorizadas(
+                id, VisibilidadeBiblioteca.PRIVADA))).orElseGet(List::of);
+    }
+
+    @Transactional(readOnly = true)
+    public BibliotecaPortalResponse obterParaAcesso(String slug, org.springframework.security.core.Authentication autenticacao) {
+        return bibliotecas.findBySlugAndAtivaTrue(slug).filter(b -> acesso.permitido(b, autenticacao))
+                .map(this::converter).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private List<BibliotecaPortalResponse> converterLista(List<Biblioteca> publicas) {
         if (publicas.isEmpty()) return List.of();
 
         List<Long> ids = publicas.stream().map(biblioteca -> biblioteca.getId()).toList();
+        var comImagem = new java.util.HashSet<>(imagens.bibliotecasComImagem(ids));
         Map<Long, Long> totais = new HashMap<>();
         for (var contagem : registrosAcervo.contarPorBibliotecasESituacao(ids, SituacaoRegistroAcervo.ATIVO)) {
             totais.put(contagem.getBibliotecaId(), contagem.getQuantidade());
         }
         return publicas.stream()
                 .map(biblioteca -> BibliotecaPortalResponse.de(
-                        biblioteca, totais.getOrDefault(biblioteca.getId(), 0L)))
+                        biblioteca, totais.getOrDefault(biblioteca.getId(), 0L), comImagem.contains(biblioteca.getId())))
                 .toList();
     }
 
@@ -67,6 +89,6 @@ public class PortalBibliotecasService {
         long quantidadeObras = registrosAcervo.countByBibliotecaIdAndSituacao(
                 biblioteca.getId(),
                 SituacaoRegistroAcervo.ATIVO);
-        return BibliotecaPortalResponse.de(biblioteca, quantidadeObras);
+        return BibliotecaPortalResponse.de(biblioteca, quantidadeObras, imagens.existsByBibliotecaId(biblioteca.getId()));
     }
 }

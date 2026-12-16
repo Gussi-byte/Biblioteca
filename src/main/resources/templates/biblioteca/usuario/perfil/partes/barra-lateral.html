@@ -72,15 +72,17 @@
           </section>
           <section
             aria-label="Destaque da Biblioteca Municipal"
+            th:attr="aria-label=|Destaque de ${apresentacaoBiblioteca.nome}|"
             class="library-promo library-promo--compact"
           >
             <img
-              alt="Fachada da Biblioteca Municipal de Pires do Rio"
-              src="../img/biblioteca.png"
+              th:alt="${apresentacaoBiblioteca.municipal ? 'Fachada da Biblioteca Municipal de Pires do Rio' : 'Biblioteca sem imagem cadastrada'}"
+              th:src="@{${apresentacaoBiblioteca.principal}}"
+              th:classappend="${!apresentacaoBiblioteca.municipal ? 'library-placeholder' : ''}"
             />
             <div class="library-promo-overlay"></div>
             <div class="library-promo-content">
-              <span class="promo-kicker"> Biblioteca Municipal </span>
+              <span class="promo-kicker" th:text="${apresentacaoBiblioteca.nome}">Biblioteca</span>
               <h2>Descubra o que est&aacute; acontecendo por aqui.</h2>
               <a class="promo-button" href="/inicio" th:href="@{/inicio}">
                 Ver novidades

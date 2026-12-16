@@ -126,7 +126,7 @@
 .gallery-heading__invitation p { color: var(--portal-accent-strong); font-size: clamp(.95rem, 1.1vw, 1.05rem); font-weight: 600; letter-spacing: -.02em; }
 .gallery-heading__invitation p > span { color: var(--portal-muted); font-weight: 450; }
 .gallery-heading__create { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .375rem; min-height: 2.25rem; max-width: 100%; padding: .375rem .625rem; border: 1px solid var(--portal-border); border-radius: .625rem; color: var(--portal-accent-strong); background: var(--portal-accent-soft); font: inherit; font-size: .75rem; font-weight: 650; cursor: pointer; text-decoration: none; transition: background .18s ease, box-shadow .18s ease; }
-.gallery-heading__create:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--portal-accent-soft) 70%, var(--portal-accent-strong) 15%); box-shadow: 0 4px 12px rgb(var(--portal-shadow) / 12%); }
+.gallery-heading__create:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--portal-accent-soft) 94%, var(--portal-accent-strong) 6%); box-shadow: 0 3px 9px rgb(var(--portal-shadow) / 8%); }
 .gallery-heading__create > i { display: grid; place-items: center; width: 1.125rem; height: 1.125rem; border: 1px solid currentColor; border-radius: 50%; font-size: .6rem; }
 .gallery-heading__count { padding: 9px 14px; background: #fff; border: 1px solid var(--portal-border); border-radius: 999px; color: var(--portal-text); font-size: .8rem; white-space: nowrap; }
 .gallery-heading__count strong { color: var(--portal-accent-strong); }

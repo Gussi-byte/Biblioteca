@@ -59,7 +59,6 @@
   .gallery-filters__grid select, .gallery-order select { font-size: 1rem; }
   .gallery-clear { min-height: 2.75rem; }
   .gallery-grid { grid-template-columns: 1fr; gap: 1.25rem; }
-  .directory-card__cover { height: clamp(10rem, 48vw, 14rem); }
   .directory-card__body { gap: .875rem; padding: 1.25rem; }
   .gallery-results-bar { align-items: flex-start; }
   .gallery-order { flex-wrap: wrap; }

@@ -40,6 +40,11 @@ import com.library.demo.suporte.ContextoAplicacaoHttp;
 
 /** Confere cadastro, edição, catálogo compartilhado e rollback administrativo. */
 class AcervoAdministracaoFluxoHttpTest extends ContextoAplicacaoHttp {
+        @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbcOperadorSintetico;
+        @org.junit.jupiter.api.BeforeEach void garantirOperadorInstitucional() {
+            com.library.demo.suporte.OperadorInstitucionalTeste.garantir(jdbcOperadorSintetico, "admin@biblioteca.gov.br", "ADMINISTRADOR");
+        }
+
 
         @Autowired
         private ObraService obras;

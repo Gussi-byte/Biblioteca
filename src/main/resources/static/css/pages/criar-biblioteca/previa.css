@@ -2,9 +2,8 @@
 .library-create__preview-heading { --intro-accent: var(--portal-accent-color); margin: .25rem 0 1.25rem; text-align: center; }
 .library-create__preview-heading h2 { margin: 0 auto .75rem; line-height: 1.5; }
 .library-create__mobile-preview { margin-top: .75rem; }
-.library-create__preview .directory-card__cover { height: 12rem; background: linear-gradient(135deg, var(--portal-accent-soft), var(--portal-control)); }
+.library-create__preview .directory-card__cover { background: linear-gradient(135deg, var(--portal-accent-soft), var(--portal-control)); }
 .library-create__preview .directory-card__placeholder { color: var(--portal-accent-strong); background-image: radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--portal-accent-strong) 12%, transparent), transparent 60%); }
-.library-create__preview .directory-card__cover > img { display: block; width: 100%; height: 100%; padding: .5rem; object-fit: contain; object-position: center; }
 .library-create__preview .directory-card__description { min-height: 2.8rem; }
 .library-create__preview .directory-card__location > span { overflow-wrap: anywhere; }
 .library-create__preview .directory-card__schedule-tag { max-width: 100%; text-align: center; }
@@ -20,3 +19,31 @@
 .library-create__dialog > section h3 { font-size: 1rem; }
 .library-create__dialog > form { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
 .library-create-page [hidden] { display: none !important; }
+
+/* Confirmação de envio: especialização do diálogo de prévia. */
+.library-create__send-dialog { box-sizing: border-box; width: min(30rem, calc(100% - 2rem)); text-align: left; }
+.library-create__send-dialog h2 { margin: .5rem 0 .625rem; color: var(--portal-ink); font-size: clamp(1.4rem, 4vw, 1.65rem); line-height: 1.3; text-wrap: balance; }
+.library-create__send-dialog > p { margin: 0; color: var(--portal-text); font-size: .9rem; line-height: 1.65; }
+.library-create__send-limit { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 1rem; border: 1px solid var(--portal-border); border-radius: .85rem; background: color-mix(in srgb, var(--portal-accent-soft) 65%, var(--portal-surface)); }
+.library-create__send-limit-icon { display: inline-flex; flex: 0 0 auto; color: var(--portal-accent-strong); }
+.library-create__send-limit-icon svg { width: 1.25rem; height: 1.25rem; margin-top: .125rem; }
+.library-create__send-limit p { min-width: 0; margin: 0; color: var(--portal-text); font-size: .8125rem; line-height: 1.7; }
+.library-create__send-limit strong { color: var(--portal-ink); font-weight: 650; }
+.library-create__send-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1.25rem; }
+.library-create__send-actions > * { flex: 1 1 10rem; min-width: 0; margin: 0; }
+.library-create__send-actions :is(button, form) { min-height: 2.75rem; }
+.library-create__send-actions button { width: 100%; justify-content: center; font-size: .8rem; }
+.library-create__send-actions [data-create-submit-back] { transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.library-create__send-actions [data-create-submit-back]:not(:disabled):is(:hover, :focus-visible) { background: var(--portal-control-hover, var(--portal-accent-soft)); border-color: var(--portal-accent-color); box-shadow: 0 8px 18px rgb(var(--portal-shadow) / 12%); }
+.library-create__send-actions :disabled { cursor: wait; }
+.library-create__send-dialog > .library-create__cancel-status { margin-top: .75rem; }
+.library-create__cancel-status:empty { display: none; }
+.library-create__send-actions [data-create-cancel-back]:not(:disabled):is(:hover, :focus-visible) { background: var(--portal-control-hover, var(--portal-accent-soft)); border-color: var(--portal-accent-color); }
+
+.library-create__success-dialog { box-sizing: border-box; width: min(28rem, calc(100% - 2rem)); text-align: left; }
+.library-create__success-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.library-create__success-heading h2 { margin: 0; color: var(--portal-ink); font-size: clamp(1.25rem, 4vw, 1.45rem); line-height: 1.35; }
+.library-create__success-icon { display: grid; place-items: center; flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border: 1px solid var(--portal-border); border-radius: .75rem; color: var(--portal-accent-strong); background: var(--portal-accent-soft); }
+.library-create__success-icon svg { width: 1.4rem; height: 1.4rem; }
+.library-create__success-dialog > p { margin: 0; color: var(--portal-text); font-size: .9rem; line-height: 1.75; }
+.library-create__success-dialog > form > button { min-width: 7rem; }

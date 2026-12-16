@@ -27,7 +27,7 @@ function criarAvatar(usuario) {
 }
 
 function classeIconePerfil(perfil) {
-  if (perfil === "ADMINISTRADOR") return "fa-solid fa-crown";
+  if (perfil === "GESTOR" || perfil === "ADMINISTRADOR") return "fa-solid fa-crown";
   if (perfil === "BIBLIOTECARIO") return "fa-solid fa-book-open-reader";
   return "fa-solid fa-glasses";
 }

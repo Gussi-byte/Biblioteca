@@ -30,6 +30,8 @@ class ServicoBibliotecaAtualTest {
     @Mock
     private ContextoBiblioteca contexto;
 
+    @Mock private com.library.demo.biblioteca.aplicacao.AcessoBibliotecaPrivada acesso;
+
     private PropriedadesContextoBiblioteca propriedades;
     private ServicoBibliotecaAtual servico;
 
@@ -39,7 +41,7 @@ class ServicoBibliotecaAtualTest {
         servico = new ServicoBibliotecaAtual(
                 bibliotecas,
                 propriedades,
-                contexto);
+                contexto, acesso);
         lenient().when(contexto.slugSelecionado()).thenReturn(Optional.empty());
     }
 

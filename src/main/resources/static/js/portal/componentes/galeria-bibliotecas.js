@@ -91,7 +91,7 @@ function iniciarGaleria(raiz) {
       obter("[data-gallery-public]").hidden = !publica;
       obter("[data-gallery-private]").hidden = publica;
       if (publica) renderizar();
-      else atualizarTotal(0);
+      else atualizarTotal(Number(obter("[data-gallery-private]").dataset.privateCount) || 0);
       raiz.querySelectorAll("[data-gallery-view]").forEach((item) => {
         item.setAttribute("aria-pressed", String(item === botao));
         item.classList.toggle("is-active", item === botao);
@@ -112,6 +112,7 @@ function iniciarGaleria(raiz) {
     dialogo.addEventListener("close", () => botao.focus());
   });
   renderizar();
+  if (globalThis.location?.hash === "#private-libraries") obter('[data-gallery-view="privadas"]')?.click();
 }
 
 export { iniciarGaleria };

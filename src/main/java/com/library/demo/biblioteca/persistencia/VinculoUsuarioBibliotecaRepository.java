@@ -19,6 +19,8 @@ import com.library.demo.usuario.dominio.PerfilUsuario;
 public interface VinculoUsuarioBibliotecaRepository
         extends JpaRepository<VinculoUsuarioBiblioteca, Long> {
 
+    boolean existsByUsuarioIdAndBibliotecaIdAndAtivoTrue(Long usuarioId, Long bibliotecaId);
+
     Optional<VinculoUsuarioBiblioteca> findByUsuarioIdAndBibliotecaId(
             Long usuarioId,
             Long bibliotecaId);

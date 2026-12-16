@@ -48,7 +48,7 @@
 }
 /* O body é um div sem papel semântico; seus filhos participam da grade do card. */
 .gallery-grid[data-layout="compacto"] .directory-card__body { display: contents; }
-.gallery-grid[data-layout="compacto"] .directory-card__cover { grid-area: cover; align-self: stretch; height: auto; min-height: 8rem; overflow: hidden; border-radius: .625rem; }
+.gallery-grid[data-layout="compacto"] .directory-card__cover { grid-area: cover; align-self: stretch; height: auto; aspect-ratio: auto; min-height: 8rem; overflow: hidden; border-radius: .625rem; }
 .gallery-grid[data-layout="compacto"] .directory-card__cover > img { display: block; position: absolute; inset: 0; }
 .gallery-grid[data-layout="compacto"] .directory-card__badge { top: .5rem; right: .5rem; padding: .3rem .45rem; font-size: .65rem; }
 .gallery-grid[data-layout="compacto"] .directory-card__location { grid-area: location; }

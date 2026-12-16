@@ -2,9 +2,10 @@ import { DIAS, montarPrevia } from '../regras/previa.js';
 import { notificar } from '../../../compartilhado/componentes/toast.js';
 import { iniciarPreviaResponsiva } from './previa-responsiva.js';
 import { iniciarImagem } from './imagem.js';
+import { iniciarEnvioPedido } from './envio-pedido.js';
 import { iniciarSecoesExpansiveis } from './secoes-expansiveis.js';
 
-/** Coordena somente DOM e validação da prévia, sem rede ou armazenamento persistente. */
+/** Coordena formulário/prévia e delega o envio; transporte e situação ficam em componentes próprios. */
 export function iniciarCadastroBiblioteca(raiz) {
   if (!raiz || raiz.dataset.createReady) return;
   raiz.dataset.createReady = 'true';
@@ -12,7 +13,9 @@ export function iniciarCadastroBiblioteca(raiz) {
   const formulario = obter('[data-create-form]');
   const dias = [...formulario.querySelectorAll('[data-create-day]')];
   const dialogo = obter('[data-create-dialog]');
+  const confirmacaoEnvio = obter('[data-create-submit-dialog]');
   let abertura;
+  let envio;
   let revisaoValidacao = 0;
   const secoes = iniciarSecoesExpansiveis(raiz);
   iniciarPreviaResponsiva(raiz, secoes);
@@ -61,11 +64,17 @@ export function iniciarCadastroBiblioteca(raiz) {
     if (url) foto.src = url; else foto.removeAttribute('src');
     foto.hidden = !url;
     obter('[data-preview-placeholder]').hidden = Boolean(url);
-    obter('[data-create-review]').disabled = preparando;
+    envio?.definirImagemPreparando(preparando);
   });
-  function abrir(botao) { atualizar(); abertura = botao; dialogo.showModal(); }
+  envio = iniciarEnvioPedido(raiz, { horarios, obterImagem: imagem.obter });
+  function abrir(botao) {
+    atualizar(); abertura = botao;
+    const destino = botao.matches('[data-create-review]') ? confirmacaoEnvio : dialogo;
+    destino.showModal();
+  }
   obter('[data-create-details]').addEventListener('click', evento => abrir(evento.currentTarget));
   obter('[data-create-review]').addEventListener('click', async evento => {
+    if (!envio.podeRevisar()) return;
     const botao = evento.currentTarget;
     const revisao = ++revisaoValidacao;
     ajustarDias();
@@ -84,11 +93,13 @@ export function iniciarCadastroBiblioteca(raiz) {
   formulario.addEventListener('change', atualizar);
   // O clique nativo restaura os campos após o evento de reset; leia-os na próxima tarefa.
   formulario.addEventListener('reset', () => { revisaoValidacao++; imagem.limpar(); setTimeout(atualizar, 0); });
-  dialogo.addEventListener('close', () => abertura?.focus());
-  dialogo.addEventListener('click', evento => {
-    if (evento.target !== dialogo) return;
-    const r = dialogo.getBoundingClientRect();
-    if (evento.clientX < r.left || evento.clientX > r.right || evento.clientY < r.top || evento.clientY > r.bottom) dialogo.close();
-  });
+  for (const modal of [dialogo, confirmacaoEnvio]) {
+    modal.addEventListener('close', () => abertura?.focus());
+    modal.addEventListener('click', evento => {
+      if (evento.target !== modal || modal.getAttribute('aria-busy') === 'true') return;
+      const r = modal.getBoundingClientRect();
+      if (evento.clientX < r.left || evento.clientX > r.right || evento.clientY < r.top || evento.clientY > r.bottom) modal.close();
+    });
+  }
   atualizar();
 }

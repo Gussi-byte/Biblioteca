@@ -10,6 +10,7 @@ COPY src/main/resources/static/css ./src/main/resources/static/css
 # Somente recursos referenciados em url(); os bytes não são incorporados ao CSS.
 # O compilador continua verificando a existência de todos os caminhos locais.
 COPY src/main/resources/static/img/matriz.jpg \
+    src/main/resources/static/img/placeholder.png \
     src/main/resources/static/img/galeria-recorte.svg \
     src/main/resources/static/img/galeria-fundo-busca.svg \
     src/main/resources/static/img/portal-bolhas-cantos.svg \

@@ -196,6 +196,21 @@ public class ReservaService {
         return reservaMapper.paraResposta(reservaSalva);
     }
 
+    /** Encerra as reservas em andamento quando o gestor remove o vínculo institucional. */
+    @Transactional
+    public void encerrarDoUsuario(Long usuarioId) {
+        var reservas = reservaRepository.bloquearPorUsuarioBibliotecaEStatus(usuarioId,
+                bibliotecaAtual.obter().getId(), List.of(StatusReserva.PENDENTE, StatusReserva.APROVADA));
+        for (Reserva reserva : reservas) {
+            if (reserva.getStatus() == StatusReserva.PENDENTE) {
+                rejeitarAdministrativa(reserva.getId());
+            } else {
+                cancelarAdministrativa(reserva.getId());
+            }
+        }
+        reservaRepository.flush();
+    }
+
     /** Cancela uma reserva somente quando ela pertence ao leitor informado. */
     @Transactional
     public ReservaResponse cancelarDoUsuario(Long reservaId, Long usuarioId) {

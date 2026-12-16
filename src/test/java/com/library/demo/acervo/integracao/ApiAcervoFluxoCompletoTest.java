@@ -48,6 +48,11 @@ import jakarta.persistence.PersistenceContext;
                 "spring.security.oauth2.client.registration.google.client-secret=test-client-secret"
 })
 class ApiAcervoFluxoCompletoTest {
+        @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbcOperadorSintetico;
+        @org.junit.jupiter.api.BeforeEach void garantirOperadorInstitucional() {
+            com.library.demo.suporte.OperadorInstitucionalTeste.garantir(jdbcOperadorSintetico, "admin@biblioteca.test", "ADMINISTRADOR");
+        }
+
 
         private static final String ENDPOINT = "/api/admin/acervo/obras-bibliograficas";
 

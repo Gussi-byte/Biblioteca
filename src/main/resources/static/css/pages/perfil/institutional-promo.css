@@ -22,6 +22,25 @@
 .library-promo:hover > img {
   transform: scale(1.025);
 }
+
+.library-promo > img.library-placeholder {
+  position: relative;
+  inset: auto;
+  display: block;
+  height: 180px;
+  z-index: auto;
+  object-fit: contain;
+  padding: 16px;
+  background: #fff;
+}
+
+.library-promo > img.library-placeholder ~ .library-promo-overlay {
+  display: none;
+}
+
+.library-promo > img.library-placeholder ~ .library-promo-content {
+  min-height: 0;
+}
 .library-promo-overlay {
   position: absolute;
   inset: 0;

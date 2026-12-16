@@ -163,8 +163,8 @@
                         <span class="branding-asset-editor__thumbnail">
                           <img
                             id="imagemSelecionadaMarca"
-                            th:src="@{/img/logo_generica.png}"
-                            alt="Minha Biblioteca"
+                            th:src="@{${identidadeVisual.imagens[0].url}}"
+                            th:alt="${identidadeVisual.imagens[0].textoAlternativo}"
                           />
                         </span>
                         <div>

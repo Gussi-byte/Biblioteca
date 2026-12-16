@@ -154,7 +154,7 @@ function criarRenderizadorUsuario({
     acesso.textContent = usuario.ativo ? "Suspender acesso" : "Reativar acesso";
     if (!usuario.podeAlterarStatus) {
       acesso.setAttribute("aria-disabled", "true");
-      acesso.title = usuario.perfil === "ADMINISTRADOR"
+      acesso.title = ["GESTOR", "ADMINISTRADOR"].includes(usuario.perfil)
         ? "Contas administrativas têm o acesso protegido."
         : "Seu perfil não permite alterar este acesso.";
     }
@@ -190,7 +190,7 @@ function criarRenderizadorUsuario({
     });
 
     menu.append(acesso, mensagem, historico);
-    if (usuario.podeExcluir || usuario.perfil === "ADMINISTRADOR") {
+    if (usuario.podeExcluir || ["GESTOR", "ADMINISTRADOR"].includes(usuario.perfil)) {
       const separador = document.createElement("span");
       separador.className = "action-menu-divider";
       separador.setAttribute("role", "separator");
@@ -202,7 +202,7 @@ function criarRenderizadorUsuario({
       excluir.disabled = !usuario.podeExcluir;
       if (!usuario.podeExcluir) {
         excluir.setAttribute("aria-disabled", "true");
-        excluir.title = "Vínculos administrativos estão protegidos.";
+        excluir.title = "O gestor está protegido; administradores só podem ser gerenciados por ele.";
       }
       excluir.addEventListener("click", () => {
         acoes.open = false;

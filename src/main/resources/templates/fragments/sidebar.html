@@ -77,6 +77,7 @@
               th:text="${usuarioLogado != null and usuarioLogado.nomeUsuario != null ? usuarioLogado.nomeUsuario : 'Usuário'}"
               >Gustavo Henrique</strong
             >
+            <span sec:authorize="hasRole('GESTOR')">Gestor</span>
             <span sec:authorize="hasRole('ADMINISTRADOR')">Administrador</span>
             <span sec:authorize="hasRole('BIBLIOTECARIO')">Bibliotecário</span>
             <span sec:authorize="hasRole('LEITOR')">Leitor</span>
@@ -98,7 +99,7 @@
             >Empréstimos</a
           >
           <a
-          sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+          sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR', 'GESTOR')"
             th:href="@{/usuarios}"
             th:classappend="${activePage == 'usuarios'} ? ' active'"
             >Usuários</a
@@ -125,7 +126,7 @@
 
         <div class="sidebar-footer">
           <button
-            sec:authorize="hasRole('ADMINISTRADOR')"
+            sec:authorize="hasAnyRole('ADMINISTRADOR', 'GESTOR')"
             class="preferences-trigger"
             id="abrirPreferencias"
             type="button"
@@ -148,7 +149,7 @@
       </aside>
 
       <th:block
-        sec:authorize="hasRole('ADMINISTRADOR')"
+        sec:authorize="hasAnyRole('ADMINISTRADOR', 'GESTOR')"
         th:replace="~{fragments/preferences :: preferencesModal}"
       ></th:block>
     </th:block>

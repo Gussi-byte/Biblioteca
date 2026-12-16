@@ -24,6 +24,8 @@ public interface UsuarioRepository
     @Query("select usuario from Usuario usuario where usuario.id = :id")
     Optional<Usuario> findByIdForUpdate(@Param("id") Long id);
 
+    boolean existsByFotoPerfilUrlAndAtivoTrue(String fotoPerfilUrl);
+
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);

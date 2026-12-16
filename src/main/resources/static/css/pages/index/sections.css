@@ -199,6 +199,18 @@
 .about-image {
   order: 1;
 }
+
+.hero-slide img.library-placeholder,
+.culture-image img.library-placeholder,
+.about-image img.library-placeholder {
+  object-fit: contain;
+  padding: 32px;
+  background: #fff;
+}
+
+.hero-slide--placeholder::after {
+  display: none;
+}
 .about-copy {
   order: 2;
 }

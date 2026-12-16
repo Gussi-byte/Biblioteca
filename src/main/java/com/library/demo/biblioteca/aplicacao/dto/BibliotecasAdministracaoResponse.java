@@ -9,6 +9,7 @@ public record BibliotecasAdministracaoResponse(List<Item> itens, int pagina, int
         long total, int paginas, Resumo resumo) {
     public record Item(Long id, String nome, String slug, VisibilidadeBiblioteca visibilidade,
             boolean ativa, String cidade, String pais, LocalDateTime criadoEm,
-            LocalDateTime atualizadoEm, String descricao, String localizacao) { }
+            LocalDateTime atualizadoEm, String descricao, String localizacao,
+            String responsavel, com.library.demo.biblioteca.dominio.ClassificacaoBiblioteca classificacao) { }
     public record Resumo(long total, long publicas, long privadas, long ativas, long inativas) { }
 }

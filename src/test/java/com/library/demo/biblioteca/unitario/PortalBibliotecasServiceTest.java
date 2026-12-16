@@ -36,11 +36,14 @@ class PortalBibliotecasServiceTest {
     @Mock
     private RegistroAcervoRepository registrosAcervo;
 
+    @Mock private com.library.demo.biblioteca.persistencia.ImagemBibliotecaRepository imagens;
+    @Mock private com.library.demo.biblioteca.aplicacao.AcessoBibliotecaPrivada acesso;
+
     private PortalBibliotecasService portal;
 
     @BeforeEach
     void configurar() {
-        portal = new PortalBibliotecasService(bibliotecas, registrosAcervo);
+        portal = new PortalBibliotecasService(bibliotecas, registrosAcervo, imagens, acesso);
     }
 
     @Test

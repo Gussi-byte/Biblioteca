@@ -22,11 +22,15 @@ public record ImagemMarcaResponse(
         String rodapePublicoTamanho) {
 
     public static ImagemMarcaResponse de(ImagemMarca imagem) {
+        return de(imagem, imagem.getUrl());
+    }
+
+    static ImagemMarcaResponse de(ImagemMarca imagem, String url) {
         return new ImagemMarcaResponse(
                 imagem.getId(),
                 imagem.getNome(),
-                imagem.getUrl(),
-                imagem.getTextoAlternativo(),
+                url,
+                "/img/placeholder.png".equals(url) ? "Biblioteca sem imagem cadastrada" : imagem.getTextoAlternativo(),
                 imagem.getEfeito(),
                 imagem.getFormatoRecorte(),
                 imagem.getMetadados(),

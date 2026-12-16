@@ -1,6 +1,8 @@
 package com.library.demo.configuracao;
 
 import java.time.Duration;
+import com.library.demo.usuario.dominio.PerfilUsuario;
+import com.library.demo.usuario.seguranca.AcessoInstitucional;
 
 import javax.sql.DataSource;
 
@@ -123,6 +125,7 @@ public class ConfiguracaoSeguranca {
             ManipuladorFalhaLoginLocal manipuladorFalhaLoginLocal,
             ManipuladorSucessoLoginLocal manipuladorSucessoLoginLocal,
             AcessoAdministrativoPortal acessoPortal,
+            AcessoInstitucional acessoInstitucional,
             RegistroSessoesConta registroSessoes,
             PropriedadesSessoes propriedadesSessoes,
             RespostaSessaoExpirada respostaSessaoExpirada,
@@ -153,7 +156,7 @@ public class ConfiguracaoSeguranca {
                         .sessionRegistry(registroSessoes)
                         .expiredSessionStrategy(respostaSessaoExpirada))
                 .authorizeHttpRequests(autorizacao -> autorizacao
-                        .requestMatchers(HttpMethod.GET, "/portal/bibliotecas/criar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/portal/bibliotecas/criar", "/portal/bibliotecas/*/imagem").permitAll()
                         .requestMatchers("/portal/administracao", "/portal/administracao/**")
                         .access((autenticacao, contexto) -> new AuthorizationDecision(
                                 acessoPortal.permitido(autenticacao.get(), contexto.getRequest())))
@@ -206,41 +209,51 @@ public class ConfiguracaoSeguranca {
                                 "/api/renovacoes/**")
                         .authenticated()
                         .requestMatchers("/api/renovacoes/**")
-                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR", "GESTOR")
                         .requestMatchers("/actuator/**")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoPortal.permitido(autenticacao.get(), contexto.getRequest())))
                         .requestMatchers("/api/preferencias/**")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers("/usuarios")
-                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/gestao/usuarios/*/exclusao")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/gestao/usuarios/**")
-                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/gestao/usuarios/*/perfil")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/gestao/usuarios/*")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/gestao/usuarios/*/notificacoes")
-                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/gestao/usuarios/*/historico/*/reverter")
-                        .hasRole("ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/gestao/usuarios/*/status")
-                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 "/repositorio",
                                 "/repositorio/**",
@@ -253,13 +266,14 @@ public class ConfiguracaoSeguranca {
                                 "/api/admin/acervo/**",
                                 "/api/admin/reservas/**",
                                 "/api/admin/renovacoes/**")
-                        .hasAnyRole("BIBLIOTECARIO", "ADMINISTRADOR")
+                        .access((autenticacao, contexto) -> new AuthorizationDecision(
+                                acessoInstitucional.permitido(autenticacao.get(), PerfilUsuario.BIBLIOTECARIO, PerfilUsuario.ADMINISTRADOR, PerfilUsuario.GESTOR)))
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/reservas/**")
                         .authenticated()
                         .requestMatchers("/api/reservas/**")
-                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR")
+                        .hasAnyRole("LEITOR", "BIBLIOTECARIO", "ADMINISTRADOR", "GESTOR")
                         .requestMatchers("/api/engajamento/**")
                         .authenticated()
                         .anyRequest()

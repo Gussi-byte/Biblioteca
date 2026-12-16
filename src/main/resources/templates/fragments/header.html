@@ -14,6 +14,7 @@
           th:href="@{/inicio}"
           class="logo-area"
           aria-label="Biblioteca Municipal - Início"
+          th:attr="aria-label=|${apresentacaoBiblioteca.nome} - Início|"
         >
           <img
             class="brand-image"
@@ -22,7 +23,7 @@
             th:alt="${identidadeVisual.cabecalhoPublico.textoAlternativo}"
             th:attr="data-brand-effect=${identidadeVisual.cabecalhoPublico.efeito}"
           />
-          <span class="brand-title">BIBLIOTECA MUNICIPAL</span>
+          <span class="brand-title" th:text="${apresentacaoBiblioteca.nome}">Biblioteca</span>
         </a>
 
         <!-- NAVEGAÇÃO CENTRAL / DRAWER MOBILE -->
@@ -38,8 +39,8 @@
                 th:attr="data-brand-effect=${identidadeVisual.cabecalhoPublico.efeito}"
               />
               <span>
-                <strong>Biblioteca Municipal</strong>
-                <small>Pires do Rio - GO</small>
+                <strong th:text="${apresentacaoBiblioteca.nome}">Biblioteca</strong>
+                <small th:text="${apresentacaoBiblioteca.localidade}"></small>
               </span>
             </span>
           </li>
@@ -135,6 +136,7 @@
                 : #authentication.name}"
                   >Usuário</strong
                 >
+                <small sec:authorize="hasRole('GESTOR')">Gestor</small>
                 <small sec:authorize="hasRole('ADMINISTRADOR')"
                   >Administrador</small
                 >
@@ -158,14 +160,14 @@
 
           <li
             class="mobile-section-label"
-            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR', 'GESTOR')"
           >
             <span>Área institucional</span>
           </li>
 
           <li
             class="mobile-admin"
-            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR', 'GESTOR')"
           >
             <a th:href="@{/emprestimos}" class="mobile-secondary-action">
               <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
@@ -292,7 +294,7 @@
 
           <!-- Painel administrativo -->
           <a
-            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR')"
+            sec:authorize="hasAnyRole('BIBLIOTECARIO', 'ADMINISTRADOR', 'GESTOR')"
             th:href="@{/emprestimos}"
             class="header-action-button admin-panel-button"
             aria-label="Abrir painel administrativo"
@@ -333,6 +335,7 @@
                 >Usuário</strong
               >
 
+              <small sec:authorize="hasRole('GESTOR')">Gestor</small>
               <small sec:authorize="hasRole('ADMINISTRADOR')">
                 Administrador
               </small>

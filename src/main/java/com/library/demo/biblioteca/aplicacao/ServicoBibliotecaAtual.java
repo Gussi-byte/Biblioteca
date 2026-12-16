@@ -14,23 +14,35 @@ public class ServicoBibliotecaAtual {
     private final BibliotecaRepository bibliotecas;
     private final PropriedadesContextoBiblioteca propriedades;
     private final ContextoBiblioteca contexto;
+    private final AcessoBibliotecaPrivada acesso;
 
     public ServicoBibliotecaAtual(
             BibliotecaRepository bibliotecas,
             PropriedadesContextoBiblioteca propriedades,
-            ContextoBiblioteca contexto) {
+            ContextoBiblioteca contexto, AcessoBibliotecaPrivada acesso) {
         this.bibliotecas = bibliotecas;
         this.propriedades = propriedades;
         this.contexto = contexto;
+        this.acesso = acesso;
     }
 
     @Transactional(readOnly = true)
     public Biblioteca obter() {
         String slug = contexto.slugSelecionado()
                 .orElseGet(propriedades::getSlugPadrao);
-        return bibliotecas.findBySlugAndAtivaTrue(slug)
+        Biblioteca biblioteca = bibliotecas.findBySlugAndAtivaTrue(slug)
                 .orElseThrow(() -> new IllegalStateException(
                         "A biblioteca ativa configurada não foi encontrada: " + slug));
+        acesso.exigir(biblioteca);
+        return biblioteca;
+    }
+
+    @Transactional(readOnly = true)
+    public Biblioteca obterParaEntrada(String slug) {
+        Biblioteca biblioteca = bibliotecas.findBySlugAndAtivaTrue(slug)
+                .orElseThrow(() -> new com.library.demo.biblioteca.dominio.ExcecaoAcessoBiblioteca("Biblioteca indisponível."));
+        acesso.exigir(biblioteca);
+        return biblioteca;
     }
 
     public boolean ehBibliotecaPadrao(Biblioteca biblioteca) {

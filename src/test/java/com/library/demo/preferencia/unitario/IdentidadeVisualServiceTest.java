@@ -64,6 +64,7 @@ class IdentidadeVisualServiceTest {
         @Test
         void deveUsarLogoGenericaAntesDaPrimeiraConfiguracao() {
                 configurarBibliotecaAtual();
+                when(biblioteca.getSlug()).thenReturn(Biblioteca.SLUG_PADRAO);
                 when(imagens.findAllByBiblioteca_Id(1L)).thenReturn(List.of());
 
                 var resposta = service.obter();
@@ -79,6 +80,7 @@ class IdentidadeVisualServiceTest {
         @Test
         void deveSubstituirLogosPadraoLegadasPelaGenerica() {
                 configurarBibliotecaAtual();
+                when(biblioteca.getSlug()).thenReturn(Biblioteca.SLUG_PADRAO);
                 ImagemMarca municipal = imagemPadraoLegada(
                                 "municipal", "/img/logo.png", "standard", null);
                 ImagemMarca digital = imagemPadraoLegada(
@@ -169,6 +171,34 @@ class IdentidadeVisualServiceTest {
                 assertEquals(
                                 "O conteúdo do arquivo não corresponde a uma imagem válida.",
                                 erro.getMessage());
+        }
+
+        @Test
+        void deveUsarPlaceholderNaNovaBibliotecaInclusiveParaGenericaPersistida() {
+                configurarBibliotecaAtual();
+                when(biblioteca.getSlug()).thenReturn("nova-biblioteca");
+                var generica = ImagemMarca.logoGenericaPadrao();
+                when(imagens.findAllByBiblioteca_Id(1L)).thenReturn(List.of(generica));
+                var resposta = service.obter();
+                assertEquals("/img/placeholder.png", resposta.cabecalhoPublico().url());
+                assertEquals("/img/placeholder.png", resposta.menuAdministrativo().url());
+                assertEquals("/img/placeholder.png", resposta.paginasAcesso().url());
+                assertEquals("/img/placeholder.png", resposta.rodapePublico().url());
+                assertEquals("/img/placeholder.png", resposta.imagens().getFirst().url());
+                assertEquals("/img/logo_generica.png", generica.getUrl());
+        }
+
+        @Test
+        void devePreservarMarcaPersonalizadaComPlaceholderNosDestinosSemMarca() {
+                configurarBibliotecaAtual();
+                when(biblioteca.getSlug()).thenReturn("nova-biblioteca");
+                var personalizada = new ImagemMarca(biblioteca, "marca-propria");
+                personalizada.atualizar("Marca própria", "/uploads/branding/1/marca.png", null,
+                        "Minha marca", "none", "free", null, true, "standard", null, null, null);
+                when(imagens.findAllByBiblioteca_Id(1L)).thenReturn(List.of(personalizada));
+                var resposta = service.obter();
+                assertEquals("/uploads/branding/1/marca.png", resposta.cabecalhoPublico().url());
+                assertEquals("/img/placeholder.png", resposta.menuAdministrativo().url());
         }
 
         private ImagemMarcaAtualizacaoRequest imagem(

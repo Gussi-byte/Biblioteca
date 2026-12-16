@@ -1,6 +1,6 @@
 import { validarArquivo } from '../regras/previa.js';
 
-/** Recodifica apenas a imagem local da prévia; não envia nem persiste o arquivo. */
+/** Prepara uma única imagem limitada para prévia e envio; não guarda o original. */
 export function iniciarImagem(formulario, atualizar) {
   const campo = formulario.querySelector('[data-create-image]');
   const status = formulario.querySelector('[data-create-image-status]');
@@ -8,12 +8,14 @@ export function iniciarImagem(formulario, atualizar) {
   const remover = formulario.querySelector('[data-create-image-remove]');
   let revisao = 0;
   let url = null;
+  let conteudo = null;
   let preparando = false;
   let pendente = null;
   const liberar = () => { if (url) URL.revokeObjectURL(url); url = null; };
   function limpar() {
     revisao++;
     pendente = null;
+    conteudo = null;
     liberar();
     campo.value = '';
     campo.setCustomValidity('');
@@ -30,6 +32,7 @@ export function iniciarImagem(formulario, atualizar) {
     nome.textContent = arquivo.name;
     nome.title = arquivo.name;
     const atual = ++revisao;
+    conteudo = null;
     status.textContent = 'Preparando a imagem…';
     status.dataset.state = '';
     campo.setCustomValidity('Aguarde a preparação da imagem.');
@@ -65,14 +68,23 @@ export function iniciarImagem(formulario, atualizar) {
       const escala = Math.min(1, 1200 / bitmap.width, 800 / bitmap.height);
       canvas.width = Math.max(1, Math.round(bitmap.width * escala));
       canvas.height = Math.max(1, Math.round(bitmap.height * escala));
-      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .85));
+      const contexto = canvas.getContext('2d');
+      contexto.fillStyle = '#fff';
+      contexto.fillRect(0, 0, canvas.width, canvas.height);
+      contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let blob;
+      for (const qualidade of [.85, .72, .6]) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', qualidade));
+        if (blob && blob.size <= 524288) break;
+      }
+      if (blob?.size > 524288) throw new Error('Escolha uma imagem mais simples ou menor para a apresentação.');
       if (!blob) throw new Error('Não foi possível preparar esta imagem. Escolha outra.');
       if (atual !== revisao) return;
       liberar();
+      conteudo = blob;
       url = URL.createObjectURL(blob);
       campo.setCustomValidity('');
-      status.textContent = 'Imagem pronta para a prévia.';
+      status.textContent = 'Imagem preparada para envio.';
       status.dataset.state = 'success';
       atualizar(url, false);
     } catch (falha) {
@@ -90,5 +102,5 @@ export function iniciarImagem(formulario, atualizar) {
   window.addEventListener('pagehide', evento => {
     if (!evento.persisted) { revisao++; pendente = null; liberar(); }
   });
-  return { limpar };
+  return { limpar, obter: () => conteudo };
 }

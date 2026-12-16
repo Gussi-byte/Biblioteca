@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.library.demo.compartilhado.web.PaginaComIdentidadeVisual;
+import com.library.demo.biblioteca.aplicacao.ServicoBibliotecaAtual;
+import com.library.demo.biblioteca.aplicacao.dto.ApresentacaoBibliotecaResponse;
 import com.library.demo.preferencia.aplicacao.ConfiguracaoVisualService;
 import com.library.demo.preferencia.aplicacao.IdentidadeVisualService;
 import com.library.demo.preferencia.aplicacao.dto.ConfiguracaoVisualResponse;
@@ -20,14 +22,17 @@ public class AtributosVisuaisGlobais {
     private final ConfiguracaoVisualService configuracaoVisual;
     private final IdentidadeVisualService identidadeVisual;
     private final boolean googleOAuthHabilitado;
+    private final ServicoBibliotecaAtual bibliotecaAtual;
 
     public AtributosVisuaisGlobais(
             ConfiguracaoVisualService configuracaoVisual,
             IdentidadeVisualService identidadeVisual,
+            ServicoBibliotecaAtual bibliotecaAtual,
             @Value("${spring.security.oauth2.client.registration.google.client-id:google-cliente-desativado}")
             String googleClientId) {
         this.configuracaoVisual = configuracaoVisual;
         this.identidadeVisual = identidadeVisual;
+        this.bibliotecaAtual = bibliotecaAtual;
         this.googleOAuthHabilitado = googleClientId != null
                 && !googleClientId.isBlank()
                 && !GOOGLE_OAUTH_DESATIVADO.equals(googleClientId.trim());
@@ -36,6 +41,11 @@ public class AtributosVisuaisGlobais {
     @ModelAttribute("configuracaoVisual")
     public ConfiguracaoVisualResponse adicionarConfiguracaoVisual() {
         return configuracaoVisual.obter();
+    }
+
+    @ModelAttribute("apresentacaoBiblioteca")
+    public ApresentacaoBibliotecaResponse adicionarApresentacaoBiblioteca() {
+        return ApresentacaoBibliotecaResponse.de(bibliotecaAtual.obter());
     }
 
     @ModelAttribute("identidadeVisual")

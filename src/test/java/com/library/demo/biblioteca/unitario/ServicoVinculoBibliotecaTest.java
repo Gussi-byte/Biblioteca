@@ -51,6 +51,7 @@ class ServicoVinculoBibliotecaTest {
         service = new ServicoVinculoBiblioteca(vinculos, bibliotecaAtual, usuarios);
         when(bibliotecaAtual.obter()).thenReturn(biblioteca);
         when(biblioteca.getId()).thenReturn(7L);
+        lenient().when(biblioteca.getVisibilidade()).thenReturn(com.library.demo.biblioteca.dominio.VisibilidadeBiblioteca.PUBLICA);
         lenient().when(bibliotecaAtual.ehBibliotecaPadrao(biblioteca))
                 .thenReturn(true);
     }

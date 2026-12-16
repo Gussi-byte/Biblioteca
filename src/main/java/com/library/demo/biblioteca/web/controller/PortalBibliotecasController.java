@@ -47,10 +47,11 @@ public class PortalBibliotecasController {
     }
 
     @GetMapping("/portal/bibliotecas")
-    public String exibirGaleria(Model modelo, CsrfToken csrfToken) {
+    public String exibirGaleria(Model modelo, CsrfToken csrfToken, Authentication autenticacao) {
         // Materializa a sessão antes de o template grande enviar os primeiros bytes.
         csrfToken.getToken();
         modelo.addAttribute("bibliotecas", portal.listarPublicas());
+        modelo.addAttribute("privadas", portal.listarPrivadas(autenticacao));
         return "portal/bibliotecas/galeria";
     }
 
@@ -76,12 +77,12 @@ public class PortalBibliotecasController {
             @PathVariable String slug,
             Authentication autenticacao,
             HttpSession sessao) {
-        BibliotecaPortalResponse biblioteca = portal.obterPublicaAtiva(slug);
+        BibliotecaPortalResponse biblioteca = portal.obterParaAcesso(slug, autenticacao);
         return usuarioAutenticado.localizar(autenticacao)
                 .filter(usuario -> Boolean.TRUE.equals(usuario.getAtivo()))
                 .map(usuario -> {
+                    var vinculo = vinculos.garantirVinculoParaEntrada(usuario, biblioteca.slug());
                     contextoBiblioteca.selecionar(sessao, biblioteca.slug());
-                    var vinculo = vinculos.garantirVinculoAtual(usuario);
                     usuarioAutenticado.atualizarPerfilInstitucional(
                             autenticacao,
                             vinculo);

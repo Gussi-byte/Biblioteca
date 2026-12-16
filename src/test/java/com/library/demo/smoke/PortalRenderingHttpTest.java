@@ -184,7 +184,7 @@ class PortalRenderingHttpTest {
                 assertTrue(html.contains("/js/portal/criar-biblioteca.js"));
                 assertTrue(html.contains("data-portal"));
                 assertTrue(html.contains("name=\"_csrf\""));
-                assertTrue(html.contains("Revisão local: nenhuma biblioteca ou solicitação foi criada."));
+                assertTrue(html.contains("Seu pedido ficará em análise até ser aprovado ou recusado."));
                 for (String rota : new String[] { "/portal", "/portal/bibliotecas" }) {
                         String origem = novoCliente().send(HttpRequest.newBuilder(URI.create(baseUrl() + rota))
                                         .timeout(Duration.ofSeconds(10)).GET().build(),

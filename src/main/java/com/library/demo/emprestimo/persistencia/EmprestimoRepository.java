@@ -30,6 +30,15 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
         @Lock(LockModeType.PESSIMISTIC_WRITE)
         @Query("""
                         select e from Emprestimo e
+                        where e.usuario.id = :usuarioId and e.biblioteca.id = :bibliotecaId
+                        order by e.id
+                        """)
+        List<Emprestimo> bloquearPorUsuarioEBiblioteca(
+                        @Param("usuarioId") Long usuarioId, @Param("bibliotecaId") Long bibliotecaId);
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("""
+                        select e from Emprestimo e
                         where e.id = :id and e.biblioteca.id = :bibliotecaId
                         """)
         Optional<Emprestimo> bloquearPorIdEBiblioteca(

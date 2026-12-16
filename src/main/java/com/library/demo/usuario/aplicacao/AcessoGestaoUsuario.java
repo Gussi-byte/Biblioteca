@@ -18,7 +18,7 @@ final class AcessoGestaoUsuario {
                 .orElseThrow(() -> new ExcecaoConflitoNegocio(
                         "O operador não possui acesso ativo à unidade atual."));
         if (operador.getPerfil() != PerfilUsuario.BIBLIOTECARIO
-                && operador.getPerfil() != PerfilUsuario.ADMINISTRADOR) {
+                && !operador.getPerfil().podeAdministrar()) {
             throw new ExcecaoConflitoNegocio("O perfil atual não pode gerenciar usuários.");
         }
         return operador;

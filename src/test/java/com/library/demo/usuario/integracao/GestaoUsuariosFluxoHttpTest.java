@@ -26,6 +26,11 @@ import com.library.demo.usuario.persistencia.UsuarioRepository;
 
 /** Confere permissões, mensagens e alterações do vínculo pela equipe. */
 class GestaoUsuariosFluxoHttpTest extends ContextoAplicacaoHttp {
+        @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbcOperadorSintetico;
+        @org.junit.jupiter.api.BeforeEach void garantirOperadorInstitucional() {
+            com.library.demo.suporte.OperadorInstitucionalTeste.garantir(jdbcOperadorSintetico, "bibliotecario@biblioteca.test", "BIBLIOTECARIO");
+        }
+
 
         @Autowired
         private UsuarioRepository usuarios;

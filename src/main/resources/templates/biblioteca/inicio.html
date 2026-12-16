@@ -7,7 +7,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Biblioteca Municipal de Pires do Rio</title>
+    <title th:text="${apresentacaoBiblioteca.nome}">Biblioteca</title>
     <th:block th:replace="~{fragments/head :: favicon}"></th:block>
     <th:block th:replace="~{fragments/security :: csrf}"></th:block>
 
@@ -52,18 +52,19 @@
           aria-roledescription="carrossel"
           aria-label="Destaques visuais da biblioteca"
         >
-          <div class="hero-slide is-active">
+          <div class="hero-slide is-active" th:classappend="${!apresentacaoBiblioteca.municipal ? 'hero-slide--placeholder' : ''}">
             <img
-              th:src="@{/img/biblioteca.png}"
-              alt="Área externa da biblioteca"
+              th:src="@{${apresentacaoBiblioteca.principal}}"
+              th:alt="${apresentacaoBiblioteca.municipal ? 'Área externa da biblioteca' : 'Biblioteca sem imagem cadastrada'}"
+              th:classappend="${!apresentacaoBiblioteca.municipal ? 'library-placeholder' : ''}"
             />
-            <div class="hero-slide-caption">
+            <div class="hero-slide-caption" th:if="${apresentacaoBiblioteca.municipal}">
               <span>Espaço público</span>
               <strong>Um ambiente preparado para leitura e descoberta.</strong>
             </div>
           </div>
 
-          <div class="hero-slide">
+          <div class="hero-slide" th:if="${apresentacaoBiblioteca.municipal}">
             <img
               th:src="@{/img/monumento.jpg}"
               alt="Referência cultural de Pires do Rio"
@@ -77,7 +78,7 @@
             </div>
           </div>
 
-          <div class="hero-slide">
+          <div class="hero-slide" th:if="${apresentacaoBiblioteca.municipal}">
             <img
               th:src="@{/img/livros.png}"
               alt="Livros disponíveis na biblioteca"
@@ -90,6 +91,7 @@
 
           <button
             class="carousel-control carousel-prev"
+            th:if="${apresentacaoBiblioteca.municipal}"
             type="button"
             aria-label="Imagem anterior"
           >
@@ -97,13 +99,14 @@
           </button>
           <button
             class="carousel-control carousel-next"
+            th:if="${apresentacaoBiblioteca.municipal}"
             type="button"
             aria-label="Próxima imagem"
           >
             <i class="fa-solid fa-chevron-right"></i>
           </button>
 
-          <div class="carousel-status">
+          <div class="carousel-status" th:if="${apresentacaoBiblioteca.municipal}">
             <span class="carousel-counter" aria-live="polite">1 / 3</span>
             <div class="carousel-dots" aria-label="Selecionar imagem">
               <button
@@ -264,8 +267,9 @@
 
         <div class="culture-image">
           <img
-            th:src="@{/img/mulher.png}"
-            alt="Pessoa estudando na biblioteca"
+            th:src="@{${apresentacaoBiblioteca.cultura}}"
+            th:alt="${apresentacaoBiblioteca.municipal ? 'Pessoa estudando na biblioteca' : 'Biblioteca sem imagem cadastrada'}"
+            th:classappend="${!apresentacaoBiblioteca.municipal ? 'library-placeholder' : ''}"
           />
         </div>
       </section>
@@ -277,8 +281,9 @@
       <section class="about-section" id="biblioteca">
         <div class="about-image">
           <img
-            th:src="@{/img/livros.png}"
-            alt="Estantes e livros da biblioteca"
+            th:src="@{${apresentacaoBiblioteca.sobre}}"
+            th:alt="${apresentacaoBiblioteca.municipal ? 'Estantes e livros da biblioteca' : 'Biblioteca sem imagem cadastrada'}"
+            th:classappend="${!apresentacaoBiblioteca.municipal ? 'library-placeholder' : ''}"
           />
         </div>
 
@@ -301,13 +306,13 @@
             </div>
             <div>
               <i class="fa-solid fa-landmark"></i
-              ><span>Espaço municipal de cultura</span>
+              ><span th:text="${apresentacaoBiblioteca.municipal ? 'Espaço municipal de cultura' : 'Espaço de leitura e cultura'}">Espaço de leitura e cultura</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="location-section" id="localizacao">
+      <section class="location-section" id="localizacao" th:if="${apresentacaoBiblioteca.municipal}">
         <div class="section-heading">
           <span class="section-label">Localização</span>
           <h2>Visite a Biblioteca</h2>
@@ -375,6 +380,14 @@
           </div>
         </div>
       </section>
+      <section class="location-section" id="localizacao" th:unless="${apresentacaoBiblioteca.municipal}">
+        <div class="section-heading">
+          <span class="section-label">Localização</span>
+          <h2 th:text="${apresentacaoBiblioteca.nome}">Biblioteca</h2>
+          <p th:if="${!#strings.isEmpty(apresentacaoBiblioteca.localidade)}" th:text="${apresentacaoBiblioteca.localidade}"></p>
+          <p th:text="${!#strings.isEmpty(apresentacaoBiblioteca.endereco) ? apresentacaoBiblioteca.endereco : 'Endereço não informado.'}"></p>
+        </div>
+      </section>
     </main>
 
     <footer class="main-footer">
@@ -388,7 +401,7 @@
             th:attr="data-brand-effect=${identidadeVisual.rodapePublico.efeito}"
           />
           <div>
-            <strong>Biblioteca Municipal</strong><span>Pires do Rio - GO</span>
+            <strong th:text="${apresentacaoBiblioteca.nome}">Biblioteca</strong><span th:text="${apresentacaoBiblioteca.localidade}"></span>
           </div>
         </div>
 
@@ -401,6 +414,7 @@
 
         <img
           class="municipal-logo"
+          th:if="${apresentacaoBiblioteca.municipal}"
           th:src="@{/img/logo_gestao.png}"
           alt="Governo de Pires do Rio"
         />
