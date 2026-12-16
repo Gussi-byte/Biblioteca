@@ -190,9 +190,14 @@ export async function ensaiar(bin) {
       BEGIN UPDATE engajamento_sessoes SET segundos=-1; RAISE EXCEPTION 'Tempo negativo aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
       BEGIN UPDATE solicitacao_biblioteca_horarios SET fim=inicio; RAISE EXCEPTION 'Horário inválido aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
       BEGIN INSERT INTO solicitacoes_criacao_biblioteca
-        SELECT '00000000-0000-4000-8000-000000000003'::uuid, solicitante_id, nome, visibilidade, descricao, pais, cidade, regiao, endereco, criado_em
+        (id, solicitante_id, chave_envio, nome, visibilidade, descricao, pais, cidade, regiao, endereco, criado_em)
+        SELECT '00000000-0000-4000-8000-000000000003'::uuid, solicitante_id, '00000000-0000-4000-8000-000000000003'::uuid, nome, visibilidade, descricao, pais, cidade, regiao, endereco, criado_em
           FROM solicitacoes_criacao_biblioteca;
         RAISE EXCEPTION 'Pedido duplicado aceito'; EXCEPTION WHEN unique_violation THEN NULL; END;
+      BEGIN UPDATE solicitacoes_criacao_biblioteca SET pendencia=null; RAISE EXCEPTION 'Estado inconsistente aceito'; EXCEPTION WHEN check_violation THEN NULL; END;
+      BEGIN INSERT INTO imagens_biblioteca (id,solicitacao_id,conteudo)
+        VALUES ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002',decode(repeat('00',524289),'hex'));
+        RAISE EXCEPTION 'Imagem acima do limite aceita'; EXCEPTION WHEN check_violation THEN NULL; END;
       INSERT INTO bibliotecas (nome,slug,ativa,criado_em,atualizado_em) VALUES ('Ensaio 2','ensaio-2',TRUE,now(),now());
       BEGIN UPDATE emprestimos SET biblioteca_id=(SELECT id FROM bibliotecas WHERE slug='ensaio-2'); RAISE EXCEPTION 'Vínculo cruzado aceito'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     END $$;`);

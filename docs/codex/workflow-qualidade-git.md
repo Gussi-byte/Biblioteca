@@ -223,7 +223,8 @@ Sob `pipefail`, preserve o status dos produtores de logs; evite falso erro por e
 
 [reter-backups.sh](../../scripts/deploy/reter-backups.sh) valida diretório,
 nomes, arquivos regulares e proteção de cópias mínimas antes de excluir.
-Não seguir links nem ampliar a limpeza para o volume inteiro.
+Exigir caminho absoluto canônico, sem links inclusive nos diretórios ancestrais;
+não ampliar a limpeza para o volume inteiro. Falha ao resolver o caminho bloqueia a exclusão.
 O [workflow](../../.github/workflows/retencao-backups.yml) separa dry-run de execução.
 
 ```powershell

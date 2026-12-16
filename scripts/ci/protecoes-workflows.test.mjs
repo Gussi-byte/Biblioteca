@@ -113,6 +113,30 @@ test('retenção recusa diretório que seja link simbólico', t => {
   conferir(f.rodar({ BACKUP_DIRECTORY: caminhoBash(link) }), 1);
 });
 
+test('retenção recusa link em diretório ancestral sem tocar no destino', t => {
+  const f = fixture(t);
+  const destino = join(dirname(f.backups), 'destino-real');
+  const backupsReais = join(destino, 'backups');
+  mkdirSync(backupsReais, { recursive: true });
+  writeFileSync(join(backupsReais, 'preservar.txt'), 'arquivo-alheio');
+  const link = join(dirname(f.backups), 'atalho');
+  try { symlinkSync(destino, link, process.platform === 'win32' ? 'junction' : 'dir'); }
+  catch (erro) {
+    if (['EPERM', 'EACCES', 'ENOTSUP'].includes(erro.code)) return t.skip('Link não permitido neste ambiente.');
+    throw erro;
+  }
+  // Dry-run mantém a regressão sem exclusões, mesmo antes da correção.
+  conferir(f.rodar({ BACKUP_DIRECTORY: caminhoBash(join(link, 'backups')), BACKUP_DRY_RUN: 'true' }), 1);
+  assert.equal(readFileSync(join(backupsReais, 'preservar.txt'), 'utf8'), 'arquivo-alheio');
+});
+
+test('retenção recusa caminho não canônico antes do inventário', t => {
+  const f = fixture(t);
+  mkdirSync(join(dirname(f.backups), 'intermediario'));
+  const naoCanonico = `${caminhoBash(dirname(f.backups))}/intermediario/../backups`;
+  conferir(f.rodar({ BACKUP_DIRECTORY: naoCanonico, BACKUP_DRY_RUN: 'true' }), 1);
+});
+
 test('falha ao inventariar backups bloqueia exclusão, em vez de tratar lista como vazia', t => {
   const f = fixture(t);
   f.criar('biblioteca_pre_flyway_preservado.dump', 100);
@@ -352,6 +376,24 @@ test('versão alvo inválida é recusada antes de operar Docker ou compor SQL', 
     conferirRecusaAntesDaTroca(f);
     assert.equal(f.chamadas, '');
   }
+});
+
+test('limites de criação inválidos bloqueiam o deploy antes do Docker', t => {
+  for (const alteracao of [
+    { BIBLIOTECA_CRIACAO_HABILITADA: 'sim' }, { BIBLIOTECA_CRIACAO_MAX_PENDENTES: '0' },
+    { BIBLIOTECA_CRIACAO_BYTES_IMAGENS: '268435457' }, { BIBLIOTECA_CRIACAO_MAX_PENDENTES: '01' },
+    { BIBLIOTECA_CRIACAO_DIAS_PENDENTE: '7;echo injetado' },
+  ]) {
+    const f = simularDeploy(t, 'normal', alteracao);
+    conferirRecusaAntesDaTroca(f);
+    assert.equal(f.chamadas, '');
+  }
+});
+
+test('interruptor de criação é propagado sem impedir a subida da aplicação', t => {
+  const f = simularDeploy(t, 'normal', { BIBLIOTECA_CRIACAO_HABILITADA: 'false' });
+  conferir(f.resultado);
+  assert.match(f.chamadas, /run -d .* -e BIBLIOTECA_CRIACAO_HABILITADA /);
 });
 
 test('instalação vazia legítima dispensa baseline e dump, sem confundir vazio com erro', t => {

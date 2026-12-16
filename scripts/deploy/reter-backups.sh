@@ -15,6 +15,17 @@ if [[ ! -d $DIRETORIO_BACKUP ]]; then
   exit 0
 fi
 
+# Também recusa links em ancestrais e caminhos com componentes normalizáveis.
+# Validar só o último diretório permitiria alcançar outro local por um atalho.
+diretorio_fisico=$(realpath -e -- "$DIRETORIO_BACKUP") || {
+  echo 'Não foi possível validar o diretório físico de backups; exclusão bloqueada.' >&2
+  exit 1
+}
+if [[ $diretorio_fisico != "$DIRETORIO_BACKUP" ]]; then
+  echo 'O diretório de backups deve ser canônico e não conter links; exclusão bloqueada.' >&2
+  exit 1
+fi
+
 # Preserva no mínimo os três dumps não vazios mais recentes,
 # mesmo se todos ultrapassarem o prazo. Não comprova restauração.
 padrao='.*/biblioteca_pre_flyway_[A-Za-z0-9_-]+[.]dump'
