@@ -27,8 +27,6 @@ Raiz: [src/main/resources](../../src/main/resources).
 
 Módulos JS: `api/` para transporte, `regras/` para lógica sem DOM, `componentes/` para interação e um inicializador por funcionalidade.
 
-O portal tem identidade própria; a biblioteca aplica white label com `theme.css` após o bundle.
-
 ## Compilar e testar
 
 ```powershell
@@ -39,4 +37,21 @@ npm.cmd run test:js
 
 Maven não compila CSS. CSS Modules está desativado. Preserve os contratos HTML/JS e revise as telas no navegador.
 
-Regras completas: [frontend do Codex](../codex/frontend-e-pipeline.md).
+## Consultar Modern Web Guidance
+
+Use `node scripts/dev/modern-web-guidance.mjs <comando>` para consultar os guias.
+O script exige a versão 1.0.5 instalada em
+`$CODEX_HOME/tools/modern-web-guidance/node_modules/modern-web-guidance`
+(por padrão, `~/.codex/tools/modern-web-guidance/node_modules/modern-web-guidance`).
+A skill deve estar instalada no ambiente do Codex. Atualizações da ferramenta,
+da skill e da versão esperada pelo script exigem revisão conjunta.
+
+São permitidos `search`, `retrieve`, `list` e `legacy-scan`, além da ajuda e da
+consulta de versão. Mantenha `.mwgrc` com telemetria e recursos experimentais
+desativados. Faça consultas genéricas e restrinja as revisões ao frontend em
+questão, sem enviar dados de contas, credenciais ou bibliotecas privadas.
+
+Adote Baseline Widely Available para Chrome, Edge, Firefox e Safari, inclusive
+mobile. Confira os guias antes da implementação e valide no navegador as
+larguras, os temas, o teclado e o foco afetados. Relatórios e prévias ficam em
+`target/`; os guias complementam as regras de autorização e validação do backend.

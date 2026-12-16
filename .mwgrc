@@ -1,0 +1,6 @@
+{
+  "baseline": "widely",
+  "telemetry": false,
+  "allowOriginTrials": false,
+  "allowVolatileFeatures": false
+}
