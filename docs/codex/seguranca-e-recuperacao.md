@@ -118,6 +118,8 @@ Limites por consumidor (não constituem quota de disco):
 | Perfil | PNG/JPEG; 5 MiB, lado 6.000 px, 25 milhões de pixels; recorte central PNG 512 × 512 |
 | Capa externa | JPEG; 5 MiB e cabeçalho até 40 milhões de pixels; revalidar ao armazenar |
 | Identidade visual | PNG/JPEG/WebP; 2 MiB e assinatura; dimensões ainda não validadas |
+| Biblioteca | Prévia normalizada JPEG/PNG até 512 KiB; lado 1600 e 1,6 milhão de pixels; saída JPEG até 1200 × 800, sem metadados |
+
 Retenção temporal e limite por arquivo não são quota cumulativa. Ao implementar
 escrita nova, definir orçamento total, concorrência, descarte e comportamento
 quando faltar capacidade. Não deduplicar ou remover órfãos sem validar referências,
@@ -140,6 +142,19 @@ Envio usa JavaMailSender com TLS, verificação de identidade e timeouts limitad
 Texto deve ser simples ou escapado; não registrar conteúdo ou causa bruta do provedor.
 Aceitação SMTP não comprova entrega na caixa de entrada.
 Não disparar e-mail de teste sem autorização nem repetir envio de resultado incerto.
+
+## Pedidos de biblioteca: limites e descarte
+
+- Corpo JSON de criação: 786432 bytes, inclusive leitura sem Content-Length; decisão: 8192 bytes. Até dois preparos por instância, sem fila. Taxa local: seis tentativas/conta/minuto e cem globais/minuto, mapa com expiração e até 1024 contas.
+- Antes do binding, pedidos e decisões exigem um único objeto JSON, sem chaves repetidas em qualquer nível e com profundidade máxima de 16. A leitura usa o corpo já limitado, sem modificar o mapper dos outros endpoints. Erros de parsing não refletem nomes, valores ou detalhes internos na resposta.
+- Aceitações são limitadas no banco: três envios/conta/hora e trinta globais/hora por padrão. Cada conta pode ter somente um pedido pendente por vez, sem cota acumulada de bibliotecas aprovadas. Cotas globais padrão: cem bibliotecas, cem pendências e dois mil pedidos retidos na rede. Bloqueio da linha de controle coordena múltiplas instâncias; reinício não reinicia a quota global da hora.
+- Orçamento das imagens: 64 MiB no banco por padrão, máximo configurável de 256 MiB. Verificar soma e inserção sob o mesmo lock. Não carregar blobs nas listagens nem armazenar originais/nome do arquivo. Normalização cliente não substitui validação/decodificação do servidor.
+- Imagem pendente é administrativa; imagem institucional privada exige vínculo ativo. Servir por controller com no-store/nosniff, fora de /uploads. Aprovação move a referência da mesma linha; recusa, expiração e cancelamento removem a imagem. Exclusão do pedido aprovado preserva biblioteca e imagem institucional.
+- Limpeza executa lotes de cinquenta vencidos e cinquenta encerrados por minuto. Pendentes: sete dias; encerrados: quatorze dias a partir da decisão ou expiração efetiva. Leituras aplicam prazo lógico mesmo sem rotina. Aplicação parada ou banco indisponível atrasam descarte físico; não prometer remoção com processo parado.
+- A recusa exige uma categoria única (informação incompleta, dados inapropriados, dados sensíveis ou outro) e justificativa não vazia de até 500 caracteres, validadas no servidor. Categoria e justificativa pertencem ao pedido e seguem sua retenção; recusas anteriores sem categoria continuam legíveis.
+- Avisos usam o canal de suporte e destinatário fixo da configuração ou e-mail da conta persistida. Enviar alternativas de texto simples e HTML com conteúdo dinâmico escapado, sem recursos externos. A recusa comunica categoria e justificativa, sem repetir os demais dados submetidos; a aprovação informa a publicação respeitando a visibilidade privada. Um trabalhador próprio sem fila; consulta de até três avisos recentes (24 horas). Reservar uma tentativa em transação curta antes do SMTP e não reenviar resultado incerto; o painel é a fonte do estado. Logs não contêm conteúdo, endereço ou causa SMTP bruta.
+- O interruptor de criação preserva consultas, cancelamento e retenção. Não é reversão de schema. Depois de criar bibliotecas privadas, não executar versão antiga sem a barreira de autorização; planejar recuperação de dados e compatibilidade antes de rollback.
+- DELETE não libera necessariamente disco do sistema operacional. Autovacuum, WAL, dumps, volumes e backups continuam com políticas próprias; quota de imagens não limita todo o banco.
 
 ## Diário técnico
 
@@ -184,6 +199,14 @@ Não afirmar conformidade jurídica, consentimento ou auditoria de atos com esse
 ## Banco, backup e incidentes
 
 PostgreSQL 16 é operacional. Flyway governa a evolução do schema e Hibernate usa `ddl-auto=validate`. Migrations comuns e específicas de PostgreSQL compõem um único histórico. Nunca editar migration aplicada, fazer DDL manual equivalente ou habilitar baseline automático para mascarar divergência. Testar instalação vazia e upgrade; índices devem atender consultas reais e ter custo avaliado.
+
+O cargo GESTOR é institucional. A migration V22 identifica o vínculo do
+proprietário e a V23 renomeia DONO para GESTOR nos vínculos, nas contas e nos
+valores de perfil do histórico de gestão. Instituições legadas sem proprietário
+não recebem gestor automaticamente. Versões anteriores não reconhecem esse enum;
+rollback exige plano explícito para converter os vínculos GESTOR ou restaurar
+backup compatível. A remoção pelo gestor apaga histórico de gestão, empréstimos
+e renovações locais; sua recuperação depende de backup, não da reversão de cargo.
 
 Papéis de migration, aplicação e backup devem ter privilégios proporcionais.
 Ensaio sintético de separação não comprova que produção já esteja segregada.

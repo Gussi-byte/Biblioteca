@@ -69,7 +69,10 @@ testes sintéticos não certificam capacidade de produção.
 ## Conta, vínculo e instituição
 
 - A conta é global. VinculoUsuarioBiblioteca contém perfil e estado institucional.
-  Os perfis existentes são LEITOR, BIBLIOTECARIO e ADMINISTRADOR.
+  Os perfis existentes são LEITOR, BIBLIOTECARIO, ADMINISTRADOR e GESTOR.
+  O criador identificado por `bibliotecas.proprietario_id` recebe GESTOR somente
+  nessa instituição quando o pedido de criação é aprovado. O cargo não pode
+  ser atribuído pela gestão de usuários.
 - Administração global exige conta ativa autorizada em PORTAL_ADMIN_IDS;
   cargo administrativo de uma biblioteca não concede essa permissão.
   Lista vazia nega o acesso.
@@ -88,10 +91,17 @@ testes sintéticos não certificam capacidade de produção.
 Suspensão preserva login, conta e histórico, mas bloqueia novas reservas,
 empréstimos e renovações na instituição.
 Remoção de vínculo preserva outras bibliotecas e a conta;
-pendências de circulação impedem a remoção.
+pendências de circulação impedem a remoção por administradores.
+O gestor pode remover mesmo com pendências: reservas pendentes são recusadas e
+aprovadas são canceladas ou expiradas conforme o prazo; empréstimos e suas
+renovações são descartados, liberando exemplares e atualizando o acervo.
+O histórico de gestão do usuário nessa biblioteca é apagado na remoção.
 
 Comandos conferem operador, destinatário, perfil, vínculo e estado atuais.
-Proteja o último administrador e as restrições de autoalteração.
+O gestor possui as permissões administrativas e pode alterar perfil, suspender
+ou remover o vínculo de administradores. Administradores não podem gerenciar
+outros administradores nem o gestor. O gestor e as restrições de autoalteração
+permanecem protegidos.
 A regra que indica uma ação/reversão na resposta deve ser a mesma que a executa;
 não confiar apenas no botão oculto.
 
@@ -254,10 +264,15 @@ e [PainelEngajamentoService](../../src/main/java/com/library/demo/engajamento/ap
 Faixas visuais de status do funil são convenções provisórias da interface,
 não metas validadas de desempenho ou de usabilidade.
 
-## Gestão de bibliotecas e funcionalidades não entregues
+## Criação e gestão de bibliotecas
 
-- Consulta administrativa exige autorização global. Busca por nome/cidade, filtros e ordem permitida no banco; resumo da rede independe do recorte. Detalhes não consultam contas. Impressão identifica o recorte.
-- A solicitação de criação é separada de Biblioteca. `SolicitacaoCriacaoBiblioteca` recebe conta resolvida no servidor, dados validados e instante do servidor; não cria instituição, vínculo ou cargo. Cada linha representa pedido pendente, não histórico. `solicitante_id` único impede pedidos simultâneos por conta. Horários têm FK e dia único (domingo=0 a sábado=6), intervalo no mesmo dia. Exclusão da conta remove pedido e horários.
-- Não tratar formulário/prévia como envio implementado. Antes de habilitar a submissão, exigir conta ativa, CSRF, contexto, limites de corpo/taxa, cotas configuráveis (escopo documentado: um pedido pendente e uma biblioteca aprovada por conta), disputa/idempotência, decisão administrativa pelo portal, rastreabilidade, expiração e orçamento de armazenamento. Imagem opcional precisa de validação, armazenamento privado e limpeza/compensação. Não conceder perfil Dono sem caso de uso e autorização próprios.
-- A classificação da biblioteca, se implementada na revisão, é decisão administrativa; não inferir pelo nome nem exigir do solicitante sem requisito. Termos de Uso em minuta/protótipo e checkbox sem persistência não comprovam aceite ou consentimento. Publicação oficial e registro no servidor exigem revisão própria.
-- Recursos futuros não simulam navegação ou sucesso. UI não substitui autorização. Atalhos pessoais apontam ao perfil; gestão de empréstimos fica restrita à equipe. Sequência de entregas e funcionalidades futuras pertencem ao backlog, não a este guia.
+- Consulta e decisão administrativas exigem autorização global do portal; perfil institucional não concede essa permissão. Busca, filtros e paginação são executados no banco. Resumo da rede independe do recorte e impressão identifica os filtros.
+- Pedido e Biblioteca são entidades distintas. Conta ativa é resolvida no servidor; DTO fechado não recebe conta, gestor, cargo, slug ou decisão. Exigir CSRF, contexto atual e validação de dados/horários (domingo=0, um intervalo por dia). Preview não é confirmação de envio.
+- Estados do pedido: PENDENTE → APROVADA, RECUSADA, EXPIRADA ou CANCELADA. Uma pendência por conta é protegida por constraint. Não há limite acumulado de bibliotecas por pessoa; encerramento ou cancelamento libera novo pedido, respeitando os limites operacionais e de frequência. Chave UUID por conta e impressão do conteúdo garantem repetição idempotente; mesma chave com dados diferentes é conflito. Resultado incerto exige releitura, nunca reenvio automático.
+- A criação consulta somente a disponibilidade e eventual pedido pendente; não apresenta histórico de pedidos encerrados. Liberação de uma nova chave de envio depende de confirmação, inclusive após cancelamento; falha de rede não autoriza rotacionar a chave e repetir a operação.
+- Aprovação cria instituição, horários, gestor e vínculo GESTOR local na mesma transação; não altera `Usuario.perfil` nem a lista de administradores globais. A associação `Biblioteca.proprietario` representa o gestor; bibliotecas legadas podem não ter proprietário identificado. A classificação é decisão do moderador, não inferência pelo nome.
+- Recusa exige motivo; aprovar exige classificação. Decisão encerrada não é sobrescrita. Cancelamento é exclusivo do titular enquanto pendente. Repetição da mesma decisão não cria instituição/vínculo extra.
+- Entrada pública pode criar vínculo conforme o fluxo existente. Entrada privada exige conta e vínculo ativos prévios, inclusive nas leituras de acervo e imagem; URL, contexto antigo ou navegação forjada não concedem acesso. Galeria privada só lista instituições autorizadas à conta; não publicar metadados por slug para terceiros.
+- Cotas e retenção são revalidadas sob bloqueio global de controle, seguido de conta/pedido quando necessário. Ordem de locks deve permanecer coerente. Não manter SMTP na transação. Corpo, taxa, concorrência e orçamento de imagens têm limites explícitos no [guia de segurança](seguranca-e-recuperacao.md).
+- Pendentes expiram em 7 dias; dados do pedido e decisão são apagados 14 dias após encerramento. Expiração usa a data de criação, mesmo com rotina atrasada. Consultas ocultam registros além do prazo lógico. Biblioteca aprovada permanece independente do pedido.
+- Termos de Uso continuam minuta/protótipo; checkbox sem persistência não comprova aceite ou consentimento. Recursos não entregues não simulam sucesso. Convites privados, remoção de bibliotecas e WhatsApp exigem incrementos próprios.

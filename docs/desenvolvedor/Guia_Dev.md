@@ -124,8 +124,3 @@ Não acrescente -v: essa opção remove volumes.
 | Porta HTTP ocupada | Encerrar a instância anterior ou configurar SERVER_PORT local |
 | Maven usa outra JVM | Resultado de .\mvnw.cmd --version e JAVA_HOME |
 | Acesso administrativo recusado | ID correto em PORTAL_ADMIN_IDS e reinício após a alteração |
-
-## Outros guias
-
-[Arquitetura](arquitetura.md) · [Frontend](frontend.md) ·
-[Banco e deploy](banco-e-deploy.md) · [Testes](testes-e-contribuicao.md).

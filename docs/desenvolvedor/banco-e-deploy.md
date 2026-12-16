@@ -51,6 +51,32 @@ Ajuste banco e usuário aos valores locais.
 
 Git e imagem não substituem backups dos dados. Não use `down -v` ou `volume prune` como limpeza.
 
+## Pedidos de biblioteca
+
+A migration de criação preserva pedidos anteriores. Teste o upgrade antes do deploy; o workflow gera backup pré-migration. Imagens normalizadas ficam em `imagens_biblioteca`, no banco, fora de `/uploads`. Aprovar transfere a referência da imagem, sem duplicá-la.
+
+Padrões do [modelo de configuração](../../Auth.env.example):
+
+| Variável | Padrão |
+| --- | --- |
+| BIBLIOTECA_CRIACAO_HABILITADA | true |
+| BIBLIOTECA_CRIACAO_MAX_BIBLIOTECAS | 100 na rede |
+| BIBLIOTECA_CRIACAO_MAX_PENDENTES | 100 na fila |
+| BIBLIOTECA_CRIACAO_MAX_PEDIDOS | 2000 registros retidos |
+| BIBLIOTECA_CRIACAO_DIAS_PENDENTE | 7 dias para expirar |
+| BIBLIOTECA_CRIACAO_DIAS_ENCERRADO | 14 dias após o encerramento |
+| BIBLIOTECA_CRIACAO_BYTES_IMAGENS | 67108864 bytes no total |
+
+Não há cota acumulada de bibliotecas por pessoa. Cada conta pode manter apenas
+um pedido pendente por vez; após encerramento ou cancelamento, pode solicitar
+outra biblioteca, respeitando os limites globais e de frequência.
+
+O deploy usa essas mesmas variáveis operacionais do GitHub, com validação antes da troca. Desabilitar a criação interrompe novos pedidos e decisões; consulta, cancelamento e limpeza continuam. A rotina remove até 50 pedidos vencidos e 50 encerrados por execução, a cada minuto enquanto a aplicação funciona. Biblioteca aprovada e sua imagem permanecem.
+
+Avisos usam o SMTP do suporte fora da transação HTTP. Há uma tentativa por aviso; o painel confirma o estado mesmo sem e-mail. Não habilite SMTP nos testes.
+
+DELETE permite reutilização interna pelo PostgreSQL; não reduz necessariamente o arquivo no disco. WAL, volumes e backups exigem acompanhamento e retenção próprios. Reverter somente a imagem não desfaz o schema; uma versão anterior às barreiras de acesso privado não é um rollback seguro depois da criação dessas bibliotecas.
+
 ## Testar recuperação sem usar o banco da aplicação
 
 ```powershell
@@ -58,14 +84,3 @@ node scripts/ci/testar-recuperacao-postgres.mjs --executar --bin 'C:\Program Fil
 ```
 
 Use o caminho real dos binários. O ensaio cria um cluster descartável com dados sintéticos; não usa dumps reais, nem valida uploads ou JPA/Flyway. Também roda no CI.
-
-## Publicação
-
-- PR de trabalho para `develop` → revisão e checks.
-- PR de publicação para `main` → revisão e gates de imagem/runtime.
-- Integração autorizada em `main` aciona o deploy.
-- Acompanhe os jobs em Actions e a prontidão após a publicação.
-
-Fontes: [deploy.yml](../../.github/workflows/deploy.yml), [implantar.sh](../../scripts/deploy/implantar.sh) e [retenção](../../.github/workflows/retencao-backups.yml). Execução manual de retenção começa em `dry_run=true`.
-
-Políticas: [segurança](../codex/seguranca-e-recuperacao.md) e [workflow](../codex/workflow-qualidade-git.md).

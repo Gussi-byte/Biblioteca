@@ -45,6 +45,8 @@ Fluxo habitual: controller → serviço de aplicação → domínio/repositório
 ## Conceitos essenciais
 
 - Conta global e vínculo institucional são entidades distintas.
+- Pedidos de biblioteca são moderados no portal. A aprovação cria instituição, horários e vínculo GESTOR para o criador em uma transação, sem alterar o perfil global. O gestor pode gerenciar administradores e remover vínculos com pendências, encerrando reservas, descartando empréstimos e renovações e apagando o histórico de gestão local.
+- Bibliotecas privadas exigem vínculo ativo prévio; entrar pelo endereço não cria autorização.
 - Obra/edição, registro institucional e exemplar têm responsabilidades distintas.
 - Aprovação de reserva e registro do empréstimo são operações distintas.
 - Consultas extensas filtram e paginam no banco.
